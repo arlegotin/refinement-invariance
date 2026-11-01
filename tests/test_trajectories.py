@@ -179,6 +179,83 @@ class TrajectoryDriverTests(unittest.TestCase):
                 self.assertEqual(row['status'],'ok');self.assertEqual(row['attempts'],1)
                 self.assertEqual(row['solver_metadata']['rank'],2)
 
+    def test_direct_crash_before_work_publication_retains_physical_excess_in_suite(self):
+        from rilo import trajectories as driver
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);data=case(c);prov,_=build_provenance(c)
+            with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                publish=driver.publish_terminal_state;solve=driver.least_squares;calls=[]
+                def observed(*args,**kwargs):
+                    calls.append(1);return solve(*args,**kwargs)
+                def crash(*args,**kwargs):
+                    result=publish(*args,**kwargs)
+                    if args[2]=='direct':raise InterruptedError('terminal durable, work receipt absent')
+                    return result
+                with patch.object(driver,'least_squares',observed):
+                    with patch.object(driver,'publish_terminal_state',crash),self.assertRaises(InterruptedError):
+                        run_twins(data.task,request(c,data,'least_squares_qr'),store)
+                    row=run_twins(data.task,request(c,data,'least_squares_qr'),store)
+                self.assertEqual(len(calls),2);self.assertEqual(row['attempts'],1)
+                from rilo.artifacts import RowKey
+                physical=driver.load_direct_accounting(store.root,RowKey(11,0,'trajectories',21,'tr-s000-d0','least_squares_qr',0),prov)
+                self.assertEqual(physical['known_completed_solver_attempts'],2)
+                self.assertEqual(physical['replayed_completed_solver_attempts'],1)
+                self.assertGreater(physical['known_solver_elapsed_ns'],row['outer_elapsed_ns'])
+                receipt=execute_trajectory_suite(c,21,store)
+                self.assertEqual(receipt['accounting_status'],'lower_bound')
+                self.assertEqual(receipt['status'],'resource_blocked')
+
+    def test_failed_direct_work_is_durable_before_terminal_row_publication(self):
+        from rilo import trajectories as driver
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);data=case(c);prov,_=build_provenance(c)
+            with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                original=driver._atomic_write
+                def crash(path,*args,**kwargs):
+                    if Path(path).name.startswith('terminal-row-'):raise InterruptedError('failed row not published')
+                    return original(path,*args,**kwargs)
+                with patch.object(driver,'least_squares',side_effect=np.linalg.LinAlgError('failed LAPACK')), \
+                     patch.object(driver,'_atomic_write',crash),self.assertRaises(InterruptedError):
+                    run_twins(data.task,request(c,data,'least_squares_qr'),store)
+                with patch.object(driver,'least_squares',side_effect=AssertionError('failed call repeated')):
+                    row=run_twins(data.task,request(c,data,'least_squares_qr'),store)
+                self.assertEqual(row['status'],'failure');self.assertEqual(row['attempts'],1)
+                self.assertIsNone(row['solver_metadata']);self.assertGreater(row['outer_elapsed_ns'],0)
+
+    def test_failed_direct_attempt_interrupted_before_work_receipt_is_retained(self):
+        from rilo import trajectories as driver
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);data=case(c);prov,_=build_provenance(c)
+            with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                original=driver._atomic_write
+                def crash(path,*args,**kwargs):
+                    if Path(path).name.startswith('direct-work-'):raise InterruptedError('failed work receipt not published')
+                    return original(path,*args,**kwargs)
+                with patch.object(driver,'least_squares',side_effect=np.linalg.LinAlgError('failed LAPACK')):
+                    with patch.object(driver,'_atomic_write',crash),self.assertRaises(InterruptedError):
+                        run_twins(data.task,request(c,data,'least_squares_qr'),store)
+                    row=run_twins(data.task,request(c,data,'least_squares_qr'),store)
+                self.assertEqual(row['attempts'],1)
+                receipt=execute_trajectory_suite(c,21,store)
+                self.assertEqual(receipt['accounting_status'],'lower_bound')
+                self.assertEqual(receipt['status'],'resource_blocked')
+
+    def test_interrupted_direct_solver_retains_unknown_transaction(self):
+        from rilo import trajectories as driver
+        from rilo.artifacts import RowKey
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);data=case(c);prov,_=build_provenance(c)
+            with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                with patch.object(driver,'least_squares',side_effect=InterruptedError('solver interrupted')):
+                    with self.assertRaises(InterruptedError):run_twins(data.task,request(c,data,'least_squares_qr'),store)
+                row=run_twins(data.task,request(c,data,'least_squares_qr'),store)
+                physical=driver.load_direct_accounting(store.root,RowKey(11,0,'trajectories',21,'tr-s000-d0','least_squares_qr',0),prov)
+                self.assertEqual(row['attempts'],1);self.assertNotIn('arms',row)
+                self.assertEqual(physical['status'],'lower_bound')
+                self.assertEqual(physical['started_solver_transactions'],2)
+                self.assertEqual(physical['known_completed_solver_attempts'],1)
+                self.assertEqual(physical['unknown_solver_transactions'],1)
+
     def test_request_rejects_alias_unknown_fields_and_changed_config(self):
         with tempfile.TemporaryDirectory() as tmp:
             c=settings(tmp); data=case(c); prov,_=build_provenance(c)
@@ -257,6 +334,31 @@ class RecoveryAndResourcesTests(unittest.TestCase):
                 self.assertEqual(cost['elapsed_ns'],sum(row['arms']['unrewritten']['diagnostics']['timing_ns'].values()))
                 self.assertEqual(len(curves(store.root,row)['unrewritten']),8)
                 self.assertEqual(row['arms']['unrewritten']['diagnostics']['accounting']['status'],'exact')
+
+    def test_unknown_work_is_sticky_across_two_interruptions_before_checkpoint(self):
+        from rilo import trajectories as driver
+        from rilo.trajectory_profiles import resource_receipt
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);data=case(c);prov,env=build_provenance(c)
+            with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                start=driver._Evidence.work_start;end=driver._Evidence.work_end
+                def first(evidence,state,arm,operation):
+                    start(evidence,state,arm,operation)
+                    if arm=='unrewritten':raise InterruptedError('first unknown call')
+                with patch.object(driver._Evidence,'work_start',first),self.assertRaises(InterruptedError):
+                    run_twins(data.task,request(c,data,'gd_raw'),store)
+                def second(evidence,state,arm):
+                    end(evidence,state,arm)
+                    if arm=='unrewritten':
+                        self.assertEqual(state['progress'][arm]['diagnostics']['accounting']['status'],'lower_bound')
+                        raise InterruptedError('replay ended, checkpoint not yet saved')
+                with patch.object(driver._Evidence,'work_end',second),self.assertRaises(InterruptedError):
+                    run_twins(data.task,request(c,data,'gd_raw'),store)
+                row=run_twins(data.task,request(c,data,'gd_raw'),store)
+                exact=row['arms']['unrewritten']['diagnostics']['accounting']['status']=='exact'
+                self.assertFalse(exact)
+                gate=resource_receipt(c,store.root,env['discovery'],elapsed_ns=1,accounting_complete=exact)
+                self.assertEqual(gate['status'],'resource_blocked')
 
     def test_interrupted_native_work_is_lower_bound_and_cannot_certify_ceiling(self):
         from rilo import trajectory_engine as engine
@@ -375,6 +477,112 @@ class RecoveryAndResourcesTests(unittest.TestCase):
             self.assertEqual(len(receipt['profiles']),38)
             self.assertEqual(receipt['resource_gate']['status'],'resource_blocked')
             self.assertGreater(receipt['profiles'][1]['outer_elapsed_ns'],0)
+
+    def test_published_receipt_without_successful_finalization_is_never_admitted(self):
+        from rilo import trajectories as driver
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);prov,_=build_provenance(c)
+            with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                original=driver._atomic_write
+                def crash(path,*args,**kwargs):
+                    result=original(path,*args,**kwargs)
+                    if Path(path).name.startswith('completed-admission-'):
+                        raise InterruptedError('receipt durable; final checks never executed')
+                    return result
+                with patch.object(driver,'_atomic_write',crash),self.assertRaises(InterruptedError):
+                    execute_trajectory_suite(c,21,store)
+                with self.assertRaisesRegex(ValueError,'finalization'):
+                    execute_trajectory_suite(c,21,store)
+
+    def test_interrupted_finalization_before_receipt_keeps_accounting_incomplete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);prov,_=build_provenance(c)
+            with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                with patch('rilo.trajectory_profiles.resource_receipt',side_effect=InterruptedError('during final gate')):
+                    with self.assertRaises(InterruptedError):execute_trajectory_suite(c,21,store)
+                receipt=execute_trajectory_suite(c,21,store)
+                self.assertEqual(receipt['accounting_status'],'lower_bound')
+                self.assertEqual(receipt['status'],'resource_blocked')
+
+    def test_historical_admission_requires_hash_bound_finalization_without_live_source(self):
+        from rilo.trajectories import load_completed_admission
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);prov,_=build_provenance(c);root=Path(c['artifact_root'])
+            suite=SuiteKey(11,0,'trajectories',21)
+            with SuiteStore(root,prov,row_schema='trajectory_v1') as store:
+                receipt=execute_trajectory_suite(c,21,store)
+            with patch('rilo.trajectories.build_provenance',side_effect=AssertionError('live source read')):
+                self.assertEqual(load_completed_admission(root,suite,prov),receipt)
+                self.assertNotIn('summary_refs',receipt)
+                self.assertIn('summary_index_ref',receipt)
+                seal=next(root.glob('completed-finalization-*.json'))
+                seal.rename(root/'held-finalization.json')
+                with self.assertRaisesRegex(ValueError,'finalization'):
+                    load_completed_admission(root,suite,prov)
+
+    def test_final_seal_write_is_the_durable_nonrecursive_boundary(self):
+        from rilo import trajectories as driver
+        for durable in (False,True):
+            with self.subTest(durable=durable),tempfile.TemporaryDirectory() as tmp:
+                c=settings(tmp);prov,_=build_provenance(c)
+                with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                    original=driver._atomic_write
+                    def crash(path,*args,**kwargs):
+                        if Path(path).name.startswith('completed-finalization-'):
+                            if durable:original(path,*args,**kwargs)
+                            raise InterruptedError('at final seal boundary')
+                        return original(path,*args,**kwargs)
+                    with patch.object(driver,'_atomic_write',crash),self.assertRaises(InterruptedError):
+                        execute_trajectory_suite(c,21,store)
+                    if durable:
+                        receipt=execute_trajectory_suite(c,21,store)
+                        self.assertEqual(receipt['accounting_status'],'exact')
+                    else:
+                        with self.assertRaisesRegex(ValueError,'finalization'):
+                            execute_trajectory_suite(c,21,store)
+
+    def test_full_576_summary_index_is_bounded_and_detects_transitive_tampering(self):
+        import hashlib
+        from rilo.artifacts import RowKey,_atomic_write,_envelope
+        from rilo.provenance import digest
+        from rilo.trajectory_config import ALL_METHOD_IDS
+        from rilo.trajectories import _publish_summary_index,load_summary_index
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);c=settings(tmp);prov,_=build_provenance(c)
+            suite=SuiteKey(11,0,'trajectories',21);refs=[];expected=set()
+            for sid in range(32):
+                for mid in ALL_METHOD_IDS:
+                    key=RowKey(11,0,'trajectories',21,f'tr-s{sid:03d}-d0',mid,0);expected.add(key)
+                    path=root/('summary-'+digest(key.to_json())+'.json')
+                    raw=_envelope('trajectory_evaluator_summary',dict(key=key.to_json(),provenance=prov,
+                        summary=dict(synthetic_fixture=True)))
+                    _atomic_write(path,raw,immutable=True)
+                    refs.append(dict(path=path.name,sha256=hashlib.sha256(raw).hexdigest()))
+            ref=_publish_summary_index(root,suite,prov,refs)
+            self.assertEqual(len(load_summary_index(root,ref,suite,prov,expected)),576)
+            self.assertGreater((root/ref['path']).stat().st_size,65536)
+            self.assertLess(len(_envelope('fixture_compact_receipt',dict(summary_index_ref=ref))),65536)
+            target=root/refs[-1]['path'];target.write_bytes(target.read_bytes()+b' ')
+            with self.assertRaisesRegex(ValueError,'summary'):
+                load_summary_index(root,ref,suite,prov,expected)
+
+    def test_finalization_elapsed_is_charged_to_later_suite_admission(self):
+        from rilo import trajectories as driver
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(tmp);prov,_=build_provenance(c)
+            with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                original=driver._atomic_write;clock=driver.perf_counter_ns;offset=[0]
+                def publication(path,*args,**kwargs):
+                    result=original(path,*args,**kwargs)
+                    if Path(path).name.startswith('completed-admission-'):offset[0]+=2_000_000_000
+                    return result
+                with patch.object(driver,'_atomic_write',publication), \
+                     patch.object(driver,'perf_counter_ns',side_effect=lambda:clock()+offset[0]):
+                    first=execute_trajectory_suite(c,21,store)
+                self.assertGreaterEqual(first['finalized_elapsed_ns'],first['elapsed_ns']+2_000_000_000)
+                self.assertEqual(execute_trajectory_suite(c,21,store),first)
+                second=execute_trajectory_suite(c,22,store)
+                self.assertGreater(second['resource_gate']['elapsed_ns'],first['finalized_elapsed_ns']+1_000_000_000)
 
     def test_final_publication_peak_overrun_cannot_reuse_passed_admission(self):
         with tempfile.TemporaryDirectory() as tmp:

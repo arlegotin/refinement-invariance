@@ -9,7 +9,7 @@ from time import perf_counter_ns
 import numpy as np
 
 from .artifacts import (SuiteKey, RowKey, IntegrityError, _atomic_write, _envelope,
-                        _read, _canonical)
+                        _read, _canonical, _safe_reference, _mkdir_durable)
 from .provenance import build_provenance, digest
 from .trajectory_config import validate_trajectory_config
 from .trajectory_tasks import (BatchView, RegressionTask, RegressionCase, SEED_FIELDS,
@@ -160,37 +160,101 @@ def _base_row(key,prov,task_ref,horizon):
                               horizon=horizon,status='ok',failure_reason=None)
 
 
+def _direct_paths(root,key):
+    token=digest(key.to_json())
+    return Path(root)/('direct-work-'+token+'.json'),Path(root)/('direct-cost-'+token+'.jsonl')
+
+
+def _direct_accounting(events,key,provenance,task_ref,canonical_attempt=None):
+    starts={};ends={}
+    for event in events:
+        index=event.get('attempt_id')
+        if type(index) is not int or index<1:raise IntegrityError('invalid direct attempt identity')
+        if event['kind']=='start':
+            if (index!=len(starts)+1 or event['key']!=key.to_json()
+                    or event['provenance']!=provenance or event['task_ref']!=task_ref):
+                raise IntegrityError('direct attempt identity changed')
+            starts[index]=event
+        elif event['kind']=='solver_end':
+            if (index not in starts or index in ends or type(event['outer_elapsed_ns']) is not int
+                    or event['outer_elapsed_ns']<0 or event['status'] not in ('ok','failure')):
+                raise IntegrityError('invalid direct completed work')
+            ends[index]=event
+        else:raise IntegrityError('unknown direct journal event')
+    if canonical_attempt is not None and canonical_attempt not in ends:
+        raise IntegrityError('direct work lacks its completed canonical solve')
+    abandoned=len(starts)-(canonical_attempt is not None)
+    incomplete=len(starts)!=len(ends) or (canonical_attempt is not None and abandoned>0)
+    return dict(status='lower_bound' if incomplete else 'exact',
+        reason='abandoned direct transaction has unmeasured work; retained solver costs are lower bounds' if incomplete else None,
+        started_solver_transactions=len(starts),known_completed_solver_attempts=len(ends),
+        unknown_solver_transactions=len(starts)-len(ends),
+        replayed_completed_solver_attempts=len(ends)-(canonical_attempt is not None),
+        known_solver_elapsed_ns=sum(e['outer_elapsed_ns'] for e in ends.values()))
+
+
+def _load_direct_work(root,key,provenance):
+    path,journal=_direct_paths(root,key);work=_read(path,'trajectory_direct_work')
+    if work['key']!=key.to_json() or work['provenance']!=provenance:
+        raise IntegrityError('direct work identity changed')
+    if work['journal_sha256']!=hashlib.sha256(journal.read_bytes()).hexdigest():
+        raise IntegrityError('direct work journal changed')
+    events=[json.loads(line) for line in journal.read_text().splitlines()]
+    accounting=_direct_accounting(events,key,provenance,work['task_ref'],work['canonical_attempt_id'])
+    end=next(e for e in events if e['kind']=='solver_end' and e['attempt_id']==work['canonical_attempt_id'])
+    if accounting!=work['accounting'] or any(work[k]!=end[k] for k in
+            ('status','failure_reason','outer_elapsed_ns','solver_metadata')):
+        raise IntegrityError('direct work and physical accounting disagree')
+    return work
+
+
+def load_direct_accounting(root,key,provenance):
+    """Read-only physical direct work; canonical row attempts remains exactly one."""
+    key=RowKey.from_json(key) if isinstance(key,dict) else key
+    return _load_direct_work(root,key,provenance)['accounting']
+
+
 def _direct(task,method,row,store,key):
-    work_path=store.root/('direct-work-'+digest(key.to_json())+'.json')
-    if work_path.exists():
-        work=_read(work_path,'trajectory_direct_work')
-        if work['key']!=key.to_json() or work['provenance']!=store.provenance or work['task_ref']!=row['task_ref']:
-            raise IntegrityError('direct work identity changed')
-        W,_=load_terminal_state(store.root,work['terminal_ref'],key,'direct',store.provenance)
-        metadata=work['solver_metadata'];outer=work['outer_elapsed_ns'];terminal_ref=work['terminal_ref']
+    work_path,journal=_direct_paths(store.root,key)
+    if work_path.exists():work=_load_direct_work(store.root,key,store.provenance)
     else:
-        began=perf_counter_ns()
+        import os
+        events=[json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
+        prior=_direct_accounting(events,key,store.provenance,row['task_ref'])
+        index=prior['started_solver_transactions']+1
+        def append(event):
+            with journal.open('ab') as stream:
+                stream.write(_canonical(event)+b'\n');stream.flush();os.fsync(stream.fileno())
+            events.append(event)
+        append(dict(kind='start',attempt_id=index,key=key.to_json(),provenance=store.provenance,task_ref=row['task_ref']))
+        began=perf_counter_ns();metadata=None;terminal_ref=None;reason=None;status='ok'
         try:
             result=least_squares(task.batch_view(),method['driver'])
         except (np.linalg.LinAlgError,FloatingPointError,ValueError,OverflowError) as error:
-            row.update(kind='direct',status='failure',failure_reason=type(error).__name__+': '+str(error),
-                attempts=1,outer_elapsed_ns=perf_counter_ns()-began,gradient_evaluations=0,
-                terminal_ref=None,metrics=None,solver_metadata=None)
-            return row
-        outer=perf_counter_ns()-began;W=result.W;metadata=result.metadata
-        terminal_ref=publish_terminal_state(store.root,key,'direct',store.provenance,W)
-        _atomic_write(work_path,_envelope('trajectory_direct_work',dict(key=key.to_json(),
-            provenance=store.provenance,task_ref=row['task_ref'],terminal_ref=terminal_ref,
-            outer_elapsed_ns=outer,solver_metadata=metadata)),immutable=True)
+            status='failure';reason=type(error).__name__+': '+str(error)
+        outer=perf_counter_ns()-began
+        if status=='ok':metadata=result.metadata
+        # Retain known solver work before any terminal/receipt publication window.
+        append(dict(kind='solver_end',attempt_id=index,status=status,failure_reason=reason,
+                    outer_elapsed_ns=outer,solver_metadata=metadata))
+        if status=='ok':terminal_ref=publish_terminal_state(store.root,key,'direct',store.provenance,result.W)
+        work=dict(key=key.to_json(),provenance=store.provenance,task_ref=row['task_ref'],
+            status=status,failure_reason=reason,terminal_ref=terminal_ref,outer_elapsed_ns=outer,
+            solver_metadata=metadata,canonical_attempt_id=index,
+            journal_sha256=hashlib.sha256(journal.read_bytes()).hexdigest(),
+            accounting=_direct_accounting(events,key,store.provenance,row['task_ref'],index))
+        _atomic_write(work_path,_envelope('trajectory_direct_work',work),immutable=True)
+    if work['task_ref']!=row['task_ref']:raise IntegrityError('direct work task changed')
+    row.update(kind='direct',attempts=1,outer_elapsed_ns=work['outer_elapsed_ns'],gradient_evaluations=0,
+               terminal_ref=None,metrics=None,solver_metadata=None)
+    if work['status']=='failure':
+        row.update(status='failure',failure_reason=work['failure_reason']);return row
+    W,_=load_terminal_state(store.root,work['terminal_ref'],key,'direct',store.provenance)
     metrics=_metrics(W,task)
     if metrics['metrics_failure_reason']:
-        row.update(kind='direct',status='failure',failure_reason=metrics['metrics_failure_reason'],
-            attempts=1,outer_elapsed_ns=outer,gradient_evaluations=0,
-            terminal_ref=None,metrics=None,solver_metadata=None)
-        return row
-    metrics.pop('metrics_failure_reason');metrics['rank']=metadata['rank']
-    row.update(kind='direct',attempts=1,outer_elapsed_ns=outer,gradient_evaluations=0,
-        terminal_ref=terminal_ref,metrics=metrics,solver_metadata=metadata)
+        row.update(status='failure',failure_reason=metrics['metrics_failure_reason']);return row
+    metrics.pop('metrics_failure_reason');metrics['rank']=work['solver_metadata']['rank']
+    row.update(terminal_ref=work['terminal_ref'],metrics=metrics,solver_metadata=work['solver_metadata'])
     return row
 
 
@@ -295,7 +359,7 @@ class _Evidence:
         if self.journal.exists():
             try: events=[json.loads(line) for line in self.journal.read_text().splitlines()]
             except (ValueError,UnicodeError) as error: raise IntegrityError('invalid recovery cost journal') from error
-        outstanding={};known={a:copy.deepcopy(state['costs'][a]) for a in ARMS}
+        outstanding={};limitations=set();known={a:copy.deepcopy(state['costs'][a]) for a in ARMS}
         known_windows={a:copy.deepcopy(state['progress'][a]['diagnostics']['timing_ns']) for a in ARMS}
         for event in events:
             if event['kind']=='start':outstanding[event['arm']]=event
@@ -304,6 +368,7 @@ class _Evidence:
                 if event['cost']['combined_evaluations']>=known[a]['combined_evaluations']:
                     known[a]=event['cost'];known_windows[a]=event['timing_ns']
             elif event['kind']=='checkpoint':outstanding={}
+            elif event['kind']=='accounting_limitation':limitations.add(event['arm'])
             else:raise IntegrityError('unknown recovery journal event')
         for arm in ARMS:
             c=state['costs'][arm];extra=known[arm]
@@ -316,7 +381,12 @@ class _Evidence:
             c['elapsed_ns']+=elapsed;c['recovery_elapsed_ns']+=elapsed
             windows=state['progress'][arm]['diagnostics']['timing_ns']
             for name in windows:windows[name]=max(windows[name],known_windows[arm][name])
-            if arm in outstanding:
+            if arm in outstanding and arm not in limitations:
+                # Durable before any replay: later work ends cannot discharge it.
+                self.append_journal(dict(kind='accounting_limitation',arm=arm,
+                    reason='interrupted optimizer work has unknown physical cost'))
+                limitations.add(arm)
+            if arm in limitations:
                 state['progress'][arm]['diagnostics']['accounting']=dict(status='lower_bound',
                     reason='interrupted optimizer work has unknown physical cost; no ceiling certification')
         self.io_ns+=perf_counter_ns()-start
@@ -414,6 +484,105 @@ def _load_row(path,store,key):
     return row
 
 
+def _publish_summary_index(root,suite,provenance,refs):
+    if not 1<=len(refs)<=576:raise ValueError('summary index exceeds the planned 576-row bound')
+    raw=_envelope('trajectory_summary_index',dict(schema_version=1,suite_key=suite.to_json(),
+        provenance=provenance,summaries=refs))
+    sha=hashlib.sha256(raw).hexdigest();directory=Path(root)/'trajectory_summary_indexes'
+    _mkdir_durable(directory)
+    path=directory/(sha+'.json');_atomic_write(path,raw,immutable=True)
+    return dict(path='trajectory_summary_indexes/'+path.name,sha256=sha)
+
+
+def load_summary_index(root,ref,suite_key,provenance,expected_keys):
+    """Validate an immutable bounded index and every referenced summary, read-only."""
+    root=Path(root);suite=SuiteKey.from_json(suite_key) if isinstance(suite_key,dict) else suite_key
+    if set(ref)!= {'path','sha256'}:raise IntegrityError('invalid summary index reference')
+    path=_safe_reference(root,ref['path'],'trajectory_summary_indexes')
+    if path.name!=ref['sha256']+'.json' or hashlib.sha256(path.read_bytes()).hexdigest()!=ref['sha256']:
+        raise IntegrityError('summary index hash changed')
+    payload=_read(path,'trajectory_summary_index')
+    if (set(payload)!= {'schema_version','suite_key','provenance','summaries'} or payload['schema_version']!=1
+            or payload['suite_key']!=suite.to_json() or payload['provenance']!=provenance):
+        raise IntegrityError('summary index identity changed')
+    refs=payload['summaries'];seen=set()
+    if not 1<=len(refs)<=576 or len(refs)!=len(expected_keys):
+        raise IntegrityError('summary index does not contain every planned row')
+    for item in refs:
+        if set(item)!= {'path','sha256'} or Path(item['path']).name!=item['path']:
+            raise IntegrityError('unsafe summary reference')
+        path=root/item['path']
+        if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:
+            raise IntegrityError('historical summary changed')
+        summary=_read(path,'trajectory_evaluator_summary');key=RowKey.from_json(summary['key'])
+        if (summary['provenance']!=provenance or key not in expected_keys or key in seen
+                or SuiteKey(key.run_id,key.replication_id,key.phase,key.suite_id)!=suite):
+            raise IntegrityError('historical summary identity changed')
+        seen.add(key)
+    return refs
+
+
+def load_completed_admission(root,suite_key,provenance):
+    """Read-only historical admission: receipt + successful finalization + closure.
+
+    No live config/source/environment discovery, draws, writer locks or repairs.
+    A receipt without a valid final seal is incomplete even with no overrun file.
+    The final seal write is the declared nonrecursive reserved boundary.
+    """
+    from .artifacts import _suite_name
+    root=Path(root);suite=SuiteKey.from_json(suite_key) if isinstance(suite_key,dict) else suite_key
+    token=digest(suite.to_json());receipt_path=root/('completed-admission-'+token+'.json')
+    seal_path=root/('completed-finalization-'+token+'.json')
+    if receipt_path.with_suffix('.overrun.json').exists():
+        raise IntegrityError('completed finalization has an unresolved publication overrun')
+    if not receipt_path.is_file() or not seal_path.is_file():
+        raise IntegrityError('completed admission requires durable successful finalization')
+    receipt=_read(receipt_path,'trajectory_completed_admission')
+    seal=_read(seal_path,'trajectory_completed_finalization')
+    journal=root/('suite-cost-'+token+'.jsonl')
+    if (receipt['provenance']!=provenance or receipt['suite_key']!=suite.to_json()
+            or seal['provenance']!=provenance or seal['suite_key']!=suite.to_json()
+            or seal['status']!='finalized' or seal['final_checks_passed'] is not True
+            or seal['accounting_status']!=receipt['accounting_status']
+            or seal['reserved_seal']!=receipt['receipt_allowance']
+            or seal['receipt_sha256']!=hashlib.sha256(receipt_path.read_bytes()).hexdigest()
+            or not journal.is_file() or seal['journal_sha256']!=hashlib.sha256(journal.read_bytes()).hexdigest()):
+        raise IntegrityError('completed admission/finalization binding mismatch')
+    events=[json.loads(line) for line in journal.read_text().splitlines()]
+    if (not events or events[-1]['kind']!='end'
+            or not any(e['kind']=='finalization_start' for e in events)
+            or events[-1].get('finalization_elapsed_ns')!=seal['finalization_elapsed_ns']
+            or sum(e.get('elapsed_ns',0) for e in events if e['kind']=='end')!=seal['measured_suite_elapsed_ns']):
+        raise IntegrityError('finalization transaction is not closed by observed work and seal')
+    incomplete=sum(e['kind']=='start' for e in events)!=sum(e['kind']=='end' for e in events)
+    if incomplete and receipt['accounting_status']!='lower_bound':
+        raise IntegrityError('finalization concealed interrupted work')
+    manifest=_read(root/'manifest.json','manifest')
+    entry=next((e for e in manifest['suites'] if e['key']==suite.to_json()),None)
+    path=root/'suites'/_suite_name(suite)
+    if (manifest['provenance']!=provenance or entry is None
+            or entry['sha256']!=hashlib.sha256(path.read_bytes()).hexdigest()):
+        raise IntegrityError('completed finalization lacks its canonical suite')
+    payload=_read(path,'suite');rows=payload['rows']
+    expected={RowKey.from_json(k) for k in payload['expected_keys']}
+    if payload['provenance']!=provenance or payload['key']!=suite.to_json():
+        raise IntegrityError('historical suite identity changed')
+    validate_trajectory_rows(rows,expected,provenance);validate_trajectory_evidence(root,rows,provenance)
+    load_summary_index(root,receipt['summary_index_ref'],suite,provenance,expected)
+    direct_keys={k for k in expected if k.method_id.startswith('least_squares_')}
+    refs=receipt['direct_work_refs']
+    if {RowKey.from_json(r['key']) for r in refs}!=direct_keys or len(refs)!=len(direct_keys):
+        raise IntegrityError('historical admission lacks direct physical work closure')
+    for ref in refs:
+        key=RowKey.from_json(ref['key']);path,_=_direct_paths(root,key)
+        if ref['path']!=path.name or ref['sha256']!=hashlib.sha256(path.read_bytes()).hexdigest():
+            raise IntegrityError('historical direct work changed')
+        accounting=load_direct_accounting(root,key,provenance)
+        if accounting['status']!='exact' and receipt['accounting_status']!='lower_bound':
+            raise IntegrityError('historical admission concealed direct recovery work')
+    return receipt|dict(finalization=seal,finalized_elapsed_ns=seal['measured_suite_elapsed_ns'])
+
+
 def execute_trajectory_suite(config,suite_id,store):
     """Stream cases/methods, then publish one complete immutable observation.
 
@@ -429,11 +598,7 @@ def execute_trajectory_suite(config,suite_id,store):
     if receipt_path.with_suffix('.overrun.json').exists():
         raise ValueError('completed receipt has an unresolved publication overrun')
     if receipt_path.exists():
-        receipt=_read(receipt_path,'trajectory_completed_admission')
-        if receipt['provenance']!=prov or receipt['suite_key']!=suite.to_json():
-            raise IntegrityError('completed admission changed')
-        store.load_suite(suite)
-        return receipt
+        return load_completed_admission(store.root,suite,prov)
     prior_cost_path=store.root/('suite-cost-'+digest(suite.to_json())+'.jsonl')
     prior_elapsed=0;unknown=False
     if prior_cost_path.exists():
@@ -483,20 +648,28 @@ def execute_trajectory_suite(config,suite_id,store):
             summary_refs.append(dict(path=summary_path.name,sha256=hashlib.sha256(summary_path.read_bytes()).hexdigest()))
     rows.sort(key=lambda r:(r['case_id'],r['method_id']))
     store.commit_suite(suite,rows,expected)
+    summary_index_ref=_publish_summary_index(store.root,suite,prov,summary_refs)
     from .trajectory_profiles import resource_receipt
+    direct_work_refs=[];direct_accounting=[]
+    for row in rows:
+        if row['kind']!='direct':continue
+        key=RowKey(**{k:row[k] for k in ('run_id','replication_id','phase','suite_id','case_id','method_id','mass_id')})
+        direct_accounting.append(load_direct_accounting(store.root,key,prov))
+        path,_=_direct_paths(store.root,key)
+        direct_work_refs.append(dict(key=key.to_json(),path=path.name,sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
     lower_bound=unknown or any(a['diagnostics']['accounting']['status']!='exact'
-        for row in rows if row['kind']=='pair' for a in row['arms'].values())
-    elapsed=perf_counter_ns()-began
-    log(dict(kind='end',elapsed_ns=elapsed))
+        for row in rows if row['kind']=='pair' for a in row['arms'].values()) or any(
+            a['status']!='exact' for a in direct_accounting)
     # Other stage work is supplied by the trusted production admission controller.
     prior_stages=admission.get('prior_scientific_elapsed_ns',0)
     prior_suites=0
     for path in store.root.glob('completed-admission-*.json'):
         if path==receipt_path or path.name.endswith('.overrun.json'):continue
-        prior=_read(path,'trajectory_completed_admission')
-        if prior['provenance']!=prov:raise IntegrityError('prior suite admission provenance changed')
-        prior_suites+=prior['elapsed_ns']+prior['receipt_allowance']['elapsed_ns']
+        prior_key=SuiteKey.from_json(_read(path,'trajectory_completed_admission')['suite_key'])
+        prior=load_completed_admission(store.root,prior_key,prov)
+        prior_suites+=prior['finalized_elapsed_ns']+prior['receipt_allowance']['elapsed_ns']
     final_start=perf_counter_ns()
+    log(dict(kind='finalization_start'))
     gate=resource_receipt(config,store.root,evidence['discovery'],
                           elapsed_ns=prior_stages+prior_suites+prior_elapsed+perf_counter_ns()-began,
                           accounting_complete=not lower_bound,
@@ -522,21 +695,41 @@ def execute_trajectory_suite(config,suite_id,store):
         elapsed_ns=total,timing_ns=windows,
         timing_policy='disjoint observed data/optimizer/evidence/evaluator windows; context is all residual orchestration including validation and unseparated publication I/O',
         data_elapsed_ns=data_ns,
-        evaluator_elapsed_ns=evaluator_ns,summary_refs=summary_refs,
+        evaluator_elapsed_ns=evaluator_ns,summary_index_ref=summary_index_ref,direct_work_refs=direct_work_refs,
+        known_direct_solver_elapsed_ns=sum(a['known_solver_elapsed_ns'] for a in direct_accounting),
+        known_replayed_direct_solver_attempts=sum(a['replayed_completed_solver_attempts'] for a in direct_accounting),
         accounting_status='lower_bound' if lower_bound else 'exact',
         admission=admission,receipt_allowance=dict(bytes=65536,elapsed_ns=1000000000,
-            policy='nonrecursive final receipt publication allowance included in resource gate'))
+            policy='nonrecursive terminal sealing operations (journal closure, hashing, seal write): reserve 64KiB/1second; not recursively measured'))
     raw=_envelope('trajectory_completed_admission',receipt)
     if len(raw)>65536:raise ValueError('completed receipt exceeds declared publication allowance')
     _atomic_write(receipt_path,raw,immutable=True)
     from .runner import _whole_peak, _storage_bytes
-    if (perf_counter_ns()-final_start>1000000000
-            or _whole_peak()>gate['memory_admission']['allowance_bytes']
-            or _storage_bytes(store.root)+admission.get('prior_retained_artifact_bytes',0)>config['resources']['storage_budget_bytes']):
+    peak=_whole_peak();storage=_storage_bytes(store.root)+admission.get('prior_retained_artifact_bytes',0)
+    measured_elapsed=prior_stages+prior_suites+prior_elapsed+perf_counter_ns()-began
+    if (peak>gate['memory_admission']['allowance_bytes']
+            or storage+65536>config['resources']['storage_budget_bytes']
+            or measured_elapsed+1000000000>config['resources']['runtime_budget_seconds']*1e9):
         _atomic_write(receipt_path.with_suffix('.overrun.json'),_envelope('trajectory_receipt_overrun',
             dict(status='resource_blocked',reason='final publication exceeded time, memory or storage allowance')),immutable=True)
         raise ValueError('final receipt publication exceeded its resource allowance')
-    return receipt
+    # Keep the execution/finalization transaction open until the final seal.
+    # The journal end is observed work; only a successful seal closes admission.
+    finalization_elapsed=perf_counter_ns()-final_start
+    observed_elapsed=perf_counter_ns()-began
+    log(dict(kind='end',elapsed_ns=observed_elapsed,finalization_elapsed_ns=finalization_elapsed))
+    seal=dict(schema_version=1,status='finalized',suite_key=suite.to_json(),provenance=prov,
+        receipt_sha256=hashlib.sha256(receipt_path.read_bytes()).hexdigest(),
+        journal_sha256=hashlib.sha256(prior_cost_path.read_bytes()).hexdigest(),
+        accounting_status=receipt['accounting_status'],final_checks_passed=True,
+        measured_peak_rss_bytes=peak,measured_storage_bytes=storage,
+        measured_cumulative_elapsed_ns=measured_elapsed,measured_suite_elapsed_ns=prior_elapsed+observed_elapsed,
+        finalization_elapsed_ns=finalization_elapsed,
+        reserved_seal=receipt['receipt_allowance'])
+    seal_raw=_envelope('trajectory_completed_finalization',seal)
+    if len(seal_raw)>65536:raise ValueError('finalization seal exceeds declared allowance')
+    _atomic_write(store.root/('completed-finalization-'+digest(suite.to_json())+'.json'),seal_raw,immutable=True)
+    return receipt|dict(finalization=seal,finalized_elapsed_ns=seal['measured_suite_elapsed_ns'])
 
 
 def summarize_pair(root,row):
