@@ -74,7 +74,7 @@ class CliTests(unittest.TestCase):
                     self.assertEqual(main(['verify-theory','--config',str(path)]),2)
 
     def test_final_resource_overrun_returns_four_with_complete_suite(self):
-        from rilo.artifacts import allocate_ids
+        from rilo.artifacts import allocate_ids,SuiteStore
         from tests.test_runner import fake_profiles
         source=Path(__file__).resolve().parents[1]/'configs/smoke.json'
         for resource in ('memory','storage'):
@@ -85,8 +85,12 @@ class CliTests(unittest.TestCase):
                 if resource=='memory':config['resources']['memory_budget_bytes']=10000
                 else:config['resources']['storage_budget_bytes']=800000
                 path=root/'config.json';path.write_text(json.dumps(config))
-                output=io.StringIO();peaks=[1]*90+[20000 if resource=='memory' else 1]
-                with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner._whole_peak',side_effect=peaks),redirect_stdout(output):
+                output=io.StringIO();peak=[1];commit=SuiteStore.commit_suite
+                def publish(store,*args,**kwargs):
+                    result=commit(store,*args,**kwargs)
+                    if resource=='memory':peak[0]=20000
+                    return result
+                with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner._whole_peak',side_effect=lambda:peak[0]),patch.object(SuiteStore,'commit_suite',publish),redirect_stdout(output):
                     self.assertEqual(main(['run','--phase','development','--config',str(path)]),4)
                 result=json.loads(output.getvalue())
                 self.assertEqual(result['completed_suites'],1)

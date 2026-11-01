@@ -236,3 +236,22 @@ class TuningTests(unittest.TestCase):
         self.assertEqual(result['minimum_observed'],0.)
         self.assertEqual(result['stopping_status'],'max_evaluations')
         self.assertEqual(result['solver_outcomes'][0]['best_feasible_weights'],target)
+
+    def test_selection_cost_binding_and_incomplete_publication_fail_closed(self):
+        from rilo import runner
+        from rilo.artifacts import IntegrityError,load_checkpoint,save_checkpoint
+        from tests.test_runner import tiny_config,fake_profiles
+        for corruption in ('missing','elapsed_bool','wrong_binding','admission_outcome'):
+            with self.subTest(corruption=corruption),tempfile.TemporaryDirectory() as tmp:
+                config=tiny_config(Path(tmp))
+                with patch('rilo.runner.collect_profiles',side_effect=fake_profiles):result=runner.run_phase(config)
+                path=Path(config['artifact_root'])/'selection-cost.json'
+                if corruption=='missing':path.unlink()
+                else:
+                    state,arrays=load_checkpoint(path,result['provenance'])
+                    if corruption=='elapsed_bool':state['selection_cost']['elapsed_ns']=True
+                    if corruption=='wrong_binding':state['selection_cost']['selection_artifact_hash']='0'*64
+                    if corruption=='admission_outcome':state['selection_cost']['memory_budget_satisfied']=not state['selection_cost']['memory_budget_satisfied']
+                    save_checkpoint(path,state,arrays)
+                with patch('rilo.runner.generate_case',side_effect=AssertionError('no redraw')),self.assertRaises(IntegrityError):
+                    runner.run_phase(config)

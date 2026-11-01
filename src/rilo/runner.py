@@ -102,7 +102,7 @@ def _storage_admits(config,root):
     return occupied
 
 
-def _final_resources(config,root,calibration,discovery):
+def _final_resources(config,root,calibration,discovery,selection_cost=None,prior_failure=None):
     # Publication and recovery allocate/serialize another complete row collection.
     # Observe after those boundaries and retain the completed suites on overrun.
     reasons=[]
@@ -111,13 +111,19 @@ def _final_resources(config,root,calibration,discovery):
     except GateError as error:
         occupied=_storage_bytes(root);storage_satisfied=False;reasons.append(str(error))
     allowance=min(calibration['memory_admission']['allowance_bytes'],_memory_admission(config,discovery)['allowance_bytes'])
-    final_peak=_whole_peak()
+    current_peak=_whole_peak();final_peak=current_peak
+    if selection_cost is not None:
+        allowance=min(allowance,selection_cost['memory_admission']['allowance_bytes'])
+        final_peak=max(final_peak,selection_cost['whole_run_peak_rss_bytes'])
+    if prior_failure is not None:
+        allowance=min(allowance,prior_failure['resource_gate']['memory_allowance_bytes'])
+        final_peak=max(final_peak,prior_failure['resource_gate']['whole_run_peak_rss_bytes'])
     memory_satisfied=final_peak<=allowance
     if not memory_satisfied: reasons.append('final observed whole-run memory peak exceeds effective allowance')
     return {'schema_version':1,'status':'resource_blocked' if reasons else 'passed',
             'failure_code':'RESOURCE_BLOCKED' if reasons else None,'failure_reason':'; '.join(reasons) or None,
             'memory_budget_satisfied':memory_satisfied,'memory_allowance_bytes':allowance,
-            'whole_run_peak_rss_bytes':final_peak,'storage_budget_satisfied':storage_satisfied,
+            'whole_run_peak_rss_bytes':final_peak,'current_process_peak_rss_bytes':current_peak,'storage_budget_satisfied':storage_satisfied,
             'storage_used_bytes':occupied,'storage_budget_bytes':config['resources']['storage_budget_bytes']}
 
 
@@ -344,12 +350,62 @@ def _execute_suite(config,suite_id,store,discovery,budget_clock=None,case_cache=
     return aggregate_suite(rows,expected_keys={_tuple(k) for k in expected})
 
 
-def _selection(config,store):
+SELECTION_COST_BOUNDARY = ('preparation through Case/cache construction, hashes, metadata and durable selection.json publication; '
+                           'excludes publication of selection-cost.json cost evidence to avoid recursive self-accounting')
+
+
+def _selection_cost(store,selection_path):
+    path=store.root/'selection-cost.json'
+    if not path.exists(): raise IntegrityError('published selection lacks completed stage cost/admission evidence')
+    state,arrays=load_checkpoint(path,store.provenance)
+    try:
+        if set(state)!={'schema_version','provenance','selection_cost'} or arrays: raise ValueError('checkpoint fields')
+        cost=state['selection_cost']
+        expected={'schema_version','elapsed_ns','boundary','whole_run_peak_rss_bytes','memory_admission',
+                  'memory_budget_satisfied','selection_artifact_hash'}
+        if not isinstance(cost,dict) or set(cost)!=expected or type(cost['schema_version']) is not int or cost['schema_version']!=1:
+            raise ValueError('cost fields/schema')
+        if type(cost['elapsed_ns']) is not int or cost['elapsed_ns']<0: raise ValueError('elapsed_ns')
+        if type(cost['whole_run_peak_rss_bytes']) is not int or cost['whole_run_peak_rss_bytes']<=0: raise ValueError('peak RSS')
+        admission=cost['memory_admission']
+        if (not isinstance(admission,dict) or type(admission.get('allowance_bytes')) is not int
+                or admission['allowance_bytes']<=0): raise ValueError('memory admission')
+        if (type(cost['memory_budget_satisfied']) is not bool or cost['memory_budget_satisfied']!=
+                (cost['whole_run_peak_rss_bytes']<=admission['allowance_bytes'])): raise ValueError('memory admission outcome')
+        if cost['boundary']!=SELECTION_COST_BOUNDARY or cost['selection_artifact_hash']!=file_hash(selection_path):
+            raise ValueError('cost boundary/selection binding')
+        return cost
+    except (ValueError,TypeError,KeyError) as error:
+        raise IntegrityError(f'invalid selection stage evidence: {error}') from error
+
+
+def _resource_failure(store):
+    path=store.root/'resource-failure.json'
+    if not path.exists(): return None
+    state,arrays=load_checkpoint(path,store.provenance)
+    try:
+        if set(state)!={'schema_version','provenance','resource_failure'} or arrays: raise ValueError('checkpoint fields')
+        failure=state['resource_failure']
+        if set(failure)!={'resource_gate','runtime_budget_satisfied','accounted_experiment_ns','boundary'}:
+            raise ValueError('failure fields')
+        gate=failure['resource_gate']
+        if gate['status']!='resource_blocked' or gate['failure_code']!='RESOURCE_BLOCKED': raise ValueError('failure classification')
+        if type(failure['runtime_budget_satisfied']) is not bool: raise ValueError('runtime outcome')
+        if type(failure['accounted_experiment_ns']) is not int or failure['accounted_experiment_ns']<0: raise ValueError('elapsed_ns')
+        for key in ('whole_run_peak_rss_bytes','memory_allowance_bytes'):
+            if type(gate[key]) is not int or gate[key]<=0: raise ValueError(key)
+        return failure
+    except (ValueError,TypeError,KeyError) as error:
+        raise IntegrityError(f'invalid retained resource failure: {error}') from error
+
+
+def _selection(config,store,discovery):
     """Publish/reuse a provenance-bound development decision before suite draws.
 
     A fresh selection shares its exact Cases with measurement. On resume the
     sealed checkpoint and prospective seed identities suffice; no redraw occurs.
     """
+    stage_started=perf_counter_ns()
     expected=[]
     for suite in config['suite_ids']:
         for stratum in strata(config):
@@ -366,7 +422,8 @@ def _selection(config,store):
                 or result.get('configured_methods')!=config['method_configs']
                 or result.get('configured_methods_hash')!=content_hash(config['method_configs'])):
             raise IntegrityError('selection case/method binding differs')
-        return result,{}
+        return result,{},_selection_cost(store,path)
+    if (store.root/'selection-cost.json').exists(): raise IntegrityError('selection cost evidence lacks selection artifact')
     configured={m['method_id']:m for m in config['method_configs']}
     if any(configured.get(m.method_id)!=m.to_json() for m in fixed_methods()):
         raise ValueError('development selection requires all eight declared fixed comparator configurations')
@@ -382,7 +439,16 @@ def _selection(config,store):
                   candidate_metadata=rule_metadata(method_config(result['candidate'])),
                   comparator_metadata=rule_metadata(method_config(result['comparator'])))
     save_checkpoint(path,dict(schema_version=1,provenance=store.provenance,selection=result),{})
-    return result,{(c.seed_material[5],c.stratum_id):c for c in cases}
+    cache={(c.seed_material[5],c.stratum_id):c for c in cases}
+    # Sample only after preparation, hashing, metadata and primary publication.
+    # Publishing this observation is a separate bounded bookkeeping boundary.
+    selection_hash=file_hash(path)
+    peak=_whole_peak();admission=_memory_admission(config,discovery)
+    cost=dict(schema_version=1,elapsed_ns=perf_counter_ns()-stage_started,boundary=SELECTION_COST_BOUNDARY,
+              whole_run_peak_rss_bytes=peak,memory_admission=admission,
+              memory_budget_satisfied=peak<=admission['allowance_bytes'],selection_artifact_hash=selection_hash)
+    save_checkpoint(store.root/'selection-cost.json',dict(schema_version=1,provenance=store.provenance,selection_cost=cost),{})
+    return result,cache,cost
 
 
 def run_phase(config:JsonObject)->JsonObject:
@@ -399,32 +465,49 @@ def run_phase(config:JsonObject)->JsonObject:
         # Calibrate resources before constructing the development search cache.
         calibration=_calibration(config,store,evidence['discovery'])
         reused_selection=(root/'selection.json').exists()
-        selection,case_cache=_selection(config,store)
-        if reused_selection: historical_ns+=int(selection['elapsed_seconds']*1e9)
+        selection,case_cache,selection_cost=_selection(config,store,evidence['discovery'])
+        if reused_selection: historical_ns+=selection_cost['elapsed_ns']
+        prior_failure=_resource_failure(store)
         _storage_admits(config,root)
         summaries=[_execute_suite(config,suite,store,evidence['discovery'],(started,historical_ns),case_cache) for suite in config['suite_ids']]
         retained_case_ns=_retained_case_time(config,store)
         calibration=_calibration(config,store,evidence['discovery'])
         manifest=store.recover()
-    unresolved=any(m['status_counts'].get('resource_blocked',0) or m['status_counts'].get('numerical_unresolved',0)
-                   for summary in summaries for m in summary['methods'].values())
-    resource_gate=_final_resources(config,root,calibration,evidence['discovery'])
-    invocation_ns=perf_counter_ns()-started
-    accounted_ns=historical_ns+invocation_ns
-    within_runtime=accounted_ns/1e9<=config['resources']['runtime_budget_seconds']
-    if not within_runtime:
-        resource_gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',
-            failure_reason='; '.join(filter(None,[resource_gate['failure_reason'],'final accounted experiment time exceeds runtime budget'])))
+        unresolved=any(m['status_counts'].get('resource_blocked',0) or m['status_counts'].get('numerical_unresolved',0)
+                       for summary in summaries for m in summary['methods'].values())
+        resource_gate=_final_resources(config,root,calibration,evidence['discovery'],selection_cost,prior_failure)
+        invocation_ns=perf_counter_ns()-started
+        accounted_ns=historical_ns+invocation_ns
+        if prior_failure is not None: accounted_ns=max(accounted_ns,prior_failure['accounted_experiment_ns'])
+        within_runtime=accounted_ns/1e9<=config['resources']['runtime_budget_seconds']
+        if prior_failure is not None and not prior_failure['runtime_budget_satisfied']: within_runtime=False
+        if not within_runtime:
+            resource_gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',
+                failure_reason='; '.join(filter(None,[resource_gate['failure_reason'],'final accounted experiment time exceeds runtime budget'])))
+        if prior_failure is not None:
+            resource_gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',
+                                 failure_reason='; '.join(filter(None,[resource_gate['failure_reason'],'retained completed resource admission failure'])))
+        if resource_gate['status']=='resource_blocked' and prior_failure is None:
+            # Retain a completed failure even when caused by cost-evidence publication.
+            # Its own publication is excluded; the already blocked outcome is final.
+            failure=dict(resource_gate=resource_gate,runtime_budget_satisfied=within_runtime,accounted_experiment_ns=accounted_ns,
+                         boundary='final admission after selection cost publication and suites; excludes publication of this failure evidence')
+            save_checkpoint(root/'resource-failure.json',dict(schema_version=1,provenance=provenance,resource_failure=failure),{})
+            resource_gate['storage_used_bytes']=_storage_bytes(root)
+            if resource_gate['storage_used_bytes']>config['resources']['storage_budget_bytes']:
+                resource_gate['storage_budget_satisfied']=False
     return dict(schema_version=1,phase=config['phase'],execution_scope='exploratory',passed=not unresolved and resource_gate['status']=='passed',
                 protected_data_consumed=False,completed_suites=manifest['completed_suites'],summaries=summaries,
                 provenance=provenance,provenance_evidence=evidence_path,total_invocation_ns=invocation_ns,
                 selection=selection,selection_artifact=str(root/'selection.json'),selection_artifact_hash=file_hash(root/'selection.json'),
+                selection_stage_resources=selection_cost,retained_selection_stage_ns=selection_cost['elapsed_ns'],
+                prior_resource_failure=prior_failure,
                 accounted_experiment_ns=accounted_ns,runtime_budget_satisfied=within_runtime,
                 retained_calibration_ns=calibration['elapsed_ns'],retained_case_processing_ns=retained_case_ns,
-                recovery_cost_limit='uncheckpointed work before abrupt interruption cannot be recovered; invocation/case/calibration totals overlap and must not be summed',
+                recovery_cost_limit='uncheckpointed work cannot be recovered; historical selection elapsed excludes cost-evidence publication; completed admission failures persist; invocation/stage/case/calibration totals overlap and must not be summed',
                 resource_gate=resource_gate,memory_budget_satisfied=resource_gate['memory_budget_satisfied'],
                 storage_budget_satisfied=resource_gate['storage_budget_satisfied'],storage_used_bytes=resource_gate['storage_used_bytes'],
-                whole_run_peak_rss_bytes=resource_gate['whole_run_peak_rss_bytes'],whole_run_peak_scope='shared parent process lifetime high-water; not per-method incremental memory',
+                whole_run_peak_rss_bytes=resource_gate['whole_run_peak_rss_bytes'],whole_run_peak_scope='maximum retained/current parent process lifetime high-water; not per-method incremental memory',
                 cost_scope='includes discovery, calibration, setup, diagnostics, updates, checkpoint and publication')
 
 

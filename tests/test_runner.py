@@ -306,8 +306,11 @@ class RunnerTests(unittest.TestCase):
     def test_final_observed_memory_overrun_blocks_success_without_erasing_suite(self):
         with tempfile.TemporaryDirectory() as tmp:
             config=tiny_config(Path(tmp));config['resources']['memory_budget_bytes']=10000
-            peaks=[1]*90+[20000]
-            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner._whole_peak',side_effect=peaks):
+            peak=[1];commit=SuiteStore.commit_suite
+            def publish(store,*args,**kwargs):
+                result=commit(store,*args,**kwargs);peak[0]=20000
+                return result
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner._whole_peak',side_effect=lambda:peak[0]),patch.object(SuiteStore,'commit_suite',publish):
                 result=runner.run_phase(config)
             self.assertFalse(result['passed'])
             self.assertEqual(result['completed_suites'],1)
@@ -336,7 +339,8 @@ class RunnerTests(unittest.TestCase):
             self.assertLessEqual(observed['before'],800000);self.assertGreater(observed['after'],800000)
             self.assertFalse(result['passed'])
             self.assertFalse(result['storage_budget_satisfied'])
-            self.assertEqual(result['storage_used_bytes'],observed['after'])
+            self.assertEqual(result['storage_used_bytes'],runner._storage_bytes(root))
+            self.assertGreaterEqual(result['storage_used_bytes'],observed['after'])
             self.assertEqual(result['resource_gate']['failure_code'],'RESOURCE_BLOCKED')
             self.assertIn('storage',result['resource_gate']['failure_reason'])
             self.assertEqual(observed['suite_path'].read_bytes(),observed['suite_bytes'])
@@ -359,3 +363,83 @@ class RunnerTests(unittest.TestCase):
                 with self.assertRaises(runner.GateError):runner.run_suite(config,0,store)
                 self.assertEqual(store.recover()['completed_suites'],1)
                 self.assertEqual(len(store.load_suite(SuiteKey(0,0,'development',0))),90)
+
+    def test_resume_restores_full_selection_stage_cost_without_double_counting(self):
+        from rilo.artifacts import load_checkpoint
+        with tempfile.TemporaryDirectory() as tmp:
+            config=tiny_config(Path(tmp));config['resources']['runtime_budget_seconds']=80.
+            clock=[0];generate=runner.generate_case;select=runner.select_local_rules;save=runner.save_checkpoint
+            def prepare(*args,**kwargs):
+                clock[0]+=10_000_000_000
+                return generate(*args,**kwargs)
+            def tune(*args,**kwargs):
+                result=select(*args,**kwargs);clock[0]+=30_000_000_000
+                result['elapsed_seconds']=0.
+                return result
+            def publish(path,payload,arrays):
+                save(path,payload,arrays)
+                if Path(path).name=='selection.json':clock[0]+=40_000_000_000
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner.generate_case',side_effect=prepare),patch('rilo.runner.select_local_rules',side_effect=tune),patch('rilo.runner.save_checkpoint',side_effect=publish),patch('rilo.runner.perf_counter_ns',side_effect=lambda:clock[0]):
+                fresh=runner.run_phase(config)
+            self.assertFalse(fresh['runtime_budget_satisfied'])
+            selection_path=Path(config['artifact_root'])/'selection.json';before=selection_path.read_bytes()
+            cost_path=Path(config['artifact_root'])/'selection-cost.json';cost_before=cost_path.read_bytes()
+            clock[0]=0
+            with patch('rilo.runner.generate_case',side_effect=AssertionError('must reuse')),patch('rilo.runner.select_local_rules',side_effect=AssertionError('must reuse')),patch('rilo.runner.perf_counter_ns',side_effect=lambda:clock[0]):
+                resumed=runner.run_phase(config)
+            self.assertFalse(resumed['runtime_budget_satisfied'])
+            self.assertEqual(fresh['accounted_experiment_ns'],90_000_000_000)
+            self.assertEqual(resumed['accounted_experiment_ns'],90_000_000_000)
+            self.assertEqual(resumed['retained_selection_stage_ns'],90_000_000_000)
+            state,arrays=load_checkpoint(Path(config['artifact_root'])/'selection-cost.json',fresh['provenance'])
+            self.assertEqual(state['selection_cost']['elapsed_ns'],90_000_000_000)
+            self.assertIn('selection.json',state['selection_cost']['boundary'])
+            self.assertFalse(arrays)
+            self.assertEqual(selection_path.read_bytes(),before)
+            self.assertEqual(cost_path.read_bytes(),cost_before)
+
+    def test_selection_peak_survives_resume_in_fresh_process(self):
+        import subprocess
+        import sys
+        from rilo.artifacts import load_checkpoint
+        with tempfile.TemporaryDirectory() as tmp:
+            config=tiny_config(Path(tmp));config['resources']['memory_budget_bytes']=10000
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner._whole_peak',return_value=20000):
+                fresh=runner.run_phase(config)
+            self.assertFalse(fresh['memory_budget_satisfied'])
+            path=Path(tmp)/'config.json';path.write_text(json.dumps(config))
+            code="""import json,sys
+from unittest.mock import patch
+from rilo.runner import run_phase
+config=json.load(open(sys.argv[1]))
+with patch('rilo.runner._whole_peak',return_value=1),patch('rilo.runner.generate_case',side_effect=AssertionError('no redraw')),patch('rilo.runner.select_local_rules',side_effect=AssertionError('no reselection')):
+ result=run_phase(config)
+print(json.dumps({k:result.get(k) for k in ('passed','memory_budget_satisfied','whole_run_peak_rss_bytes','selection_stage_resources')}))
+"""
+            child=subprocess.run([sys.executable,'-c',code,str(path)],capture_output=True,text=True,check=True)
+            resumed=json.loads(child.stdout)
+            self.assertFalse(resumed['memory_budget_satisfied'])
+            self.assertEqual(resumed['whole_run_peak_rss_bytes'],20000)
+            self.assertFalse(resumed['passed'])
+            self.assertEqual(resumed['selection_stage_resources']['whole_run_peak_rss_bytes'],20000)
+            state,_=load_checkpoint(Path(config['artifact_root'])/'selection-cost.json',fresh['provenance'])
+            self.assertFalse(state['selection_cost']['memory_budget_satisfied'])
+            self.assertEqual(state['selection_cost']['memory_admission']['allowance_bytes'],10000)
+
+    def test_completed_admission_failure_survives_cost_evidence_publication_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config=tiny_config(Path(tmp));config['resources']['runtime_budget_seconds']=1.
+            clock=[0];save=runner.save_checkpoint
+            def publish(path,payload,arrays):
+                save(path,payload,arrays)
+                if Path(path).name=='selection-cost.json':clock[0]=2_000_000_000
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner.save_checkpoint',side_effect=publish),patch('rilo.runner.perf_counter_ns',side_effect=lambda:clock[0]):
+                fresh=runner.run_phase(config)
+            self.assertFalse(fresh['runtime_budget_satisfied'])
+            failure_path=Path(config['artifact_root'])/'resource-failure.json';before=failure_path.read_bytes()
+            clock[0]=0
+            with patch('rilo.runner.perf_counter_ns',side_effect=lambda:clock[0]):resumed=runner.run_phase(config)
+            self.assertFalse(resumed['runtime_budget_satisfied'])
+            self.assertFalse(resumed['passed'])
+            self.assertEqual(resumed['resource_gate']['failure_code'],'RESOURCE_BLOCKED')
+            self.assertEqual(failure_path.read_bytes(),before)
