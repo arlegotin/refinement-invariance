@@ -17,6 +17,51 @@ from tests.test_runner import fake_profiles
 ROOT=Path(__file__).resolve().parents[1]
 
 
+class FigurePresentationTests(unittest.TestCase):
+    def test_condition_axes_use_observed_conditions_without_clipping_intervals(self):
+        from rilo.report_figures import export_figures
+        from rilo.study import _deterministic_tables
+        import os
+        os.environ.setdefault('MPLCONFIGDIR',str(Path(tempfile.gettempdir())/'rilo-matplotlib-cache'))
+        import matplotlib
+        matplotlib.use('Agg')
+        from matplotlib.figure import Figure
+        rows=[]
+        for family in ('dense','symmetric','skew','trace','nilpotent_rank_one'):
+            for method in ('gd_raw','right_raw'):
+                for regime in ('independent_factors','independent_product_split'):
+                    for condition in (1.0000000000000002,10.):
+                        rows.append(dict(method_id=method,stratum=dict(gradient_family=family,regime=regime),
+                            factor_condition_mean=condition,product_condition_mean=2*condition,
+                            residual=dict(mean=.5,lower=-4.,upper=5.)))
+        table=dict(deterministic=_deterministic_tables(),runs=[dict(role='fixture',phase='frontier',
+                   per_stratum=rows,tradeoff=[])])
+        captured={}
+        def inspect(fig,path,**kwargs):
+            if Path(path).stem!='condition':return
+            captured['limits']=[(ax.get_xlim(),ax.get_ylim()) for ax in fig.axes]
+            captured['intervals']=[segment[:,1].tolist() for ax in fig.axes for collection in ax.collections
+                                   if hasattr(collection,'get_segments') for segment in collection.get_segments()]
+            legends=list(fig.legends)+[ax.get_legend() for ax in fig.axes if ax.get_legend() is not None]
+            captured['legend']=[(text.get_text(),text.get_fontsize()) for legend in legends for text in legend.get_texts()]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);path=root/'scalars.json';path.write_bytes(canonical(table));before=path.read_bytes()
+            with patch.object(Figure,'savefig',new=inspect):export_figures(path,root)
+            self.assertEqual(path.read_bytes(),before)
+        self.assertEqual(len(captured['limits']),10)
+        for (lo,hi),(bottom,top) in captured['limits']:
+            self.assertGreater(lo,.5)
+            self.assertLess(hi,30.)
+            self.assertLessEqual(bottom,-4.)
+            self.assertGreaterEqual(top,5.)
+        self.assertTrue(captured['intervals'])
+        self.assertTrue(all(segment==[-4.,5.] for segment in captured['intervals']))
+        labels=[label for label,size in captured['legend']]
+        self.assertEqual(labels.count('fixture:gd_raw'),1)
+        self.assertEqual(labels.count('fixture:right_raw'),1)
+        self.assertTrue(all(size>=8 for label,size in captured['legend']))
+
+
 def report_fixture(root, **kwargs):
     protocol=two_suite_protocol(root, **kwargs)
     with patch('rilo.runner.collect_profiles',side_effect=fake_profiles):
