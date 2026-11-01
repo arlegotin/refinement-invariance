@@ -236,6 +236,11 @@ Freeze fields: common config/maps/weights plus selection artifact hash, primary 
 
 **Actual admission decision:** Not admitted (`STUDY-003`). No differentiated local candidate; completed contextual algebra checks do not define an application-level trajectory question or justify added context against anchor/collapse. No training source or runs were added.
 
+**Subsequent linked admission:** User instructed proceed with this stage. See
+[paired-training supplement](../specs/2026-11-01-paired-training-design.md) and
+[execution plan](2026-11-01-paired-training.md), admission TRAJ-001. The historical
+STUDY-003 decision remains unchanged; no training result has yet been produced.
+
 **Entry gate:** Execute only for a recorded scientifically meaningful trajectory question after validated algebra/harness and, normally, the general-rewrite comparison. A favorable p-value is not required. Complete/freeze the separate trajectory protocol first. This task is not on the required completion path; if admitted before Task 11, include its artifacts in that report, otherwise issue a linked report amendment.
 
 **Files:** Extend `generators.py`, `integrators.py`, `runner.py`, `analysis.py`, `reporting.py`; create `tests/test_trajectories.py`, `protocol/trajectories.json`, complete `configs/trajectories.json`; update lock/notices only for justified new dependencies.

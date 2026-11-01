@@ -24,6 +24,14 @@ for the scientific results, actual units, costs and limitations. Conditional
 training trajectories were not admitted; no differentiated local candidate or
 application-value question emerged. The earlier N=1 preview is excluded.
 
+**Follow-up training study admitted; implementation in progress.** The user
+has now instructed execution of original Task12 to test whether lower rewrite
+sensitivity improves finite-budget prediction risk. The earlier not-admitted
+status above describes the completed original study. The new [design](docs/superpowers/specs/2026-11-01-paired-training-design.md)
+and [plan](docs/superpowers/plans/2026-11-01-paired-training.md) define a separate,
+prospectively controlled paired study. No new training result is claimed yet;
+original data and reports remain unchanged.
+
 The actual study ran on an Apple M3 Max with 36 GiB physical RAM, native arm64
 CPython 3.12.9, NumPy 2.3.5 and SciPy 1.17.0 on macOS 26.7.1. Both numerical
 distributions report Apple Accelerate in their build configuration. Optional
