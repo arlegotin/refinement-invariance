@@ -216,8 +216,13 @@ qualify or veto a parent's label. This is a publication-classification change,
 with no schema expansion, generation, protected draws or bootstrap recomputation.
 The in-memory regression failed in all ten mixed-outcome/order cases before
 the correction and then passed; all 27 reporting/study covering tests passed.
-The controller runs the fresh full suite and actual audit after source stability;
-the earlier 244-test result above belongs to the fixture/renderer source.
+The controller's fresh full suite passed **246 tests in 122.711 seconds**, exit 0
+(`/tmp/rilo-final-publication-tests.log`). The actual artifact audit passed with
+71 references, three runs, historical evidence only and the unchanged scalar hash.
+The earlier 244-test result above belongs to the fixture/renderer source.
+The captured controller commands/results and full test log are retained locally
+in `runs/study/final-controller-verification.json` and
+`runs/study/final-controller-tests.log`; these observation records add no draws.
 
 Classifier SHA-256 before the correction:
 `9435f523e9bf5ffd853d06a5bd4ee44fdf1cb0bb1b8dc0c69c0acb0c58c397bf`.
@@ -229,6 +234,12 @@ The actual study has no confirmatory candidate or replication, so its six report
 outputs, scalar hash, report manifest, raw/config/decision/registry bytes and
 historical source bindings remain unchanged. Future generation retains strict
 source identity; historical reporting/audit uses the retained evidence.
+
+The optional [execution decision record](../docs/superpowers/execution-decisions.md)
+preserves all 16 chronological controller rulings, their reasons and costs if
+wrong, and the 13 individually adjudicated final-review scope exclusions.
+It documents coordination choices and claim boundaries; it adds no scientific
+measurements or inference.
 
 | Retained evidence | SHA-256 |
 |---|---|

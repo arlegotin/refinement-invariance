@@ -127,7 +127,8 @@ Do not replace recorded IDs, configs or provenance in place. See the
 [amendment record](protocol/amendments.jsonl). The fixture/renderer amended full suite
 passed 244 tests before the final publication-classification correction. That
 correction passed all 27 reporting/study covering tests. Fresh full-suite
-validation and the actual-artifact audit are separate controller gates.
+validation then passed 246 tests, and the actual-artifact audit passed with
+71 references, three runs and the unchanged scalar hash.
 `configs/pilot.json`, `configs/confirmatory.json` and
 `protocol/confirmatory.json` remain unused templates, not a production seal.
 All actual commands used one consistent authorized native hardware context.
