@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "seed_derivation_version": 1,
+  "master_seed": 20261031,
+  "namespace_map": {
+    "development": 1,
+    "pilot": 2,
+    "confirmatory": 3,
+    "robustness": 4,
+    "timing_order": 5,
+    "trajectories": 6,
+    "bootstrap": 7
+  },
+  "phase_aliases": {
+    "stress": "robustness"
+  },
+  "stream_map": {
+    "base_data": 0
+  },
+  "mass_map": {
+    "0": 0.1,
+    "1": 0.5,
+    "2": 0.9
+  },
+  "seed_word_order": [
+    "master_seed",
+    "namespace",
+    "run_id",
+    "replication_id",
+    "phase",
+    "suite_id",
+    "stratum_id",
+    "data_repetition_id",
+    "repetition_id",
+    "mass_slot",
+    "stream_id"
+  ],
+  "base_mass_slot": 0,
+  "auxiliary_mass_slot": "1 + mass_id"
+}

@@ -1,0 +1,3298 @@
+{
+  "schema_version": 1,
+  "name": "main_v1",
+  "generator_version": 1,
+  "seed_derivation_version": 1,
+  "master_seed": 20261031,
+  "rng_bit_generator": "PCG64",
+  "namespace_map": {
+    "development": 1,
+    "pilot": 2,
+    "confirmatory": 3,
+    "robustness": 4,
+    "timing_order": 5,
+    "trajectories": 6,
+    "bootstrap": 7
+  },
+  "dimension_map": {
+    "0": 2,
+    "1": 8,
+    "2": 32
+  },
+  "regime_map": {
+    "0": "independent_factors",
+    "1": "independent_product_split"
+  },
+  "condition_map": {
+    "0": 1.0,
+    "1": 2.0,
+    "2": 10.0
+  },
+  "gradient_family_map": {
+    "0": "dense",
+    "1": "symmetric",
+    "2": "skew",
+    "3": "trace",
+    "4": "nilpotent_rank_one"
+  },
+  "mass_map": {
+    "0": 0.1,
+    "1": 0.5,
+    "2": 0.9
+  },
+  "mass_weights": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "stream_map": {
+    "base_data": 0
+  },
+  "strata": [
+    {
+      "schema_version": 1,
+      "stratum_id": 0,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 1,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 2,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 3,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 4,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 5,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 6,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 7,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 8,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 9,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 10,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 11,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 12,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 13,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 14,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 15,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 16,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 17,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 18,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 19,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 20,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 21,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 22,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 23,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 24,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 25,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 26,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 27,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 28,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 29,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 30,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 31,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 32,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 33,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 34,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 35,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 36,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 37,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 38,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 39,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 40,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 41,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 42,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 43,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 44,
+      "n": 2,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 45,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 46,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 47,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 48,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 49,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 50,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 51,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 52,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 53,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 54,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 55,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 56,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 57,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 58,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 59,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 60,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 61,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 62,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 63,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 64,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 65,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 66,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 67,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 68,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 69,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 70,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 71,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 72,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 73,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 74,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 75,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 76,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 77,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 78,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 79,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 80,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 81,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 82,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 83,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 84,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 85,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 86,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 87,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 88,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 89,
+      "n": 2,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 90,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 91,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 92,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 93,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 94,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 95,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 96,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 97,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 98,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 99,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 100,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 101,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 102,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 103,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 104,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 105,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 106,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 107,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 108,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 109,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 110,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 111,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 112,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 113,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 114,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 115,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 116,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 117,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 118,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 119,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 120,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 121,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 122,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 123,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 124,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 125,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 126,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 127,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 128,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 129,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 130,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 131,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 132,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 133,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 134,
+      "n": 8,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 135,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 136,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 137,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 138,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 139,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 140,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 141,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 142,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 143,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 144,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 145,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 146,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 147,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 148,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 149,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 150,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 151,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 152,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 153,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 154,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 155,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 156,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 157,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 158,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 159,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 160,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 161,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 162,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 163,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 164,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 165,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 166,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 167,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 168,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 169,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 170,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 171,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 172,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 173,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 174,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 175,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 176,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 177,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 178,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 179,
+      "n": 8,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 180,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 181,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 182,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 183,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 184,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 185,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 186,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 187,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 188,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 189,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 190,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 191,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 192,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 193,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 194,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 195,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 196,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 197,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 198,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 199,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 200,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 201,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 202,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 203,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 204,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 205,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 206,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 207,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 208,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 209,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 210,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 211,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 212,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 213,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 214,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 215,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 216,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 217,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 218,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 219,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 220,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 221,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 222,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 223,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 224,
+      "n": 32,
+      "regime": "independent_factors",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 225,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 226,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 227,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 228,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 229,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 230,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 231,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 232,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 233,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 234,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 235,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 236,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 237,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 238,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 239,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        1.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 240,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 241,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 242,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 243,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 244,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 245,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 246,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 247,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 248,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 249,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 250,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 251,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 252,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 253,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 254,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        2.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 255,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 256,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 257,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 258,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 259,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        1.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 260,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 261,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 262,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 263,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 264,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        2.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 265,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "dense",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 266,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "symmetric",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 267,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "skew",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 268,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "trace",
+      "weight": 0.003703703703703704
+    },
+    {
+      "schema_version": 1,
+      "stratum_id": 269,
+      "n": 32,
+      "regime": "independent_product_split",
+      "prescribed_condition_pair": [
+        10.0,
+        10.0
+      ],
+      "gradient_family": "nilpotent_rank_one",
+      "weight": 0.003703703703703704
+    }
+  ],
+  "base_case_count": 270,
+  "case_mass_count": 810,
+  "independent_unit": "suite_id",
+  "aggregation": "equal mass means within case, equal case means within stratum, equal strata",
+  "rejection_policy": "zero gradient norms redraw with count; no method or derived-condition rejection"
+}
