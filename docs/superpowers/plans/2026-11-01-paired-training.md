@@ -55,11 +55,11 @@ SuiteStore(root,provenance,*,row_schema='field_v1') gains explicit trajectory_v1
 
 **Interfaces:** Produce the task/view/case types above; trajectory_population_manifest(),trajectory_seed_manifest(); generate_regression_task(config:JsonObject,seed_spec:JsonObject)->RegressionTask; generate_regression_case(...)->RegressionCase; regression_loss(W,X,Y)->float; regression_loss_grad(W,X,Y)->tuple[float,Array]; population_risk(W,task)->float; population_excess_risk(W,task)->float; target_signal(task)->float. Config APIs default_config(root:Path,stage:str)->JsonObject; validate_trajectory_config(config,*,expected_stage=None,allow_draft=False)->JsonObject; load_trajectory_config(path,...)->JsonObject.
 
-- [ ] **Step1:** Add failing gradient/immutability/generation tests. Assert len(strata)==32, b==4*n, determinants of spectral SO orientations positive, geometric means1, target/covariance conditions and scaled noise match supplement. Independently verify G=(W@X-Y)@X.T/b; centered h ladder1e-4..1e-7 has minrelativeerror<1e-8. Assert population_risk(T,task)==n*noise_std**2/2 and excessrisk(T)==0. Near-identity noisy fixtures still have target_signal>0 and finite normalization. Wrong/unknown fields, boolIDs, nonfinite data, incorrect stages/maps and incomplete runtime reject.
-- [ ] **Step2:** Run .venv/bin/python -m unittest tests.test_trajectory_tasks tests.test_trajectory_config -v; expect missing interfaces.
-- [ ] **Step3:** Implement exact32-stratum generators and11-word stage/stream encoding, owned readonly arrays and learner-only BatchView. Keep old Case/namespace/maps unchanged. Define all strict config fields and frozen defaults from supplement, fixture-vs-production scope, stage-specific methods and alias. Conditional provenance hashes new generator/map files for trajectory configs only.
-- [ ] **Step4:** Run those tests plus tests.test_generators tests.test_environment tests.test_tuning; expect all pass and old population bytes unchanged.
-- [ ] **Step5:** Commit feat: define reproducible paired regression tasks.
+- [x] **Step1:** Add failing gradient/immutability/generation tests. Assert len(strata)==32, b==4*n, determinants of spectral SO orientations positive, geometric means1, target/covariance conditions and scaled noise match supplement. Independently verify G=(W@X-Y)@X.T/b; centered h ladder1e-4..1e-7 has minrelativeerror<1e-8. Assert population_risk(T,task)==n*noise_std**2/2 and excessrisk(T)==0. Near-identity noisy fixtures still have target_signal>0 and finite normalization. Wrong/unknown fields, boolIDs, nonfinite data, incorrect stages/maps and incomplete runtime reject.
+- [x] **Step2:** Run .venv/bin/python -m unittest tests.test_trajectory_tasks tests.test_trajectory_config -v; expect missing interfaces.
+- [x] **Step3:** Implement exact32-stratum generators and11-word stage/stream encoding, owned readonly arrays and learner-only BatchView. Keep old Case/namespace/maps unchanged. Define all strict config fields and frozen defaults from supplement, fixture-vs-production scope, stage-specific methods and alias. Conditional provenance hashes new generator/map files for trajectory configs only.
+- [x] **Step4:** Run those tests plus tests.test_generators tests.test_environment tests.test_tuning; expect all pass and old population bytes unchanged.
+- [x] **Step5:** Commit feat: define reproducible paired regression tasks.
 
 ## Task 2: Pure field steps, rewrite diagnostics and finite integrator controls
 
@@ -70,7 +70,7 @@ SuiteStore(root,provenance,*,row_schema='field_v1') gains explicit trajectory_v1
 - [ ] **Step1:** Write failing tests: unequal masses .3/.7 apply sign/mass once; proposed factors equal Ai-eta*mi*Fi from one snapshot. Force rejected Armijo/singular/condition trials and assert input circuit/state/RNG/snapshot bytes unchanged. Check derivative against independent finite differences, reused TrainingPoint consistency, context-vs-local information access, dense singular endpoint admissibility and factor-floor rejection. Verify rewrite W/mass and eta2/eta4 velocity convergence; trace stall is explicit and anchor/collapse match dense product step.
 - [ ] **Step2:** Run .venv/bin/python -m unittest tests.test_trajectory_steps -v; expect missing interfaces.
 - [ ] **Step3:** Implement supplement's24-trial Armijo, convergence/numerical policies, pre-rewrite diagnostics and policy-aware finite controls. Objective-only trials never compute hidden gradients. Return explicit retained termination diagnostics and preserve pure accepted-state transactions. Keep context solver bounds and dense/factor domains distinct.
-- [ ] **Step4:** Run new steps tests plus tests.test_integrators tests.test_context tests.test_local_rules; expect pass without legacy behavior changes.
+- [ ] **Step4:** Run new steps tests plus tests.test_integrators tests.test_controls tests.test_rules; expect pass without legacy behavior changes.
 - [ ] **Step5:** Commit feat: add transactional trajectory field steps.
 
 ## Task 3: Native dense algorithms and task-level solvers
