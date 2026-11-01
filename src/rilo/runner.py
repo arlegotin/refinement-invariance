@@ -86,14 +86,38 @@ def _whole_peak():
     return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1 if sys.platform=='darwin' else 1024))
 
 
+def _storage_bytes(root):
+    return sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+
+
 def _storage_admits(config,root):
     planned=sum(len(_expected(config,_key(config,suite))) for suite in config['suite_ids'])
     floor=planned*1200  # prospective conservative minimum terminal-row storage estimate
-    occupied=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+    occupied=_storage_bytes(root)
     if max(floor,occupied)>config['resources']['storage_budget_bytes']:
         raise GateError('configured storage budget cannot admit planned terminal artifacts or existing run bytes')
     if shutil.disk_usage(root).free<config['resources']['storage_budget_bytes']:
         raise GateError('configured storage allowance exceeds measured free space')
+    return occupied
+
+
+def _final_resources(config,root,calibration,discovery):
+    # Publication and recovery allocate/serialize another complete row collection.
+    # Observe after those boundaries and retain the completed suites on overrun.
+    reasons=[]
+    try:
+        occupied=_storage_admits(config,root);storage_satisfied=True
+    except GateError as error:
+        occupied=_storage_bytes(root);storage_satisfied=False;reasons.append(str(error))
+    allowance=min(calibration['memory_admission']['allowance_bytes'],_memory_admission(config,discovery)['allowance_bytes'])
+    final_peak=_whole_peak()
+    memory_satisfied=final_peak<=allowance
+    if not memory_satisfied: reasons.append('final observed whole-run memory peak exceeds effective allowance')
+    return {'schema_version':1,'status':'resource_blocked' if reasons else 'passed',
+            'failure_code':'RESOURCE_BLOCKED' if reasons else None,'failure_reason':'; '.join(reasons) or None,
+            'memory_budget_satisfied':memory_satisfied,'memory_allowance_bytes':allowance,
+            'whole_run_peak_rss_bytes':final_peak,'storage_budget_satisfied':storage_satisfied,
+            'storage_used_bytes':occupied,'storage_budget_bytes':config['resources']['storage_budget_bytes']}
 
 
 def _calibration(config,store,discovery):
@@ -249,7 +273,12 @@ def run_suite(config:JsonObject,suite_id:int,store:SuiteStore)->JsonObject:
     if not evidence['discovery']['capabilities']['passed']: raise GateError('required CPU float64 capability checks failed')
     _storage_admits(config,store.root)
     write_evidence(store.root,evidence)
-    return _execute_suite(config,suite_id,store,evidence['discovery'])
+    summary=_execute_suite(config,suite_id,store,evidence['discovery'])
+    calibration=_calibration(config,store,evidence['discovery'])
+    store.recover()
+    gate=_final_resources(config,store.root,calibration,evidence['discovery'])
+    if gate['status']=='resource_blocked': raise GateError(f"RESOURCE_BLOCKED: {gate['failure_reason']}")
+    return summary
 
 
 def _retained_case_time(config,store):
@@ -329,16 +358,22 @@ def run_phase(config:JsonObject)->JsonObject:
         manifest=store.recover()
     unresolved=any(m['status_counts'].get('resource_blocked',0) or m['status_counts'].get('numerical_unresolved',0)
                    for summary in summaries for m in summary['methods'].values())
+    resource_gate=_final_resources(config,root,calibration,evidence['discovery'])
     invocation_ns=perf_counter_ns()-started
     accounted_ns=historical_ns+invocation_ns
     within_runtime=accounted_ns/1e9<=config['resources']['runtime_budget_seconds']
-    return dict(schema_version=1,phase=config['phase'],execution_scope='exploratory',passed=not unresolved and within_runtime,
+    if not within_runtime:
+        resource_gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',
+            failure_reason='; '.join(filter(None,[resource_gate['failure_reason'],'final accounted experiment time exceeds runtime budget'])))
+    return dict(schema_version=1,phase=config['phase'],execution_scope='exploratory',passed=not unresolved and resource_gate['status']=='passed',
                 protected_data_consumed=False,completed_suites=manifest['completed_suites'],summaries=summaries,
                 provenance=provenance,provenance_evidence=evidence_path,total_invocation_ns=invocation_ns,
                 accounted_experiment_ns=accounted_ns,runtime_budget_satisfied=within_runtime,
                 retained_calibration_ns=calibration['elapsed_ns'],retained_case_processing_ns=retained_case_ns,
                 recovery_cost_limit='uncheckpointed work before abrupt interruption cannot be recovered; invocation/case/calibration totals overlap and must not be summed',
-                whole_run_peak_rss_bytes=_whole_peak(),whole_run_peak_scope='shared parent process lifetime high-water; not per-method incremental memory',
+                resource_gate=resource_gate,memory_budget_satisfied=resource_gate['memory_budget_satisfied'],
+                storage_budget_satisfied=resource_gate['storage_budget_satisfied'],storage_used_bytes=resource_gate['storage_used_bytes'],
+                whole_run_peak_rss_bytes=resource_gate['whole_run_peak_rss_bytes'],whole_run_peak_scope='shared parent process lifetime high-water; not per-method incremental memory',
                 cost_scope='includes discovery, calibration, setup, diagnostics, updates, checkpoint and publication')
 
 

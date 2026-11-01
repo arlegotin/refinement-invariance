@@ -34,8 +34,13 @@ def fields(value, expected, name):
 
 
 def positive(value, name, *, integer=False, zero=False):
-    if isinstance(value,bool) or not isinstance(value, int if integer else (int,float)) or not math.isfinite(value) or value < 0 or (not zero and value == 0):
-        raise ValueError(f'{name} must be a finite {"nonnegative" if zero else "positive"} number')
+    numeric=not isinstance(value,bool) and isinstance(value,int if integer else (int,float))
+    try:
+        finite=numeric and math.isfinite(value)
+    except OverflowError:
+        finite=False
+    if not finite or value < 0 or (not zero and value == 0):
+        raise ValueError(f'{name} must be a finite {"nonnegative" if zero else "positive"} number within float64 range')
 
 
 def method_config(value):
@@ -76,7 +81,10 @@ def validate_config(config, *, expected_phase=None):
     if p['data_repetitions'] != 1: raise ValueError('version-one population has one data repetition')
     ids=p.get('stratum_ids',list(range(270)))
     if not isinstance(ids,list) or not ids or any(type(i) is not int or i not in range(270) for i in ids) or len(set(ids)) != len(ids): raise ValueError('stratum_ids must be unique frozen indices')
-    if p['stratum_weights'] != [1/len(ids)]*len(ids): raise ValueError('population requires frozen equal stratum weights')
+    weights=p['stratum_weights']
+    if not isinstance(weights,list): raise ValueError('stratum_weights must be a numeric array')
+    for weight in weights: positive(weight,'stratum weight')
+    if weights != [1/len(ids)]*len(ids): raise ValueError('population requires frozen equal stratum weights')
     n=config['numerics']; fields(n, {'backend','dtype','fixture_rtol','fixture_atol','condition_aware_error_policy'},'numerics')
     if n['backend'] != 'cpu' or n['dtype'] != 'float64': raise ValueError('only CPU float64 is admitted')
     if n['fixture_rtol'] != 1e-11 or n['fixture_atol'] != 1e-13: raise ValueError('fixture tolerances are fixed')

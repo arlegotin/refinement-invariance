@@ -302,3 +302,60 @@ class RunnerTests(unittest.TestCase):
                 result=runner.run_phase(config)
             self.assertTrue(all(m['failure_rows']==6 for m in result['summaries'][1]['methods'].values()))
             self.assertIn('retained_calibration_ns',result)
+
+    def test_final_observed_memory_overrun_blocks_success_without_erasing_suite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config=tiny_config(Path(tmp));config['resources']['memory_budget_bytes']=10000
+            peaks=[1]*90+[20000]
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner._whole_peak',side_effect=peaks):
+                result=runner.run_phase(config)
+            self.assertFalse(result['passed'])
+            self.assertEqual(result['completed_suites'],1)
+            self.assertFalse(result['memory_budget_satisfied'])
+            self.assertEqual(result['whole_run_peak_rss_bytes'],20000)
+            self.assertEqual(result['resource_gate']['status'],'resource_blocked')
+            self.assertEqual(result['resource_gate']['failure_code'],'RESOURCE_BLOCKED')
+            self.assertIn('memory',result['resource_gate']['failure_reason'])
+            with SuiteStore(Path(config['artifact_root']),result['provenance']) as store:
+                rows=store.load_suite(SuiteKey(0,0,'development',0))
+            self.assertEqual(len(rows),90)
+            self.assertTrue(all(row['status']!='resource_blocked' for row in rows))
+
+    def test_completed_publication_storage_overrun_is_retained_and_blocks_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config=tiny_config(Path(tmp));config['resources']['storage_budget_bytes']=800000
+            root=Path(config['artifact_root']);original=SuiteStore.commit_suite;observed={}
+            def commit(store,*args,**kwargs):
+                observed['before']=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+                path=original(store,*args,**kwargs)
+                observed['after']=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+                observed['suite_path']=path;observed['suite_bytes']=path.read_bytes()
+                return path
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch.object(SuiteStore,'commit_suite',commit):
+                result=runner.run_phase(config)
+            self.assertLessEqual(observed['before'],800000);self.assertGreater(observed['after'],800000)
+            self.assertFalse(result['passed'])
+            self.assertFalse(result['storage_budget_satisfied'])
+            self.assertEqual(result['storage_used_bytes'],observed['after'])
+            self.assertEqual(result['resource_gate']['failure_code'],'RESOURCE_BLOCKED')
+            self.assertIn('storage',result['resource_gate']['failure_reason'])
+            self.assertEqual(observed['suite_path'].read_bytes(),observed['suite_bytes'])
+            with SuiteStore(root,result['provenance']) as store:
+                self.assertEqual(store.recover()['completed_suites'],1)
+                self.assertEqual(len(store.load_suite(SuiteKey(0,0,'development',0))),90)
+
+    def test_singleton_stratum_weight_requires_numeric_type(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config=tiny_config(Path(tmp));config['population'].update(stratum_ids=[0],stratum_weights=[True])
+            path=Path(tmp)/'config.json';path.write_text(json.dumps(config))
+            with self.assertRaises(ValueError):runner.load_config(path)
+
+    def test_direct_suite_final_storage_gate_preserves_published_rows(self):
+        from rilo.provenance import build_provenance
+        with tempfile.TemporaryDirectory() as tmp:
+            config=tiny_config(Path(tmp));config['resources']['storage_budget_bytes']=800000
+            provenance,_=build_provenance(config)
+            with SuiteStore(Path(config['artifact_root']),provenance) as store,patch('rilo.runner.collect_profiles',side_effect=fake_profiles):
+                with self.assertRaises(runner.GateError):runner.run_suite(config,0,store)
+                self.assertEqual(store.recover()['completed_suites'],1)
+                self.assertEqual(len(store.load_suite(SuiteKey(0,0,'development',0))),90)

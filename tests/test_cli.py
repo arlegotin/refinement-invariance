@@ -63,3 +63,31 @@ class CliTests(unittest.TestCase):
         for error, code in ((ValueError('bad config'),2),(IntegrityError('corrupt'),3),(GateError('unresolved'),4)):
             with self.subTest(code=code), patch('rilo.runner.verify_theory',side_effect=error), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(['verify-theory','--config',str(config)]),code)
+
+    def test_unrepresentable_positive_config_integers_return_two(self):
+        source=Path(__file__).resolve().parents[1]/'configs/smoke.json'
+        for field in ('runtime_budget_seconds','memory_budget_bytes'):
+            with self.subTest(field=field),tempfile.TemporaryDirectory() as tmp:
+                config=json.loads(source.read_text());config['resources'][field]=10**400
+                path=Path(tmp)/'config.json';path.write_text(json.dumps(config))
+                with redirect_stderr(io.StringIO()),redirect_stdout(io.StringIO()):
+                    self.assertEqual(main(['verify-theory','--config',str(path)]),2)
+
+    def test_final_resource_overrun_returns_four_with_complete_suite(self):
+        from rilo.artifacts import allocate_ids
+        from tests.test_runner import fake_profiles
+        source=Path(__file__).resolve().parents[1]/'configs/smoke.json'
+        for resource in ('memory','storage'):
+            with self.subTest(resource=resource),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);config=json.loads(source.read_text())
+                config.update(artifact_root=str(root/'run'),registry_path=str(root/'registry.json'))
+                config['run_id'],config['replication_id']=allocate_ids(Path(config['registry_path']),new_run=True)
+                if resource=='memory':config['resources']['memory_budget_bytes']=10000
+                else:config['resources']['storage_budget_bytes']=800000
+                path=root/'config.json';path.write_text(json.dumps(config))
+                output=io.StringIO();peaks=[1]*90+[20000 if resource=='memory' else 1]
+                with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner._whole_peak',side_effect=peaks),redirect_stdout(output):
+                    self.assertEqual(main(['run','--phase','development','--config',str(path)]),4)
+                result=json.loads(output.getvalue())
+                self.assertEqual(result['completed_suites'],1)
+                self.assertEqual(result['resource_gate']['failure_code'],'RESOURCE_BLOCKED')
