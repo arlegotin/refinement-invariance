@@ -67,11 +67,11 @@ SuiteStore(root,provenance,*,row_schema='field_v1') gains explicit trajectory_v1
 
 **Interfaces:** Consume Task1 BatchView/config; produce StepResult,DenseStepResult,TrainingPoint,propose,field_step,dense_gd_step; rewrite_with_diagnostics(circuit,point,method,S,t,numerics)->tuple[Circuit,JsonObject].
 
-- [ ] **Step1:** Write failing tests: unequal masses .3/.7 apply sign/mass once; proposed factors equal Ai-eta*mi*Fi from one snapshot. Force rejected Armijo/singular/condition trials and assert input circuit/state/RNG/snapshot bytes unchanged. Check derivative against independent finite differences, reused TrainingPoint consistency, context-vs-local information access, dense singular endpoint admissibility and factor-floor rejection. Verify rewrite W/mass and eta2/eta4 velocity convergence; trace stall is explicit and anchor/collapse match dense product step.
-- [ ] **Step2:** Run .venv/bin/python -m unittest tests.test_trajectory_steps -v; expect missing interfaces.
-- [ ] **Step3:** Implement supplement's24-trial Armijo, convergence/numerical policies, pre-rewrite diagnostics and policy-aware finite controls. Objective-only trials never compute hidden gradients. Return explicit retained termination diagnostics and preserve pure accepted-state transactions. Keep context solver bounds and dense/factor domains distinct.
-- [ ] **Step4:** Run new steps tests plus tests.test_integrators tests.test_controls tests.test_rules; expect pass without legacy behavior changes.
-- [ ] **Step5:** Commit feat: add transactional trajectory field steps.
+- [x] **Step1:** Write failing tests: unequal masses .3/.7 apply sign/mass once; proposed factors equal Ai-eta*mi*Fi from one snapshot. Force rejected Armijo/singular/condition trials and assert input circuit/state/RNG/snapshot bytes unchanged. Check derivative against independent finite differences, reused TrainingPoint consistency, context-vs-local information access, dense singular endpoint admissibility and factor-floor rejection. Verify rewrite W/mass and eta2/eta4 velocity convergence; trace stall is explicit and anchor/collapse match dense product step.
+- [x] **Step2:** Run .venv/bin/python -m unittest tests.test_trajectory_steps -v; expect missing interfaces.
+- [x] **Step3:** Implement supplement's24-trial Armijo, convergence/numerical policies, pre-rewrite diagnostics and policy-aware finite controls. Objective-only trials never compute hidden gradients. Return explicit retained termination diagnostics and preserve pure accepted-state transactions. Keep context solver bounds and dense/factor domains distinct.
+- [x] **Step4:** Run new steps tests plus tests.test_integrators tests.test_controls tests.test_rules; expect pass without legacy behavior changes.
+- [x] **Step5:** Commit feat: add transactional trajectory field steps.
 
 ## Task 3: Native dense algorithms and task-level solvers
 
@@ -87,11 +87,11 @@ SuiteStore(root,provenance,*,row_schema='field_v1') gains explicit trajectory_v1
 
 ## Task 4: Trajectory terminal rows, bounded state and curve recovery
 
-**Files:** Create src/rilo/trajectory_artifacts.py, tests/test_trajectory_artifacts.py; extend artifacts.py with explicit row-schema mode only.
+**Files:** Create src/rilo/trajectory_artifacts.py, tests/test_trajectory_artifacts.py; extend artifacts.py with explicit row-schema mode and provenance.py with a trajectory-only row_schema tag (legacy provenance omits that tag).
 
 **Interfaces:** Produce publish_curve_chunk(root,key,sequence,previous_ref,records,products)->JsonObject; validate_curve_chain(root,tail,expected_key)->JsonObject; save_twin_state(path,state,arrays),restore_twin_state(path,provenance,config); validate_trajectory_rows(rows,expected,provenance); typed state pack/unpack. Preserve SuiteStore default field behavior and seven-part RowKey/SuiteKey.
 
-- [ ] **Step1:** Write failing tests for trajectory mode without dummy Measurement/r fields; complete expected terminal-key sets; direct-vs-pair discriminants; missing, extra, conflicting or invented failure observations reject. Curve chains reject tampering, wrong keys, cycles, gaps and missing arrays. Checkpoint holds at most one64-point pending buffer, not horizon history; exact RNG integers and every Adam/L-BFGS/factor state round-trip. Wrong schema mode/provenance rejects. Old field-mode envelope bytes remain unchanged.
+- [ ] **Step1:** Write failing tests for trajectory mode without dummy Measurement/r fields; complete expected terminal-key sets; direct-vs-pair discriminants; missing, extra, conflicting or invented failure observations reject. Curve chains reject tampering, wrong keys, cycles, gaps and missing arrays. Checkpoint holds at most one64-point pending buffer, not horizon history; exact RNG integers and every Adam/L-BFGS/factor state round-trip. Wrong schema mode/provenance rejects. Trajectory provenance explicitly carries row_schema=trajectory_v1, while default field provenance omits it and remains byte-compatible. Old field-mode envelope bytes remain unchanged.
 - [ ] **Step2:** Run .venv/bin/python -m unittest tests.test_trajectory_artifacts -v; expect missing interfaces/mode.
 - [ ] **Step3:** Reuse existing atomic array/envelope publication, locks and final-suite recovery. Bind trajectory schema explicitly. Use content-addressed immutable curves/terminal-state arrays outside checkpoint GC, small packed live arrays, and only checkpoint-referenced chains. Preserve unreferenced timing-different replay chunks as orphans; do not adopt by glob. Failure rows have canonical null/status semantics and planned denominators.
 - [ ] **Step4:** Inject chunk-before-checkpoint, checkpoint replacement, suite-before-manifest and manifest replacement crashes; assert deterministic scientific recovery/no duplicates/partial observations. Run new tests, tests.test_artifacts, then full unittest discover because shared storage mode changed; expect all pass.
