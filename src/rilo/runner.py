@@ -22,8 +22,9 @@ from .configuration import (load_config, validate_config, strata, method_config)
 from .generators import Case, child_rng, generate_case
 from .metrics import Measurement, aggregate_suite, measure, ROW_KEY_FIELDS
 from .profiling import collect_profiles
-from .provenance import build_provenance, write_evidence
+from .provenance import build_provenance, write_evidence, file_hash
 from .rules import direction, rule_metadata
+from .tuning import select_local_rules, content_hash, fixed_methods
 
 
 class GateError(RuntimeError):
@@ -293,7 +294,7 @@ def _retained_case_time(config,store):
     return elapsed
 
 
-def _execute_suite(config,suite_id,store,discovery,budget_clock=None):
+def _execute_suite(config,suite_id,store,discovery,budget_clock=None,case_cache=None):
     key=_key(config,suite_id)
     expected=_expected(config,key)
     calibration=_calibration(config,store,discovery)
@@ -311,7 +312,9 @@ def _execute_suite(config,suite_id,store,discovery,budget_clock=None):
     start=perf_counter_ns()
     for stratum in strata(config)[position:]:
         setup_start=perf_counter_ns()
-        case=generate_case(stratum,run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,suite_id=key.suite_id)
+        case=(case_cache or {}).get((suite_id,stratum['stratum_id']))
+        if case is None:
+            case=generate_case(stratum,run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,suite_id=key.suite_id)
         parent=Circuit([case.B@case.C],[1.]); ps=snapshot(parent,case.G)
         split_template=Circuit([case.B,case.C],[.5,.5]); ss=snapshot(split_template,case.G)
         setup_ns=perf_counter_ns()-setup_start
@@ -341,6 +344,47 @@ def _execute_suite(config,suite_id,store,discovery,budget_clock=None):
     return aggregate_suite(rows,expected_keys={_tuple(k) for k in expected})
 
 
+def _selection(config,store):
+    """Publish/reuse a provenance-bound development decision before suite draws.
+
+    A fresh selection shares its exact Cases with measurement. On resume the
+    sealed checkpoint and prospective seed identities suffice; no redraw occurs.
+    """
+    expected=[]
+    for suite in config['suite_ids']:
+        for stratum in strata(config):
+            _,words=child_rng('development',run_id=config['run_id'],replication_id=config['replication_id'],
+                             phase='development',suite_id=suite,stratum_id=stratum['stratum_id'])
+            expected.append(dict(case_id=f"s{stratum['stratum_id']:03d}-d0",seed_material=words))
+    path=store.root/'selection.json'
+    if path.exists():
+        state,arrays=load_checkpoint(path,store.provenance)
+        if set(state)!={'schema_version','provenance','selection'} or arrays:
+            raise IntegrityError('invalid selection checkpoint schema')
+        result=state['selection']
+        if (not isinstance(result,dict) or result.get('case_identities')!=expected
+                or result.get('configured_methods')!=config['method_configs']
+                or result.get('configured_methods_hash')!=content_hash(config['method_configs'])):
+            raise IntegrityError('selection case/method binding differs')
+        return result,{}
+    configured={m['method_id']:m for m in config['method_configs']}
+    if any(configured.get(m.method_id)!=m.to_json() for m in fixed_methods()):
+        raise ValueError('development selection requires all eight declared fixed comparator configurations')
+    cases=[generate_case(stratum,run_id=config['run_id'],replication_id=config['replication_id'],
+                         phase='development',suite_id=suite)
+           for suite in config['suite_ids'] for stratum in strata(config)]
+    selection=config['selection']
+    result=select_local_rules(cases,tau_tune=selection['tau_tune'],
+                              budget={k:selection[k] for k in ('max_q','max_evaluations','max_wall_seconds')})
+    result.update(configured_methods=config['method_configs'],configured_methods_hash=content_hash(config['method_configs']),
+                  suite_keys=[_key(config,s).to_json() for s in config['suite_ids']],
+                  resolution_justification=selection['resolution_justification'],
+                  candidate_metadata=rule_metadata(method_config(result['candidate'])),
+                  comparator_metadata=rule_metadata(method_config(result['comparator'])))
+    save_checkpoint(path,dict(schema_version=1,provenance=store.provenance,selection=result),{})
+    return result,{(c.seed_material[5],c.stratum_id):c for c in cases}
+
+
 def run_phase(config:JsonObject)->JsonObject:
     config=validate_config(config); _phase_admits(config)
     started=perf_counter_ns(); provenance,evidence=build_provenance(config)
@@ -352,7 +396,13 @@ def run_phase(config:JsonObject)->JsonObject:
         historical_ns=_retained_case_time(config,store)
         if (root/'calibration.json').exists():
             calibration=_calibration(config,store,evidence['discovery']);historical_ns+=calibration['elapsed_ns']
-        summaries=[_execute_suite(config,suite,store,evidence['discovery'],(started,historical_ns)) for suite in config['suite_ids']]
+        # Calibrate resources before constructing the development search cache.
+        calibration=_calibration(config,store,evidence['discovery'])
+        reused_selection=(root/'selection.json').exists()
+        selection,case_cache=_selection(config,store)
+        if reused_selection: historical_ns+=int(selection['elapsed_seconds']*1e9)
+        _storage_admits(config,root)
+        summaries=[_execute_suite(config,suite,store,evidence['discovery'],(started,historical_ns),case_cache) for suite in config['suite_ids']]
         retained_case_ns=_retained_case_time(config,store)
         calibration=_calibration(config,store,evidence['discovery'])
         manifest=store.recover()
@@ -368,6 +418,7 @@ def run_phase(config:JsonObject)->JsonObject:
     return dict(schema_version=1,phase=config['phase'],execution_scope='exploratory',passed=not unresolved and resource_gate['status']=='passed',
                 protected_data_consumed=False,completed_suites=manifest['completed_suites'],summaries=summaries,
                 provenance=provenance,provenance_evidence=evidence_path,total_invocation_ns=invocation_ns,
+                selection=selection,selection_artifact=str(root/'selection.json'),selection_artifact_hash=file_hash(root/'selection.json'),
                 accounted_experiment_ns=accounted_ns,runtime_budget_satisfied=within_runtime,
                 retained_calibration_ns=calibration['elapsed_ns'],retained_case_processing_ns=retained_case_ns,
                 recovery_cost_limit='uncheckpointed work before abrupt interruption cannot be recovered; invocation/case/calibration totals overlap and must not be summed',

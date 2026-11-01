@@ -416,5 +416,12 @@
   },
   "artifact_root": "runs",
   "execution_scope": "exploratory",
-  "registry_path": "data/manifests/registry.json"
+  "registry_path": "data/manifests/registry.json",
+  "selection": {
+    "tau_tune": 1e-06,
+    "resolution_justification": "Prospective exploratory engineering resolution: 1e-6 is far above CPU float64 epsilon and 1e-4 of provisional pilot half-width h=0.01. Development sampling uncertainty has not yet been estimated; this tolerance does not certify a population optimum and must be reviewed at final calibration before confirmation.",
+    "max_q": 32,
+    "max_evaluations": 10000,
+    "max_wall_seconds": 120.0
+  }
 }

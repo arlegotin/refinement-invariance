@@ -53,7 +53,9 @@ def method_config(value):
 
 
 def validate_config(config, *, expected_phase=None):
-    fields(config, COMMON, 'configuration')
+    phase=config.get('phase') if isinstance(config,dict) else None
+    additions={'selection'} if phase=='development' else {'pilot'} if phase=='pilot' else set()
+    fields(config, COMMON | additions, 'configuration')
     # A JSON round trip owns nested inputs and rejects nonfinite values anywhere.
     config = json.loads(json.dumps(config,allow_nan=False))
     if type(config['schema_version']) is not int or config['schema_version'] != 1: raise ValueError('unsupported schema_version')
@@ -99,6 +101,19 @@ def validate_config(config, *, expected_phase=None):
     for key in ('memory_budget_bytes','storage_budget_bytes'): positive(r[key],key,integer=True)
     positive(r['runtime_budget_seconds'],'runtime_budget_seconds')
     if r['admission_policy'] != 'measured_representative_peak_with_conservative_allowance_v1': raise ValueError('unknown resource admission policy')
+    if phase=='development':
+        selection=config['selection']
+        fields(selection,{'tau_tune','resolution_justification','max_q','max_evaluations','max_wall_seconds'},'selection')
+        for key in ('tau_tune','max_wall_seconds'): positive(selection[key],key)
+        for key in ('max_q','max_evaluations'): positive(selection[key],key,integer=True)
+        if selection['max_q']<8 or selection['max_evaluations']<8: raise ValueError('selection must admit q=8 and all eight fixed scores')
+        if not isinstance(selection['resolution_justification'],str) or not selection['resolution_justification'].strip():
+            raise ValueError('selection resolution justification is required')
+    if phase=='pilot':
+        fields(config['pilot'],{'h','sd_precision_criterion','bootstrap_calibration_budget','resource_forecast'},'pilot')
+        positive(config['pilot']['h'],'pilot h')
+        for key in ('sd_precision_criterion','bootstrap_calibration_budget','resource_forecast'):
+            if not isinstance(config['pilot'][key],dict) or not config['pilot'][key]: raise ValueError(f'prospective pilot {key} is unresolved')
     return config
 
 

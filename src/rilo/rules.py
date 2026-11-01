@@ -16,6 +16,8 @@ from .circuits import Array, JsonObject, _copy_array, _matrix
 _CALIBRATED = frozenset(('gd', 'left', 'right', 'symmetric', 'mixed'))
 _WITNESSES = frozenset(('trace', 'central'))
 _INVALID = frozenset(('bad', 'zero'))
+FIXED_COMPONENT_WEIGHTS = {'gd': (1.,0.,0.), 'left': (0.,1.,0.),
+                           'right': (0.,0.,1.), 'symmetric': (0.,.5,.5)}
 
 
 @dataclass(frozen=True)
@@ -210,8 +212,13 @@ def rule_metadata(config: MethodConfig) -> JsonObject:
                 'central': 1, 'bad': 2, 'zero': 0}
     count = 2*sum(w > 0 for w in config.weights[1:]) if family == 'mixed' else products[family]
     category = 'calibrated' if family in _CALIBRATED else 'witness' if family in _WITNESSES else 'invalid'
+    components = config.weights if family == 'mixed' else FIXED_COMPONENT_WEIGHTS.get(family)
     return {**config.to_json(), 'category': category,
             'candidate_eligible': category == 'calibrated',
+            'fixed_comparator_eligible': family in FIXED_COMPONENT_WEIGHTS,
+            'component_weights': None if components is None else list(components),
+            'support_size': None if components is None else sum(w > 0 for w in components),
+            'selection_family': ('scalar_normalized' if config.normalized else 'raw') if components is not None else None,
             'identity_calibrated': category == 'calibrated',
             'exact_refinement_compatible': family in _WITNESSES | _INVALID,
             'universally_strict_descent': category == 'calibrated',
