@@ -160,8 +160,13 @@ def _local(method):
 
 def _snapshot(circuit, snap):
     _check_snapshot(circuit, snap)
-    if not np.array_equal(_product(circuit), snap.W):
-        raise ValueError('snapshot is stale for this circuit')
+    # A total product does not identify its factorization. Rebuild only algebraic
+    # caches at the supplied old G; this never evaluates a training gradient.
+    expected = snapshot(circuit, snap.global_grad)
+    actual_arrays = (snap.W, *snap.prefix, *snap.suffix, *snap.local_grads)
+    expected_arrays = (expected.W, *expected.prefix, *expected.suffix, *expected.local_grads)
+    if any(not np.array_equal(actual, correct) for actual, correct in zip(actual_arrays, expected_arrays)):
+        raise ValueError('snapshot caches are stale or inconsistent with this factorization')
 
 
 def field_directions(circuit: Circuit, snap: CircuitSnapshot, method: JsonObject) -> tuple[list[Array], JsonObject]:
@@ -371,7 +376,7 @@ def _control_proposal(circuit, snap, mid, eta, state, numerics):
     return StepResult(updated, _committed(state, initial), dict(endpoint=endpoint))
 
 
-def _line_search(old_W, point, d, numerics, eta0, proposal, result_W, batch, clocks):
+def _line_search(old_W, point, d, numerics, eta0, proposal, result_W, no_motion, batch, clocks):
     policy = numerics['armijo']
     eta = eta0
     for _ in range(policy['max_trials']):
@@ -383,9 +388,13 @@ def _line_search(old_W, point, d, numerics, eta0, proposal, result_W, batch, clo
             candidate = proposal(eta)
             W = result_W(candidate)
             if np.array_equal(W, old_W):
-                trial['reason'] = 'numerical_plateau'
-                d['status'] = 'numerical_plateau'
-                break
+                if no_motion(candidate):
+                    trial['reason'] = 'numerical_plateau'
+                    d['status'] = 'numerical_plateau'
+                    break
+                # Finite factor motion can return the same product (e.g. two
+                # sign flips). Reject that trial and try a smaller step.
+                raise NumericalTrialRejection('product_return', 'finite factor motion returned the old product')
             rhs = point.loss+policy['c1']*eta*d['directional_derivative']
             if not math.isfinite(rhs):
                 raise NumericalTrialRejection('nonfinite', 'nonfinite Armijo right hand side')
@@ -456,8 +465,13 @@ def field_step(circuit: Circuit, batch: BatchView, method: JsonObject, eta0: flo
         d.update(status='numerical_unresolved', message=str(error)); return unchanged()
     proposal = (lambda eta: _control_proposal(circuit, snap, mid, eta, state, numerics)) if mid in (
         'anchor', 'collapse', 'trace_exponential') else (lambda eta: propose(circuit, snap, fields, eta, state))
+    def no_motion(candidate):
+        # Collapse's parameter is its dense product, even when its representation
+        # discards identities. Other factor updates must leave every factor fixed.
+        return mid == 'collapse' or (len(candidate.circuit.factors) == len(circuit.factors) and
+            all(np.array_equal(A, B) for A, B in zip(circuit.factors, candidate.circuit.factors)))
     candidate, d = _line_search(W, point, d, numerics, eta0, proposal,
-                                lambda c: _product(c.circuit), batch, clocks)
+                                lambda c: _product(c.circuit), no_motion, batch, clocks)
     if candidate is None:
         if mid == 'trace_exponential' and d['status'] == 'numerical_plateau':
             d['status'] = 'control_stall'
@@ -484,7 +498,8 @@ def dense_gd_step(W: Array, batch: BatchView, method: JsonObject, eta0: float,
             updated = W-eta*point.G
         return DenseStepResult(updated, _committed(state, d['initial_gradient_norm']),
                                dict(endpoint=_dense_endpoint(updated)))
-    candidate, d = _line_search(W, point, d, numerics, eta0, proposal, lambda c: c.W, batch, clocks)
+    candidate, d = _line_search(W, point, d, numerics, eta0, proposal, lambda c: c.W,
+                                lambda c: np.array_equal(c.W, W), batch, clocks)
     return _timed(DenseStepResult(W if candidate is None else candidate.W,
                            state if candidate is None else candidate.state, _finite_json(d)), start, clocks)
 

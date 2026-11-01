@@ -1,5 +1,6 @@
 """Transactional field integration against independent finite-step fixtures."""
 import copy
+from dataclasses import replace
 import json
 from pathlib import Path
 import unittest
@@ -48,6 +49,49 @@ class TrajectoryStepsTests(unittest.TestCase):
         self.assertEqual(self.state['accepted_updates'], 0)
         self.assertFalse(np.shares_memory(result.circuit.factors[0], self.c.factors[0]))
 
+    def test_same_product_snapshot_from_different_factorization_is_rejected(self):
+        original = Circuit([np.eye(2), np.eye(2)], [.5, .5])
+        changed = Circuit([2*np.eye(2), .5*np.eye(2)], [.5, .5])
+        stale = snapshot(original, .5*np.eye(2))
+        assert_array_equal(product(changed), stale.W)
+        old_state = copy.deepcopy(self.state)
+        for name in ('gd_raw', 'dense_flow', 'one_metric_factor', 'trace_exponential'):
+            with self.subTest(method=name):
+                with self.assertRaisesRegex(ValueError, 'snapshot'):
+                    field_directions(changed, stale, self.methods[name])
+        with self.assertRaisesRegex(ValueError, 'snapshot'):
+            propose(changed, stale, list(stale.local_grads), .1, self.state)
+        # Fresh caches for the actual factors remain admissible without any
+        # training-gradient evaluation, including an independently copied circuit.
+        fresh = snapshot(changed, stale.global_grad)
+        equivalent = Circuit(list(changed.factors), changed.masses)
+        with patch('rilo.trajectory_steps.regression_loss_grad', side_effect=AssertionError('hidden gradient')):
+            fields, _ = field_directions(equivalent, fresh, self.methods['gd_raw'])
+            result = propose(equivalent, fresh, fields, .1, self.state)
+        assert_array_equal(fields[0], .25*np.eye(2))
+        assert_array_equal(fields[1], np.eye(2))
+        assert_array_equal(result.circuit.factors[0], 1.9875*np.eye(2))
+        assert_array_equal(result.circuit.factors[1], .45*np.eye(2))
+        self.assertEqual(self.state, old_state)
+
+    def test_snapshot_validation_rejects_inconsistent_factor_specific_caches(self):
+        s = snapshot(self.c, .5*np.eye(2))
+        altered = (
+            replace(s, prefix=(s.prefix[0], s.prefix[1]+.25*np.eye(2), s.prefix[2])),
+            replace(s, suffix=(s.suffix[0], s.suffix[1]+.25*np.eye(2), s.suffix[2])),
+            replace(s, local_grads=(s.local_grads[0]+.25*np.eye(2), s.local_grads[1])),
+            replace(s, global_grad=.7*np.eye(2)),
+        )
+        old_factors = [A.tobytes() for A in self.c.factors]
+        for index, bad in enumerate(altered):
+            with self.subTest(cache=index):
+                with self.assertRaisesRegex(ValueError, 'snapshot'):
+                    field_directions(self.c, bad, self.methods['gd_raw'])
+                with self.assertRaisesRegex(ValueError, 'snapshot'):
+                    propose(self.c, bad, list(s.local_grads), .1, self.state)
+        self.assertEqual(old_factors, [A.tobytes() for A in self.c.factors])
+        self.assertEqual(self.state['accepted_updates'], 0)
+
     def test_derivative_matches_independent_centered_finite_difference(self):
         p = training_point(product(self.c), self.batch)
         for name in ('gd_raw', 'right_normalized', 'dense_flow', 'one_metric_factor',
@@ -93,6 +137,30 @@ class TrajectoryStepsTests(unittest.TestCase):
                  [a.tobytes() for a in (s.W, s.global_grad, *s.local_grads, *s.prefix, *s.suffix)],
                  rng.bit_generator.state)
         self.assertEqual(before, after)
+
+    def test_finite_factor_product_return_backtracks_to_an_accepted_update(self):
+        c = Circuit([np.eye(2), np.eye(2)], [.5, .5])
+        batch = BatchView(np.eye(2), np.zeros((2, 2)))
+        point = training_point(np.eye(2), batch)
+        old_factors = [A.tobytes() for A in c.factors]
+        old_state = copy.deepcopy(self.state)
+        with patch('rilo.trajectory_steps.regression_loss_grad', side_effect=AssertionError('hidden gradient')):
+            result = field_step(c, batch, self.methods['gd_raw'], 8., self.state,
+                                self.numerics, point=point)
+        self.assertEqual(result.diagnostics['status'], 'accepted')
+        self.assertEqual(result.diagnostics['eta'], 2.)
+        self.assertEqual([t['eta'] for t in result.diagnostics['trials']], [8., 4., 2.])
+        self.assertEqual([t['reason'] for t in result.diagnostics['trials']],
+                         ['product_return', 'factor_endpoint', 'armijo'])
+        self.assertEqual(result.diagnostics['rejected_trials'], 2)
+        self.assertEqual(result.diagnostics['gradient_evaluations'], 0)
+        self.assertEqual(result.diagnostics['objective_evaluations'], 1)
+        self.assertEqual(result.diagnostics['loss_after'], .03125)
+        for A in result.circuit.factors:
+            assert_array_equal(A, .5*np.eye(2))
+        self.assertEqual(result.state['accepted_updates'], 1)
+        self.assertEqual(old_factors, [A.tobytes() for A in c.factors])
+        self.assertEqual(self.state, old_state)
 
     def test_endpoint_floor_singular_trials_and_context_solve_domain(self):
         c = Circuit([np.eye(2)], [1.])
