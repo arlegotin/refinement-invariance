@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "purpose": "independent_g0_bootstrap",
+  "master_seed": 20261031,
+  "dimensions": [2, 3, 5],
+  "identity_insertion_kappas": [1.0, 2.0, 10.0, 100.0],
+  "masses": [0.3, 0.7],
+  "eta": 0.07,
+  "numerics": {
+    "backend": "cpu",
+    "dtype": "float64",
+    "fixture_rtol": 1e-11,
+    "fixture_atol": 1e-13,
+    "policy_scope": "small well-conditioned fixtures only; exact checks retain blueprint thresholds"
+  },
+  "protected_data_consumed": false
+}
