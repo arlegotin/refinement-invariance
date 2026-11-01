@@ -65,58 +65,89 @@ def allocation_snapshot(config,root):
         policy='immutable membership snapshot; live registry may append'))
 
 
-def admission_snapshot(records,root):
-    """Snapshot explicitly supplied original JSON record strings, in decision order.
+ADMISSION_ENCODINGS={
+    'raw':dict(algorithm='sha256',input='exact prior JSONL record bytes excluding the line-ending newline'),
+    'canonical':dict(algorithm='sha256',encoding='utf-8',sort_keys=True,ensure_ascii=True,
+                     allow_nan=False,separators=[',',':'],trailing_newline=False)}
+ADMISSION_POLICY_FIELDS={'prior_link_encoding','historical_prior_link_encodings',
+                         'future_prior_link_encoding','prior_link_encoding_definitions'}
 
-    Historical prior links use both raw-record and canonical JSON encodings;
-    preserve and verify both rather than rewriting old human-document hashes.
-    """
+
+def _admission_records(records):
+    """Pure explicit TRAJ-004 policy validation; never try alternative hashes."""
     import json,hashlib
-    if not isinstance(records,list) or len(records)<3:raise ValueError('admission requires ordered decision records')
-    root=Path(root);directory=root/'admission_decisions';directory.mkdir(parents=True,exist_ok=True)
+    if not isinstance(records,list) or len(records)<4:
+        raise ValueError('admission requires ordered TRAJ-001 through TRAJ-004 records')
+    if any(not isinstance(raw,str) or raw.endswith(('\n','\r')) for raw in records):
+        raise ValueError('supply exact original JSON record strings without line endings')
+    parsed=[json.loads(raw) for raw in records];declaration=parsed[3]
+    policy={k:declaration.get(k) for k in ADMISSION_POLICY_FIELDS}
+    expected=dict(prior_link_encoding='canonical',historical_prior_link_encodings={
+        'TRAJ-002':'raw','TRAJ-003':'canonical'},future_prior_link_encoding='canonical',
+        prior_link_encoding_definitions=ADMISSION_ENCODINGS)
+    if policy!=expected:raise ValueError('admission requires explicit TRAJ-004 hash encoding policy')
     decisions=[];documents=[]
-    for index,raw in enumerate(records):
-        if not isinstance(raw,str):raise ValueError('supply exact original JSON record strings')
-        record=json.loads(raw);identifier=f'TRAJ-{index+1:03d}'
-        if record.get('decision_id')!=identifier or record.get('trajectories_executed') is not False:
+    for index,(raw,record) in enumerate(zip(records,parsed)):
+        identifier=f'TRAJ-{index+1:03d}'
+        executed_key='trajectories_executed' if index<3 else 'actual_study_trajectories_executed'
+        if record.get('decision_id')!=identifier or record.get(executed_key) is not False:
             raise ValueError('admission decisions must be ordered and prospective')
-        raw_hash=hashlib.sha256(raw.encode()).hexdigest();encoding=None
+        raw_hash=hashlib.sha256(raw.encode('utf-8')).hexdigest();encoding=None
         if index:
-            prior=decisions[-1];link=record.get('prior_record_sha256')
-            if record.get('prior_decision_id')!=prior['decision_id']:raise ValueError('admission decision order/link mismatch')
-            if link==prior['raw_sha256']:encoding='raw'
-            elif link==prior['canonical_sha256']:encoding='canonical'
-            else:raise ValueError('admission prior-record hash mismatch')
-        path=directory/(raw_hash+'.json');_atomic_write(path,raw.encode(),immutable=True)
+            encoding=policy['historical_prior_link_encodings'].get(identifier,policy['future_prior_link_encoding'])
+            if index>=3 and record.get('prior_link_encoding')!=encoding:
+                raise ValueError('admission future link must explicitly declare canonical encoding')
+            prior=decisions[-1]
+            if (record.get('prior_decision_id')!=prior['decision_id'] or
+                    record.get('prior_record_sha256')!=prior[encoding+'_sha256']):
+                raise ValueError('admission declared prior-record hash/order mismatch')
         decisions.append(dict(decision_id=identifier,record=record,raw_sha256=raw_hash,
-            canonical_sha256=digest(record),raw_record=file_reference(path),prior_link_encoding=encoding))
+                              canonical_sha256=digest(record),prior_link_encoding=encoding))
         for item in record.get('current_prospective_documents',[])+record.get('historical_document_resolution',[]):
             ref=item['immutable_snapshot'];verify_file(ref)
             if ref not in documents:documents.append(ref)
+    snapshots=declaration.get('decision_record_snapshots')
+    if not isinstance(snapshots,list) or len(snapshots)!=3:
+        raise ValueError('TRAJ-004 must bind the three historical decision records')
+    for item,prior,raw in zip(snapshots,decisions,records):
+        fields(item,{'decision_id','canonical_record_sha256','immutable_snapshot'},'historical record snapshot')
+        if (item['decision_id']!=prior['decision_id'] or item['canonical_record_sha256']!=prior['canonical_sha256']
+                or verify_file(item['immutable_snapshot']).read_bytes()!=raw.encode('utf-8')):
+            raise IntegrityError('TRAJ-004 historical record snapshot changed')
     if not documents:raise ValueError('admission lacks immutable prospective document snapshots')
-    return publish_receipt(root,'trajectory_admission_v1',dict(schema_version=1,decisions=decisions,document_snapshots=documents))
+    return decisions,documents,policy
+
+
+def admission_snapshot(records,root):
+    """Retain original ordered JSON strings using only the declared TRAJ-004 policy.
+
+    No mutable journal/latest lookup. Historical document hashes retain their
+    original meaning; TRAJ-002 resolves them into immutable document snapshots.
+    """
+    decisions,documents,policy=_admission_records(records)
+    directory=Path(root)/'admission_decisions';directory.mkdir(parents=True,exist_ok=True)
+    for item,raw in zip(decisions,records):
+        path=directory/(item['raw_sha256']+'.json');_atomic_write(path,raw.encode('utf-8'),immutable=True)
+        item['raw_record']=file_reference(path)
+    return publish_receipt(root,'trajectory_admission_v1',dict(schema_version=1,decisions=decisions,
+        document_snapshots=documents,encoding_policy=policy))
 
 
 def verify_admission_snapshot(ref):
-    import json,hashlib
     value,_=read_receipt(ref,'trajectory_admission_v1')
-    fields(value,{'schema_version','decisions','document_snapshots'},'admission snapshot')
-    if value['schema_version']!=1 or len(value['decisions'])<3:raise IntegrityError('incomplete admission history')
-    for index,item in enumerate(value['decisions']):
+    fields(value,{'schema_version','decisions','document_snapshots','encoding_policy'},'admission snapshot')
+    if value['schema_version']!=1 or not isinstance(value['decisions'],list):
+        raise IntegrityError('incomplete admission history')
+    records=[]
+    for item in value['decisions']:
         fields(item,{'decision_id','record','raw_sha256','canonical_sha256','raw_record','prior_link_encoding'},'decision snapshot')
-        raw=verify_file(item['raw_record']).read_text();record=json.loads(raw)
-        if (record!=item['record'] or hashlib.sha256(raw.encode()).hexdigest()!=item['raw_sha256']
-                or digest(record)!=item['canonical_sha256'] or item['decision_id']!=f'TRAJ-{index+1:03d}'
-                or record.get('trajectories_executed') is not False):raise IntegrityError('admission decision snapshot changed')
-        if index:
-            previous=value['decisions'][index-1];encoding=item['prior_link_encoding']
-            if encoding not in ('raw','canonical') or record.get('prior_record_sha256')!=previous[encoding+'_sha256'] or record.get('prior_decision_id')!=previous['decision_id']:
-                raise IntegrityError('admission history link mismatch')
-        elif item['prior_link_encoding'] is not None:raise IntegrityError('unexpected first-decision prior link')
-        for doc in record.get('current_prospective_documents',[])+record.get('historical_document_resolution',[]):
-            if doc['immutable_snapshot'] not in value['document_snapshots']:raise IntegrityError('unbound admission document')
-    for document in value['document_snapshots']:verify_file(document)
-    return dict(passed=True,decision_ids=[d['decision_id'] for d in value['decisions']])
+        records.append(verify_file(item['raw_record']).read_bytes().decode('utf-8'))
+    try:decisions,documents,policy=_admission_records(records)
+    except ValueError as exc:raise IntegrityError('invalid explicit admission history') from exc
+    actual=[{k:v for k,v in item.items() if k!='raw_record'} for item in value['decisions']]
+    if actual!=decisions or value['document_snapshots']!=documents or value['encoding_policy']!=policy:
+        raise IntegrityError('admission decision snapshot/policy changed')
+    return dict(passed=True,decision_ids=[d['decision_id'] for d in decisions])
 
 
 def expected_keys(config,suite_id):

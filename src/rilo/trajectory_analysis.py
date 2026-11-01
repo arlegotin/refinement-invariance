@@ -6,7 +6,7 @@ The historical controller supplies the complete, ordered planned denominator.
 import math
 from time import perf_counter_ns
 import numpy as np
-from .analysis import paired_interval, choose_suite_count, bootstrap_interval, _moments, _differences
+from .analysis import paired_interval, choose_suite_count, bootstrap_interval, validate_bootstrap_budget, _moments, _differences
 from .generators import child_rng
 
 ENDPOINT_STREAMS={'primary':10,'final_risk':11,'D':12,'pilotSD':13}
@@ -23,9 +23,13 @@ def bootstrap_spec(config, endpoint, *, suite_id=0):
 def bootstrap_budget(config):
     b=config['statistics']['bootstrap']
     # Tiny fixtures explicitly permit 2..3: use the existing kernel's minimum3.
-    return dict(batch_resamples=b['resamples_per_batch'],min_batches=max(3,b['min_batches']),
+    budget=dict(batch_resamples=b['resamples_per_batch'],min_batches=max(3,b['min_batches']),
                 max_batches=b['max_batches'],max_resamples=b['max_resamples'],
                 max_wall_seconds=b['max_seconds'],max_memory_bytes=b['memory_bytes'])
+    validate_bootstrap_budget(budget)
+    if budget['min_batches']*budget['batch_resamples']>budget['max_resamples']:
+        raise ValueError('bootstrap resample ceiling cannot supply the minimum independent batches')
+    return budget
 
 
 def pilot_sd(differences, config):

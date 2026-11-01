@@ -53,6 +53,18 @@ class TrajectoryProtocolTests(unittest.TestCase):
                 with self.assertRaises(ValueError):run_trajectory_phase(config)
                 with self.assertRaises(ValueError):validate_protocol({'kind':'trajectory_protocol_v1','unexpected':True})
 
+    def test_fixture_insufficient_bootstrap_budget_rejects_before_discovery_or_draws(self):
+        for changes in ({'max_batches':2,'max_resamples':40},{'max_resamples':40}):
+            with self.subTest(changes=changes),tempfile.TemporaryDirectory() as tmp:
+                config=fixture_config(tmp,'confirmatory')
+                config['statistics']['bootstrap'].update(changes)
+                with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+                     patch('rilo.trajectory_tasks.generate_regression_case',side_effect=AssertionError('draw')):
+                    with self.assertRaisesRegex(ValueError,'bootstrap'):
+                        prepare_trajectory_protocol(config)
+                    with self.assertRaisesRegex(ValueError,'bootstrap'):
+                        run_trajectory_phase(config)
+
     def test_fixture_protocol_is_sealed_nonclaimable_and_source_bound(self):
         with tempfile.TemporaryDirectory() as tmp:
             config=fixture_config(tmp,'confirmatory')
@@ -317,14 +329,24 @@ class TrajectoryResourceAndSelectionTests(unittest.TestCase):
         from rilo.trajectory_evidence import admission_snapshot,read_receipt,verify_admission_snapshot
         # Decision metadata only; no study datasets or allocation are opened.
         rows=[line for line in Path('protocol/decisions.jsonl').read_text().splitlines()
-              if json.loads(line).get('decision_id') in ('TRAJ-001','TRAJ-002','TRAJ-003')]
+              if json.loads(line).get('decision_id') in ('TRAJ-001','TRAJ-002','TRAJ-003','TRAJ-004')]
         with tempfile.TemporaryDirectory() as tmp:
             ref=admission_snapshot(rows,Path(tmp))
             value,_=read_receipt(ref)
-            self.assertEqual([d['decision_id'] for d in value['decisions']],['TRAJ-001','TRAJ-002','TRAJ-003'])
-            self.assertEqual([d['prior_link_encoding'] for d in value['decisions']],[None,'raw','canonical'])
+            self.assertEqual([d['decision_id'] for d in value['decisions']],['TRAJ-001','TRAJ-002','TRAJ-003','TRAJ-004'])
+            self.assertEqual([d['prior_link_encoding'] for d in value['decisions']],[None,'raw','canonical','canonical'])
             self.assertTrue(verify_admission_snapshot(ref)['passed'])
             with self.assertRaises(ValueError):admission_snapshot(rows[::-1],Path(tmp)/'wrong')
+            self.assertEqual(value['encoding_policy']['historical_prior_link_encodings'],
+                             {'TRAJ-002':'raw','TRAJ-003':'canonical'})
+            with self.assertRaises(ValueError):admission_snapshot(rows[:3],Path(tmp)/'missing-policy')
+            changed=json.loads(rows[3]);changed['historical_prior_link_encodings']['TRAJ-002']='canonical'
+            with self.assertRaises(ValueError):admission_snapshot(rows[:3]+[json.dumps(changed)],Path(tmp)/'guessing')
+            from rilo.trajectory_evidence import publish_receipt
+            value['decisions'][1]['prior_link_encoding']='canonical'
+            tampered=publish_receipt(Path(tmp)/'tampered','trajectory_admission_v1',value)
+            with self.assertRaises(IntegrityError):verify_admission_snapshot(tampered)
+
 
     def test_intervals_are_retained_before_final_admission_and_reader_limits_do_not_rewrite(self):
         from rilo.trajectory_protocol import analyze_trajectories

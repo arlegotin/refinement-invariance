@@ -13,7 +13,7 @@ from .provenance import build_provenance, digest, canonical, write_evidence
 from .trajectory_config import validate_trajectory_config
 from .trajectory_evidence import (publish_receipt,read_receipt,write_pointer,verify_file,file_reference,
     finalized_suites,suite_endpoints,resource_totals,read_stage_receipt,finalize_stage_receipt,FINALIZED_KINDS,finalization_references,suite_resource_measurements)
-from .trajectory_analysis import pilot_sd,infer_endpoints
+from .trajectory_analysis import pilot_sd,infer_endpoints,bootstrap_budget
 from .runner import GateError
 
 PROTOCOL_FIELDS={'schema_version','kind','state','seal_hash','claim_eligible','purpose','config','provenance',
@@ -117,7 +117,7 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
     nonoverlapping list of prior scientific stage receipts. Fixture defaults
     deliberately have no production eligibility or synthetic allocation receipt.
     """
-    config=validate_trajectory_config(config)
+    config=validate_trajectory_config(config);bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown purpose')
     if config['resources']['profiling']['enabled']!=(purpose=='calibration'):
         raise ValueError('profiling is calibration only')
@@ -140,7 +140,7 @@ def validate_protocol(protocol,*,sealed=False,live=False):
     """Closed shapes first, hash and historical closure next, live source last."""
     fields(protocol,PROTOCOL_FIELDS,'trajectory protocol')
     if protocol['schema_version']!=1 or protocol['kind']!='trajectory_protocol_v1':raise ValueError('unknown trajectory protocol')
-    config=validate_trajectory_config(protocol['config']);production=config['execution_scope']=='production'
+    config=validate_trajectory_config(protocol['config']);bootstrap_budget(config);production=config['execution_scope']=='production'
     if protocol['state'] not in ('authorized','sealed') or sealed and protocol['state']!='sealed':raise ValueError('fixed-N execution requires sealed protocol')
     if protocol['purpose'] not in ('study','selection','calibration'):raise ValueError('unknown protocol purpose')
     if config['resources']['profiling']['enabled']!=(protocol['purpose']=='calibration'):
@@ -280,7 +280,7 @@ def _admit_pilot_expansion(config,provenance,suite_id):
 
 def preflight_execution(config,*,purpose='study',suite_id=None):
     """Static production gate before environment discovery on every driver route."""
-    config=validate_trajectory_config(config)
+    config=validate_trajectory_config(config);bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown execution purpose')
     path=Path(config['protocol_path'])
     if not path.is_file():raise ValueError('trajectory production protocol verifier requires authorization')
@@ -295,7 +295,7 @@ def preflight_execution(config,*,purpose='study',suite_id=None):
 
 def admit_execution(config,provenance,*,purpose='study',suite_id=None):
     """Exact Task5 production seam; no discovery or draw is performed here."""
-    config=validate_trajectory_config(config)
+    config=validate_trajectory_config(config);bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown execution purpose')
     protocol=read_json(Path(config['protocol_path']))
     validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
@@ -360,7 +360,7 @@ def _pilot_check(config,prov,n):
 
 def run_trajectory_phase(config,*,protocol=None):
     controller_started=perf_counter_ns();executing_ns=0
-    config=validate_trajectory_config(config)
+    config=validate_trajectory_config(config);bootstrap_budget(config)
     if config['resources']['profiling']['enabled']:raise ValueError('ordinary run rejects calibration profiling')
     root=Path(config['artifact_root']);stage=config['stage']
     if protocol is None and config['execution_scope']=='production':protocol=read_json(Path(config['protocol_path']))
