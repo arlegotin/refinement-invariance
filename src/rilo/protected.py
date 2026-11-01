@@ -86,6 +86,7 @@ def run_confirmation(config,protocol):
                 confirmation_artifact_hash=file_hash(path))
             save_checkpoint(root/'confirmation-cost.json',dict(schema_version=1,provenance=provenance,confirmation_cost=cost),{})
         prior=r._resource_failure(store)
+        admission_reused=(root/'confirmation-admission.json').exists()
         gate,invocation_ns,accounted,within=r._complete_admission(config,store,calibration,evidence['discovery'],cost,prior,started,historical)
         admission=r._publish_completed_admission(config,store,'confirmation',path,gate,accounted,within,calibration['elapsed_ns'])
         analysis=analyze_suites(store,protocol,'confirmatory')
@@ -96,6 +97,8 @@ def run_confirmation(config,protocol):
             provenance=provenance,provenance_evidence=evidence_path,confirmation_artifact=str(path),confirmation_artifact_hash=file_hash(path),
             completed_admission=admission,completed_admission_artifact=str(root/'confirmation-admission.json'),
             completed_admission_hash=file_hash(root/'confirmation-admission.json'),resource_gate=gate,
+            completed_admission_reused=admission_reused,resource_gate_scope='archived_completed_experiment_admission',
+            invocation_cost_scope='current invocation observation; excluded from archived experiment accounting on completed-admission reuse',
             accounted_experiment_ns=accounted,total_invocation_ns=invocation_ns,runtime_budget_satisfied=within,
             admission_boundary=r.ADMISSION_BOUNDARY,
             inference_boundary='both intervals computed and persisted before completed final admission; subsequent reads reuse admitted inference')

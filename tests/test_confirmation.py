@@ -26,6 +26,118 @@ def two_suite_protocol(root, **kwargs):
 
 
 class ConfirmationTests(unittest.TestCase):
+    def test_completed_pass_survives_high_resource_resume_and_ordinary_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            protocol=two_suite_protocol(Path(tmp));config=protocol['config'];root=Path(config['artifact_root'])
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles):original=runner.run_confirmation(config,protocol)
+            self.assertTrue(original['passed'])
+            retained={name:(root/name).read_bytes() for name in ('confirmation.json','confirmation-cost.json','confirmation-admission.json','manifest.json')}
+            with patch('rilo.runner._whole_peak',return_value=config['resources']['memory_budget_bytes']*2):high=runner.run_confirmation(config,protocol)
+            self.assertTrue(high['passed']);self.assertFalse((root/'resource-failure.json').exists())
+            ordinary=runner.run_confirmation(config,protocol)
+            self.assertTrue(ordinary['passed'])
+            self.assertEqual({name:(root/name).read_bytes() for name in retained},retained)
+            self.assertEqual(high['completed_admission'],original['completed_admission'])
+            self.assertTrue(high['completed_admission_reused'])
+            self.assertEqual(high['resource_gate_scope'],'archived_completed_experiment_admission')
+            self.assertEqual(high['resource_gate']['current_process_peak_rss_bytes'],original['resource_gate']['current_process_peak_rss_bytes'])
+            self.assertIn('current invocation',high['invocation_cost_scope'])
+            self.assertEqual(ordinary['analysis']['primary_interval'],original['analysis']['primary_interval'])
+            with SuiteStore(root,protocol['provenance']) as store:analysis=analyze_suites(store,protocol,'confirmatory')
+            self.assertEqual(analysis['confirmation_admission_sha256'],original['completed_admission_hash'])
+
+    def test_generation_and_setup_failures_retain_full_rows_and_resume_without_redraw(self):
+        import numpy as np
+        for target in ('rilo.generators._orientation','rilo.runner.snapshot'):
+            with self.subTest(target=target),tempfile.TemporaryDirectory() as tmp:
+                protocol=two_suite_protocol(Path(tmp));config=protocol['config']
+                with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch(target,side_effect=np.linalg.LinAlgError('numerical setup failed')):
+                    result=runner.run_confirmation(config,protocol)
+                self.assertEqual(result['completed_suites'],2);self.assertEqual(result['planned_suites'],2)
+                self.assertEqual(result['analysis']['observed_rows'],len(protocol['expected_row_keys']))
+                self.assertEqual(result['analysis']['failure_rows'],len(protocol['expected_row_keys']))
+                self.assertEqual(result['analysis']['claim_status'],'missing_or_failed_primary_rows')
+                with patch('rilo.runner.generate_case',side_effect=AssertionError('redraw completed failure')):resumed=runner.run_confirmation(config,protocol)
+                self.assertEqual(resumed['completed_suites'],2)
+                with SuiteStore(Path(config['artifact_root']),protocol['provenance']) as store:
+                    rows=[row for suite in config['suite_ids'] for row in store.load_suite(SuiteKey(0,0,'confirmatory',suite))]
+                self.assertEqual(len({tuple(row['seed_material']) for row in rows}),4)
+                self.assertTrue(all(row['seed_material'][1]==3 and row['prescribed_condition_pair'] for row in rows))
+
+    def test_failed_generation_checkpoint_is_strict_and_resumes_past_terminal_case(self):
+        import numpy as np
+        from rilo.artifacts import IntegrityError,load_checkpoint,save_checkpoint
+        with tempfile.TemporaryDirectory() as tmp:
+            protocol=two_suite_protocol(Path(tmp));config=protocol['config'];root=Path(config['artifact_root'])
+            generate=runner.generate_case;publish=runner.save_checkpoint
+            def fail_first(stratum,**kwargs):
+                if stratum['stratum_id']==0:raise np.linalg.LinAlgError('QR failed')
+                return generate(stratum,**kwargs)
+            def interrupt(path,payload,arrays):
+                publish(path,payload,arrays)
+                if Path(path).name=='working-10.json' and payload['next_case']==1:raise RuntimeError('after failed case checkpoint')
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner.generate_case',side_effect=fail_first),patch('rilo.runner.save_checkpoint',side_effect=interrupt),self.assertRaises(RuntimeError):
+                runner.run_confirmation(config,protocol)
+            path=root/'working-10.json';state,arrays=load_checkpoint(path,protocol['provenance'])
+            self.assertEqual(arrays,{});self.assertNotIn('last_case',state)
+            key=SuiteKey(config['run_id'],config['replication_id'],'confirmatory',10)
+            runner._restore(config,key,state,arrays)
+            variants=[]
+            for field,value in [('schema_version',True),('case_id','s044-d0'),('stage','unknown'),('data_repetition_id',True)]:
+                bad=copy.deepcopy(state);bad['failed_case'][field]=value;variants.append((bad,{}))
+            bad=copy.deepcopy(state);bad['failed_case']['seed_material'][5]=99;variants.append((bad,{}))
+            bad=copy.deepcopy(state);bad['failed_case']['B']=[[1.,0.],[0.,1.]];variants.append((bad,{}))
+            bad=copy.deepcopy(state);bad['rows'][0]['failure_reason']='different failure';variants.append((bad,{}))
+            bad=copy.deepcopy(state);bad['schema_version']=True;variants.append((bad,{}))
+            bad=copy.deepcopy(state);bad['suite_key']['run_id']=False;variants.append((bad,{}))
+            variants.append((state,{'W':np.eye(2)}))
+            for index,(bad,bad_arrays) in enumerate(variants):
+                with self.subTest(index=index),self.assertRaises(IntegrityError):runner._restore(config,key,bad,bad_arrays)
+            def continue_generation(stratum,**kwargs):
+                if kwargs['suite_id']==10 and stratum['stratum_id']==0:raise AssertionError('redraw retained failure')
+                return fail_first(stratum,**kwargs)
+            def interrupt_after_success(path,payload,arrays):
+                publish(path,payload,arrays)
+                if Path(path).name=='working-10.json' and payload['next_case']==2:raise RuntimeError('after later successful case')
+            with patch('rilo.runner.generate_case',side_effect=continue_generation),patch('rilo.runner.save_checkpoint',side_effect=interrupt_after_success),self.assertRaises(RuntimeError):runner.run_confirmation(config,protocol)
+            successful_state,successful_arrays=load_checkpoint(path,protocol['provenance'])
+            self.assertIn('last_case',successful_state)
+            runner._restore(config,key,successful_state,successful_arrays)
+            for mutation in ('seed','marker','all_markers'):
+                bad=copy.deepcopy(successful_state)
+                if mutation=='seed':bad['rows'][0]['case_setup_failure']['seed_material'][5]=99
+                elif mutation=='marker':bad['rows'][0].pop('case_setup_failure')
+                else:
+                    for row in bad['rows']:
+                        if row['case_id']=='s000-d0':row.pop('case_setup_failure')
+                with self.subTest(previous_failure=mutation),self.assertRaises(IntegrityError):runner._restore(config,key,bad,successful_arrays)
+            with patch('rilo.runner.generate_case',side_effect=continue_generation):result=runner.run_confirmation(config,protocol)
+            self.assertEqual(result['completed_suites'],2);self.assertEqual(result['analysis']['failure_rows'],12)
+            self.assertEqual(result['analysis']['observed_rows'],len(protocol['expected_row_keys']))
+
+    def test_numeric_generator_errors_are_retained_but_config_and_integrity_errors_escape(self):
+        import numpy as np
+        from rilo.artifacts import IntegrityError
+        for kind in ('svd','svd_zero','solve','nonfinite','configuration','integrity'):
+            with self.subTest(kind=kind),tempfile.TemporaryDirectory() as tmp:
+                protocol=two_suite_protocol(Path(tmp));config=protocol['config'];generate=runner.generate_case
+                def fail(stratum,**kwargs):
+                    if kind=='svd':
+                        with patch('rilo.generators.np.linalg.svd',side_effect=np.linalg.LinAlgError('SVD did not converge')):return generate(stratum,**kwargs)
+                    if kind=='svd_zero':
+                        with patch('rilo.generators.np.linalg.svd',return_value=np.array([1.,0.])):return generate(stratum,**kwargs)
+                    if kind=='solve':raise np.linalg.LinAlgError('generator solve failed')
+                    if kind=='nonfinite':raise ValueError('factor must be finite')
+                    if kind=='configuration':raise ValueError('stratum differs from frozen main population')
+                    raise IntegrityError('bad source binding')
+                with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner.generate_case',side_effect=fail):
+                    if kind in ('configuration','integrity'):
+                        with self.assertRaises(IntegrityError if kind=='integrity' else ValueError):runner.run_confirmation(config,protocol)
+                    else:
+                        result=runner.run_confirmation(config,protocol)
+                        self.assertEqual(result['completed_suites'],2)
+                        self.assertEqual(result['analysis']['failure_rows'],len(protocol['expected_row_keys']))
+
     def test_confirmation_retains_planned_count_and_resumes_without_draws(self):
         with tempfile.TemporaryDirectory() as tmp:
             protocol=two_suite_protocol(Path(tmp));config=protocol['config']

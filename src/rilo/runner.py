@@ -25,6 +25,7 @@ from .profiling import collect_profiles
 from .provenance import build_provenance, write_evidence, file_hash
 from .rules import direction, rule_metadata
 from .tuning import select_local_rules, content_hash, fixed_methods
+from .case_failures import numerical_setup_error, case_failure, failure_rows, validate_failure_rows
 
 
 class GateError(RuntimeError):
@@ -250,26 +251,40 @@ def _measure_method(config,key,case,parent,ps,split,ss,method,mass_id,setup_ns,p
 
 
 def _restore(config,key,state,arrays):
-    expected_fields={'schema_version','provenance','suite_key','next_case','rows','last_case','elapsed_ns'}
+    failed='failed_case' in state
+    expected_fields={'schema_version','provenance','suite_key','next_case','rows','elapsed_ns'}|({'failed_case'} if failed else {'last_case'})
     try:
-        if set(state)!=expected_fields or state['suite_key']!=key.to_json(): raise ValueError('checkpoint fields/key')
+        if set(state)!=expected_fields or SuiteKey.from_json(state['suite_key'])!=key: raise ValueError('checkpoint fields/key')
+        if type(state['schema_version']) is not int or state['schema_version']!=1:raise ValueError('checkpoint schema version')
         if type(state['elapsed_ns']) is not int or state['elapsed_ns']<0: raise ValueError('elapsed_ns')
         position=state['next_case']; population=strata(config)
         if type(position) is not int or not 1<=position<=len(population): raise ValueError('iterator position')
-        case=Case.from_json(state['last_case'])
-        if case.stratum_id!=population[position-1]['stratum_id']: raise ValueError('last case does not match iterator')
-        if set(arrays)!={'B','C','G','W','masses'}: raise ValueError('checkpoint arrays')
-        for name in ('B','C','G'):
-            if not np.array_equal(arrays[name],getattr(case,name)): raise ValueError('checkpoint case array differs')
-        circuit=Circuit([arrays['B'],arrays['C']],arrays['masses'])
-        rebuilt=snapshot(circuit,arrays['G'])  # never deserialize/trust derived prefix/suffix caches
-        if not np.allclose(rebuilt.W,arrays['W'],rtol=config['numerics']['fixture_rtol'],atol=config['numerics']['fixture_atol']):
-            raise ValueError('checkpoint stored W differs from reconstructed factors')
-        _,seeds=child_rng(config['phase'],run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,
-                          suite_id=key.suite_id,stratum_id=case.stratum_id)
-        if tuple(seeds)!=case.seed_material: raise ValueError('checkpoint case seed mismatch')
+        if failed:
+            if arrays:raise ValueError('failed case checkpoint must not contain matrices or derived caches')
+            validate_failure_rows(config,key,population[position-1],state['failed_case'],state['rows'])
+        else:
+            case=Case.from_json(state['last_case'])
+            if case.stratum_id!=population[position-1]['stratum_id']: raise ValueError('last case does not match iterator')
+            if set(arrays)!={'B','C','G','W','masses'}: raise ValueError('checkpoint arrays')
+            for name in ('B','C','G'):
+                if not np.array_equal(arrays[name],getattr(case,name)): raise ValueError('checkpoint case array differs')
+            circuit=Circuit([arrays['B'],arrays['C']],arrays['masses'])
+            rebuilt=snapshot(circuit,arrays['G'])  # never deserialize/trust derived prefix/suffix caches
+            if not np.allclose(rebuilt.W,arrays['W'],rtol=config['numerics']['fixture_rtol'],atol=config['numerics']['fixture_atol']):
+                raise ValueError('checkpoint stored W differs from reconstructed factors')
+            _,seeds=child_rng(config['phase'],run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,
+                              suite_id=key.suite_id,stratum_id=case.stratum_id)
+            if tuple(seeds)!=case.seed_material: raise ValueError('checkpoint case seed mismatch')
         expected=_expected(config,key,[f"s{s['stratum_id']:03d}-d0" for s in population[:position]])
         aggregate_suite(state['rows'],expected_keys={_tuple(k) for k in expected})
+        by_case={}
+        for row in state['rows']:by_case.setdefault(row['case_id'],[]).append(row)
+        for stratum in population[:position]:
+            group=by_case[f"s{stratum['stratum_id']:03d}-d0"]
+            descriptors=[row['case_setup_failure'] for row in group if 'case_setup_failure' in row]
+            if descriptors:validate_failure_rows(config,key,stratum,descriptors[0],group)
+            elif any('realized_conditions' in row and row['realized_conditions'] is None for row in group):
+                raise ValueError('failed case rows lack terminal identity evidence')
         return position,state['rows'],state['elapsed_ns']
     except (ValueError,TypeError,KeyError) as error: raise IntegrityError(f'invalid working case checkpoint: {error}') from error
 
@@ -321,10 +336,23 @@ def _execute_suite(config,suite_id,store,discovery,budget_clock=None,case_cache=
     for stratum in strata(config)[position:]:
         setup_start=perf_counter_ns()
         case=(case_cache or {}).get((suite_id,stratum['stratum_id']))
-        if case is None:
-            case=generate_case(stratum,run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,suite_id=key.suite_id)
-        parent=Circuit([case.B@case.C],[1.]); ps=snapshot(parent,case.G)
-        split_template=Circuit([case.B,case.C],[.5,.5]); ss=snapshot(split_template,case.G)
+        stage='generation'
+        try:
+            with np.errstate(over='raise',invalid='raise',divide='raise'):
+                if case is None:
+                    case=generate_case(stratum,run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,suite_id=key.suite_id)
+                stage='setup'
+                parent=Circuit([case.B@case.C],[1.]); ps=snapshot(parent,case.G)
+                split_template=Circuit([case.B,case.C],[.5,.5]); ss=snapshot(split_template,case.G)
+        except (ValueError,FloatingPointError,np.linalg.LinAlgError,OverflowError,ZeroDivisionError) as error:
+            if not numerical_setup_error(error):raise
+            failure=case_failure(config,key,stratum,stage,error)
+            rows.extend(failure_rows(config,key,failure,perf_counter_ns()-setup_start,calibration['profiles']))
+            position+=1
+            save_checkpoint(checkpoint,dict(schema_version=1,provenance=store.provenance,suite_key=key.to_json(),
+                next_case=position,rows=rows,failed_case=failure,elapsed_ns=elapsed+perf_counter_ns()-start),{})
+            _storage_admits(config,store.root)
+            continue
         setup_ns=perf_counter_ns()-setup_start
         for mass,mass_fraction in config['population']['mass_map'].items():
             split=Circuit([case.B,case.C],[mass_fraction,1-mass_fraction])
@@ -563,6 +591,7 @@ def run_phase(config:JsonObject)->JsonObject:
         manifest=store.recover()
         unresolved=any(m['status_counts'].get('resource_blocked',0) or m['status_counts'].get('numerical_unresolved',0)
                        for summary in summaries for m in summary['methods'].values())
+        admission_reused=(root/'selection-admission.json').exists()
         resource_gate,invocation_ns,accounted_ns,within_runtime=_complete_admission(
             config,store,calibration,evidence['discovery'],selection_cost,prior_failure,started,historical_ns)
         admission=_publish_completed_admission(config,store,'selection',root/'selection.json',resource_gate,
@@ -576,13 +605,16 @@ def run_phase(config:JsonObject)->JsonObject:
                 prior_resource_failure=prior_failure,
                 completed_admission=admission,completed_admission_artifact=str(root/'selection-admission.json'),
                 completed_admission_hash=file_hash(root/'selection-admission.json'),
+                completed_admission_reused=admission_reused,resource_gate_scope='archived_completed_experiment_admission',
+                invocation_cost_scope='current invocation observation; excluded from archived experiment accounting on completed-admission reuse',
                 accounted_experiment_ns=accounted_ns,runtime_budget_satisfied=within_runtime,
                 retained_calibration_ns=calibration['elapsed_ns'],retained_case_processing_ns=retained_case_ns,
                 recovery_cost_limit='uncheckpointed work cannot be recovered; historical selection elapsed excludes cost-evidence publication; completed admission failures persist; invocation/stage/case/calibration totals overlap and must not be summed',
                 resource_gate=resource_gate,memory_budget_satisfied=resource_gate['memory_budget_satisfied'],
                 storage_budget_satisfied=resource_gate['storage_budget_satisfied'],storage_used_bytes=observed_storage,
                 admission_boundary=ADMISSION_BOUNDARY,
-                whole_run_peak_rss_bytes=resource_gate['whole_run_peak_rss_bytes'],whole_run_peak_scope='maximum retained/current parent process lifetime high-water; not per-method incremental memory',
+                storage_observation_scope='current invocation storage observation; archived admission observations remain in resource_gate',
+                whole_run_peak_rss_bytes=resource_gate['whole_run_peak_rss_bytes'],whole_run_peak_scope='observed at archived completed experiment admission; not current invocation or per-method incremental memory',
                 cost_scope='includes discovery, calibration, setup, diagnostics, updates, checkpoint and publication')
 
 
@@ -592,11 +624,15 @@ def _complete_admission(config,store,calibration,discovery,stage_cost,prior_fail
     previous=None
     if stage_cost is not None and (root/f'{stage}-admission.json').exists():
         previous=_completed_admission(store,stage,root/f'{stage}.json')
+    if previous is not None:
+        # This is the completed experiment's immutable decision, not a new trial.
+        # A later reader's RSS/runtime cannot create retrospective failure evidence.
+        return (dict(previous['resource_gate']),perf_counter_ns()-started,
+                previous['accounted_experiment_ns'],previous['runtime_budget_satisfied'])
     resource_gate=_final_resources(config,root,calibration,discovery,stage_cost,prior_failure,previous)
     invocation_ns=perf_counter_ns()-started
     accounted_ns=historical_ns+invocation_ns
     if prior_failure is not None: accounted_ns=max(accounted_ns,prior_failure['accounted_experiment_ns'])
-    if previous is not None:accounted_ns=max(accounted_ns,previous['accounted_experiment_ns'])
     within_runtime=_runtime_satisfied(accounted_ns,config['resources']['runtime_budget_seconds'])
     if prior_failure is not None and not prior_failure['runtime_budget_satisfied']: within_runtime=False
     if not within_runtime:
@@ -727,6 +763,7 @@ def _run_pilot(config):
                 pilot_artifact_hash=artifact_hash)
             save_checkpoint(root/'pilot-cost.json',dict(schema_version=1,provenance=provenance,pilot_cost=cost),{})
         manifest=store.recover();prior_failure=_resource_failure(store)
+        admission_reused=(root/'pilot-admission.json').exists()
         gate,invocation_ns,accounted_ns,within_runtime=_complete_admission(config,store,calibration,evidence['discovery'],cost,
                                                                          prior_failure,started,historical_ns)
         admission=_publish_completed_admission(config,store,'pilot',path,gate,accounted_ns,within_runtime,calibration['elapsed_ns'])
@@ -740,6 +777,8 @@ def _run_pilot(config):
             prior_resource_failure=prior_failure,resource_gate=gate,
             completed_admission=admission,completed_admission_artifact=str(root/'pilot-admission.json'),
             completed_admission_hash=file_hash(root/'pilot-admission.json'),admission_boundary=ADMISSION_BOUNDARY,
+            completed_admission_reused=admission_reused,resource_gate_scope='archived_completed_experiment_admission',
+            invocation_cost_scope='current invocation observation; excluded from archived experiment accounting on completed-admission reuse',
             recovery_cost_limit='uncheckpointed interrupted work unavailable; stage excludes evidence publication; overlapping totals must not be summed')
 
 
