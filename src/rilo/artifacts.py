@@ -349,7 +349,13 @@ def _owned_operation(method):
 
 class SuiteStore:
     """One run's immutable completed observations; construction validates resume."""
-    def __init__(self, root: Path, provenance: JsonObject):
+    def __init__(self, root: Path, provenance: JsonObject, *, row_schema="field_v1"):
+        if row_schema not in ("field_v1", "trajectory_v1"):
+            raise ValueError("unknown row schema mode")
+        if (provenance.get("row_schema") if isinstance(provenance, dict) else None) != (
+                "trajectory_v1" if row_schema == "trajectory_v1" else None):
+            raise ValueError("row schema mode/provenance mismatch")
+        self._row_schema = row_schema
         self._provenance = _provenance(provenance)
         self.root = Path(root)
         root_durability = _mkdir_durable(self.root)
@@ -370,6 +376,10 @@ class SuiteStore:
             raise
 
     @property
+    def row_schema(self):
+        return self._row_schema
+
+    @property
     def provenance(self):
         return json.loads(_canonical(self._provenance))
 
@@ -388,10 +398,26 @@ class SuiteStore:
     def _check_open(self):
         if self._closed: raise RuntimeError('SuiteStore is closed')
 
+    def _mode_schema(self, payload, names):
+        if self.row_schema == 'trajectory_v1':
+            names = names | {'row_schema'}
+        _schema(payload, names)
+        if self.row_schema == 'trajectory_v1' and payload['row_schema'] != self.row_schema:
+            raise ValueError('persisted row schema mode mismatch')
+
+    def _validate_rows(self, key, rows, expected):
+        if self.row_schema == 'field_v1':
+            return _rows(key, rows, expected)
+        from .trajectory_artifacts import validate_trajectory_rows, validate_trajectory_evidence
+        validate_trajectory_rows(rows, expected, self._provenance)
+        if any(SuiteKey(k.run_id, k.replication_id, k.phase, k.suite_id) != key for k in expected):
+            raise ValueError('expected keys must belong to the requested suite')
+        validate_trajectory_evidence(self.root, rows, self._provenance)
+
     def _read_suite(self, path):
         try:
             payload = _read(path, 'suite')
-            _schema(payload, {'schema_version', 'key', 'provenance', 'expected_keys', 'rows', 'arrays', 'durability'})
+            self._mode_schema(payload, {'schema_version', 'key', 'provenance', 'expected_keys', 'rows', 'arrays', 'durability'})
             key = SuiteKey.from_json(payload['key'])
             if path.name != _suite_name(key): raise ValueError('suite filename/key mismatch')
             if _provenance(payload['provenance']) != self._provenance:
@@ -399,7 +425,7 @@ class SuiteStore:
             if not isinstance(payload['expected_keys'], list): raise ValueError('invalid expected keys')
             expected = [RowKey.from_json(k) for k in payload['expected_keys']]
             if len(expected) != len(set(expected)): raise ValueError('duplicate expected key')
-            _rows(key, payload['rows'], set(expected))
+            self._validate_rows(key, payload['rows'], set(expected))
             _load_arrays(self.root, payload['arrays'], 'arrays')
             self._validate_durability(payload['durability'])
             return key, payload
@@ -430,7 +456,7 @@ class SuiteStore:
         if self.manifest_path.exists():
             previous = _read(self.manifest_path, 'manifest')
             try:
-                _schema(previous, {'schema_version', 'provenance', 'run_id', 'completed_suites', 'suites', 'durability'})
+                self._mode_schema(previous, {'schema_version', 'provenance', 'run_id', 'completed_suites', 'suites', 'durability'})
                 if _provenance(previous['provenance']) != self._provenance: raise ValueError('manifest provenance mismatch')
                 self._validate_durability(previous['durability'])
                 if previous['run_id'] is not None: _seed_word(previous['run_id'], 'run_id')
@@ -468,6 +494,7 @@ class SuiteStore:
                       run_id=next(iter(run_ids)) if run_ids else None,
                       completed_suites=len(finals), suites=finals,
                       durability=_merge_durability(previous['durability'], self._durability) if previous else self._durability)
+        if self.row_schema == 'trajectory_v1': result['row_schema'] = self.row_schema
         if previous != result: self._write_manifest(result)
         return result
 
@@ -476,7 +503,7 @@ class SuiteStore:
                      arrays: dict[str, Array] | None = None) -> Path:
         self._check_open()
         if type(key) is not SuiteKey: raise ValueError('key must be a SuiteKey')
-        _rows(key, rows, expected_keys)
+        self._validate_rows(key, rows, expected_keys)
         manifest = self.recover()
         if manifest['run_id'] is not None and manifest['run_id'] != key.run_id:
             raise IntegrityError('a new run needs a separate SuiteStore root')
@@ -485,6 +512,7 @@ class SuiteStore:
         payload = dict(schema_version=1, key=key.to_json(), provenance=self.provenance,
                        expected_keys=[k.to_json() for k in sorted(expected_keys)],
                        rows=rows, arrays=references, durability=self._durability)
+        if self.row_schema == 'trajectory_v1': payload['row_schema'] = self.row_schema
         if path.exists():
             _, existing = self._read_suite(path)
             if existing != payload: raise IntegrityError('completed suite content conflicts; never overwrite')

@@ -49,6 +49,10 @@ def build_provenance(config):
     stable=stable_environment(record)
     provenance={'schema_version':1,'source_tree_hash':digest(source),'configuration_hash':digest(config),
                 'generator_hash':digest(generators),'dependencies_hash':digest(dependencies),'environment_hash':digest(stable)}
+    if config.get('kind') == 'trajectory_config_v1':
+        if config.get('row_schema') != 'trajectory_v1':
+            raise ValueError('trajectory configuration requires trajectory_v1 row schema')
+        provenance['row_schema'] = 'trajectory_v1'
     try: revision=subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
     except (OSError,subprocess.SubprocessError): revision=None
     evidence={'schema_version':1,'source_manifest':source,'generator_manifest':generators,'dependencies':dependencies,
