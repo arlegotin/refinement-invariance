@@ -533,3 +533,213 @@ class StageFinalizationTests(unittest.TestCase):
             self.assertEqual(read_json(path)['state'],'sealed')
             changed=copy.deepcopy(c);changed['method_configs'][0]['rate']*=2
             with self.assertRaises(IntegrityError):freeze_trajectory_protocol(prepare_trajectory_protocol(changed),path)
+
+
+class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
+    def test_independent_quadratic_risk_and_signal_noncommuting_anisotropic(self):
+        import numpy as np
+        from rilo.trajectory_oracle import _quadratic_energy
+        covariance=np.array([[4.,1.5],[1.5,2.]])
+        target=np.array([[1.,2.],[-.5,1.]])
+        residual=np.array([[2.,-1.],[3.,.5]])
+        self.assertFalse(np.allclose(covariance@residual,residual@covariance))
+        self.assertFalse(np.allclose(residual,residual.T))
+        with patch('numpy.linalg.cholesky',side_effect=AssertionError('shared whitening')), \
+             patch('rilo.trajectory_tasks.population_excess_risk',side_effect=AssertionError('producer risk')), \
+             patch('rilo.trajectory_tasks.target_signal',side_effect=AssertionError('producer signal')):
+            self.assertEqual(_quadratic_energy(residual,covariance),26.5)
+            self.assertEqual(_quadratic_energy(target,covariance),9.75)
+        self.assertNotEqual(float(np.trace(residual.T@covariance@residual))/2,26.5)
+
+    def test_eta_interrupted_real_control_cannot_replay_as_exact(self):
+        from rilo.trajectory_oracle import collect_eta_controls
+        from rilo.trajectory_steps import finite_controls
+        from rilo.runner import GateError
+        with tempfile.TemporaryDirectory() as tmp:
+            config=fixture_config(tmp);output=Path(tmp)/'eta.json';done=[]
+            def interrupt(*args,**kwargs):
+                if done:raise RuntimeError('interruption after one real control')
+                value=finite_controls(*args,**kwargs);done.append(value);return value
+            with patch('rilo.trajectory_steps.finite_controls',side_effect=interrupt):
+                with self.assertRaises(RuntimeError):collect_eta_controls(config,output)
+            self.assertEqual(len(done),1)
+            with patch('rilo.trajectory_steps.finite_controls',side_effect=AssertionError('replayed controls')), \
+                 patch('rilo.provenance.discover',side_effect=AssertionError('rediscovery')):
+                with self.assertRaisesRegex(GateError,'lower.bound|unknown'):
+                    collect_eta_controls(config,output)
+            self.assertFalse(output.exists())
+            self.assertTrue((output.parent/'eta-attempt.json').exists())
+
+    def test_oracle_interruption_blocks_replay_and_joint_qualification(self):
+        from rilo.trajectory_protocol import _retain_oracle,load_trajectory_inference
+        from rilo.trajectory_oracle import audit_trajectory_oracle
+        from rilo.runner import GateError
+        with tempfile.TemporaryDirectory() as tmp:
+            config=fixture_config(tmp,'confirmatory');config['stratum_ids']=[3]
+            protocol=freeze_trajectory_protocol(prepare_trajectory_protocol(config),Path(config['protocol_path']))
+            run_trajectory_phase(config,protocol=protocol)
+            completed=[]
+            def interrupted(*args):
+                completed.append(audit_trajectory_oracle(*args));raise RuntimeError('interrupted audit publication')
+            with patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=interrupted):
+                with self.assertRaises(RuntimeError):_retain_oracle(config)
+            self.assertTrue(completed[0]['passed'])
+            with patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=AssertionError('audit replay')):
+                with self.assertRaisesRegex(GateError,'lower.bound|unknown'):_retain_oracle(config)
+            result=load_trajectory_inference(protocol)
+            self.assertFalse(result['replication']['claim_eligible'])
+            self.assertIn('lower_bound',result['replication_snapshot']['parent_error'])
+            historical=load_trajectory_inference(protocol,qualification_snapshot=result['replication_snapshot'])
+            self.assertEqual(historical,result)
+
+    def test_calibration_interrupt_has_pre_collection_boundary_and_no_retry(self):
+        from rilo.trajectory_profiles import collect_trajectory_profiles
+        from rilo.trajectory_config import default_config
+        from rilo.runner import GateError
+        with tempfile.TemporaryDirectory() as tmp:
+            config=default_config(Path(tmp),'development')
+            config.update(run_id=12,replication_id=0,suite_ids=[10000000])
+            config['resources']['profiling']['enabled']=True
+            for method in config['method_configs']:
+                if 'rate' in method:method['rate']=.01
+            with patch('rilo.trajectory_protocol.preflight_execution'), \
+                 patch('rilo.trajectories.admit_execution',side_effect=RuntimeError('after start, before collection')):
+                with self.assertRaises(RuntimeError):collect_trajectory_profiles(config)
+            with patch('rilo.trajectory_protocol.preflight_execution'), \
+                 patch('rilo.trajectories.admit_execution',side_effect=AssertionError('readmission/recollection')):
+                with self.assertRaisesRegex(GateError,'lower.bound|unknown'):collect_trajectory_profiles(config)
+            self.assertTrue((Path(config['artifact_root'])/'calibration-attempt.json').exists())
+
+    def test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache(self):
+        import numpy as np
+        from rilo.trajectory_config import default_config
+        from rilo.trajectory_evidence import collect_trajectory_calibration,read_stage_receipt,retain_trajectory_calibration
+        from rilo.provenance import build_provenance
+        from tests.test_trajectories import settings,case
+        with tempfile.TemporaryDirectory() as tmp:
+            data=case(settings(tmp));config=default_config(Path(tmp),'development')
+            config.update(run_id=12,replication_id=0,suite_ids=[10000000])
+            config['resources']['profiling']['enabled']=True
+            for method in config['method_configs']:
+                if 'rate' in method:method['rate']=.01
+            prov,evidence=build_provenance(config)
+            protocol=Path(config['protocol_path']);protocol.parent.mkdir(parents=True,exist_ok=True);protocol.write_text('{}')
+            admission=dict(prior_scientific_elapsed_ns=0,prior_retained_artifact_bytes=0,prior_peak_rss_bytes=0)
+            child=dict(pid=123,dimension=2,peak_rss_bytes=1000,baseline_rss_bytes=1000,
+                       elapsed_ns=1,outer_elapsed_ns=2,collector='fixture',costs=None)
+            with patch('rilo.trajectory_protocol.preflight_execution'), \
+                 patch('rilo.trajectories.admit_execution',return_value=(config,prov,evidence,admission)), \
+                 patch('rilo.trajectory_tasks.generate_regression_case',return_value=data), \
+                 patch('rilo.trajectory_profiles._fresh_child',return_value=child):
+                reference=collect_trajectory_calibration(config)
+            receipt,_=read_stage_receipt(reference)
+            self.assertEqual(receipt['accounting_status'],'exact');self.assertTrue(receipt['resource_passed'])
+            self.assertIn('attempt',receipt)
+            with patch('rilo.trajectory_profiles.collect_trajectory_profiles',side_effect=AssertionError('recollection')):
+                self.assertEqual(collect_trajectory_calibration(config),reference)
+            unbracketed=copy.deepcopy(receipt);unbracketed.pop('attempt')
+            with self.assertRaisesRegex((ValueError,IntegrityError),'attempt'):
+                retain_trajectory_calibration(config,unbracketed)
+
+    def test_oracle_checks_non_diagonal_risk_signal_and_reassociated_product(self):
+        from types import SimpleNamespace
+        import numpy as np
+        from rilo.trajectory_oracle import audit_trajectory_oracle
+        from rilo.circuits import Circuit
+        with tempfile.TemporaryDirectory() as tmp:
+            config=fixture_config(tmp);root=Path(config['artifact_root'])
+            T=np.array([[1.,2.],[-.5,1.]]);R=np.array([[2.,-1.],[3.,.5]])
+            W=T+R;cov=np.array([[4.,1.5],[1.5,2.]])
+            X=np.tile(np.eye(2),4);task=SimpleNamespace(T=T,covariance=cov,noise_std=.3,X=X,Y=T@X)
+            A=np.array([[1.,.4],[.2,1.]])
+            model=Circuit([A,np.linalg.solve(A,W)],np.array([.5,.5]))
+            key=dict(run_id=11,replication_id=0,phase='trajectories',suite_id=21,
+                     case_id='tr-s003-d0',method_id='gd_raw',mass_id=0)
+            row=dict(key,task_ref={},curve_tail={},status='complete',kind='trajectory',horizon=1,
+                     arms={a:dict(terminal_ref={}) for a in ('rewritten','unrewritten')})
+            summary=dict(target_signal=9.75,arms={a:dict(complete=True,normalized_risk_auc=26.5/9.75,
+                final_excess_risk=26.5,final_total_risk=26.59) for a in row['arms']})
+            records=[dict(arm=a,excess_risk=26.5,total_risk=26.59,loss=3.5625,metrics_failure_reason=None) for a in row['arms']]
+            snapshot=dict(missing_suite_ids=[],suites=[dict(rows=[row],summaries=[dict(key=key,summary=summary)])])
+            with patch('rilo.artifacts._read',return_value={'provenance':{}}), \
+                 patch('rilo.trajectory_oracle.finalized_suites',return_value=snapshot), \
+                 patch('rilo.trajectory_oracle.load_task_case',return_value=SimpleNamespace(task=task)), \
+                 patch('rilo.trajectory_oracle.load_terminal_state',return_value=(model,{})), \
+                 patch('rilo.trajectory_oracle.validate_curve_chain',return_value={'chunks':[{}]}), \
+                 patch('rilo.trajectory_oracle.load_curve_chunk',return_value=({'records':records},[W,W])), \
+                 patch('numpy.linalg.cholesky',side_effect=AssertionError('producer whitening reused')), \
+                 patch('rilo.trajectory_tasks.population_excess_risk',side_effect=AssertionError('producer helper')):
+                self.assertTrue(audit_trajectory_oracle(root,config)['passed'])
+                summary['target_signal']=10.
+                with self.assertRaisesRegex(IntegrityError,'signal'):audit_trajectory_oracle(root,config)
+                summary['target_signal']=9.75;records[0]['excess_risk']=27.
+                with self.assertRaisesRegex(IntegrityError,'curve risk'):audit_trajectory_oracle(root,config)
+
+    def test_public_oracle_collector_and_eta_cache_are_reusable_and_attempt_bound(self):
+        from rilo.trajectory_protocol import collect_trajectory_oracle
+        from rilo.trajectory_oracle import collect_eta_controls,load_eta_controls
+        with tempfile.TemporaryDirectory() as tmp:
+            config=fixture_config(tmp,'confirmatory');config['stratum_ids']=[3]
+            protocol=freeze_trajectory_protocol(prepare_trajectory_protocol(config),Path(config['protocol_path']))
+            run_trajectory_phase(config,protocol=protocol)
+            oracle=collect_trajectory_oracle(config)
+            self.assertTrue(oracle['passed']);self.assertEqual(oracle['accounting_status'],'exact')
+            with patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=AssertionError('re-audit')):
+                self.assertEqual(collect_trajectory_oracle(config),oracle)
+            development=fixture_config(tmp);output=Path(tmp)/'eta.json'
+            eta=collect_eta_controls(development,output)
+            with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+                 patch('rilo.trajectory_steps.finite_controls',side_effect=AssertionError('new control')):
+                self.assertEqual(collect_eta_controls(development,output),eta)
+            Path(eta['attempt']['path']).write_text('{}')
+            with self.assertRaises(IntegrityError):load_eta_controls(output)
+
+    def test_eta_output_extension_and_lower_bound_calibration_final_seal(self):
+        from rilo.trajectory_oracle import collect_eta_controls,load_eta_controls
+        from rilo.trajectory_evidence import (begin_producer_attempt,retain_trajectory_calibration,
+            read_stage_receipt,resource_totals)
+        from rilo.trajectory_config import default_config
+        from rilo.provenance import digest
+        with tempfile.TemporaryDirectory() as tmp:
+            eta=collect_eta_controls(fixture_config(tmp),Path(tmp)/'controls.receipt')
+            self.assertEqual(load_eta_controls(Path(tmp)/'controls.receipt'),eta)
+            config=default_config(Path(tmp)/'calibration','development')
+            config.update(run_id=12,replication_id=0,suite_ids=[10000000])
+            config['resources']['profiling']['enabled']=True
+            for method in config['method_configs']:
+                if 'rate' in method:method['rate']=.01
+            pointer=Path(config['artifact_root'])/'calibration.json'
+            attempt=begin_producer_attempt(config,pointer,'trajectory_calibration_v1')
+            path=Path(config['protocol_path']);path.parent.mkdir(parents=True,exist_ok=True);path.write_text('{}')
+            raw=dict(kind='trajectory_calibration_v1',claim_eligible=False,
+                provenance={'configuration_hash':digest(config)},suite_id=10000000,profiles=[{}]*38,
+                resource_gate=dict(accounting_complete=False,status='resource_blocked',peak_rss_bytes=0),
+                admission=dict(prior_scientific_elapsed_ns=0,prior_retained_artifact_bytes=0,prior_peak_rss_bytes=0),
+                elapsed_ns=42,attempt=attempt)
+            ref=retain_trajectory_calibration(config,raw);value,_=read_stage_receipt(ref)
+            self.assertEqual(value['accounting_status'],'lower_bound')
+            self.assertEqual(value['finalization']['accounting_status'],'lower_bound')
+            self.assertFalse(value['resource_passed'])
+            self.assertFalse(resource_totals([ref])['accounting_complete'])
+
+    def test_interrupted_child_oracle_keeps_numeric_outcome_in_historical_snapshot(self):
+        from rilo.trajectory_protocol import collect_trajectory_oracle,replicate_trajectories,load_trajectory_inference
+        from rilo.trajectory_oracle import audit_trajectory_oracle
+        with tempfile.TemporaryDirectory() as tmp:
+            config=fixture_config(tmp,'confirmatory');config['stratum_ids']=[3]
+            protocol=freeze_trajectory_protocol(prepare_trajectory_protocol(config),Path(config['protocol_path']))
+            run_trajectory_phase(config,protocol=protocol);collect_trajectory_oracle(config)
+            def interrupted(root,child):
+                audit_trajectory_oracle(root,child);raise RuntimeError('child audit interrupted')
+            with patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=interrupted):
+                with self.assertRaises(RuntimeError):replicate_trajectories(protocol)
+            result=load_trajectory_inference(protocol);snapshot=result['replication_snapshot']
+            self.assertEqual(len(result['replication']['outcomes']),2)
+            self.assertIsNotNone(snapshot['children'][0]['inference'])
+            self.assertIsNone(snapshot['children'][0]['oracle'])
+            self.assertIn('lower_bound',snapshot['children'][0]['error'])
+            self.assertEqual(result['replication']['outcomes'][1]['replication_id'],1)
+            self.assertFalse(result['replication']['outcomes'][1]['oracle_passed'])
+            with patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=AssertionError('new oracle')), \
+                 patch('rilo.provenance.discover',side_effect=AssertionError('discovery')):
+                self.assertEqual(load_trajectory_inference(protocol,qualification_snapshot=snapshot),result)

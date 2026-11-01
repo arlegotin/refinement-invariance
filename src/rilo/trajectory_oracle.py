@@ -9,7 +9,7 @@ import math
 import numpy as np
 from .artifacts import IntegrityError,RowKey
 from .trajectory_evidence import (finalized_suites,publish_receipt,read_receipt,write_pointer,
-                                  file_reference,verify_file,read_stage_receipt,finalize_stage_receipt)
+                                  file_reference,verify_file,read_stage_receipt,finalize_stage_receipt,begin_producer_attempt)
 from .trajectory_artifacts import load_task_case,load_terminal_state,validate_curve_chain,load_curve_chunk
 from .configuration import read_json
 from .provenance import digest
@@ -29,8 +29,14 @@ def _independent_product(model):
     return model if isinstance(model,np.ndarray) else model.W
 
 
+def _quadratic_energy(matrix,covariance):
+    # Direct row quadratic forms: no producer Cholesky/whitening operation.
+    # Sum independent scalar contractions before the loss normalization.
+    return math.fsum(float(row @ covariance @ row) for row in matrix)/2
+
+
 def audit_trajectory_oracle(store,config):
-    """Check every retained model/risk using Cholesky squared norms and reassociation."""
+    """Check every retained model/risk using direct covariance contractions and reassociation."""
     from .trajectory_config import validate_trajectory_config
     from .artifacts import _read
     began=perf_counter_ns()
@@ -44,11 +50,11 @@ def audit_trajectory_oracle(store,config):
         summaries={(s['key']['case_id'],s['key']['method_id']):s['summary'] for s in suite['summaries']}
         for row in suite['rows']:
             key=RowKey(**{k:row[k] for k in ('run_id','replication_id','phase','suite_id','case_id','method_id','mass_id')})
-            task=load_task_case(root,row['task_ref'],key,prov).task;chol=np.linalg.cholesky(task.covariance)
-            signal=float(np.sum((task.T@chol)**2)/2);noise=task.T.shape[0]*task.noise_std**2/2
+            task=load_task_case(root,row['task_ref'],key,prov).task
+            signal=_quadratic_energy(task.T,task.covariance)
+            noise=math.fsum(task.noise_std*task.noise_std for _ in range(task.T.shape[0]))/2
             def risks(W):
-                residual=(W-task.T)@chol
-                excess=float(np.sum(residual*residual)/2)
+                excess=_quadratic_energy(W-task.T,task.covariance)
                 train=W@task.X-task.Y
                 return excess,excess+noise,float(np.sum(train*train)/(2*task.X.shape[1]))
             if row['status']=='failure':failed.append(key.to_json())
@@ -76,7 +82,7 @@ def audit_trajectory_oracle(store,config):
     return dict(schema_version=1,kind='trajectory_oracle_v1',configuration_hash=digest(config),
         passed=not snapshot['missing_suite_ids'],checked_points=points,checked_models=models,
         retained_failed_rows=failed,missing_suite_ids=snapshot['missing_suite_ids'],
-        algebra='Cholesky weighted squared Frobenius risk; right-associated factor products',
+        algebra='direct row covariance quadratic forms with scalar summation; right-associated factor products',
         elapsed_ns=perf_counter_ns()-began)
 
 
@@ -141,8 +147,12 @@ def collect_eta_controls(config,output):
     validate_trajectory_config(config,expected_stage='development')
     if config['resources']['profiling']['enabled']:raise ValueError('eta controls are separate from profiling')
     output=Path(output)
-    if output.exists():return load_eta_controls(output)
-    started=perf_counter_ns();prov,evidence=build_provenance(config);output.parent.mkdir(parents=True,exist_ok=True)
+    if output.exists():
+        receipt=load_eta_controls(output)
+        if receipt['provenance']['configuration_hash']!=digest(config):raise IntegrityError('eta configuration changed')
+        return receipt
+    started=perf_counter_ns();attempt=begin_producer_attempt(config,output,'trajectory_eta_controls_v1')
+    prov,evidence=build_provenance(config)
     source=file_reference(write_evidence(output.parent,evidence));fixture=ETA_FIXTURE
     batch=BatchView(np.array(fixture['X']),np.array(fixture['Y']))
     circuit=Circuit([np.array(a) for a in fixture['factors']],np.array(fixture['masses']))
@@ -161,7 +171,7 @@ def collect_eta_controls(config,output):
         policy='fixed ordinary gradient; context rebuilt for each substep; not a learning trajectory',
         claim_eligible=False,elapsed_ns=perf_counter_ns()-started,artifact_root=str(output.parent.resolve()),
         peak_rss_bytes=_whole_peak(),
-        accounting_status='exact',evidence=[source])
+        accounting_status='exact',attempt=attempt,evidence=[source])
     return finalize_stage_receipt(output.parent,'trajectory_eta_controls_v1',receipt,output,config=config)
 
 

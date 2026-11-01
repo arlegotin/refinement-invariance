@@ -241,6 +241,57 @@ def resource_totals(refs,*,exclude_root=None):
                 prior_peak_rss_bytes=peak,accounting_complete=exact)
 
 
+ATTEMPT_KINDS={'trajectory_eta_controls_v1','trajectory_oracle_v1','trajectory_calibration_v1'}
+
+
+def verify_producer_attempt(ref,configuration_hash,kind,pointer):
+    """Pure validation of the immutable pre-work boundary, closed by final seal."""
+    path=verify_file(ref);pointer=Path(pointer).resolve()
+    value=_read(path,'trajectory_producer_attempt_v1')
+    expected=dict(schema_version=1,configuration_hash=configuration_hash,receipt_kind=kind,
+                  pointer=str(pointer),accounting_status='lower_bound_until_final_seal')
+    if (value!=expected or kind not in ATTEMPT_KINDS or
+            path!=pointer.with_name(pointer.stem+'-attempt.json')):
+        raise IntegrityError('producer attempt identity/path changed')
+    return value
+
+
+def begin_producer_attempt(config,pointer,kind):
+    """Durable before discovery/scientific work; never reset an unfinished attempt.
+
+    The lock makes the existence check plus immutable publication one operation.
+    A final raw receipt and its validated seal are the only completion evidence.
+    """
+    from .artifacts import _locked
+    from .runner import GateError
+    config=validate_trajectory_config(config);pointer=Path(pointer).resolve()
+    if kind not in ATTEMPT_KINDS:raise ValueError('unknown scientific producer attempt')
+    pointer.parent.mkdir(parents=True,exist_ok=True)
+    path=pointer.with_name(pointer.stem+'-attempt.json')
+    with _locked(path.with_suffix('.lock')):
+        if path.exists():
+            verify_producer_attempt(file_reference(path),digest(config),kind,pointer)
+            raise GateError('unfinished producer attempt has unknown work; accounting lower_bound, no recomputation')
+        value=dict(schema_version=1,configuration_hash=digest(config),receipt_kind=kind,
+                   pointer=str(pointer),accounting_status='lower_bound_until_final_seal')
+        _atomic_write(path,_envelope('trajectory_producer_attempt_v1',value),immutable=True)
+    return file_reference(path)
+
+
+def collect_trajectory_calibration(config):
+    """Task8 safe producer: bracket Task5 collection and finalize its exact costs."""
+    config=validate_trajectory_config(config)
+    if not config['resources']['profiling']['enabled']:
+        raise ValueError('only explicit calibration can collect profiling evidence')
+    pointer=Path(config['artifact_root'])/'calibration.json'
+    if pointer.exists():
+        ref=read_json(pointer);value,_=read_stage_receipt(ref,'trajectory_calibration_v1')
+        if value['provenance']['configuration_hash']!=digest(config):raise IntegrityError('calibration config changed')
+        return ref
+    from .trajectory_profiles import collect_trajectory_profiles
+    return retain_trajectory_calibration(config,collect_trajectory_profiles(config))
+
+
 def retain_trajectory_calibration(config,result):
     """Retain Task5's explicit collector result as cross-stage cost evidence."""
     config=validate_trajectory_config(config)
@@ -252,6 +303,8 @@ def retain_trajectory_calibration(config,result):
         raise IntegrityError('calibration identity/coverage differs')
     from .configuration import read_json
     protocol_path=Path(config['protocol_path'])
+    if 'attempt' not in result:raise IntegrityError('calibration lacks a pre-collection attempt')
+    verify_producer_attempt(result['attempt'],digest(config),'trajectory_calibration_v1',Path(config['artifact_root'])/'calibration.json')
     retained=dict(result,config=config,stage='calibration',artifact_root=str(Path(config['artifact_root']).resolve()),
         peak_rss_bytes=result['resource_gate']['peak_rss_bytes'],
         accounting_status='exact' if result['resource_gate']['accounting_complete'] else 'lower_bound',
@@ -321,6 +374,14 @@ def read_stage_receipt(ref,kind=None):
     if ref['kind'] not in FINALIZED_KINDS:raise IntegrityError('not a finalized scientific stage receipt')
     root=Path(ref['path']).parent.parent;name=payload.get('finalization_pointer')
     if not isinstance(name,str) or Path(name).name!=name:raise IntegrityError('invalid finalization pointer')
+    if ref['kind'] in ATTEMPT_KINDS:
+        if 'attempt' not in payload:raise IntegrityError('scientific producer lacks pre-work attempt')
+        config_hash=payload.get('configuration_hash',payload.get('provenance',{}).get('configuration_hash'))
+        attempt=_read(verify_file(payload['attempt']),'trajectory_producer_attempt_v1')
+        pointer=Path(attempt['pointer'])
+        if pointer.parent!=root or pointer.stem+'-admission.json'!=name:
+            raise IntegrityError('attempt points outside finalized receipt')
+        verify_producer_attempt(payload['attempt'],config_hash,ref['kind'],pointer)
     seal_path=root/name
     if not seal_path.exists() or (root/(name+'.overrun')).exists():raise IntegrityError('stage lacks completed bounded finalization')
     seal=_read(seal_path,'trajectory_stage_finalization_v1')
@@ -339,6 +400,7 @@ def read_stage_receipt(ref,kind=None):
         fields(events[1],{'kind','raw','measured_finalization_ns'},'finalization end')
     if (len(events)!=2 or events[0]['kind']!='start' or events[1]['kind']!='end'
             or events[0]['receipt_kind']!=ref['kind'] or events[1]['raw']!=ref
+            or seal['accounting_status']!=payload['accounting_status']
             or events[0]['base_elapsed_ns']!=payload['elapsed_ns']
             or events[0]['configuration_hash']!=seal['configuration_hash']
             or events[1]['measured_finalization_ns']!=seal['measured_finalization_ns']

@@ -469,7 +469,8 @@ class RecoveryAndResourcesTests(unittest.TestCase):
                 if len(count)==2:raise subprocess.CalledProcessError(1,['fixture-child'],stderr='fixture failure')
                 return dict(pid=len(count),dimension=2,peak_rss_bytes=1000,baseline_rss_bytes=1000,
                     elapsed_ns=1,outer_elapsed_ns=2,collector='fixture',costs=None)
-            with patch('rilo.trajectories.admit_execution',return_value=(c,prov,evidence,{})), \
+            with patch('rilo.trajectory_protocol.preflight_execution'), \
+                 patch('rilo.trajectories.admit_execution',return_value=(c,prov,evidence,{})), \
                  patch('rilo.trajectory_tasks.generate_regression_case',return_value=data), \
                  patch('rilo.trajectory_profiles._fresh_child',side_effect=child):
                 receipt=collect_trajectory_profiles(c)

@@ -69,7 +69,14 @@ def collect_trajectory_profiles(config):
     """Dedicated calibration only; never a statistical suite observation."""
     from .trajectories import admit_execution,rewrite_provider
     from .trajectory_tasks import generate_regression_case
+    from .trajectory_config import validate_trajectory_config
+    from .trajectory_evidence import begin_producer_attempt
+    from .trajectory_protocol import preflight_execution
+    config=validate_trajectory_config(config)
+    if not config['resources']['profiling']['enabled']:raise ValueError('dedicated calibration only')
+    preflight_execution(config,purpose='calibration',suite_id=10000000)
     started=perf_counter_ns()
+    attempt=begin_producer_attempt(config,Path(config['artifact_root'])/'calibration.json','trajectory_calibration_v1')
     config,prov,evidence,admission=admit_execution(config,purpose='calibration',suite_id=10000000)
     records=[];complete=True
     for sid in (0,16):
@@ -101,7 +108,7 @@ def collect_trajectory_profiles(config):
         coverage=dict(dimensions=[2,8],stratum_ids=[0,16],
             policy='fresh sequential children; identical imports and batch/rewrite construction',
             limitation='representative RSS measurements, not an OS hard ceiling or population-wide bound'),
-        profiles=records,elapsed_ns=perf_counter_ns()-started)
+        profiles=records,attempt=attempt,elapsed_ns=perf_counter_ns()-started)
 
 
 if __name__=='__main__':

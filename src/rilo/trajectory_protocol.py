@@ -12,7 +12,7 @@ from .configuration import fields, read_json
 from .provenance import build_provenance, digest, canonical, write_evidence
 from .trajectory_config import validate_trajectory_config
 from .trajectory_evidence import (publish_receipt,read_receipt,write_pointer,verify_file,file_reference,
-    finalized_suites,suite_endpoints,resource_totals,read_stage_receipt,finalize_stage_receipt,FINALIZED_KINDS,finalization_references,suite_resource_measurements)
+    finalized_suites,suite_endpoints,resource_totals,read_stage_receipt,finalize_stage_receipt,FINALIZED_KINDS,finalization_references,suite_resource_measurements,begin_producer_attempt,verify_producer_attempt)
 from .trajectory_analysis import pilot_sd,infer_endpoints,bootstrap_budget
 from .runner import GateError
 
@@ -566,6 +566,12 @@ def replicate_trajectories(protocol):
     return load_trajectory_inference(protocol)['replication']
 
 
+def collect_trajectory_oracle(config):
+    """Explicit Task8 protected oracle producer; finalized cache remains historical."""
+    validate_trajectory_config(config,expected_stage='confirmatory')
+    return _retain_oracle(config)
+
+
 def _retain_oracle(config):
     from .trajectory_oracle import audit_trajectory_oracle
     from .runner import _whole_peak
@@ -575,7 +581,9 @@ def _retain_oracle(config):
         if result['configuration_hash']!=digest(config):raise IntegrityError('oracle configuration changed')
         for ref in result['evidence']:verify_file(ref)
         return result
-    began=perf_counter_ns()
+    protocol=read_json(Path(config['protocol_path']));validate_protocol(protocol,sealed=True,live=True)
+    if protocol['config']!=config:raise IntegrityError('oracle protocol/config mismatch')
+    began=perf_counter_ns();attempt=begin_producer_attempt(config,pointer,'trajectory_oracle_v1')
     try:result=audit_trajectory_oracle(root,config)
     except IntegrityError as error:
         result=dict(schema_version=1,kind='trajectory_oracle_v1',configuration_hash=digest(config),
@@ -583,11 +591,10 @@ def _retain_oracle(config):
     if result['elapsed_ns']>config['resources']['audit_budget_seconds']*1e9:result['passed']=False
     from .artifacts import _read
     snapshot=finalized_suites(config,_read(root/'manifest.json','manifest')['provenance'])
-    result.update(artifact_root=str(root.resolve()),peak_rss_bytes=_whole_peak(),accounting_status='exact',
+    result.update(artifact_root=str(root.resolve()),peak_rss_bytes=_whole_peak(),accounting_status='exact',attempt=attempt,
                   provenance=_read(root/'manifest.json','manifest')['provenance'],
                   evidence=[r for suite in snapshot['suites'] for r in suite['evidence']])
     result['elapsed_ns']=perf_counter_ns()-began
-    protocol=read_json(Path(config['protocol_path']))
     prior=resource_totals(protocol['prior_stages'],exclude_root=root)
     for name in ('run-result.json','inference.json'):
         prior['prior_scientific_elapsed_ns']+=read_stage_receipt(read_json(root/name))[0]['elapsed_ns']
@@ -633,16 +640,24 @@ def _join_linked_inference(protocol,result,*,linked_children=None,qualification_
         links=([file_reference(path) for path in sorted((root/'replications').glob('link-*.json'))]
                if linked_children is None else copy.deepcopy(linked_children))
         if not isinstance(links,list) or len({r['path'] for r in links})!=len(links):raise ValueError('linked-child snapshot requires unique references')
-        snapshot=dict(schema_version=1,parent_inference=read_json(root/'inference.json'),parent_oracle=None,parent_error=None,children=[],finalizations=[])
+        snapshot=dict(schema_version=1,parent_inference=read_json(root/'inference.json'),parent_oracle=None,parent_error=None,children=[],finalizations=[],attempt_evidence=[])
+        def unresolved_oracle(config):
+            pointer=Path(config['artifact_root'])/'oracle.json';marker=pointer.with_name('oracle-attempt.json')
+            if not marker.exists():return None
+            ref=file_reference(marker);verify_producer_attempt(ref,digest(config),'trajectory_oracle_v1',pointer)
+            snapshot['attempt_evidence'].append(ref)
+            return 'unfinished oracle attempt; unknown work, accounting lower_bound'
         try:snapshot['parent_oracle']=optional_receipt(protocol['config'],'oracle.json')
         except IntegrityError:raise
         except (OSError,ValueError,KeyError,TypeError) as error:raise IntegrityError('invalid parent oracle evidence') from error
+        if snapshot['parent_oracle'] is None:snapshot['parent_error']=unresolved_oracle(protocol['config'])
         for link in links:
             item=dict(link=link,inference=None,oracle=None,error=None)
             try:
                 child=child_protocol(link)
                 item['inference']=optional_receipt(child['config'],'inference.json')
                 item['oracle']=optional_receipt(child['config'],'oracle.json')
+                if item['oracle'] is None:item['error']=unresolved_oracle(child['config'])
             except IntegrityError:raise
             except (OSError,ValueError,KeyError,TypeError) as error:raise IntegrityError('invalid linked child evidence') from error
             except GateError as error:item.update(inference=None,oracle=None,error=str(error))
@@ -650,9 +665,9 @@ def _join_linked_inference(protocol,result,*,linked_children=None,qualification_
         refs=[snapshot['parent_inference'],snapshot['parent_oracle']]+[item[k] for item in snapshot['children'] for k in ('inference','oracle')]
         snapshot['finalizations']=finalization_references(refs)
     else:snapshot=copy.deepcopy(qualification_snapshot)
-    fields(snapshot,{'schema_version','parent_inference','parent_oracle','parent_error','children','finalizations'},'qualification snapshot')
+    fields(snapshot,{'schema_version','parent_inference','parent_oracle','parent_error','children','finalizations','attempt_evidence'},'qualification snapshot')
     if snapshot['schema_version']!=1:raise ValueError('unknown qualification snapshot')
-    for ref in snapshot['finalizations']:verify_file(ref)
+    for ref in snapshot['finalizations']+snapshot['attempt_evidence']:verify_file(ref)
     refs=[snapshot['parent_inference'],snapshot['parent_oracle']]+[item[k] for item in snapshot['children'] for k in ('inference','oracle')]
     if snapshot['finalizations']!=finalization_references(refs):raise IntegrityError('historical qualification finalization closure changed')
     def outcome(p,cached,oracle_ref,error=None):
@@ -668,12 +683,12 @@ def _join_linked_inference(protocol,result,*,linked_children=None,qualification_
     parent=outcome(protocol,result,snapshot['parent_oracle'],snapshot['parent_error']);children=[]
     for item in snapshot['children']:
         fields(item,{'link','inference','oracle','error'},'child qualification snapshot')
-        if item['error'] is not None:
+        if item['error'] is not None and item['inference'] is None:
             verify_file(item['link'])
             children.append(dict(replication_id=None,eligible=False,primary_positive=False,oracle_passed=False,
                 status='unfinished_or_ineligible',reason=item['error'],link_path=item['link']['path']));continue
         child=child_protocol(item['link'])
         cached=None if item['inference'] is None else _cached_inference(child,reference=item['inference'])
-        children.append(outcome(child,cached,item['oracle']))
+        children.append(outcome(child,cached,item['oracle'],item['error']))
     return dict(result,replication_links=[item['link'] for item in snapshot['children']],replication_snapshot=snapshot,
                 replication=replication_consensus(parent,children))
