@@ -1,7 +1,7 @@
 # Refinement-invariant learning: research PoC specification
 
 **Date:** 1 November 2026
-**Status:** Draft for review; implementation and experiments are proposed.
+**Status:** Implementation independently reviewed; actual development, matched frontier and stress complete. The predeclared no-candidate branch omits redundant pilot/seal/protected inference. Artifact audit and independent regeneration passed; conditional training was not admitted. See the implementation plan and execution summary for outcomes, test-fixture limitations and scientific scope.
 **Branch:** Use the current branch, as requested.
 **Inputs:** [research blueprint](../../blueprint.md) and [original mathematical notebook](../../Refinement-Invariant%20Learning%20Obstruction.ipynb).
 
@@ -223,11 +223,11 @@ Conditional trajectories follow blueprint §6.7: `Y=T X+noise`, b=4n, spectral t
 
 ## 12. Decisions and builder latitude
 
-The following are proposals made while drafting, not user-approved additions: use the repository root for the package; add `artifacts.py`; use immutable copied snapshot arrays; introduce explicit CLI exit codes; freeze stable enumeration maps; and ignore bulky generated runs while retaining report provenance. They implement the blueprint without changing its scientific population or hypotheses.
+The following implementation choices were proposed while drafting and subsequently implemented within the authorized research package: use the repository root for the package; add `artifacts.py`; use immutable copied snapshot arrays; introduce explicit CLI exit codes; freeze stable enumeration maps; and ignore bulky generated runs while retaining report provenance. They implement the blueprint without changing its scientific population or hypotheses.
 
 Builders may choose internal helper names, standard-library schema validation structure, error-budget implementation, temporary-file mechanics, plotting style, and product reuse that respects information boundaries. They must record prospective resource/precision choices before consuming protected data. Numerical values that depend on discovery or pilot are intentionally required freeze fields, not unresolved permission requests. A scope or claim change requires an amendment, not a guessed default.
 
-This document and the accompanying implementation plan are reviewable planning deliverables. Approval to start implementation is a separate step after review.
+This document remains the scientific specification. Execution status is recorded in the accompanying implementation plan, protocol decisions and final research report; historical review statements below retain their original scope.
 
 ## 13. Specification review
 

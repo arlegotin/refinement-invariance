@@ -1,0 +1,185 @@
+# Actual study: execution and interpretation
+
+Development returned an existing fixed rule, not a differentiated blend. The
+declared best-found search selected raw simplex weights `[0,0,1]`, exactly
+`right_raw`, with the same development discrepancy objective
+`0.45475280961371484`. The search used q=8,16,32 and 1,836 evaluations, stopped
+after two refinements without improvement under `tau_tune=1e-6`, and has no
+continuum-optimality certificate. This result does not show that no other blend
+could improve a different objective, population or search.
+
+The [recorded decision](../protocol/no-candidate.json) applies specification
+§7/E3 and §11/G4. Identical coefficients and normalization remove the proposed
+paired superiority question. Pilot calibration, protocol sealing, confirmation
+and fresh replication were **not executed**. No protected interval, SD precision
+achievement, improved optimizer or population-wide superiority is claimed.
+This is the predeclared no-candidate outcome, not a failed resource admission.
+
+The separate matched frontier completed both planned suites with all 19,440
+rows ok and passed resource admission. Its two-suite descriptive means show a
+discrepancy/descent tradeoff, not a new local winner:
+
+| Method | Mean relative discrepancy r | Mean split descent cosine | Mean update pair, microseconds |
+|---|---:|---:|---:|
+| GD raw | 0.966391 | 0.851153 | 33.555 |
+| Left raw | 0.527412 | 0.762707 | 43.908 |
+| Right raw | 0.454767 | 0.749966 | 44.041 |
+| Selected blend (same right rule) | 0.454767 | 0.749966 | 49.178 |
+| Symmetric raw | 0.532523 | 0.771729 | 52.883 |
+| Dense contextual flow | 3.819e-16 | 1.000000 | 42.057 |
+| One-metric contextual, factor form | 4.354e-16 | 0.810701 | 34.455 |
+| One-metric contextual, Gram form | 1.427e-15 | 0.810701 | 38.452 |
+
+Relative discrepancy is `2||P-S||/(||P||+||S||)`. Lower discrepancy does not
+automatically mean greater descent: the existing right rule's mean cosine is
+below GD's. Scalar-normalized fixed rules have mean discrepancies 0.846698
+(right), 0.880910 (left), 0.901981 (symmetric), and 1.247292 (GD) in this draw.
+All methods use the same matched cases; no frontier retuning occurred.
+The contextual controls validate their exact algebra to numerical precision.
+Their additional information places them outside the theorem's factor-local
+model.
+
+These means come from **two independent suites**, not 1,620 independent
+method rows per method. The unadjusted descriptive 95% suite-t interval for
+right-rule r is [0.439355,0.470179], versus [0.825048,1.107734] for GD; these
+are separate descriptive mean intervals, not a protected paired superiority
+test. No percentile-bootstrap protected interval was computed. Per-stratum
+intervals can be very wide or extend outside the physical range [0,2]; they
+are retained without clipping, and do not supply a reliable high-precision
+condition-response estimate.
+
+| Stage | Actual execution | Interpretation |
+|---|---|---|
+| Theory/harness/baseline checks | All deterministic gates passed | Finite consistency checks accompanying the mathematical arguments |
+| Development | 2 full suites; 12,960/12,960 rows ok | Best-found search returned the existing fixed right rule |
+| Pilot / seal / confirmation / replication | Unexecuted by no-candidate gate | No paired comparison or fulfilled precision target |
+| Matched frontier | 2 full suites; 19,440/19,440 rows ok | Exploratory; no retuning or protected pooling |
+| Stress | 675/675 rows ok; independent formulas passed | Targeted algebra checks, not population inference |
+| Training trajectories | Unexecuted; not admitted | No differentiated candidate or declared application-value question |
+
+The main population uses 270 equally weighted strata: dimensions 2,8,32; two
+factor/product generation regimes; prescribed condition pairs from 1,2,10;
+and five gradient families. Three equally weighted mass splits 0.1,0.5,0.9 give
+810 case/mass combinations per suite. Suite index is the independent unit;
+method rows and timing repetitions are not additional independent samples.
+Development uses suites 1000000/1000001; the frontier uses 5000000/5000001;
+stress uses 4000000, all under run 0 / replication 0. The earlier isolated
+N=1 preview is excluded.
+
+The 675 stress rows cover transpose, orthogonal rotations, independent scales,
+unequal endpoint masses, near-nilpotents, reciprocal factors, bounded-condition
+compositions, the adverse symmetric split, and split/merge chains. All rows
+passed independent formula comparisons with retained condition-aware error
+bounds. A passing oracle comparison validates the computed defect; it does not
+say the tested method is invariant. Eight cap-2 compositions have condition 256: bounding each rewrite's
+condition does not bound unrestricted compositions. The required adverse split
+still gives GD residual zero and raw symmetric residual `1.5 G`; scalar
+normalization removes that example only. A zero update at a nilpotent witness
+remains a stall, not successful useful invariance.
+
+The deterministic record contains 38 theory checks, 6 harness checks and 31
+baseline checks, all passing. Its 36 shear measurements agree with the analytic
+values to at most `5.551115123125783e-17` absolute error. The 36 cycle points
+retain the analytic logarithm at float64 underflow: n=10, epsilon=1e-32 has
+`log10(q_star)=-638`, even though direct measured dissipation becomes zero.
+Exact curves have no confidence bands.
+
+The actual machine is an Apple M3 Max with 36 GiB physical RAM, native arm64
+CPython 3.12.9 on macOS 26.7.1, NumPy 2.3.5 and SciPy 1.17.0 using Apple
+Accelerate. Matplotlib 3.10.7 and its dependencies were installed, pinned and
+discovered before scientific code was fixed. All actual commands use the same
+authorized native discovery context. Thread variables are retained as observed;
+unset variables do not establish a native-library thread count.
+
+| Phase | Authoritative accounted seconds | Peak RSS bytes | Retained storage bytes | Admission |
+|---|---:|---:|---:|---|
+| Development | 1654.059473709 | 805126144 | 188617386 | Passed |
+| Frontier | 2886.869865584 | 1040252928 | 332106015 | Passed |
+| Stress | 0.558390625 | 108249088 | 1269751 | Passed |
+
+Each phase budget is 4 GiB RAM, 8 GiB storage and 14,400 seconds. Development
+includes selection, calibration, case measurement, growing checkpoints,
+validation and publication. Selection stage 24.851221083 seconds, calibration
+7.552122833 seconds and retained case processing 1582.847498749 seconds overlap
+the total and must not be added to it. Stress accounting starts after native
+discovery and ends after artifact publication, excluding receipt bookkeeping;
+its inner elapsed 0.399116667 seconds is not the final cost. Representative
+per-method subprocess RSS is not a population worst-case memory guarantee.
+
+Update timings measure the implemented APIs: local validation plus arithmetic,
+versus contextual arithmetic on an already admitted immutable snapshot.
+Context condition checks and independent residual oracles are measured in the
+separate diagnostic boundary. Shared snapshot/setup cost is charged once per
+case; an amortized update pair adds that setup with horizon one. Diagnostic and
+warm-up totals remain separate, and all overlap the authoritative phase total.
+These measurements therefore do not establish a validation-free arithmetic
+ranking or an application-level speedup. The selected blend and fixed right
+rule can also have different measured timing despite identical mathematical
+directions, because their implementation paths and timing noise differ.
+The frontier's shared setup is 736.507 microseconds per case on average;
+for example the right-rule pair plus horizon-one setup is 780.548 microseconds,
+far above its update-only 44.041 microseconds. Shared setup totals 0.397713741
+seconds across 540 cases and is not multiplied by methods or masses.
+
+Conditional Task12 is **not admitted**, as recorded in `STUDY-003` in the
+[decision ledger](../protocol/decisions.jsonl). The search returned the same
+fixed rule; a selected-versus-right trajectory comparison would duplicate a
+mathematical rule. The completed context diagnostics establish algebra, but
+this study has not declared an application objective and rewrite constraint
+that justify extra context against anchor/collapse alternatives. A future
+trajectory study needs that specific question, its own prospective protocol,
+fresh allocation and the required application baselines. This recommendation
+does not claim that training questions are uninteresting or that contextual
+methods cannot be useful.
+
+All four generated figures were visually inspected. Shear and cycle plots
+preserve exact formulas, with a measured-underflow marker; the tradeoff plot
+distinguishes contextual information. The dense condition plot has a display
+limitation: automatic log-axis limits extend below the actual condition range
+(1 to about 72), compressing the points. Its wide two-suite intervals further
+limit readability. Canonical PNGs were preserved for reproducible audit;
+the exact per-stratum values remain in `tables/scalars.json`.
+
+Scientific source remains
+`ced296c672dc47653da55e4e75fc2b5d7a1c08c637b20b6fc945fe389ea16d35`.
+Code was independently reviewed and passed 243 tests before actual execution.
+No source or dependency changes occurred during the study. Branch/config commit
+`afab4c2` preceded all frontier/stress draws. The original blueprint and notebook
+remain unchanged. No new literature retrieval or novelty verification was done;
+the source ledger retains inherited access limitations.
+
+The completed actual artifact audit passed: 71 references, three runs, canonical
+scalars/claims/stages and all four re-rendered figures. Independent regeneration
+to `/tmp/rilo-study-regenerated` reproduced all six outputs byte-for-byte with
+identical evidence references. Reporting took 108.539837625 seconds; regeneration
+took 106.093649250 seconds. These are publication overhead, separate from the
+completed experiment receipts, and exclude final manifest writing/audit.
+
+The final configuration-aware full test run exposed two pre-existing fixture
+assumptions: durability tests copied the live project registry but asserted its
+first allocation was run 0, after the actual study had correctly advanced the
+registry to next available run ID 1. That run reported 243 tests with two failures. The scientific
+source was left fixed; this is retained as a test-isolation limitation, not
+represented as an all-green final workspace suite. The actual report audit and
+regeneration both passed. No production registry entry was reset or discarded.
+
+| Retained evidence | SHA-256 |
+|---|---|
+| Development selection | `9a229e018db11ee370ac63e3e6d534577673e1cb0e212f18ad7ecc33630cea52` |
+| Development admission | `e80794ecdf109549e1ad2ee1503773e6842444489e140f17bde16c354be4826e` |
+| Identical tracked/development no-candidate decisions | `9967175318a383719d10069d16949cb335570df7c6250c1838ab8ce980321c77` |
+| Stress artifact | `d1cb7de482e79c0c0d5bfb21b4ec01b223ad712faffeac7513f1a1eba0daf2f8` |
+| Stress admission | `9bf2cb6f66e3a8df28d34798845c002fc9a9d2bf9b0c8add3fa1196d907783c3` |
+| Frontier receipt | `58be412ecf1cb28b049b42bc5c95463d7093f140c1468e88f8b3f971fee4a592` |
+| Explicit report input index | `a7e0ae9ec123fc4d58041c05fbe1b87a98dff55e02c94560f1a2a82fb5cb3dd1` |
+| Canonical scalar table | `c64ca126c528c3e2da58fd791a7762bc672c0e1fe20e30982d2e7ea2ca5b7e7c` |
+| Report manifest | `92e327a64741d11850c4a4ef6b1c4cf2d0f6305c22739ced7609f10aaeb659b0` |
+
+Raw runs and generated tables/figures remain retained locally and ignored by
+git. A repository clone alone does not contain those bulky artifacts. Final
+report regeneration requires the retained artifact roots and pinned environment;
+paths and all input/output hashes are in the generated report manifest. The
+generated [findings](findings.md) remain unedited, with supporting
+[scalar tables](tables/scalars.json) and four figures:
+[shear](figures/shear.png), [cycles](figures/cycles.png),
+[condition diagnostics](figures/condition.png), and [tradeoff](figures/tradeoff.png).
