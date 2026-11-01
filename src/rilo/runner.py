@@ -66,7 +66,7 @@ def _registry_admits(config):
 
 
 def _phase_admits(config):
-    if config['phase']!='development':
+    if config['phase'] not in ('development','pilot'):
         raise ValueError('phase is gated until selection, freeze, stress or trajectory implementation')
     _registry_admits(config)
 
@@ -277,6 +277,7 @@ def run_suite(config:JsonObject,suite_id:int,store:SuiteStore)->JsonObject:
     config=validate_config(config);_phase_admits(config)
     provenance,evidence=build_provenance(config)
     if provenance!=store.provenance: raise IntegrityError('store scientific provenance differs from current source/configuration/environment')
+    if config['phase']=='pilot':_pilot_source_admits(config,provenance)
     if not evidence['discovery']['capabilities']['passed']: raise GateError('required CPU float64 capability checks failed')
     _storage_admits(config,store.root)
     write_evidence(store.root,evidence)
@@ -355,14 +356,18 @@ SELECTION_COST_BOUNDARY = ('preparation through Case/cache construction, hashes,
 
 
 def _selection_cost(store,selection_path):
-    path=store.root/'selection-cost.json'
-    if not path.exists(): raise IntegrityError('published selection lacks completed stage cost/admission evidence')
+    return _stage_cost(store,selection_path,'selection',SELECTION_COST_BOUNDARY)
+
+
+def _stage_cost(store,artifact_path,stage,boundary):
+    path=store.root/f'{stage}-cost.json'
+    if not path.exists(): raise IntegrityError(f'published {stage} lacks completed stage cost/admission evidence')
     state,arrays=load_checkpoint(path,store.provenance)
     try:
-        if set(state)!={'schema_version','provenance','selection_cost'} or arrays: raise ValueError('checkpoint fields')
-        cost=state['selection_cost']
+        if set(state)!={'schema_version','provenance',f'{stage}_cost'} or arrays: raise ValueError('checkpoint fields')
+        cost=state[f'{stage}_cost']
         expected={'schema_version','elapsed_ns','boundary','whole_run_peak_rss_bytes','memory_admission',
-                  'memory_budget_satisfied','selection_artifact_hash'}
+                  'memory_budget_satisfied',f'{stage}_artifact_hash'}
         if not isinstance(cost,dict) or set(cost)!=expected or type(cost['schema_version']) is not int or cost['schema_version']!=1:
             raise ValueError('cost fields/schema')
         if type(cost['elapsed_ns']) is not int or cost['elapsed_ns']<0: raise ValueError('elapsed_ns')
@@ -372,11 +377,11 @@ def _selection_cost(store,selection_path):
                 or admission['allowance_bytes']<=0): raise ValueError('memory admission')
         if (type(cost['memory_budget_satisfied']) is not bool or cost['memory_budget_satisfied']!=
                 (cost['whole_run_peak_rss_bytes']<=admission['allowance_bytes'])): raise ValueError('memory admission outcome')
-        if cost['boundary']!=SELECTION_COST_BOUNDARY or cost['selection_artifact_hash']!=file_hash(selection_path):
+        if cost['boundary']!=boundary or cost[f'{stage}_artifact_hash']!=file_hash(artifact_path):
             raise ValueError('cost boundary/selection binding')
         return cost
     except (ValueError,TypeError,KeyError) as error:
-        raise IntegrityError(f'invalid selection stage evidence: {error}') from error
+        raise IntegrityError(f'invalid {stage} stage evidence: {error}') from error
 
 
 def _resource_failure(store):
@@ -453,6 +458,7 @@ def _selection(config,store,discovery):
 
 def run_phase(config:JsonObject)->JsonObject:
     config=validate_config(config); _phase_admits(config)
+    if config['phase']=='pilot':return _run_pilot(config)
     started=perf_counter_ns(); provenance,evidence=build_provenance(config)
     if not evidence['discovery']['capabilities']['passed']: raise GateError('required CPU float64 capability checks failed')
     root=Path(config['artifact_root'])
@@ -475,28 +481,9 @@ def run_phase(config:JsonObject)->JsonObject:
         manifest=store.recover()
         unresolved=any(m['status_counts'].get('resource_blocked',0) or m['status_counts'].get('numerical_unresolved',0)
                        for summary in summaries for m in summary['methods'].values())
-        resource_gate=_final_resources(config,root,calibration,evidence['discovery'],selection_cost,prior_failure)
-        invocation_ns=perf_counter_ns()-started
-        accounted_ns=historical_ns+invocation_ns
-        if prior_failure is not None: accounted_ns=max(accounted_ns,prior_failure['accounted_experiment_ns'])
-        within_runtime=accounted_ns/1e9<=config['resources']['runtime_budget_seconds']
-        if prior_failure is not None and not prior_failure['runtime_budget_satisfied']: within_runtime=False
-        if not within_runtime:
-            resource_gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',
-                failure_reason='; '.join(filter(None,[resource_gate['failure_reason'],'final accounted experiment time exceeds runtime budget'])))
-        if prior_failure is not None:
-            resource_gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',
-                                 failure_reason='; '.join(filter(None,[resource_gate['failure_reason'],'retained completed resource admission failure'])))
-        if resource_gate['status']=='resource_blocked' and prior_failure is None:
-            # Retain a completed failure even when caused by cost-evidence publication.
-            # Its own publication is excluded; the already blocked outcome is final.
-            failure=dict(resource_gate=resource_gate,runtime_budget_satisfied=within_runtime,accounted_experiment_ns=accounted_ns,
-                         boundary='final admission after selection cost publication and suites; excludes publication of this failure evidence')
-            save_checkpoint(root/'resource-failure.json',dict(schema_version=1,provenance=provenance,resource_failure=failure),{})
-            resource_gate['storage_used_bytes']=_storage_bytes(root)
-            if resource_gate['storage_used_bytes']>config['resources']['storage_budget_bytes']:
-                resource_gate['storage_budget_satisfied']=False
-    return dict(schema_version=1,phase=config['phase'],execution_scope='exploratory',passed=not unresolved and resource_gate['status']=='passed',
+        resource_gate,invocation_ns,accounted_ns,within_runtime=_complete_admission(
+            config,store,calibration,evidence['discovery'],selection_cost,prior_failure,started,historical_ns)
+    return dict(schema_version=1,phase=config['phase'],execution_scope=config['execution_scope'],passed=not unresolved and resource_gate['status']=='passed',
                 protected_data_consumed=False,completed_suites=manifest['completed_suites'],summaries=summaries,
                 provenance=provenance,provenance_evidence=evidence_path,total_invocation_ns=invocation_ns,
                 selection=selection,selection_artifact=str(root/'selection.json'),selection_artifact_hash=file_hash(root/'selection.json'),
@@ -509,6 +496,133 @@ def run_phase(config:JsonObject)->JsonObject:
                 storage_budget_satisfied=resource_gate['storage_budget_satisfied'],storage_used_bytes=resource_gate['storage_used_bytes'],
                 whole_run_peak_rss_bytes=resource_gate['whole_run_peak_rss_bytes'],whole_run_peak_scope='maximum retained/current parent process lifetime high-water; not per-method incremental memory',
                 cost_scope='includes discovery, calibration, setup, diagnostics, updates, checkpoint and publication')
+
+
+def _complete_admission(config,store,calibration,discovery,stage_cost,prior_failure,started,historical_ns):
+    root=store.root
+    resource_gate=_final_resources(config,root,calibration,discovery,stage_cost,prior_failure)
+    invocation_ns=perf_counter_ns()-started
+    accounted_ns=historical_ns+invocation_ns
+    if prior_failure is not None: accounted_ns=max(accounted_ns,prior_failure['accounted_experiment_ns'])
+    within_runtime=accounted_ns/1e9<=config['resources']['runtime_budget_seconds']
+    if prior_failure is not None and not prior_failure['runtime_budget_satisfied']: within_runtime=False
+    if not within_runtime:
+        resource_gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',
+            failure_reason='; '.join(filter(None,[resource_gate['failure_reason'],'final accounted experiment time exceeds runtime budget'])))
+    if prior_failure is not None:
+        resource_gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',
+                             failure_reason='; '.join(filter(None,[resource_gate['failure_reason'],'retained completed resource admission failure'])))
+    if resource_gate['status']=='resource_blocked' and prior_failure is None:
+        # Retain a completed failure even when caused by cost-evidence publication.
+        # Its own publication is excluded; the already blocked outcome is final.
+        failure=dict(resource_gate=resource_gate,runtime_budget_satisfied=within_runtime,accounted_experiment_ns=accounted_ns,
+                     boundary='final admission after selection cost publication and suites; excludes publication of this failure evidence')
+        save_checkpoint(root/'resource-failure.json',dict(schema_version=1,provenance=store.provenance,resource_failure=failure),{})
+        resource_gate['storage_used_bytes']=_storage_bytes(root)
+        if resource_gate['storage_used_bytes']>config['resources']['storage_budget_bytes']:
+            resource_gate['storage_budget_satisfied']=False
+    return resource_gate,invocation_ns,accounted_ns,within_runtime
+
+
+PILOT_COST_BOUNDARY = ('suite summaries and pilot calibration segments, metadata, hashes and durable pilot.json publication; '
+                       'excludes suite processing/RSS calibration accounted separately and pilot-cost.json evidence publication')
+
+
+def _pilot_source_admits(config,provenance):
+    from .analysis import HASH_KEYS
+    bound=config['pilot']['selection']['provenance']
+    if any(bound[name]!=provenance[name] for name in HASH_KEYS-{'configuration_hash'}):
+        raise ValueError('pilot development selection scientific source/generator/dependency/environment drift')
+
+
+def _run_pilot(config):
+    from .analysis import calibrate_pilot, summarize_pairs, selection_binding
+    from .provenance import digest
+    started=perf_counter_ns();provenance,evidence=build_provenance(config)
+    _pilot_source_admits(config,provenance)
+    if not evidence['discovery']['capabilities']['passed']:raise GateError('required CPU float64 capability checks failed')
+    root=Path(config['artifact_root']);settings=config['pilot'];criterion=settings['sd_precision_criterion']
+    selection=selection_binding(settings['selection'],config['method_configs'])
+    candidate=selection['candidate']['method_id'];comparator=selection['comparator']['method_id']
+    with SuiteStore(root,provenance) as store:
+        evidence_path=write_evidence(root,evidence);_storage_admits(config,root)
+        historical_ns=_retained_case_time(config,store)
+        retained_calibration=(root/'calibration.json').exists()
+        calibration=_calibration(config,store,evidence['discovery'])
+        if retained_calibration:historical_ns+=calibration['elapsed_ns']
+        path=root/'pilot.json';reused=path.exists();analysis_ns=0
+        if reused:
+            state,arrays=load_checkpoint(path,provenance)
+            if set(state)!={'schema_version','provenance','pilot'} or arrays:raise IntegrityError('invalid pilot checkpoint')
+            pilot=state['pilot'];cost=_stage_cost(store,path,'pilot',PILOT_COST_BOUNDARY)
+            historical_ns+=cost['elapsed_ns']
+            if pilot['selection_artifact_hash']!=settings['selection']['sha256'] or pilot['config_hash']!=digest(config):raise IntegrityError('pilot selection/config binding changed')
+            used=pilot['suite_ids']
+            if used!=config['suite_ids'][:len(used)] or len(used)<criterion['initial_suites']:raise IntegrityError('pilot suite prefix changed')
+            paired=summarize_pairs(store,dict(config,suite_ids=used),candidate,comparator)
+            if digest(paired)!=pilot['paired_summary_hash']:raise IntegrityError('pilot completed observations differ')
+        else:
+            if (root/'pilot-cost.json').exists():raise IntegrityError('pilot cost lacks primary artifact')
+            count=criterion['initial_suites'];processed=0;calibration_resamples=0
+            while True:
+                for suite in config['suite_ids'][processed:count]:
+                    _execute_suite(config,suite,store,evidence['discovery'],(started,historical_ns))
+                used=config['suite_ids'][:count];processed=count;segment=perf_counter_ns()
+                paired=summarize_pairs(store,dict(config,suite_ids=used),candidate,comparator)
+                manifest=store.recover();suite_bytes=sum(entry['row_count'] and (root/entry['path']).stat().st_size for entry in manifest['suites'])
+                target=settings['resource_forecast']['confirmation_resources']
+                forecast=dict(h_values=settings['resource_forecast']['h_values'],
+                    measured_suite_seconds=max(_retained_case_time(config,store)/1e9/count,1e-9),
+                    measured_suite_bytes=max(suite_bytes/count,1),measured_peak_rss_bytes=_whole_peak(),
+                    fixed_seconds=(calibration['elapsed_ns']+analysis_ns)/1e9,
+                    fixed_bytes=max(0,_storage_bytes(root)-suite_bytes),
+                    **{name:target[name] for name in ('runtime_budget_seconds','storage_budget_bytes','memory_budget_bytes')})
+                if paired['complete_pairs']==count:
+                    remaining=dict(settings['bootstrap_calibration_budget'])
+                    remaining['max_resamples']-=calibration_resamples
+                    remaining['max_wall_seconds']=max(1e-9,remaining['max_wall_seconds']-analysis_ns/1e9)
+                    pilot=calibrate_pilot(np.asarray(paired['differences']),h=settings['h'],criterion=criterion,
+                        rng_spec=dict(run_id=config['run_id'],replication_id=config['replication_id'],phase='pilot',suite_id=0,
+                                      stratum_id=0,data_repetition_id=0,stream_id=0),
+                        budget=remaining,resource_forecast=forecast)
+                    calibration_resamples+=pilot['bootstrap_resamples']
+                else:
+                    pilot=dict(schema_version=1,h=settings['h'],sd=None,sd_upper=None,degenerate=False,used_suites=count,
+                        available_suites=count,sd_precision_satisfied=False,sd_precision_criterion=criterion,sd_history=[],
+                        planning_status='missing_or_failed_primary_rows',required_n=None,precision_compute_curve=[],
+                        resource_forecast=forecast,bootstrap_resamples=0,precision_simulation=None,
+                        interpretation='planned primary failures retained; calibration unresolved')
+                analysis_ns+=perf_counter_ns()-segment
+                if not selection['distinct_candidate']:
+                    pilot.update(planning_status='no_distinct_candidate',sd_upper=0.);break
+                if pilot['sd_precision_satisfied'] or count==criterion['max_suites'] or paired['complete_pairs']!=count:break
+                if (calibration_resamples>=settings['bootstrap_calibration_budget']['max_resamples'] or
+                    analysis_ns/1e9>=settings['bootstrap_calibration_budget']['max_wall_seconds']):break
+                # Expand only for the prospectively recorded SD criterion, never effect sign.
+                if historical_ns+perf_counter_ns()-started>config['resources']['runtime_budget_seconds']*1e9:break
+                count=min(criterion['max_suites'],2*count)
+            segment=perf_counter_ns()
+            pilot.update(config_hash=digest(config),selection_artifact_hash=settings['selection']['sha256'],
+                suite_ids=used,paired_summary=paired,paired_summary_hash=digest(paired),distinct_candidate=selection['distinct_candidate'],
+                no_comparison_reason=selection['no_comparison_reason'],pilot_config=config,calibration_resamples_actual=calibration_resamples)
+            save_checkpoint(path,dict(schema_version=1,provenance=provenance,pilot=pilot),{})
+            artifact_hash=file_hash(path);peak=_whole_peak();admission=_memory_admission(config,evidence['discovery'])
+            cost=dict(schema_version=1,elapsed_ns=analysis_ns+perf_counter_ns()-segment,boundary=PILOT_COST_BOUNDARY,
+                whole_run_peak_rss_bytes=peak,memory_admission=admission,memory_budget_satisfied=peak<=admission['allowance_bytes'],
+                pilot_artifact_hash=artifact_hash)
+            save_checkpoint(root/'pilot-cost.json',dict(schema_version=1,provenance=provenance,pilot_cost=cost),{})
+        manifest=store.recover();prior_failure=_resource_failure(store)
+        gate,invocation_ns,accounted_ns,within_runtime=_complete_admission(config,store,calibration,evidence['discovery'],cost,
+                                                                         prior_failure,started,historical_ns)
+        passed=gate['status']=='passed' and pilot['planning_status'] in ('feasible','no_distinct_candidate')
+        return dict(schema_version=1,phase='pilot',execution_scope=config['execution_scope'],protected_data_consumed=False,passed=passed,
+            completed_suites=manifest['completed_suites'],planned_maximum_suites=len(config['suite_ids']),pilot=pilot,
+            pilot_artifact=str(path),pilot_artifact_hash=file_hash(path),pilot_stage_resources=cost,
+            retained_pilot_stage_ns=cost['elapsed_ns'],provenance=provenance,provenance_evidence=evidence_path,
+            total_invocation_ns=invocation_ns,accounted_experiment_ns=accounted_ns,runtime_budget_satisfied=within_runtime,
+            retained_calibration_ns=calibration['elapsed_ns'],retained_case_processing_ns=_retained_case_time(config,store),
+            prior_resource_failure=prior_failure,resource_gate=gate,
+            recovery_cost_limit='uncheckpointed interrupted work unavailable; stage excludes evidence publication; overlapping totals must not be summed')
 
 
 def verify_theory(config:JsonObject)->JsonObject:

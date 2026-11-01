@@ -61,7 +61,7 @@ def validate_config(config, *, expected_phase=None):
     if type(config['schema_version']) is not int or config['schema_version'] != 1: raise ValueError('unsupported schema_version')
     if config['phase'] not in ('development','pilot','confirmatory','stress','trajectories'): raise ValueError('unknown phase')
     if expected_phase is not None and config['phase'] != expected_phase: raise ValueError('config phase differs from command phase')
-    if config['execution_scope'] != 'exploratory': raise ValueError('production execution is gated until final protocol implementation')
+    if config['execution_scope'] not in ('exploratory','production'): raise ValueError('unknown execution scope')
     for key in ('run_id','replication_id'): _seed_word(config[key],key)
     suites=config['suite_ids']
     if not isinstance(suites,list) or not suites or any(_seed_word(s,'suite_id') != s for s in suites) or len(set(suites)) != len(suites): raise ValueError('suite_ids must be unique and nonempty')
@@ -76,6 +76,8 @@ def validate_config(config, *, expected_phase=None):
     if isinstance(p,dict) and p.get('name') == 'tiny_main_subset_v1': base |= {'stratum_ids'}
     fields(p,base,'population')
     if p['name'] not in ('main_v1','tiny_main_subset_v1') or p['independent_unit'] != 'suite_id': raise ValueError('unknown population')
+    if config['execution_scope']=='production' and p['name']!='main_v1':
+        raise ValueError('production requires the full main population; tiny subsets are exploratory fixtures')
     if p['manifest'] != 'data/manifests/main_population.json': raise ValueError('unexpected population manifest')
     for key in ('mass_map','mass_weights','dimension_map','regime_map','gradient_family_map','namespace_map','stream_map','condition_map'):
         if json.dumps(p[key],sort_keys=True) != json.dumps(manifest[key],sort_keys=True): raise ValueError(f'frozen population {key} changed')
@@ -110,10 +112,22 @@ def validate_config(config, *, expected_phase=None):
         if not isinstance(selection['resolution_justification'],str) or not selection['resolution_justification'].strip():
             raise ValueError('selection resolution justification is required')
     if phase=='pilot':
-        fields(config['pilot'],{'h','sd_precision_criterion','bootstrap_calibration_budget','resource_forecast'},'pilot')
-        positive(config['pilot']['h'],'pilot h')
-        for key in ('sd_precision_criterion','bootstrap_calibration_budget','resource_forecast'):
-            if not isinstance(config['pilot'][key],dict) or not config['pilot'][key]: raise ValueError(f'prospective pilot {key} is unresolved')
+        from .analysis import (validate_sd_criterion,validate_bootstrap_budget,selection_binding)
+        pilot=config['pilot']
+        fields(pilot,{'h','sd_precision_criterion','bootstrap_calibration_budget','resource_forecast','selection'},'pilot')
+        positive(pilot['h'],'pilot h')
+        validate_sd_criterion(pilot['sd_precision_criterion'])
+        validate_bootstrap_budget(pilot['bootstrap_calibration_budget'])
+        criterion=pilot['sd_precision_criterion']
+        if len(config['suite_ids'])!=criterion['max_suites']:raise ValueError('pilot suite IDs must cover prospective maximum')
+        forecast=pilot['resource_forecast'];fields(forecast,{'h_values','confirmation_resources'},'pilot resource forecast')
+        if not isinstance(forecast['h_values'],list) or not forecast['h_values']:raise ValueError('precision targets required')
+        for target in forecast['h_values']:positive(target,'precision target')
+        resources=forecast['confirmation_resources'];fields(resources,set(r),'confirmation resource budget')
+        for name in ('memory_budget_bytes','storage_budget_bytes'):positive(resources[name],name,integer=True)
+        positive(resources['runtime_budget_seconds'],'confirmation runtime')
+        if resources['admission_policy']!=r['admission_policy']:raise ValueError('confirmation admission policy')
+        selection_binding(pilot['selection'],config['method_configs'])
     return config
 
 

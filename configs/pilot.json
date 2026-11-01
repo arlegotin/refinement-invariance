@@ -17,7 +17,49 @@
     110,
     111,
     112,
-    113
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155
   ],
   "method_configs": [
     {
@@ -427,13 +469,45 @@
     "runtime_budget_seconds": 600.0,
     "admission_policy": "measured_representative_peak_with_conservative_allowance_v1"
   },
-  "artifact_root": "runs",
-  "execution_scope": "exploratory",
+  "artifact_root": "runs/pilot",
+  "execution_scope": "production",
   "registry_path": "data/manifests/registry.json",
   "pilot": {
     "h": null,
-    "sd_precision_criterion": null,
-    "bootstrap_calibration_budget": null,
-    "resource_forecast": null
+    "sd_precision_criterion": {
+      "initial_suites": 14,
+      "max_suites": 56,
+      "relative_half_width": 0.2,
+      "confidence": 0.95,
+      "sd_resamples": 2000,
+      "stream_id": 1
+    },
+    "bootstrap_calibration_budget": {
+      "batch_resamples": 1000,
+      "min_batches": 4,
+      "max_batches": 20,
+      "max_resamples": 20000,
+      "max_wall_seconds": 60.0,
+      "max_memory_bytes": 67108864
+    },
+    "resource_forecast": {
+      "h_values": [
+        0.005,
+        0.01,
+        0.02,
+        0.05
+      ],
+      "confirmation_resources": {
+        "memory_budget_bytes": 536870912,
+        "storage_budget_bytes": 268435456,
+        "runtime_budget_seconds": 600.0,
+        "admission_policy": "measured_representative_peak_with_conservative_allowance_v1"
+      }
+    },
+    "selection": {
+      "artifact": null,
+      "sha256": null,
+      "provenance": null
+    }
   }
 }

@@ -6,7 +6,9 @@ import sys
 
 from .environment import discover
 from . import runner
-from .artifacts import IntegrityError, WriterBusyError
+from .artifacts import IntegrityError, WriterBusyError, SuiteStore
+from .analysis import freeze_protocol, analyze_suites, _validate_protocol
+from .configuration import read_json
 
 
 class _InvalidInvocation(ValueError):
@@ -27,15 +29,28 @@ def main(argv:list[str]|None=None)->int:
         sub=commands.add_parser(command);sub.add_argument('--config',type=Path,required=True)
     run=commands.add_parser('run');run.add_argument('--phase',choices=('development','pilot','confirmatory','stress','trajectories'),required=True)
     run.add_argument('--config',type=Path,required=True)
+    freeze=commands.add_parser('freeze');freeze.add_argument('--protocol',type=Path,required=True)
+    analyze=commands.add_parser('analyze');analyze.add_argument('--phase',choices=('pilot','confirmatory'),required=True);analyze.add_argument('--protocol',type=Path,required=True)
     try:
         args=parser.parse_args(argv)
         if args.command=='discover':
             record=discover(args.output)
             summary={'schema_version':1,'output':str(args.output),'capabilities_passed':record['capabilities']['passed']}
             code=0 if record['capabilities']['passed'] else 4
+        elif args.command=='freeze':
+            summary=freeze_protocol(read_json(args.protocol),args.protocol);code=0
+        elif args.command=='analyze':
+            protocol=read_json(args.protocol)
+            _validate_protocol(protocol,sealed=args.phase=='confirmatory')
+            if args.phase=='pilot':
+                root=Path(protocol['pilot']['artifact']).parent;provenance=protocol['pilot']['provenance']
+            else:root=Path(protocol['config']['artifact_root']);provenance=protocol['provenance']
+            with SuiteStore(root,provenance) as store:
+                summary=analyze_suites(store,protocol,args.phase)
+            code=4 if summary['claim_status'] in ('missing_or_failed_primary_rows','resource_limited','sd_precision_unresolved','mc_precision_unresolved') else 0
         else:
             # Unsupported phases are rejected even before environment discovery.
-            if args.command=='run' and args.phase!='development':
+            if args.command=='run' and args.phase not in ('development','pilot'):
                 raise ValueError('phase requires implemented selection/freeze/stress/trajectory gates')
             config=runner.load_config(args.config,expected_phase=args.phase if args.command=='run' else None)
             operation=runner.run_phase if args.command=='run' else getattr(runner,args.command.replace('-','_'))
@@ -44,7 +59,7 @@ def main(argv:list[str]|None=None)->int:
         print(f'rilo: integrity failure: {error}',file=sys.stderr);return 3
     except (runner.GateError,WriterBusyError) as error:
         print(f'rilo: unresolved gate: {error}',file=sys.stderr);return 4
-    except (ValueError,OSError,TypeError) as error:
+    except (ValueError,OSError,TypeError,KeyError) as error:
         print(f'rilo: {error}',file=sys.stderr);return 2
     except SystemExit as result:
         return int(result.code)
