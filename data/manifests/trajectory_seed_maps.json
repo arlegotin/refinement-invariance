@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "name": "trajectory_seed_maps_v1",
+  "master_seed": 20261031,
+  "rng_bit_generator": "PCG64",
+  "namespace_map": {
+    "development": 1,
+    "pilot": 2,
+    "confirmatory": 3,
+    "robustness": 4,
+    "timing_order": 5,
+    "trajectories": 6,
+    "bootstrap": 7
+  },
+  "stage_map": {
+    "development": 1,
+    "pilot": 2,
+    "confirmatory": 3,
+    "frontier": 4
+  },
+  "stage_namespace_aliases": {
+    "frontier": "robustness"
+  },
+  "stream_map": {
+    "task": 0,
+    "batch_order": 1,
+    "rewrite": 2,
+    "timing_order": 20,
+    "primary": 10,
+    "finalrisk": 11,
+    "DID": 12,
+    "pilotSD": 13
+  },
+  "stream_namespaces": {
+    "task": "trajectories",
+    "batch_order": "trajectories",
+    "rewrite": "trajectories",
+    "timing_order": "timing_order",
+    "primary": "bootstrap",
+    "finalrisk": "bootstrap",
+    "DID": "bootstrap",
+    "pilotSD": "bootstrap"
+  },
+  "word_order": [
+    "master_seed",
+    "namespace",
+    "run_id",
+    "replication_id",
+    "stage",
+    "suite_id",
+    "stratum_id",
+    "data_repetition_id",
+    "repetition_id",
+    "mass_slot",
+    "stream_id"
+  ],
+  "mass_slot": 0
+}

@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "name": "trajectory_population_v1",
+  "generator_version": 1,
+  "seed_derivation_version": 1,
+  "independent_unit": "suite_id",
+  "master_seed": 20261031,
+  "strata": [
+    {
+      "stratum_id": 0,
+      "n": 2,
+      "target_level": "spectral_k1",
+      "covariance_condition": 1.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 1,
+      "n": 2,
+      "target_level": "spectral_k1",
+      "covariance_condition": 1.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 2,
+      "n": 2,
+      "target_level": "spectral_k1",
+      "covariance_condition": 10.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 3,
+      "n": 2,
+      "target_level": "spectral_k1",
+      "covariance_condition": 10.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 4,
+      "n": 2,
+      "target_level": "spectral_k10",
+      "covariance_condition": 1.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 5,
+      "n": 2,
+      "target_level": "spectral_k10",
+      "covariance_condition": 1.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 6,
+      "n": 2,
+      "target_level": "spectral_k10",
+      "covariance_condition": 10.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 7,
+      "n": 2,
+      "target_level": "spectral_k10",
+      "covariance_condition": 10.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 8,
+      "n": 2,
+      "target_level": "nonnormal_a025",
+      "covariance_condition": 1.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 9,
+      "n": 2,
+      "target_level": "nonnormal_a025",
+      "covariance_condition": 1.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 10,
+      "n": 2,
+      "target_level": "nonnormal_a025",
+      "covariance_condition": 10.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 11,
+      "n": 2,
+      "target_level": "nonnormal_a025",
+      "covariance_condition": 10.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 12,
+      "n": 2,
+      "target_level": "nonnormal_a1",
+      "covariance_condition": 1.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 13,
+      "n": 2,
+      "target_level": "nonnormal_a1",
+      "covariance_condition": 1.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 14,
+      "n": 2,
+      "target_level": "nonnormal_a1",
+      "covariance_condition": 10.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 15,
+      "n": 2,
+      "target_level": "nonnormal_a1",
+      "covariance_condition": 10.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 16,
+      "n": 8,
+      "target_level": "spectral_k1",
+      "covariance_condition": 1.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 17,
+      "n": 8,
+      "target_level": "spectral_k1",
+      "covariance_condition": 1.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 18,
+      "n": 8,
+      "target_level": "spectral_k1",
+      "covariance_condition": 10.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 19,
+      "n": 8,
+      "target_level": "spectral_k1",
+      "covariance_condition": 10.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 20,
+      "n": 8,
+      "target_level": "spectral_k10",
+      "covariance_condition": 1.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 21,
+      "n": 8,
+      "target_level": "spectral_k10",
+      "covariance_condition": 1.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 22,
+      "n": 8,
+      "target_level": "spectral_k10",
+      "covariance_condition": 10.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 23,
+      "n": 8,
+      "target_level": "spectral_k10",
+      "covariance_condition": 10.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 24,
+      "n": 8,
+      "target_level": "nonnormal_a025",
+      "covariance_condition": 1.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 25,
+      "n": 8,
+      "target_level": "nonnormal_a025",
+      "covariance_condition": 1.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 26,
+      "n": 8,
+      "target_level": "nonnormal_a025",
+      "covariance_condition": 10.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 27,
+      "n": 8,
+      "target_level": "nonnormal_a025",
+      "covariance_condition": 10.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 28,
+      "n": 8,
+      "target_level": "nonnormal_a1",
+      "covariance_condition": 1.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 29,
+      "n": 8,
+      "target_level": "nonnormal_a1",
+      "covariance_condition": 1.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 30,
+      "n": 8,
+      "target_level": "nonnormal_a1",
+      "covariance_condition": 10.0,
+      "noise_level": 0.0,
+      "weight": 0.03125
+    },
+    {
+      "stratum_id": 31,
+      "n": 8,
+      "target_level": "nonnormal_a1",
+      "covariance_condition": 10.0,
+      "noise_level": 0.01,
+      "weight": 0.03125
+    }
+  ],
+  "base_case_count": 32,
+  "data_repetitions": 1,
+  "batch_size_multiplier": 4,
+  "initial_product": "identity",
+  "orientation": "SO(n)",
+  "spectrum": "logspace_geometric_mean_one",
+  "noise_policy": "coordinate_sd=noise_level*sqrt(trace(T@covariance@T.T)/n)",
+  "draw_order": [
+    "target_orientations",
+    "covariance_orientation",
+    "X",
+    "noise"
+  ],
+  "rejection_policy": "count mathematically invalid Gaussian/QR draws only; retain numerical failures"
+}

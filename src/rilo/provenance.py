@@ -40,7 +40,11 @@ def build_provenance(config):
         record=discover(Path(tmp)/'environment.json')
     paths=sorted(set(ROOT.glob('src/rilo/**/*.py'))|set(ROOT.glob('tests/**/*.py'))|{ROOT/'bootstrap_smoke.py',ROOT/'pyproject.toml'})
     source={str(p.relative_to(ROOT)):file_hash(p) for p in paths}
-    generators={name:file_hash(ROOT/name) for name in ('src/rilo/generators.py','data/manifests/main_population.json','data/manifests/seed_maps.json')}
+    generator_paths=['src/rilo/generators.py','data/manifests/main_population.json','data/manifests/seed_maps.json']
+    if config.get('kind') == 'trajectory_config_v1':
+        generator_paths += ['src/rilo/trajectory_tasks.py','src/rilo/trajectory_config.py',
+                            'data/manifests/trajectory_population.json','data/manifests/trajectory_seed_maps.json']
+    generators={name:file_hash(ROOT/name) for name in generator_paths}
     dependencies={'lock_sha256':file_hash(ROOT/'requirements.lock.txt'),'installed':record['dependencies']}
     stable=stable_environment(record)
     provenance={'schema_version':1,'source_tree_hash':digest(source),'configuration_hash':digest(config),

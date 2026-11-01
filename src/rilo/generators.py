@@ -234,3 +234,20 @@ def generate_case(stratum: JsonObject, *, run_id: int, replication_id: int, phas
     return Case(f's{sid:03d}-d{data_repetition_id}', sid, data_repetition_id, n,
                 stratum['regime'], family, B, C, G, tuple(words),
                 tuple(stratum['prescribed_condition_pair']), realized, singular, norms, redraws)
+
+
+# Task12 public names are lazy: trajectory configuration imports the legacy
+# seed constants above, while legacy case generation remains independent.
+_TRAJECTORY_EXPORTS = frozenset({
+    'RegressionTask','BatchView','RegressionCase','trajectory_population_manifest',
+    'trajectory_seed_manifest','trajectory_rng','generate_regression_task',
+    'generate_regression_case','regression_loss','regression_loss_grad',
+    'population_risk','population_excess_risk','target_signal',
+})
+
+
+def __getattr__(name):
+    if name in _TRAJECTORY_EXPORTS:
+        from . import trajectory_tasks
+        return getattr(trajectory_tasks,name)
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
