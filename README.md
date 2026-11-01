@@ -9,12 +9,13 @@ Their original contents are preserved; hashes appear in the source ledger.
 The package now implements theorem and harness checks, local/context controls,
 reproducible development selection, pilot calibration, protocol sealing,
 confirmation, stress diagnostics, fresh replication, and artifact-driven reports.
-**CODE_READY: the actual production study has NOT RUN yet.** No production IDs,
-final protocol seal or protected study data have been consumed. Current evidence
-is mathematical deduction, deterministic validation and tiny temporary test
-fixtures. An isolated earlier exploratory N=1 harness preview is excluded from
-production selection and inference. No training or optimizer-superiority result
-has been produced.
+**Actual development is complete and admitted:** two full suites, 12,960 rows,
+and no distinct candidate beyond the existing raw right-sided rule. The recorded
+[no-candidate decision](protocol/no-candidate.json) omits the redundant pilot,
+protocol seal, protected superiority comparison and replication under the
+predeclared applicability gate. Their precision targets are not claimed achieved.
+The full matched-case frontier and stress diagnostics are prepared but not yet
+executed. The isolated earlier N=1 preview is excluded from this study.
 
 The verified initial environment uses native arm64 CPython 3.12.9, NumPy 2.3.5
 and SciPy 1.17.0 on macOS 26.7.1. Both distributions report Apple Accelerate in

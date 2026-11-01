@@ -1,10 +1,80 @@
 {
   "schema_version": 1,
   "phase": "stress",
-  "run_id": null,
-  "replication_id": null,
-  "suite_ids": null,
-  "method_configs": null,
+  "run_id": 0,
+  "replication_id": 0,
+  "suite_ids": [
+    4000000
+  ],
+  "method_configs": [
+    {
+      "schema_version": 1,
+      "method_id": "gd_raw",
+      "family": "gd",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "gd_normalized",
+      "family": "gd",
+      "weights": null,
+      "normalized": true
+    },
+    {
+      "schema_version": 1,
+      "method_id": "left_raw",
+      "family": "left",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "left_normalized",
+      "family": "left",
+      "weights": null,
+      "normalized": true
+    },
+    {
+      "schema_version": 1,
+      "method_id": "right_raw",
+      "family": "right",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "right_normalized",
+      "family": "right",
+      "weights": null,
+      "normalized": true
+    },
+    {
+      "schema_version": 1,
+      "method_id": "symmetric_raw",
+      "family": "symmetric",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "symmetric_normalized",
+      "family": "symmetric",
+      "weights": null,
+      "normalized": true
+    },
+    {
+      "family": "mixed",
+      "method_id": "candidate_raw",
+      "normalized": false,
+      "schema_version": 1,
+      "weights": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
   "population": {
     "name": "stress_v1",
     "independent_unit": "suite_id",
@@ -350,14 +420,14 @@
     ]
   },
   "resources": {
-    "memory_budget_bytes": 536870912,
-    "storage_budget_bytes": 268435456,
-    "runtime_budget_seconds": 600.0,
+    "memory_budget_bytes": 4294967296,
+    "storage_budget_bytes": 8589934592,
+    "runtime_budget_seconds": 14400.0,
     "admission_policy": "measured_representative_peak_with_conservative_allowance_v1"
   },
-  "artifact_root": "runs/stress",
+  "artifact_root": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/stress",
   "execution_scope": "production",
-  "registry_path": "data/manifests/registry.json",
+  "registry_path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/data/manifests/registry.json",
   "stress": {
     "condition_cap": 2.0,
     "composition_length": 8,

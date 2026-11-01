@@ -4,7 +4,8 @@
   "run_id": 0,
   "replication_id": 0,
   "suite_ids": [
-    0
+    1000000,
+    1000001
   ],
   "method_configs": [
     {
@@ -409,19 +410,19 @@
     ]
   },
   "resources": {
-    "memory_budget_bytes": 536870912,
-    "storage_budget_bytes": 268435456,
-    "runtime_budget_seconds": 600.0,
+    "memory_budget_bytes": 4294967296,
+    "storage_budget_bytes": 8589934592,
+    "runtime_budget_seconds": 14400.0,
     "admission_policy": "measured_representative_peak_with_conservative_allowance_v1"
   },
-  "artifact_root": "runs",
-  "execution_scope": "exploratory",
-  "registry_path": "data/manifests/registry.json",
+  "artifact_root": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/development",
+  "execution_scope": "production",
+  "registry_path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/data/manifests/registry.json",
   "selection": {
     "tau_tune": 1e-06,
-    "resolution_justification": "Prospective exploratory engineering resolution: 1e-6 is far above CPU float64 epsilon and 1e-4 of provisional pilot half-width h=0.01. Development sampling uncertainty has not yet been estimated; this tolerance does not certify a population optimum and must be reviewed at final calibration before confirmation.",
     "max_q": 32,
     "max_evaluations": 10000,
-    "max_wall_seconds": 120.0
+    "max_wall_seconds": 1800.0,
+    "resolution_justification": "Prospective tau=1e-6 is 1e-4 of confirmation half-width h=.01 and far above float64 roundoff. Search is best-found, not certified; no tuning on pilot, confirmation or frontier."
   }
 }

@@ -1,30 +1,16 @@
-# Research record — CODE_READY
+# Research record — development complete, diagnostics pending
 
-The actual production study has **NOT RUN yet**. Reporting and audit code,
-prospective study settings, and tiny temporary integration fixtures are complete
-for independent code review. No production IDs or final protocol seal have been
-allocated; protected study data remain unconsumed.
+Actual development completed both full-population suites with 12,960 planned rows
+and passed final resource admission. The best-found raw blend has weights [0,0,1]
+and is mathematically identical to the strongest fixed comparator, right_raw.
+The recorded no-candidate branch omits redundant pilot calibration, protocol
+sealing, protected comparison and replication. No SD precision achievement or
+optimizer-superiority claim follows.
 
-The mathematical scope is continuous factor-local rules on real square invertible
-factors for n >= 2, with n = 1 as a control. The exact adverse split
-B=diag(1,2), C=diag(2,1), G=E12, t=0.5 gives raw symmetric residual 1.5 G and GD
-residual zero. The sharp two-identity-insertion bound is not a general-rewrite
-superiority claim. Zero updates are stalls, not successful invariance.
+The separate full matched-case frontier and stress diagnostics are configured
+but not yet executed. Their generated report/audit will replace this temporary
+status file after execution. The earlier isolated N=1 preview remains excluded.
 
-Production development, pilot, confirmation, matched-case frontier, stress and
-fresh replication are pending. A prior isolated N=1 exploratory harness preview
-is excluded from study selection and inference. Optional training/trajectories
-remain conditional. No practical optimizer or target-machine performance claim
-is supported at this code stage.
-
-The native implementation environment is arm64 CPython 3.12.9, NumPy 2.3.5,
-SciPy 1.17.0 and Matplotlib 3.10.7; actual production hardware/backend and cost
-records will be reported from retained discovery and admission artifacts.
-The source ledger contains inherited source inspections and access limitations;
-no new literature retrieval or novelty verification was performed.
-
-After reviewed production execution, `rilo report` will replace this status file
-with findings, both protected interval labels (`paired_student_t` and
-`percentile_bootstrap`), selection trace, all failures, per-stratum tables, four
-static figures, complete stage outcomes and exact artifact hashes. This status
-file is not a generated scientific report or a claim that artifact audit passed.
+Original source documents remain unchanged; literature evidence is inherited,
+with no new retrieval or novelty verification. Optional trajectories remain
+conditional on completed diagnostic findings.

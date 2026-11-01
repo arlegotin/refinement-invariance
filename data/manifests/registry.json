@@ -1,1 +1,1 @@
-{"kind":"registry","payload":{"durability":{"directory_fsync":"supported","limitations":[]},"next_run_id":0,"runs":[],"schema_version":1},"schema_version":1,"sha256":"ab38f0debe04314a991b35e3dcc40b04bc2b2a62012f083bac92f03bc02f904e"}
+{"kind":"registry","payload":{"durability":{"directory_fsync":"supported","limitations":[]},"next_run_id":1,"runs":[{"next_replication_id":1,"run_id":0}],"schema_version":1},"schema_version":1,"sha256":"17ce368d30fdb92dbdbdcb51c974eaba837e4a4f53e2c319fdd6c5ea74dd7962"}
