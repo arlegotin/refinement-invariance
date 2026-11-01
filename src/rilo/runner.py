@@ -795,3 +795,9 @@ def validate_harness(config:JsonObject)->JsonObject:
 def baseline_checks(config:JsonObject)->JsonObject:
     from .validation import baseline_checks as verify
     return verify(validate_config(config))
+
+
+def run_twins(task, config, store):
+    """Lazy paired-training export; config is an immutable strict TwinRequest."""
+    from .trajectories import run_twins as implementation
+    return implementation(task, config, store)
