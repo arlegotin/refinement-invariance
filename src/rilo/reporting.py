@@ -276,14 +276,14 @@ def _run(ref,protocols,dependencies,closure):
 
 
 def qualify_publication(runs):
-    """Retain separate outcomes; parent positivity requires a matching fresh child."""
+    """Retain separate outcomes; all eligible linked children must support positivity."""
     for run in runs:
         status=run['claim_status']
         if status=='robust_superiority':
             if not run['production_claim_eligible']:status='exploratory_fixture_positive_only'
             elif not run.get('replication'):
-                replicas=[r for r in runs if r.get('replication') and r['replication']['parent_freeze_hash']==run['freeze_hash']]
-                status=('replicated_population_specific_improvement' if any(r['production_claim_eligible'] and r['claim_status']=='robust_superiority' for r in replicas)
+                replicas=[r for r in runs if r['production_claim_eligible'] and r.get('replication') and r['replication']['parent_freeze_hash']==run['freeze_hash']]
+                status=('replicated_population_specific_improvement' if replicas and all(r['claim_status']=='robust_superiority' for r in replicas)
                         else 'replication_required_or_sensitive')
         run['publication_status']=status
 

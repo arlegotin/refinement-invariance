@@ -142,8 +142,10 @@ intervals remain unmodified. Exact per-stratum values remain in
 
 All actual study data were generated under historical scientific source
 `ced296c672dc47653da55e4e75fc2b5d7a1c08c637b20b6fc945fe389ea16d35`.
-The post-study fixture/renderer amendment has full source hash
+The post-study fixture/renderer amendment had full source hash
 `f86ff05b56ae7568ac156aacf9945c79a3de4e2179760251926565b336f454d8`.
+The final publication-classification amendment has current full source hash
+`d39d91204c82a01ebe357bcdd645237ba0f7a1aff85a9f021d7342059905a1ca`.
 These are deliberately separate identities. Historical artifact reporting and
 audit use retained source evidence. Live generation/resume with old configs
 requires the exact recorded study source; current amended code correctly
@@ -180,8 +182,9 @@ bytes, and preservation of unbounded interval endpoints. All 46 covering
 artifact/reporting/study tests passed. The final independent full suite passed
 **244 tests in 132.558 seconds**,
 exit 0 (`/tmp/rilo-final-amended-tests.log`). The earlier two-failure run remains
-part of the amendment history. No further source/config changes followed that
-gate. The amended actual report changed only `figures/condition.png`; scalars,
+part of the amendment history. The later classification correction is recorded
+below; its fresh final gate is separate. The renderer-amended actual report
+changed only `figures/condition.png`; scalars,
 findings, the other three PNGs and all 71 evidence references are unchanged.
 The amended actual audit passed with 71 references and three runs. Independent
 regeneration to `/tmp/rilo-study-amended-regenerated` reproduced all six amended
@@ -201,6 +204,31 @@ current source identities, unchanged scalar hash and archived prior manifest.
 The pre-amendment report/audit/regeneration evidence remains retained in
 `runs/study/pre-amendment-report` and the earlier command records. No actual
 registry entry, raw study artifact, config or no-candidate decision changed.
+
+Final review identified a mixed-replication publication issue: one favorable
+eligible child could give its parent an unqualified replicated-improvement
+label despite another linked sensitive, failed or negative child. Amendment
+`POST-STUDY-003` requires a nonempty eligible linked child set with every child
+reporting `robust_superiority`. Otherwise the parent retains
+`replication_required_or_sensitive`; each numerical `claim_status` and each
+child outcome remains unchanged. Unrelated or ineligible children do not
+qualify or veto a parent's label. This is a publication-classification change,
+with no schema expansion, generation, protected draws or bootstrap recomputation.
+The in-memory regression failed in all ten mixed-outcome/order cases before
+the correction and then passed; all 27 reporting/study covering tests passed.
+The controller runs the fresh full suite and actual audit after source stability;
+the earlier 244-test result above belongs to the fixture/renderer source.
+
+Classifier SHA-256 before the correction:
+`9435f523e9bf5ffd853d06a5bd4ee44fdf1cb0bb1b8dc0c69c0acb0c58c397bf`.
+Classifier SHA-256 after the correction:
+`54636cf41d3a58336008535b4453d9d44ae54aa259f380bc72ef9088b429176d`.
+The renderer identity remains
+`249fd231a7daa52665e20bb13a11f14ae3851008c4753126ae8754b5d74aa735`.
+The actual study has no confirmatory candidate or replication, so its six report
+outputs, scalar hash, report manifest, raw/config/decision/registry bytes and
+historical source bindings remain unchanged. Future generation retains strict
+source identity; historical reporting/audit uses the retained evidence.
 
 | Retained evidence | SHA-256 |
 |---|---|

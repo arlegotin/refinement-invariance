@@ -79,6 +79,50 @@ def report_fixture(root, **kwargs):
     return protocol
 
 
+class PublicationQualificationTests(unittest.TestCase):
+    def test_mixed_replication_outcomes_withhold_parent_improvement_in_either_order(self):
+        for limitation in ('inference_sensitive','no_superiority','missing_or_failed_primary_rows',
+                           'independent_oracle_failed','mc_precision_unresolved'):
+            for reverse in (False,True):
+                with self.subTest(limitation=limitation,reverse=reverse):
+                    parent=dict(claim_status='robust_superiority',production_claim_eligible=True,
+                                freeze_hash='parent',replication=None)
+                    positive=dict(parent,freeze_hash='positive',replication=dict(parent_freeze_hash='parent'))
+                    limited=dict(positive,freeze_hash='limited',claim_status=limitation)
+                    runs=[parent,positive,limited]
+                    if reverse:runs.reverse()
+                    before=copy.deepcopy(runs)
+                    reporting.qualify_publication(runs)
+                    self.assertEqual(parent['publication_status'],'replication_required_or_sensitive')
+                    self.assertEqual(positive['publication_status'],'robust_superiority')
+                    self.assertEqual(limited['publication_status'],limitation)
+                    self.assertEqual([{k:v for k,v in run.items() if k!='publication_status'} for run in runs],before)
+
+    def test_only_eligible_linked_children_qualify_parent_publication(self):
+        cases=(
+            ('all_positive',[(True,'parent','robust_superiority'),(True,'parent','robust_superiority')],
+             'replicated_population_specific_improvement'),
+            ('no_children',[],'replication_required_or_sensitive'),
+            ('no_eligible_child',[(False,'parent','robust_superiority')],'replication_required_or_sensitive'),
+            ('unrelated_positive',[(True,'other','robust_superiority')],'replication_required_or_sensitive'),
+            ('unrelated_limitation',[(True,'parent','robust_superiority'),(True,'other','no_superiority')],
+             'replicated_population_specific_improvement'),
+            ('ineligible_limitation',[(True,'parent','robust_superiority'),(False,'parent','inference_sensitive')],
+             'replicated_population_specific_improvement'),
+        )
+        for name,children,expected in cases:
+            for reverse in (False,True):
+                with self.subTest(case=name,reverse=reverse):
+                    parent=dict(claim_status='robust_superiority',production_claim_eligible=True,
+                                freeze_hash='parent',replication=None)
+                    runs=[parent]+[dict(parent,production_claim_eligible=eligible,claim_status=status,
+                        freeze_hash=f'child-{i}',replication=dict(parent_freeze_hash=link))
+                        for i,(eligible,link,status) in enumerate(children)]
+                    if reverse:runs.reverse()
+                    reporting.qualify_publication(runs)
+                    self.assertEqual(parent['publication_status'],expected)
+
+
 class ReportingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

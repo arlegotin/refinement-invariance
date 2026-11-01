@@ -115,16 +115,19 @@ run_frontier(read_json("configs/frontier.json"), read_json("protocol/no-candidat
 PY_FRONTIER
 ```
 
-After the study, an authorized test-fixture/presentation amendment isolated
-registry tests and corrected the condition plot. Current source is therefore
-`f86ff05b…6f454d8`; raw study data and scalar values are unchanged. Current code
-can report/audit historical artifacts, but live generation or resume with the
+After the study, authorized amendments isolated registry tests, corrected the
+condition plot, and required all eligible linked replications to support a
+parent's replicated-improvement label. Current source is therefore
+`d39d9120…905a1ca`; raw study data and all six no-candidate report outputs are
+unchanged. Current code can report/audit historical artifacts, but live generation or resume with the
 old study configs correctly rejects the changed source hash. Running the
 historical measurement commands requires the exact recorded science source;
 a new study requires fresh linked IDs/configuration and prospective settings.
 Do not replace recorded IDs, configs or provenance in place. See the
-[amendment record](protocol/amendments.jsonl). The final amended full suite
-passed 244 tests; the research scalar table and all raw data are unchanged.
+[amendment record](protocol/amendments.jsonl). The fixture/renderer amended full suite
+passed 244 tests before the final publication-classification correction. That
+correction passed all 27 reporting/study covering tests. Fresh full-suite
+validation and the actual-artifact audit are separate controller gates.
 `configs/pilot.json`, `configs/confirmatory.json` and
 `protocol/confirmatory.json` remain unused templates, not a production seal.
 All actual commands used one consistent authorized native hardware context.
