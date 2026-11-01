@@ -1,0 +1,251 @@
+"""Audit complete negative fixtures and reject evidence or claim fabrication."""
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from rilo import reporting
+from rilo import runner
+from rilo.artifacts import IntegrityError
+from rilo.configuration import read_json
+from rilo.provenance import canonical, file_hash
+from tests.test_confirmation import two_suite_protocol
+from tests.test_runner import fake_profiles
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def report_fixture(root, **kwargs):
+    protocol=two_suite_protocol(root, **kwargs)
+    with patch('rilo.runner.collect_profiles',side_effect=fake_profiles):
+        runner.run_confirmation(protocol['config'],protocol)
+    config=root/'config.json';config.write_bytes(canonical(protocol['config']))
+    from rilo.study import record_diagnostics
+    diagnostics=root/'diagnostics.json';record_diagnostics(protocol['config'],diagnostics)
+    refs=[]
+    for role,kind,path in [('confirmation','run',config),('protocol','protocol',root/'two.json'),
+                            ('diagnostics','diagnostics',diagnostics),
+                            ('sources','source_ledger',ROOT/'protocol/source_ledger.jsonl'),
+                            ('theory','theory',ROOT/'protocol/theory.md')]:
+        refs.append(dict(role=role,kind=kind,path=str(path.resolve()),sha256=file_hash(path)))
+    (root/'report-input.json').write_bytes(canonical(dict(schema_version=1,references=refs)))
+    return protocol
+
+
+class ReportingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temporary=tempfile.TemporaryDirectory();cls.root=Path(cls.temporary.name)
+        cls.protocol=report_fixture(cls.root)
+
+    @classmethod
+    def tearDownClass(cls):cls.temporary.cleanup()
+
+    def test_report_preserves_adverse_split_and_interval_labels(self):
+        output=self.root/'report'
+        manifest=reporting.build_report([self.root],output)
+        findings=(output/'findings.md').read_text()
+        self.assertIn('1.5',findings);self.assertIn('paired_student_t',findings)
+        tables=read_json(output/'tables/scalars.json')
+        self.assertEqual(tables['claims']['M4']['symmetric_residual_coefficient'],1.5)
+        intervals=tables['runs'][0]['inference']
+        self.assertEqual(intervals['primary_interval']['interval_type'],'paired_student_t')
+        self.assertEqual(intervals['bootstrap_interval']['interval_type'],'percentile_bootstrap')
+        self.assertFalse(tables['runs'][0]['production_claim_eligible'])
+        self.assertEqual(tables['runs'][0]['claim_status'],'no_superiority')
+        self.assertGreater(intervals['primary_interval']['mean'],0.)
+        self.assertIn('comparator',tables['runs'][0]['selection'])
+        self.assertIn('q_history',tables['runs'][0]['selection'])
+        self.assertIn('failures',tables['runs'][0])
+        self.assertEqual(tables['stages']['trajectories']['status'],'conditional_unexecuted')
+        self.assertEqual(len(manifest['figures']),4)
+        self.assertTrue(reporting.audit_artifacts(output/'findings.md')['passed'])
+        regenerated=self.root/'regenerated';reporting.build_report([self.root],regenerated)
+        self.assertEqual((output/'tables/scalars.json').read_bytes(),(regenerated/'tables/scalars.json').read_bytes())
+
+    def test_historical_report_never_attaches_live_environment_or_resamples(self):
+        with patch('rilo.provenance.build_provenance',side_effect=AssertionError('live discovery')), \
+             patch('rilo.analysis.bootstrap_interval',side_effect=AssertionError('resampled')):
+            reporting.build_report([self.root],self.root/'historical')
+        self.assertTrue(reporting.audit_artifacts(self.root/'historical/findings.md')['passed'])
+
+    def test_audit_rejects_changed_or_missing_reference_and_placeholder_hash(self):
+        output=self.root/'integrity';reporting.build_report([self.root],output)
+        manifest_path=output/'manifest.json';original=manifest_path.read_bytes()
+        manifest=read_json(manifest_path)
+        for change in ('missing','corrupt','placeholder'):
+            altered=copy.deepcopy(manifest)
+            if change=='missing':altered['references'][0]['path']=str(self.root/'absent.json')
+            elif change=='corrupt':altered['references'][0]['sha256']='f'*64
+            else:altered['references'][0]['sha256']='TODO'
+            manifest_path.write_bytes(canonical(altered))
+            with self.subTest(change=change),self.assertRaises((IntegrityError,ValueError,OSError)):
+                reporting.audit_artifacts(output/'findings.md')
+        manifest_path.write_bytes(original)
+
+    def test_audit_rejects_self_consistent_false_stage_and_nonfinite_json(self):
+        output=self.root/'false-stage';reporting.build_report([self.root],output)
+        path=output/'tables/scalars.json';tables=read_json(path)
+        tables['stages']['trajectories']['status']='executed'
+        path.write_bytes(canonical(tables));manifest=read_json(output/'manifest.json')
+        manifest['outputs']['tables/scalars.json']=file_hash(path)
+        (output/'manifest.json').write_bytes(canonical(manifest))
+        with self.assertRaises((IntegrityError,ValueError)):reporting.audit_artifacts(output/'findings.md')
+        path.write_text('{"bad":NaN}')
+        with self.assertRaises((IntegrityError,ValueError)):reporting.audit_artifacts(output/'findings.md')
+
+    def test_absent_source_limitation_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/'source.jsonl'
+            source.write_text(json.dumps(dict(schema_version=1,source_id='invented',limitations=''))+'\n')
+            refs=read_json(self.root/'report-input.json')
+            item=next(r for r in refs['references'] if r['kind']=='source_ledger')
+            item.update(path=str(source),sha256=file_hash(source))
+            (root/'report-input.json').write_bytes(canonical(refs))
+            with self.assertRaises((ValueError,IntegrityError)):reporting.build_report([root],root/'out')
+
+    def test_dependency_discovery_covers_plotting_runtime(self):
+        from rilo.environment import discover
+        record=discover(self.root/'discovery.json')
+        self.assertEqual(record['dependencies']['matplotlib'],'3.10.7')
+        self.assertIn('contourpy',record['dependencies'])
+
+    def test_cycle_logs_preserve_underflow_and_exact_curves_have_no_intervals(self):
+        reporting.build_report([self.root],self.root/'cycles')
+        tables=read_json(self.root/'cycles/tables/scalars.json')
+        rows=tables['deterministic']['cycles']
+        self.assertTrue(any(r['underflow'] and r['analytic_log10'] < -324 for r in rows))
+        self.assertTrue(all('confidence' not in r for r in tables['deterministic']['shear']))
+        row=next(r for r in rows if r['n']==10 and r['epsilon']==.1)
+        self.assertAlmostEqual(row['analytic_log10'],-18.)
+
+    def test_cli_reports_from_explicit_roots_and_audits(self):
+        from contextlib import redirect_stdout,redirect_stderr
+        import io
+        from rilo.__main__ import main
+        output=self.root/'cli'
+        with redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
+            self.assertEqual(main(['report','--artifact-root',str(self.root),'--output',str(output)]),0)
+            self.assertEqual(main(['audit-artifacts','--report',str(output/'findings.md')]),0)
+
+    def test_audit_rejects_self_consistent_figure_replacement(self):
+        output=self.root/'false-figure';reporting.build_report([self.root],output)
+        path=output/'figures/shear.png';path.write_bytes(b'not the plotted evidence')
+        manifest=read_json(output/'manifest.json');manifest['outputs']['figures/shear.png']=file_hash(path)
+        (output/'manifest.json').write_bytes(canonical(manifest))
+        with self.assertRaises((IntegrityError,ValueError)):reporting.audit_artifacts(output/'findings.md')
+
+    def test_no_candidate_and_resource_limited_runs_cannot_be_superiority(self):
+        for kwargs,expected in ((dict(distinct=False),'no_distinct_candidate'),(dict(limited=True),'resource_limited')):
+            with self.subTest(expected=expected),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);report_fixture(root,**kwargs)
+                reporting.build_report([root],root/'report')
+                run=read_json(root/'report/tables/scalars.json')['runs'][0]
+                self.assertEqual(run['claim_status'],expected)
+                self.assertEqual(run['inference'],dict(primary_interval=None,bootstrap_interval=None))
+                self.assertTrue(reporting.audit_artifacts(root/'report/findings.md')['passed'])
+
+    def test_shared_setup_is_counted_once_and_missing_admission_limits_claim(self):
+        from rilo.artifacts import SuiteStore,SuiteKey
+        output=self.root/'cost';reporting.build_report([self.root],output)
+        run=read_json(output/'tables/scalars.json')['runs'][0]
+        self.assertEqual(run['shared_setup_cases'],4)
+        config=self.protocol['config'];raw=0
+        with SuiteStore(Path(config['artifact_root']),self.protocol['provenance']) as store:
+            for suite in config['suite_ids']:
+                rows=store.load_suite(SuiteKey(config['run_id'],config['replication_id'],'confirmatory',suite))
+                raw+=next(r for r in rows if r['stratum_id']==0)['timing']['setup_ns']
+                raw+=next(r for r in rows if r['stratum_id']==44)['timing']['setup_ns']
+        self.assertEqual(run['shared_setup_total_ns'],raw)
+        self.assertEqual(run['cost']['accounted_experiment_ns'],run['completed_admission']['accounted_experiment_ns'])
+        path=Path(config['artifact_root'])/'confirmation-admission.json';before=path.read_bytes()
+        try:
+            path.unlink();reporting.build_report([self.root],self.root/'unadmitted')
+            value=read_json(self.root/'unadmitted/tables/scalars.json')['runs'][0]
+            self.assertEqual(value['claim_status'],'confirmation_admission_unresolved')
+            self.assertIsNotNone(value['inference']['primary_interval'])
+        finally:path.write_bytes(before)
+
+    def test_publication_requires_eligible_fresh_replication_and_withholds_disagreement(self):
+        from rilo.reporting import qualify_publication
+        parent=dict(phase='confirmatory',claim_status='robust_superiority',production_claim_eligible=True,
+                    freeze_hash='parent',replication=None)
+        replica=dict(parent,freeze_hash='child',replication=dict(parent_freeze_hash='parent'))
+        runs=[copy.deepcopy(parent)];qualify_publication(runs)
+        self.assertEqual(runs[0]['publication_status'],'replication_required_or_sensitive')
+        runs=[copy.deepcopy(parent),copy.deepcopy(replica)];qualify_publication(runs)
+        self.assertEqual(runs[0]['publication_status'],'replicated_population_specific_improvement')
+        runs=[copy.deepcopy(parent),dict(replica,claim_status='no_superiority')];qualify_publication(runs)
+        self.assertEqual(runs[0]['publication_status'],'replication_required_or_sensitive')
+        runs=[dict(parent,production_claim_eligible=False),dict(replica,production_claim_eligible=False)];qualify_publication(runs)
+        self.assertEqual(runs[0]['publication_status'],'exploratory_fixture_positive_only')
+
+    def test_failed_rows_block_descriptive_complete_population_means(self):
+        from rilo.reporting import _row_tables
+        config=self.protocol['config']
+        from rilo.artifacts import SuiteStore,SuiteKey
+        with SuiteStore(Path(config['artifact_root']),self.protocol['provenance']) as store:
+            rows=[r for sid in config['suite_ids'] for r in store.load_suite(SuiteKey(config['run_id'],config['replication_id'],'confirmatory',sid))]
+        method=rows[0]['method_id'];rows[0]=dict(rows[0],status='numerical_unresolved',failure_reason='injected failure')
+        table=_row_tables(rows,config)
+        summary=next(r for r in table['tradeoff'] if r['method_id']==method)
+        self.assertIsNone(summary['residual']['mean'])
+        self.assertEqual(summary['failure_rows'],1)
+        self.assertEqual(len(table['failures']),1)
+
+    def test_condition_tables_retain_actual_factor_and_product_conditions(self):
+        reporting.build_report([self.root],self.root/'actual-conditions')
+        rows=read_json(self.root/'actual-conditions/tables/scalars.json')['runs'][0]['per_stratum']
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertGreaterEqual(row['factor_condition_mean'],1.)
+            self.assertGreaterEqual(row['product_condition_mean'],1.)
+
+    def test_frontier_and_failed_stress_remain_separate_and_retain_failures(self):
+        import numpy as np
+        from rilo.study import frontier_config,run_frontier
+        from tests.test_robustness import stress_config
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);index=read_json(self.root/'report-input.json')
+            frontier=frontier_config(self.protocol['config'],self.protocol['selection'],root/'frontier',suite_ids=[5000000,5000001])
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles):run_frontier(frontier,self.protocol['selection'])
+            stress=stress_config(root/'stress-fixture')
+            with patch('rilo.robustness.independent_residual',side_effect=lambda B,C,G,t,m:np.zeros_like(G)):
+                outcome=runner.run_robustness(stress)
+            self.assertTrue(outcome['failures'])
+            for role,config in (('frontier',frontier),('stress',stress)):
+                path=root/f'{role}-config.json';path.write_bytes(canonical(config))
+                index['references'].append(dict(role=role,kind='run',path=str(path),sha256=file_hash(path)))
+            (root/'report-input.json').write_bytes(canonical(index))
+            reporting.build_report([root],root/'report')
+            tables=read_json(root/'report/tables/scalars.json')
+            frontier_run=next(r for r in tables['runs'] if r['phase']=='frontier')
+            self.assertEqual(len(frontier_run['tradeoff']),12)
+            self.assertIsNone(frontier_run['inference'])
+            stress_run=next(r for r in tables['runs'] if r['phase']=='stress')
+            self.assertEqual(len(stress_run['failures']),len(outcome['failures']))
+            self.assertEqual(stress_run['claim_status'],'stress_failures_unresolved')
+            self.assertTrue(reporting.audit_artifacts(root/'report/findings.md')['passed'])
+
+    def test_report_cannot_overwrite_a_canonical_artifact_directory(self):
+        root=Path(self.protocol['config']['artifact_root']);before=(root/'manifest.json').read_bytes()
+        try:
+            with self.assertRaises((ValueError,IntegrityError)):
+                reporting.build_report([self.root],root/'suites')
+        finally:
+            # No attempted write should alter the store or leave a bogus suite manifest.
+            self.assertEqual((root/'manifest.json').read_bytes(),before)
+            bad=root/'suites/manifest.json'
+            if bad.exists():bad.unlink()
+            for p in (root/'suites/tables',root/'suites/figures'):
+                if p.exists():
+                    import shutil
+                    shutil.rmtree(p)
+            (root/'suites/findings.md').unlink(missing_ok=True)
+
+    def test_audit_checks_the_requested_report_file_exists(self):
+        output=self.root/'named-report';reporting.build_report([self.root],output)
+        with self.assertRaises((ValueError,IntegrityError,OSError)):
+            reporting.audit_artifacts(output/'absent.md')

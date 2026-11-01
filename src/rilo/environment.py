@@ -156,7 +156,9 @@ def discover(output: Path) -> JsonObject:
         },
         "dependencies": {
             name: importlib.metadata.version(name)
-            for name in ("numpy", "scipy", "pip", "setuptools", "wheel", "rilo")
+            for name in ("numpy", "scipy", "pip", "setuptools", "wheel", "rilo",
+                         "matplotlib", "contourpy", "cycler", "fonttools", "kiwisolver",
+                         "packaging", "pillow", "pyparsing", "python-dateutil", "tzdata")
         },
         "blas": {
             "numpy": np.show_config(mode="dicts"),

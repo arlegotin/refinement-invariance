@@ -33,12 +33,25 @@ def main(argv:list[str]|None=None)->int:
     replication=commands.add_parser('confirm-replication');replication.add_argument('--protocol',type=Path,required=True)
     freeze=commands.add_parser('freeze');freeze.add_argument('--protocol',type=Path,required=True)
     analyze=commands.add_parser('analyze');analyze.add_argument('--phase',choices=('pilot','confirmatory'),required=True);analyze.add_argument('--protocol',type=Path,required=True)
+    report=commands.add_parser('report');report.add_argument('--output',type=Path,required=True)
+    report.add_argument('--artifact-root',type=Path,action='append')
+    audit=commands.add_parser('audit-artifacts');audit.add_argument('--report',type=Path,required=True)
     try:
         args=parser.parse_args(argv)
         if args.command=='discover':
             record=discover(args.output)
             summary={'schema_version':1,'output':str(args.output),'capabilities_passed':record['capabilities']['passed']}
             code=0 if record['capabilities']['passed'] else 4
+        elif args.command=='report':
+            from .reporting import build_report
+            roots=args.artifact_root
+            if roots is None:
+                existing=args.output/'manifest.json'
+                roots=[Path(p) for p in read_json(existing)['artifact_roots']] if existing.exists() else [Path('runs/study')]
+            summary=build_report(roots,args.output);code=0
+        elif args.command=='audit-artifacts':
+            from .reporting import audit_artifacts
+            summary=audit_artifacts(args.report);code=0
         elif args.command=='freeze':
             summary=freeze_protocol(read_json(args.protocol),args.protocol);code=0
         elif args.command=='confirm-replication':

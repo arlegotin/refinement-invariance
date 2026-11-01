@@ -6,11 +6,15 @@ under mass-preserving factor refinements. The mathematical inputs are
 [the supplied notebook](docs/Refinement-Invariant%20Learning%20Obstruction.ipynb).
 Their original contents are preserved; hashes appear in the source ledger.
 
-Task 1 implements the independent bootstrap and environment discovery (G0).
-The package's theorem verification, experiment harness, baseline comparison,
-protocol freeze and inference commands are subsequent work. No protected
-experiments, training, performance study or optimizer-superiority result has
-been produced. Bootstrap checks are numerical consistency evidence, not proofs.
+The package now implements theorem and harness checks, local/context controls,
+reproducible development selection, pilot calibration, protocol sealing,
+confirmation, stress diagnostics, fresh replication, and artifact-driven reports.
+**CODE_READY: the actual production study has NOT RUN yet.** No production IDs,
+final protocol seal or protected study data have been consumed. Current evidence
+is mathematical deduction, deterministic validation and tiny temporary test
+fixtures. An isolated earlier exploratory N=1 harness preview is excluded from
+production selection and inference. No training or optimizer-superiority result
+has been produced.
 
 The verified initial environment uses native arm64 CPython 3.12.9, NumPy 2.3.5
 and SciPy 1.17.0 on macOS 26.7.1. Both distributions report Apple Accelerate in
@@ -60,3 +64,68 @@ ignored by git. `configs/smoke.json` describes only the independent G0 fixture
 set; later runtime experiment configurations require their own validation.
 The source ledger distinguishes inherited source inspections from new local
 execution. Dependency and source notices are in `THIRD_PARTY_NOTICES.md`.
+
+The completed code stage is exercised on the native arm64 CPython 3.12.9 /
+NumPy 2.3.5 / SciPy 1.17.0 CPU environment described above. Matplotlib 3.10.7
+and its complete installed runtime dependency closure are now pinned in the
+wheel manifest/lock, included in discovery, and attributed in the notices.
+Matplotlib uses a writable temporary cache and the Agg static backend.
+Actual M3 Max production hardware/backend records will be retained with the
+study; sandbox-denied probes are never silently attached to unsandboxed results.
+
+`configs/study.json` records prospective settings without allocating IDs. The
+pilot starts at 14 suites and may expand 14→28→56 solely for SD precision.
+Its criterion is a **95% bootstrap SD interval relative half-width <= 0.4**,
+not a 20% interval half-width: roughly 20% relative SD standard error at N=14
+corresponds to about 38% normal-approximation 95% half-width. The upper pilot SD
+still determines confirmation N for h=0.01. Production suite IDs start at
+1,000,000 / 2,000,000 / 3,000,000 / 4,000,000 for development/pilot/confirmation/
+stress; the separate exploratory frontier starts at 5,000,000. Fresh replication
+keeps suite IDs and allocates a new replication ID. Settings are prospective
+engineering choices, not evidence of feasibility.
+
+After code review and production calibration, the supported execution commands
+are:
+
+```sh
+.venv/bin/python -m rilo run --phase development --config configs/development.json
+.venv/bin/python -m rilo run --phase pilot --config configs/pilot.json
+.venv/bin/python -m rilo freeze --protocol protocol/confirmatory.json
+.venv/bin/python -m rilo run --phase confirmatory --config configs/confirmatory.json --protocol protocol/confirmatory.json
+.venv/bin/python -m rilo analyze --phase confirmatory --protocol protocol/confirmatory.json
+.venv/bin/python -m rilo run --phase stress --config configs/stress.json
+.venv/bin/python -m rilo confirm-replication --protocol protocol/confirmatory.json
+.venv/bin/python -m rilo report --artifact-root runs/study --output reports/
+.venv/bin/python -m rilo audit-artifacts --report reports/findings.md
+```
+
+The checked-in runtime templates still require allocated IDs and observed
+calibration bindings. They are not a completed production protocol. Production
+commands must use one consistent authorized hardware-discovery permission
+context. Complete no-candidate and resource-limited outcomes are valid research
+results; redundant superiority comparisons and optional trajectories stay gated.
+
+`rilo.study.record_diagnostics(config, output)` retains deterministic gates,
+exact shear curves and analytic cycle logs. `frontier_config` and `run_frontier`
+execute the prospectively declared, separately rooted matched-case frontier
+(candidate, eight fixed locals, three contextual controls) without retuning or
+pooling with protected inference. The frontier records its own final admission
+and reuses completed artifacts without redrawing cases.
+
+Report roots contain `report-input.json` with exactly `schema_version: 1` and a
+`references` list. Each reference has unique `role`, `kind` (`run`, `protocol`,
+`diagnostics`, `source_ledger`, or `theory`), absolute `path`, and actual file-byte
+`sha256`. A `run` points to its retained runtime configuration; a `protocol`
+points to the matching seal. The manifest records all input roots, canonical
+suite/checkpoint/provenance dependencies, output hashes and separately measured
+reporting overhead. With no `--artifact-root`, `report` reuses the existing report
+manifest's roots, or defaults to `runs/study` for first generation.
+
+Reports regenerate scalar tables from complete canonical suites and reuse both
+cached protected intervals. The audit verifies historical evidence, complete row
+plans, claim/stage tables, findings, and re-renders all four figures from the saved
+scalar table. Exact curves have no confidence bands; sampled descriptive means
+use suite-level uncertainty and cannot silently discard failed method rows.
+Bitwise figure regeneration requires the retained plotting environment. The
+source ledger preserves inherited access limitations; its title/date corrections
+were transcribed from intact inherited records, with no new literature retrieval.

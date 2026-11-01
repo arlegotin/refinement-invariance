@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "master_seed": 20261031,
+  "suite_starts": {
+    "development": 1000000,
+    "pilot": 2000000,
+    "confirmatory": 3000000,
+    "stress": 4000000,
+    "frontier": 5000000
+  },
+  "development_suites": 2,
+  "h": 0.01,
+  "pilot": {
+    "initial_suites": 14,
+    "max_suites": 56,
+    "relative_half_width": 0.4,
+    "confidence": 0.95,
+    "sd_resamples": 2000,
+    "stream_id": 1
+  },
+  "sd_precision_units": "95% bootstrap SD interval relative half-width; not relative standard error",
+  "sd_precision_justification": "At N\u224814 normal-theory relative SD SE\u22481/sqrt(2*(N-1))\u22480.196, so 95% relative half-width\u22480.384. Target 0.4 is a pilot uncertainty/compute choice; bootstrap upper SD still plans confirmation. Expand 14\u219228\u219256 solely on SD precision. No outcome-dependent relaxation.",
+  "resources": {
+    "memory_budget_bytes": 4294967296,
+    "storage_budget_bytes": 8589934592,
+    "runtime_budget_seconds": 14400.0,
+    "admission_policy": "measured_representative_peak_with_conservative_allowance_v1"
+  },
+  "tuning": {
+    "tau_tune": 1e-06,
+    "max_q": 32,
+    "max_evaluations": 10000,
+    "max_wall_seconds": 1800.0
+  },
+  "frontier": {
+    "prospective": true,
+    "suites": 2,
+    "methods": "selected candidate, eight fixed locals, three exact contextual controls",
+    "pooled_with_confirmation": false,
+    "retuning": false,
+    "purpose": "matched-case discrepancy/descent/runtime information-access tradeoff"
+  },
+  "bootstrap_budget": {
+    "batch_resamples": 1000,
+    "min_batches": 4,
+    "max_batches": 40,
+    "max_resamples": 40000,
+    "max_wall_seconds": 120.0,
+    "max_memory_bytes": 67108864
+  },
+  "production_permission_context": "consistent authorized unsandboxed native CPU discovery/execution; no sandbox hardware-identity mixing",
+  "early_preview": "excluded: isolated N=1 suite900001 is neither selection nor protected data"
+}

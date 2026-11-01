@@ -9,3 +9,5 @@ reports/tables/
 reports/figures/
 .DS_Store
 .superpowers/
+data/manifests/registry.json.lock
+reports/manifest.json

@@ -9,6 +9,41 @@
   },
   "wheels": [
     {
+      "distribution": "contourpy",
+      "version": "1.4.0",
+      "filename": "contourpy-1.4.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "c76f3a5318164db7d9401132fc1b5364b784c613c93fa506e3b5e6d1bf353ec8",
+      "size_bytes": 284921
+    },
+    {
+      "distribution": "cycler",
+      "version": "0.12.1",
+      "filename": "cycler-0.12.1-py3-none-any.whl",
+      "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+      "size_bytes": 8321
+    },
+    {
+      "distribution": "fonttools",
+      "version": "4.68.0",
+      "filename": "fonttools-4.68.0-cp312-cp312-macosx_10_13_universal2.whl",
+      "sha256": "f265c85432c398d86f26add143423924a4747879b2dce001a3ffe0a5fed30638",
+      "size_bytes": 3143556
+    },
+    {
+      "distribution": "kiwisolver",
+      "version": "1.5.1",
+      "filename": "kiwisolver-1.5.1-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "1798e83840c3f627246104c4d8a9639c60fa068adf9ce92b61791781fa8a68c1",
+      "size_bytes": 64660
+    },
+    {
+      "distribution": "matplotlib",
+      "version": "3.10.7",
+      "filename": "matplotlib-3.10.7-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "c380371d3c23e0eadf8ebff114445b9f970aff2010198d498d4ab4c3b41eea4f",
+      "size_bytes": 8128247
+    },
+    {
       "distribution": "numpy",
       "filename": "numpy-2.3.5-cp312-cp312-macosx_14_0_arm64.whl",
       "sha256": "612a95a17655e213502f60cfb9bf9408efdc9eb1d5f50535cc6eb365d11b42b5",
@@ -16,11 +51,39 @@
       "version": "2.3.5"
     },
     {
+      "distribution": "packaging",
+      "version": "26.3",
+      "filename": "packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "size_bytes": 129956
+    },
+    {
+      "distribution": "pillow",
+      "version": "13.0.0",
+      "filename": "pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "fc481f742ccda20e9ed760b8f978dff50f2a4e9bc253ac167fb0a05b0783ef52",
+      "size_bytes": 4852329
+    },
+    {
       "distribution": "pip",
       "filename": "pip-25.0-py3-none-any.whl",
       "sha256": "b6eb97a803356a52b2dd4bb73ba9e65b2ba16caa6bcb25a7497350a4e5859b65",
       "size_bytes": 1841506,
       "version": "25.0"
+    },
+    {
+      "distribution": "pyparsing",
+      "version": "3.3.3",
+      "filename": "pyparsing-3.3.3-py3-none-any.whl",
+      "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+      "size_bytes": 126420
+    },
+    {
+      "distribution": "python-dateutil",
+      "version": "4.0.0",
+      "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+      "size_bytes": 92853
     },
     {
       "distribution": "scipy",
@@ -35,6 +98,13 @@
       "sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
       "size_bytes": 1201486,
       "version": "80.9.0"
+    },
+    {
+      "distribution": "tzdata",
+      "version": "2026.6",
+      "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+      "size_bytes": 348210
     },
     {
       "distribution": "wheel",
