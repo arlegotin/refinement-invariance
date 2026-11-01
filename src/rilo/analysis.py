@@ -303,7 +303,7 @@ def expected_row_keys(config):
 
 
 def _validate_protocol(protocol,*,sealed):
-    fields(protocol,PROTOCOL_FIELDS,'protocol');canonical(protocol)
+    fields(protocol,PROTOCOL_FIELDS|({'replication'} if isinstance(protocol,dict) and 'replication' in protocol else set()),'protocol');canonical(protocol)
     if type(protocol['schema_version']) is not int or protocol['schema_version']!=1:raise ValueError('protocol version')
     if protocol['state'] not in ('draft','sealed') or (sealed and protocol['state']!='sealed'):raise ValueError('sealed protocol required')
     if protocol['state']=='sealed':
@@ -390,6 +390,21 @@ def _validate_protocol(protocol,*,sealed):
     if not isinstance(protocol['expected_row_keys'],list):raise ValueError('expected row keys must be a list')
     for row in protocol['expected_row_keys']:RowKey.from_json(row)
     if protocol['expected_row_keys']!=expected:raise ValueError('expected row keys differ from frozen population')
+    if 'replication' in protocol:
+        link=protocol['replication'];fields(link,{'parent_artifact','parent_sha256','parent_freeze_hash'},'replication link')
+        from .configuration import read_json
+        path=Path(link['parent_artifact'])
+        if path.is_symlink() or file_hash(path)!=link['parent_sha256']:raise ValueError('replication parent bytes changed')
+        parent=read_json(path);_validate_protocol(parent,sealed=True)
+        if parent['freeze_hash']!=link['parent_freeze_hash']:raise ValueError('replication parent seal changed')
+        if config['replication_id']<=parent['config']['replication_id'] or config['artifact_root']==parent['config']['artifact_root']:
+            raise ValueError('replication requires fresh independent identity/root')
+        expected_child=copy.deepcopy(parent);expected_child.pop('replication',None)
+        expected_child['config'].update(replication_id=config['replication_id'],artifact_root=config['artifact_root'])
+        expected_child['bootstrap']['rng_spec']['replication_id']=config['replication_id']
+        for field in PROTOCOL_FIELDS-{'state','freeze_hash','provenance','source_revision','expected_row_keys'}:
+            if protocol[field]!=expected_child[field]:raise ValueError('replication changed frozen scientific settings')
+        if any(protocol['provenance'][key]!=parent['provenance'][key] for key in HASH_KEYS-{'configuration_hash'}):raise ValueError('replication scientific provenance changed')
     return config
 
 
@@ -481,15 +496,22 @@ def analyze_suites(store:SuiteStore,protocol:JsonObject,phase:str)->JsonObject:
     result.update(schema_version=1,phase=phase,freeze_hash=protocol['freeze_hash'],primary_interval=None,
         bootstrap_interval=None,inference_sensitive=False,robust_superiority=False,claim_status='inconclusive',
         distinct_candidate=primary['distinct_candidate'],no_comparison_reason=primary['no_comparison_reason'],
-        protocol_scope=protocol['protocol_scope'],production_claim_eligible=protocol['protocol_scope']=='production_main')
+        protocol_scope=protocol['protocol_scope'],production_claim_eligible=protocol['protocol_scope']=='production_main',
+        confirmation_admission_sha256=None,confirmation_artifact_sha256=None)
     if not primary['distinct_candidate']:
         result['claim_status']='no_distinct_candidate';return result
     if protocol['planning_status']!='feasible':
         result['claim_status']=protocol['planning_status'];return result
     if result['complete_pairs']!=result['planned_suites']:
         result['claim_status']='missing_or_failed_primary_rows';return result
-    interval=paired_interval(np.asarray(result['differences']),protocol['confidence'])
-    boot=bootstrap_interval(np.asarray(result['differences']),rng_spec=protocol['bootstrap']['rng_spec'],h=protocol['h'],budget=protocol['bootstrap']['budget'])
+    if (store.root/'confirmation.json').exists():
+        from .protected import retained_confirmation
+        paired=summarize_pairs(store,config,primary['candidate_id'],primary['comparator_id'])
+        inference=retained_confirmation(store,protocol,paired)['inference']
+        interval=inference['primary_interval'];boot=inference['bootstrap_interval']
+    else:
+        interval=paired_interval(np.asarray(result['differences']),protocol['confidence'])
+        boot=bootstrap_interval(np.asarray(result['differences']),rng_spec=protocol['bootstrap']['rng_spec'],h=protocol['h'],budget=protocol['bootstrap']['budget'])
     from .runner import _resource_failure
     retained_failure=_resource_failure(store)
     sensitive=boot['upper'] is not None and (interval['upper']<0)!=(boot['upper']<0)
@@ -498,4 +520,20 @@ def analyze_suites(store:SuiteStore,protocol:JsonObject,phase:str)->JsonObject:
         claim_status='robust_superiority' if robust else 'degenerate' if interval['degenerate'] else 'inference_sensitive' if sensitive else 'mc_precision_unresolved' if not boot['mc_precision_satisfied'] else 'no_superiority')
     if retained_failure is not None:
         result.update(claim_status='resource_limited',robust_superiority=False,retained_resource_failure=retained_failure)
+    from .protected import confirmation_artifact
+    from .runner import _completed_admission
+    admission_path=store.root/'confirmation-admission.json'
+    if admission_path.exists():
+        paired=summarize_pairs(store,config,primary['candidate_id'],primary['comparator_id'])
+        artifact=confirmation_artifact(store,protocol,paired)
+        admission=_completed_admission(store,'confirmation',artifact)
+        result.update(confirmation_admission_sha256=file_hash(admission_path),confirmation_artifact_sha256=file_hash(artifact))
+        if admission['resource_gate']['status']!='passed':result.update(claim_status='resource_limited',robust_superiority=False)
+    elif retained_failure is None:
+        result.update(claim_status='confirmation_admission_unresolved',robust_superiority=False)
+    if 'replication' in protocol:
+        from .protected import completed_oracle
+        oracle=completed_oracle(store,config)
+        result['independent_oracle_sha256']=file_hash(store.root/'independent-oracle.json')
+        if not oracle['passed']:result.update(claim_status='independent_oracle_failed',robust_superiority=False)
     return result

@@ -428,14 +428,14 @@ def _completed_admission(store,stage,artifact_path):
                   'runtime_budget_satisfied','accounted_experiment_ns','retained_case_processing_ns','retained_calibration_ns','boundary'}
         if not isinstance(outcome,dict) or set(outcome)!=expected or type(outcome['schema_version']) is not int or outcome['schema_version']!=1:
             raise ValueError('admission schema')
-        phase='development' if stage=='selection' else 'pilot'
+        phase={'selection':'development','pilot':'pilot','confirmation':'confirmatory'}[stage]
         config=validate_config(outcome['config'],expected_phase=phase)
         if (outcome['stage']!=stage or outcome['boundary']!=ADMISSION_BOUNDARY or
             Path(config['artifact_root']).resolve()!=store.root.resolve() or digest(config)!=store.provenance['configuration_hash']):
             raise ValueError('upstream configuration/boundary binding')
         if outcome['artifact_hash']!=file_hash(artifact_path) or outcome['cost_hash']!=file_hash(store.root/f'{stage}-cost.json'):
             raise ValueError('primary/stage cost binding')
-        cost=_stage_cost(store,artifact_path,stage,SELECTION_COST_BOUNDARY if stage=='selection' else PILOT_COST_BOUNDARY)
+        cost=_stage_cost(store,artifact_path,stage,_stage_boundary(stage))
         for name in ('accounted_experiment_ns','retained_case_processing_ns','retained_calibration_ns'):
             if type(outcome[name]) is not int or outcome[name]<0:raise ValueError(name)
         if outcome['accounted_experiment_ns']<cost['elapsed_ns']+outcome['retained_case_processing_ns']+outcome['retained_calibration_ns']:
@@ -457,6 +457,7 @@ def _completed_admission(store,stage,artifact_path):
         runtime=_runtime_satisfied(outcome['accounted_experiment_ns'],resources['runtime_budget_seconds'])
         if type(outcome['runtime_budget_satisfied']) is not bool or outcome['runtime_budget_satisfied']!=runtime:raise ValueError('runtime outcome inconsistent')
         failure_hash=outcome['resource_failure_hash']
+        if (store.root/'resource-failure.json').exists() != (failure_hash is not None):raise ValueError('completed failure presence changed')
         if failure_hash is not None:
             if not isinstance(failure_hash,str) or file_hash(store.root/'resource-failure.json')!=failure_hash:raise ValueError('completed failure binding')
             failure=_resource_failure(store)
@@ -587,7 +588,7 @@ def run_phase(config:JsonObject)->JsonObject:
 
 def _complete_admission(config,store,calibration,discovery,stage_cost,prior_failure,started,historical_ns):
     root=store.root
-    stage='selection' if config['phase']=='development' else 'pilot'
+    stage={'development':'selection','pilot':'pilot','confirmatory':'confirmation'}[config['phase']]
     previous=None
     if stage_cost is not None and (root/f'{stage}-admission.json').exists():
         previous=_completed_admission(store,stage,root/f'{stage}.json')
@@ -618,6 +619,28 @@ def _complete_admission(config,store,calibration,discovery,stage_cost,prior_fail
 
 PILOT_COST_BOUNDARY = ('suite summaries and pilot calibration segments, metadata, hashes and durable pilot.json publication; '
                        'excludes suite processing/RSS calibration accounted separately and pilot-cost.json evidence publication')
+
+CONFIRMATION_COST_BOUNDARY = ('independent replication oracle when applicable, complete fixed-N paired summaries and both intervals, hashes and durable confirmation.json publication; '
+    'excludes suite processing/RSS calibration accounted separately and confirmation-cost.json evidence publication')
+
+
+def _stage_boundary(stage):
+    return {'selection':SELECTION_COST_BOUNDARY,'pilot':PILOT_COST_BOUNDARY,'confirmation':CONFIRMATION_COST_BOUNDARY}[stage]
+
+
+def run_confirmation(config:JsonObject,protocol:JsonObject)->JsonObject:
+    from .protected import run_confirmation as execute
+    return execute(config,protocol)
+
+
+def confirm_replication(protocol:JsonObject,*,registry:Path)->JsonObject:
+    from .protected import confirm_replication as execute
+    return execute(protocol,registry=registry)
+
+
+def run_robustness(config:JsonObject)->JsonObject:
+    from .robustness import run_robustness as execute
+    return execute(config)
 
 
 def _pilot_source_admits(config,provenance):

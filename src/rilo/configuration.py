@@ -54,7 +54,7 @@ def method_config(value):
 
 def validate_config(config, *, expected_phase=None):
     phase=config.get('phase') if isinstance(config,dict) else None
-    additions={'selection'} if phase=='development' else {'pilot'} if phase=='pilot' else set()
+    additions={'selection'} if phase=='development' else {'pilot'} if phase=='pilot' else {'stress'} if phase=='stress' else set()
     fields(config, COMMON | additions, 'configuration')
     # A JSON round trip owns nested inputs and rejects nonfinite values anywhere.
     config = json.loads(json.dumps(config,allow_nan=False))
@@ -75,8 +75,9 @@ def validate_config(config, *, expected_phase=None):
     base={'name','independent_unit','manifest','stratum_weights','mass_map','mass_weights','data_repetitions','dimension_map','regime_map','gradient_family_map','namespace_map','stream_map','condition_map'}
     if isinstance(p,dict) and p.get('name') == 'tiny_main_subset_v1': base |= {'stratum_ids'}
     fields(p,base,'population')
-    if p['name'] not in ('main_v1','tiny_main_subset_v1') or p['independent_unit'] != 'suite_id': raise ValueError('unknown population')
-    if config['execution_scope']=='production' and p['name']!='main_v1':
+    stress_reference=phase=='stress' and p['name']=='stress_v1'
+    if (p['name'] not in ('main_v1','tiny_main_subset_v1') and not stress_reference) or p['independent_unit'] != 'suite_id': raise ValueError('unknown population')
+    if config['execution_scope']=='production' and p['name']!='main_v1' and not stress_reference:
         raise ValueError('production requires the full main population; tiny subsets are exploratory fixtures')
     if p['manifest'] != 'data/manifests/main_population.json': raise ValueError('unexpected population manifest')
     for key in ('mass_map','mass_weights','dimension_map','regime_map','gradient_family_map','namespace_map','stream_map','condition_map'):
@@ -128,6 +129,10 @@ def validate_config(config, *, expected_phase=None):
         positive(resources['runtime_budget_seconds'],'confirmation runtime')
         if resources['admission_policy']!=r['admission_policy']:raise ValueError('confirmation admission policy')
         selection_binding(pilot['selection'],config['method_configs'])
+    if phase=='stress':
+        from .robustness import validate_stress
+        validate_stress(config['stress'])
+        if any(m['family'] not in ('gd','left','right','symmetric','mixed') for m in methods):raise ValueError('stress independent oracle requires calibrated blend methods')
     return config
 
 
