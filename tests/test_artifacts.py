@@ -48,6 +48,16 @@ def rewrite_record(path, mutate):
     path.write_text(json.dumps(record, sort_keys=True, separators=(',', ':'), allow_nan=False))
 
 
+def empty_registry_fixture(path):
+    """An existing durable registry independent of real project allocations."""
+    payload = dict(schema_version=1, next_run_id=0, runs=[],
+                   durability=dict(directory_fsync='supported', limitations=[]))
+    raw = json.dumps(payload, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    path.write_text(json.dumps(dict(schema_version=1, kind='registry', payload=payload,
+                                   sha256=hashlib.sha256(raw).hexdigest()),
+                               sort_keys=True, separators=(',', ':'), allow_nan=False))
+
+
 class ArtifactTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -243,8 +253,7 @@ class ArtifactTests(unittest.TestCase):
 
     def test_existing_registry_refreshes_publication_durability(self):
         registry = self.root/'registry.json'
-        tracked = Path(__file__).resolve().parents[1]/'data/manifests/registry.json'
-        registry.write_bytes(tracked.read_bytes())
+        empty_registry_fixture(registry)
         self.assertEqual(read_record(registry)['payload']['durability']['directory_fsync'], 'supported')
         real_fsync = os.fsync
         def unsupported_directory_sync(fd):
@@ -262,8 +271,7 @@ class ArtifactTests(unittest.TestCase):
 
     def test_existing_registry_records_unsupported_sync_after_atomic_publication(self):
         registry = self.root/'registry.json'
-        tracked = Path(__file__).resolve().parents[1]/'data/manifests/registry.json'
-        registry.write_bytes(tracked.read_bytes())
+        empty_registry_fixture(registry)
         real_fsync = os.fsync
         parent_stat = self.root.stat()
         def unsupported_final_directory_sync(fd):
