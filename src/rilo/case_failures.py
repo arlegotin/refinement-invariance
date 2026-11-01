@@ -67,13 +67,16 @@ def validate_failure_rows(config,key,stratum,failure,rows):
     validate_failure(config,key,stratum,failure)
     relevant=[row for row in rows if row['case_id']==failure['case_id']]
     if len(relevant)!=len(config['method_configs'])*len(config['population']['mass_map']):raise ValueError('incomplete failed case rows')
-    methods={method['method_id']:method for method in config['method_configs']}
+    setup_ns=relevant[0]['timing']['setup_ns']
+    if type(setup_ns) is not int or setup_ns<0:raise ValueError('failed case setup cost must be a nonnegative integer')
+    # These observations exist before the failed trial: the shared setup cost
+    # and the previously collected representative memory profiles. Everything
+    # else must match the complete canonical failed-row representation, including
+    # every Measurement field, derived diagnostic and unavailable method timing.
+    profiles={}
+    for row in relevant:profiles.setdefault(row['method_id'],row['memory_profile'])
+    expected={(row['method_id'],row['mass_id']):row
+              for row in failure_rows(config,key,failure,setup_ns,profiles)}
     for row in relevant:
-        expected=dict(case_setup_failure=failure,seed_material=failure['seed_material'],
-            stratum_id=stratum['stratum_id'],data_repetition_id=0,prescribed_condition_pair=stratum['prescribed_condition_pair'],
-            realized_conditions=None,method_config=methods[row['method_id']],
-            mass_fraction=config['population']['mass_map'][str(row['mass_id'])],
-            status='numerical_unresolved',failure_code=failure['failure_code'],failure_reason=failure['failure_reason'])
-        if any(name not in row or canonical(row[name])!=canonical(value) for name,value in expected.items()):
-            raise ValueError('failed case row differs from terminal checkpoint identity')
-        if row['gradient_norm'] is not None or row['residual_relative'] is not None:raise ValueError('failed setup cannot claim measured metrics')
+        if canonical(row)!=canonical(expected[(row['method_id'],row['mass_id'])]):
+            raise ValueError('failed case row differs from canonical terminal representation')

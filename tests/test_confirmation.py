@@ -82,6 +82,27 @@ class ConfirmationTests(unittest.TestCase):
             self.assertEqual(arrays,{});self.assertNotIn('last_case',state)
             key=SuiteKey(config['run_id'],config['replication_id'],'confirmatory',10)
             runner._restore(config,key,state,arrays)
+            def reject_invented_diagnostics(checkpoint,checkpoint_arrays):
+                from rilo.metrics import Measurement
+                corruptions={(name,):123. for name,value in Measurement('numerical_unresolved',
+                    failure_code='NUMERICAL_UNRESOLVED',failure_reason='failed setup').to_json().items() if value is None}
+                corruptions.update({('residual_absolute',):321.,('local_update_norms',):[999.],
+                    ('backward_scaled_residual',):10.,('condition_aware_error_bound',):.1,
+                    ('context_diagnostics',):{'invented':1.},('prefix_cache',):[[1.,0.],[0.,1.]],
+                    ('resource_admission',):{'invented':True},('method_metadata',):{'invented':1.},
+                    ('timing','warmup_ns'):1,('timing','diagnostics_ns'):1,('timing','total_method_ns'):1,
+                    ('timing','repetitions'):[{'parent_update_ns':999}],('timing','order_seed_material'):[1],
+                    ('timing','order_slot'):0,('timing','method_order'):['invented'],
+                    ('timing','setup_ns'):True,('timing','setup_scope'):'invented measurement'})
+                for path,value in corruptions.items():
+                    bad=copy.deepcopy(checkpoint);target=bad['rows'][0]
+                    for name in path[:-1]:target=target[name]
+                    target[path[-1]]=value
+                    with self.subTest(invented_diagnostic=path,last_case='last_case' in checkpoint),self.assertRaises(IntegrityError):
+                        runner._restore(config,key,bad,checkpoint_arrays)
+                bad=copy.deepcopy(checkpoint);bad['rows'][0].pop('parent_norm')
+                with self.subTest(missing_diagnostic='parent_norm'),self.assertRaises(IntegrityError):runner._restore(config,key,bad,checkpoint_arrays)
+            reject_invented_diagnostics(state,arrays)
             variants=[]
             for field,value in [('schema_version',True),('case_id','s044-d0'),('stage','unknown'),('data_repetition_id',True)]:
                 bad=copy.deepcopy(state);bad['failed_case'][field]=value;variants.append((bad,{}))
@@ -103,6 +124,7 @@ class ConfirmationTests(unittest.TestCase):
             successful_state,successful_arrays=load_checkpoint(path,protocol['provenance'])
             self.assertIn('last_case',successful_state)
             runner._restore(config,key,successful_state,successful_arrays)
+            reject_invented_diagnostics(successful_state,successful_arrays)
             for mutation in ('seed','marker','all_markers'):
                 bad=copy.deepcopy(successful_state)
                 if mutation=='seed':bad['rows'][0]['case_setup_failure']['seed_material'][5]=99
