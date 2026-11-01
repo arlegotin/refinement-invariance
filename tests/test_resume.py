@@ -1,5 +1,6 @@
 """Injected interrupted filesystem operations retain exactly-once observations."""
 import os
+import errno
 from pathlib import Path
 import tempfile
 import unittest
@@ -65,6 +66,70 @@ class ResumeTests(unittest.TestCase):
                     self.assertEqual(len(actual_rows), len(actual_keys))
                     manifests.append(recovered)
             for manifest in manifests[1:]: self.assertEqual(manifest, manifests[0])
+
+    def test_creation_window_failure_precedes_publication_and_retry_syncs_ancestor_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base/'new-parent'/'run'
+            key, rows, expected = fixture()
+            real_sync = artifacts._sync_directory
+            def interrupted_parent_sync(path):
+                if Path(path) == base and root.parent.exists():
+                    raise OSError(errno.EIO, 'interrupted new ancestor publication')
+                return real_sync(path)
+            with patch('rilo.artifacts._sync_directory', side_effect=interrupted_parent_sync):
+                with self.assertRaises(OSError):
+                    with SuiteStore(root, provenance()) as store:
+                        store.commit_suite(key, rows, expected)
+            self.assertTrue(root.parent.is_dir(), 'the interrupted mkdir must have happened')
+            self.assertFalse((root/'manifest.json').exists())
+            self.assertEqual(list(base.rglob('suite-*.json')), [])
+            # The first attempt may have created a directory before sync failed.
+            # A retry must repair that entry as well as each remaining new entry.
+            synchronized = set()
+            real_link = os.link
+            def track_directory_sync(path):
+                result = real_sync(path)
+                if result: synchronized.add(Path(path))
+                return result
+            def publish_after_parent_sync(source, destination):
+                if Path(destination).parent == root/'suites':
+                    self.assertTrue({base, root.parent, root} <= synchronized,
+                                    'new ancestor entries must be synced before publishing an observation')
+                return real_link(source, destination)
+            with patch('rilo.artifacts._sync_directory', side_effect=track_directory_sync), \
+                 patch('rilo.artifacts.os.link', side_effect=publish_after_parent_sync):
+                with SuiteStore(root, provenance()) as store:
+                    store.commit_suite(key, rows, expected)
+                    self.assertEqual(store.load_suite(key), rows)
+                    self.assertEqual(store.recover()['completed_suites'], 1)
+
+    def test_registry_and_checkpoint_creation_windows_sync_new_parent_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for kind in ('registry', 'checkpoint'):
+                with self.subTest(kind=kind):
+                    base = Path(tmp)/kind
+                    base.mkdir()
+                    destination = base/'new-parent'/'artifacts'/'state.json'
+                    real_sync = artifacts._sync_directory
+                    def interrupted_parent_sync(path):
+                        if Path(path) == base and (base/'new-parent').exists():
+                            raise OSError(errno.EIO, 'new parent publication interrupted')
+                        return real_sync(path)
+                    def publish():
+                        if kind == 'registry':
+                            return artifacts.allocate_ids(destination, new_run=True)
+                        return artifacts.save_checkpoint(destination,
+                                   dict(schema_version=1, provenance=provenance(), accepted_step=0), {})
+                    with patch('rilo.artifacts._sync_directory', side_effect=interrupted_parent_sync):
+                        with self.assertRaises(OSError): publish()
+                    self.assertFalse(destination.exists())
+                    self.assertTrue((base/'new-parent').is_dir())
+                    publish()
+                    if kind == 'registry':
+                        self.assertEqual(artifacts.allocate_ids(destination, new_run=False, run_id=0), (0, 1))
+                    else:
+                        self.assertEqual(artifacts.load_checkpoint(destination, provenance())[0]['accepted_step'], 0)
 
     def test_checkpoint_failure_during_replace_preserves_last_completed_step(self):
         from rilo.artifacts import load_checkpoint, save_checkpoint

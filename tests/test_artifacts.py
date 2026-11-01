@@ -241,6 +241,79 @@ class ArtifactTests(unittest.TestCase):
                 self.assertEqual(record['durability']['directory_fsync'], 'unsupported')
                 self.assertTrue(record['durability']['limitations'])
 
+    def test_existing_registry_refreshes_publication_durability(self):
+        registry = self.root/'registry.json'
+        tracked = Path(__file__).resolve().parents[1]/'data/manifests/registry.json'
+        registry.write_bytes(tracked.read_bytes())
+        self.assertEqual(read_record(registry)['payload']['durability']['directory_fsync'], 'supported')
+        real_fsync = os.fsync
+        def unsupported_directory_sync(fd):
+            if stat.S_ISDIR(os.fstat(fd).st_mode):
+                raise OSError(errno.EINVAL, 'directory sync is unsupported here')
+            return real_fsync(fd)
+        with patch('rilo.artifacts.os.fsync', side_effect=unsupported_directory_sync):
+            self.assertEqual(allocate_ids(registry, new_run=True), (0, 0))
+            metadata = read_record(registry)['payload']['durability']
+            self.assertEqual(metadata['directory_fsync'], 'unsupported')
+            self.assertTrue(metadata['limitations'])
+        self.assertEqual(allocate_ids(registry, new_run=False, run_id=0), (0, 1))
+        self.assertEqual(read_record(registry)['payload']['durability'],
+                         {'directory_fsync': 'supported', 'limitations': []})
+
+    def test_existing_registry_records_unsupported_sync_after_atomic_publication(self):
+        registry = self.root/'registry.json'
+        tracked = Path(__file__).resolve().parents[1]/'data/manifests/registry.json'
+        registry.write_bytes(tracked.read_bytes())
+        real_fsync = os.fsync
+        parent_stat = self.root.stat()
+        def unsupported_final_directory_sync(fd):
+            actual = os.fstat(fd)
+            if (stat.S_ISDIR(actual.st_mode)
+                    and (actual.st_dev, actual.st_ino) == (parent_stat.st_dev, parent_stat.st_ino)
+                    and read_record(registry)['payload']['next_run_id'] == 1):
+                raise OSError(errno.EINVAL, 'publication sync became unsupported')
+            return real_fsync(fd)
+        with patch('rilo.artifacts.os.fsync', side_effect=unsupported_final_directory_sync):
+            self.assertEqual(allocate_ids(registry, new_run=True), (0, 0))
+        record = read_record(registry)['payload']
+        self.assertEqual(record['next_run_id'], 1)
+        self.assertEqual(record['durability']['directory_fsync'], 'unsupported')
+        self.assertTrue(record['durability']['limitations'])
+
+    def test_unsupported_new_directory_parent_sync_is_recorded(self):
+        root = self.root/'new-parent'/'run'
+        parent_stat = self.root.stat()
+        real_fsync = os.fsync
+        def unsupported_creation_parent(fd):
+            actual = os.fstat(fd)
+            if stat.S_ISDIR(actual.st_mode) and (actual.st_dev, actual.st_ino) == (parent_stat.st_dev, parent_stat.st_ino):
+                raise OSError(errno.EINVAL, 'new directory parent sync unsupported')
+            return real_fsync(fd)
+        with patch('rilo.artifacts.os.fsync', side_effect=unsupported_creation_parent):
+            with SuiteStore(root, provenance()) as store:
+                key, rows, expected = fixture()
+                path = store.commit_suite(key, rows, expected)
+                for record in (read_record(path)['payload'], store.recover()):
+                    self.assertEqual(record['durability']['directory_fsync'], 'unsupported')
+                    self.assertTrue(record['durability']['limitations'])
+
+    def test_resumed_manifest_records_current_sync_limit_without_rewriting_old_suite(self):
+        root = self.root/'run'
+        key, rows, expected = fixture()
+        with SuiteStore(root, provenance()) as store:
+            suite_path = store.commit_suite(key, rows, expected)
+            original_suite = suite_path.read_bytes()
+        real_fsync = os.fsync
+        def unsupported_directory_sync(fd):
+            if stat.S_ISDIR(os.fstat(fd).st_mode):
+                raise OSError(errno.EINVAL, 'directory sync unsupported on resume')
+            return real_fsync(fd)
+        with patch('rilo.artifacts.os.fsync', side_effect=unsupported_directory_sync):
+            with SuiteStore(root, provenance()) as store:
+                self.assertEqual(store.recover()['durability']['directory_fsync'], 'unsupported')
+                self.assertEqual(store.load_suite(key), rows)
+        self.assertEqual(suite_path.read_bytes(), original_suite)
+
     def test_non_ok_rows_require_an_explicit_nonblank_terminal_reason(self):
         store = self.store()
         key, rows, expected = fixture()

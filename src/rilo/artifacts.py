@@ -166,12 +166,36 @@ def _durability(*paths):
     return dict(directory_fsync='unsupported' if limitations else 'supported', limitations=limitations)
 
 
-def _atomic_write(path, raw, *, immutable=False):
+def _merge_durability(*records):
+    limitations = list(dict.fromkeys(note for record in records for note in record['limitations']))
+    return dict(directory_fsync='unsupported' if limitations else 'supported', limitations=limitations)
+
+
+def _mkdir_durable(path):
+    """Create a directory chain, syncing each entry's parent before proceeding.
+
+    Re-sync the nearest existing directory and its parent too: an interrupted
+    earlier attempt may have created that entry without completing its sync.
+    """
+    missing = []
+    existing = path
+    while not existing.exists():
+        missing.append(existing)
+        existing = existing.parent
+    records = [_durability(existing, existing.parent)]
+    for directory in reversed(missing):
+        directory.mkdir(exist_ok=True)
+        records.append(_durability(directory, directory.parent))
+    return _merge_durability(*records)
+
+
+def _atomic_write(path, raw, *, immutable=False) -> bool:
     """Flush a same-directory temporary, then atomically publish or replace.
 
     Hard-link publication gives immutable files atomic no-clobber semantics;
     mutable manifests/checkpoint pointers use atomic replacement. A failed
     temporary is deliberately left unreferenced and never counted by recovery.
+    Return whether the final parent-directory synchronization is supported.
     """
     fd, name = tempfile.mkstemp(prefix='.'+path.name+'.', suffix='.tmp', dir=path.parent)
     temporary = Path(name)
@@ -189,7 +213,7 @@ def _atomic_write(path, raw, *, immutable=False):
         else:
             os.replace(temporary, path)
         if temporary.exists(): temporary.unlink()
-        _sync_directory(path.parent)
+        return _sync_directory(path.parent)
     except BaseException:
         # No rollback after publication: recovery validates/adopts the final.
         raise
@@ -328,17 +352,18 @@ class SuiteStore:
     def __init__(self, root: Path, provenance: JsonObject):
         self._provenance = _provenance(provenance)
         self.root = Path(root)
-        self.root.mkdir(parents=True, exist_ok=True)
+        root_durability = _mkdir_durable(self.root)
         self.manifest_path = self.root/'manifest.json'
         self._lock = _WriterLock(self.root/'.writer.lock')
         self._closed = False
         self._owner_pid = os.getpid()
         self._operation_lock = threading.RLock()
         try:
+            records = [root_durability]
             for name in ('suites', 'arrays'):
-                (self.root/name).mkdir(exist_ok=True)
+                records.append(_mkdir_durable(self.root/name))
                 if (self.root/name).is_symlink(): raise IntegrityError('artifact directories must not be symlinks')
-            self._durability = _durability(self.root, self.root/'suites', self.root/'arrays')
+            self._durability = _merge_durability(*records)
             self.recover()
         except BaseException:
             self.close()
@@ -442,7 +467,7 @@ class SuiteStore:
         result = dict(schema_version=1, provenance=self.provenance,
                       run_id=next(iter(run_ids)) if run_ids else None,
                       completed_suites=len(finals), suites=finals,
-                      durability=previous['durability'] if previous else self._durability)
+                      durability=_merge_durability(previous['durability'], self._durability) if previous else self._durability)
         if previous != result: self._write_manifest(result)
         return result
 
@@ -504,13 +529,14 @@ def allocate_ids(registry: Path, *, new_run: bool, run_id: int | None = None) ->
         raise ValueError('new runs omit run_id; fresh replications require it')
     if run_id is not None: _seed_word(run_id, 'run_id')
     registry = Path(registry)
-    registry.parent.mkdir(parents=True, exist_ok=True)
+    parent_durability = _mkdir_durable(registry.parent)
     with _locked(registry.with_name(registry.name+'.lock')):
         if registry.exists():
             try: value = _registry(_read(registry, 'registry'))
             except (ValueError, TypeError, KeyError) as error: raise IntegrityError(f'invalid registry: {error}') from error
         else:
-            value = dict(schema_version=1, next_run_id=0, runs=[], durability=_durability(registry.parent))
+            value = dict(schema_version=1, next_run_id=0, runs=[], durability=parent_durability)
+        value['durability'] = _merge_durability(parent_durability, _durability(registry.parent))
         if new_run:
             run_id = value['next_run_id']
             _seed_word(run_id+1, 'next_run_id')
@@ -522,7 +548,13 @@ def allocate_ids(registry: Path, *, new_run: bool, run_id: int | None = None) ->
             replication_id = value['runs'][run_id]['next_replication_id']
             _seed_word(replication_id+1, 'next_replication_id')
             value['runs'][run_id]['next_replication_id'] += 1
-        _atomic_write(registry, _envelope('registry', value))
+        if not _atomic_write(registry, _envelope('registry', value)):
+            # A directory-sync limitation may first appear after replacement.
+            # Re-publish metadata for the same allocation, never allocate twice.
+            value['durability'] = _merge_durability(value['durability'], dict(
+                directory_fsync='unsupported',
+                limitations=['Directory fsync is unsupported after registry publication; power-loss durability is not guaranteed.']))
+            _atomic_write(registry, _envelope('registry', value))
         return run_id, replication_id
 
 
@@ -559,12 +591,12 @@ def save_checkpoint(path: Path, payload: JsonObject, arrays: dict[str, Array]) -
     path = Path(path)
     if path.name.endswith('.previous'):
         raise ValueError('.previous is reserved for the retained checkpoint')
-    path.parent.mkdir(parents=True, exist_ok=True)
+    parent_durability = _mkdir_durable(path.parent)
     with _locked(path.with_name(path.name+'.lock')):
         directory = _checkpoint_directory(path)
-        (path.parent/directory).mkdir(exist_ok=True)
+        array_durability = _mkdir_durable(path.parent/directory)
         if (path.parent/directory).is_symlink(): raise IntegrityError('checkpoint arrays must not be symlinks')
-        durability = _durability(path.parent, path.parent/directory)
+        durability = _merge_durability(parent_durability, array_durability)
         if path.exists():
             _load_checkpoint(path, provenance)
         refs = _publish_arrays(path.parent, arrays, directory)
