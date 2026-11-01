@@ -8,7 +8,7 @@
 
 **Tech Stack:** Native Python 3.12 baseline, CPU float64 NumPy/SciPy, standard-library unittest/JSON/dataclasses, optional locked plotting or high-precision packages when justified.
 
-**Spec:** [Research PoC specification](../specs/2026-11-01-refinement-learning-design.md). Read it together with [blueprint](../../blueprint.md); the [original notebook](../../Refinement-Invariant%20Learning%20Obstruction.ipynb) is mathematical provenance. Tasks 1–11 are complete on the applicable predeclared no-candidate branch: code independently reviewed; actual development, matched frontier and stress completed; artifact audit and independent regeneration passed. Checked steps describe completion of their applicable branch, not execution of omitted pilot/seal/protected commands. Conditional Task12 was not admitted. See the [execution summary](../../../reports/execution-summary.md) for actual evidence and verification limits.
+**Spec:** [Research PoC specification](../specs/2026-11-01-refinement-learning-design.md). Read it together with [blueprint](../../blueprint.md); the [original notebook](../../Refinement-Invariant%20Learning%20Obstruction.ipynb) is mathematical provenance. Tasks 1–11 are complete on the applicable predeclared no-candidate branch: code independently reviewed; actual development, matched frontier and stress completed; artifact audit and independent regeneration passed. Checked steps describe completion of their applicable branch, not execution of omitted pilot/seal/protected commands. Conditional Task12 was not admitted. See the [execution summary](../../../reports/execution-summary.md) for actual evidence and the authorized post-study fixture/presentation amendment.
 
 ## Global Constraints
 
@@ -230,7 +230,7 @@ Freeze fields: common config/maps/weights plus selection artifact hash, primary 
 
 - [x] **Step 7: Verify G8 and commit the findings.** Run `.venv/bin/python -m rilo report --output reports/` and `.venv/bin/python -m rilo audit-artifacts --report reports/findings.md`, then regenerate to a temporary output to compare scalar tables/hashes. Expect integrity checks and regeneration to pass; unperformed optional work stays conditional. Commit concise findings/README/protocol updates with `docs: publish auditable obstruction study and evidence boundaries`. The result may validly be negative, replication-only or inconclusive.
 
-**Actual Step 7:** Artifact audit passed with 71 references and three actual runs; independent regeneration reproduced all six outputs byte-for-byte. Four figures visually inspected; condition-panel readability and N=2 uncertainty limits are disclosed. Final configuration-aware tests exposed two copied-live-registry fixture assumptions after the real allocation; see the execution record rather than treating this as an all-green final workspace suite.
+**Actual Step 7:** Artifact audit passed with 71 references and three actual runs; independent regeneration reproduced all six outputs byte-for-byte. Four figures visually inspected. A recorded post-study amendment corrects condition-panel axes/legend and isolates two tests from the correctly advanced live registry; genuine N=2 uncertainty limits and all scalar values are unchanged. Covering amendment tests pass and the final full suite passed 244 tests in 132.558s; the amended actual audit and all-six-output byte-identical regeneration also pass. Historical scalar hash is unchanged; see the execution summary.
 
 ## Task 12: Conditional paired training diagnostics (WP06)
 

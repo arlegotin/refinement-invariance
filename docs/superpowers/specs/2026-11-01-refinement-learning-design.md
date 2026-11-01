@@ -1,7 +1,7 @@
 # Refinement-invariant learning: research PoC specification
 
 **Date:** 1 November 2026
-**Status:** Implementation independently reviewed; actual development, matched frontier and stress complete. The predeclared no-candidate branch omits redundant pilot/seal/protected inference. Artifact audit and independent regeneration passed; conditional training was not admitted. See the implementation plan and execution summary for outcomes, test-fixture limitations and scientific scope.
+**Status:** Implementation independently reviewed; actual development, matched frontier and stress complete. The predeclared no-candidate branch omits redundant pilot/seal/protected inference. Artifact audit and independent regeneration passed; conditional training was not admitted. See the implementation plan and execution summary for outcomes, the authorized post-study fixture/presentation amendment and scientific scope.
 **Branch:** Use the current branch, as requested.
 **Inputs:** [research blueprint](../../blueprint.md) and [original mathematical notebook](../../Refinement-Invariant%20Learning%20Obstruction.ipynb).
 

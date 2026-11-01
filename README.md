@@ -96,14 +96,16 @@ keeps suite IDs and allocates a new replication ID. These precision settings
 remain unexecuted; completed resource receipts separately establish admission
 for the phases that actually ran.
 
-The actual study used development and stress CLI commands after source review:
+The actual study used these development and stress commands at historical
+scientific source `ced296c6…16d35`, after source review:
 
 ```sh
 .venv/bin/python -m rilo run --phase development --config configs/development.json
 .venv/bin/python -m rilo run --phase stress --config configs/stress.json
 ```
 
-The separate frontier uses the retained selection binding, without a new search:
+The historical frontier invocation used the retained selection binding,
+without a new search:
 
 ```sh
 .venv/bin/python - <<'PY_FRONTIER'
@@ -113,9 +115,17 @@ run_frontier(read_json("configs/frontier.json"), read_json("protocol/no-candidat
 PY_FRONTIER
 ```
 
-Completed artifacts are reused; do not replace the recorded IDs or configurations
-in place. A new study needs fresh registry allocation and its own prospective
-settings. `configs/pilot.json`, `configs/confirmatory.json` and
+After the study, an authorized test-fixture/presentation amendment isolated
+registry tests and corrected the condition plot. Current source is therefore
+`f86ff05b…6f454d8`; raw study data and scalar values are unchanged. Current code
+can report/audit historical artifacts, but live generation or resume with the
+old study configs correctly rejects the changed source hash. Running the
+historical measurement commands requires the exact recorded science source;
+a new study requires fresh linked IDs/configuration and prospective settings.
+Do not replace recorded IDs, configs or provenance in place. See the
+[amendment record](protocol/amendments.jsonl). The final amended full suite
+passed 244 tests; the research scalar table and all raw data are unchanged.
+`configs/pilot.json`, `configs/confirmatory.json` and
 `protocol/confirmatory.json` remain unused templates, not a production seal.
 All actual commands used one consistent authorized native hardware context.
 

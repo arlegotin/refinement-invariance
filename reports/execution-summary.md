@@ -134,34 +134,73 @@ methods cannot be useful.
 
 All four generated figures were visually inspected. Shear and cycle plots
 preserve exact formulas, with a measured-underflow marker; the tradeoff plot
-distinguishes contextual information. The dense condition plot has a display
-limitation: automatic log-axis limits extend below the actual condition range
-(1 to about 72), compressing the points. Its wide two-suite intervals further
-limit readability. Canonical PNGs were preserved for reproducible audit;
-the exact per-stratum values remain in `tables/scalars.json`.
+distinguishes contextual information. An authorized post-study presentation
+amendment corrected the condition plot's automatic log-axis range and legend.
+The corrected axes use observed conditions, while the genuine wide two-suite
+intervals remain unmodified. Exact per-stratum values remain in
+`tables/scalars.json`; the scalar hash did not change.
 
-Scientific source remains
+All actual study data were generated under historical scientific source
 `ced296c672dc47653da55e4e75fc2b5d7a1c08c637b20b6fc945fe389ea16d35`.
+The post-study fixture/renderer amendment has full source hash
+`f86ff05b56ae7568ac156aacf9945c79a3de4e2179760251926565b336f454d8`.
+These are deliberately separate identities. Historical artifact reporting and
+audit use retained source evidence. Live generation/resume with old configs
+requires the exact recorded study source; current amended code correctly
+rejects source mismatch. A new scientific run needs fresh linked IDs/configs;
+no provenance equality check was relaxed and no measurement was rerun.
+
 Code was independently reviewed and passed 243 tests before actual execution.
-No source or dependency changes occurred during the study. Branch/config commit
+No source or dependency changes occurred during measurement. The later
+amendment changed only two test files and the figure renderer. Branch/config commit
 `afab4c2` preceded all frontier/stress draws. The original blueprint and notebook
 remain unchanged. No new literature retrieval or novelty verification was done;
 the source ledger retains inherited access limitations.
 
-The completed actual artifact audit passed: 71 references, three runs, canonical
-scalars/claims/stages and all four re-rendered figures. Independent regeneration
+Before the presentation amendment, the actual artifact audit passed:
+71 references, three runs, canonical scalars/claims/stages and all four re-rendered figures. Independent regeneration
 to `/tmp/rilo-study-regenerated` reproduced all six outputs byte-for-byte with
 identical evidence references. Reporting took 108.539837625 seconds; regeneration
 took 106.093649250 seconds. These are publication overhead, separate from the
 completed experiment receipts, and exclude final manifest writing/audit.
 
-The final configuration-aware full test run exposed two pre-existing fixture
+The first final configuration-aware test run exposed two pre-existing fixture
 assumptions: durability tests copied the live project registry but asserted its
-first allocation was run 0, after the actual study had correctly advanced the
-registry to next available run ID 1. That run reported 243 tests with two failures. The scientific
-source was left fixed; this is retained as a test-isolation limitation, not
-represented as an all-green final workspace suite. The actual report audit and
-regeneration both passed. No production registry entry was reset or discarded.
+first allocation was run 0, after the actual study had correctly advanced its
+next available run ID to 1. The allocator and real registry were correct.
+Amendment `POST-STUDY-001` replaces that dependency with a canonical temporary
+registry fixture, preserving both filesystem-sync transition checks. The two
+focused tests and all 21 artifact tests now pass.
+
+Amendment `POST-STUDY-002` records the renderer diagnosis: repeated interval
+artists after log scaling introduced log10(1+eps) into Matplotlib's data limits.
+The fix uses the observed-condition range and a shared readable method legend.
+A self-contained regression verifies range/legend behavior, unchanged scalar
+bytes, and preservation of unbounded interval endpoints. All 46 covering
+artifact/reporting/study tests passed. The final independent full suite passed
+**244 tests in 132.558 seconds**,
+exit 0 (`/tmp/rilo-final-amended-tests.log`). The earlier two-failure run remains
+part of the amendment history. No further source/config changes followed that
+gate. The amended actual report changed only `figures/condition.png`; scalars,
+findings, the other three PNGs and all 71 evidence references are unchanged.
+The amended actual audit passed with 71 references and three runs. Independent
+regeneration to `/tmp/rilo-study-amended-regenerated` reproduced all six amended
+outputs byte-for-byte, with the same 71 evidence references and unchanged
+scalar hash. Amended reporting took 114.273563833 seconds; regeneration took
+109.964824916 seconds under the same publication-only timing boundary. The
+final verification also rechecked every historical reference, original inputs,
+real registry, no-candidate copies and both source identities. No unresolved
+implementation issue remains from the two post-study findings.
+
+Old renderer SHA-256:
+`e097dfb79690efe39b1a1737aeb3b54a557fd9fb159d72fbae61fe54fe3516bc`.
+New renderer SHA-256:
+`249fd231a7daa52665e20bb13a11f14ae3851008c4753126ae8754b5d74aa735`.
+The [amendments](../protocol/amendments.jsonl) bind both hashes, historical and
+current source identities, unchanged scalar hash and archived prior manifest.
+The pre-amendment report/audit/regeneration evidence remains retained in
+`runs/study/pre-amendment-report` and the earlier command records. No actual
+registry entry, raw study artifact, config or no-candidate decision changed.
 
 | Retained evidence | SHA-256 |
 |---|---|
@@ -173,7 +212,9 @@ regeneration both passed. No production registry entry was reset or discarded.
 | Frontier receipt | `58be412ecf1cb28b049b42bc5c95463d7093f140c1468e88f8b3f971fee4a592` |
 | Explicit report input index | `a7e0ae9ec123fc4d58041c05fbe1b87a98dff55e02c94560f1a2a82fb5cb3dd1` |
 | Canonical scalar table | `c64ca126c528c3e2da58fd791a7762bc672c0e1fe20e30982d2e7ea2ca5b7e7c` |
-| Report manifest | `92e327a64741d11850c4a4ef6b1c4cf2d0f6305c22739ced7609f10aaeb659b0` |
+| Pre-amendment report manifest (archived) | `92e327a64741d11850c4a4ef6b1c4cf2d0f6305c22739ced7609f10aaeb659b0` |
+| Amended report manifest | `6dfd5327c9f8d06d6f061c123843d83059fba88a0f065fe90d4859276d3d2d94` |
+| Amended condition figure | `86080abce8c6aa6ccf37bb414534ed483ff020d115e3f395e99cfe6d3c37f547` |
 
 Raw runs and generated tables/figures remain retained locally and ignored by
 git. A repository clone alone does not contain those bulky artifacts. Final
