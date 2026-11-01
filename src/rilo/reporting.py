@@ -80,6 +80,53 @@ def _inventory(root,dependencies):
     dependencies.extend(_reference(path) for path in sorted(paths) if path.name!='report-input.json')
 
 
+def _stage_dependency(binding,stage,dependencies,closure,resource_evidence=None):
+    """A completed upstream admission proves execution, independently of indexing."""
+    _bound_artifact(binding,stage)
+    evidence=resource_evidence if resource_evidence is not None else stage_resource_binding(binding,stage)
+    _bound_stage(binding,stage,evidence)
+    root=Path(binding['artifact']).parent.resolve()
+    closure['roots'].add(root)
+    receipt=_reference(root/f'{stage}-admission.json')
+    phase='development' if stage=='selection' else 'pilot'
+    closure['stages'][phase].add(receipt['path'])
+    _inventory(root,dependencies)
+
+
+def _protocol_dependencies(protocol,dependencies,closure):
+    """Follow validated seals and parent links, retaining their entire read closure."""
+    identity=digest(protocol)
+    if identity in closure['protocols']:return
+    _validate_protocol(protocol,sealed=True)
+    closure['protocols'].add(identity)
+    closure['roots'].add(Path(protocol['config']['artifact_root']).resolve())
+    for stage in ('selection','pilot'):
+        _stage_dependency(protocol[stage],stage,dependencies,closure,protocol['resource_evidence'][stage])
+    if protocol.get('replication'):
+        link=protocol['replication']
+        reference=dict(path=str(Path(link['parent_artifact']).absolute()),sha256=link['parent_sha256'])
+        parent=_verify_reference(reference)
+        dependencies.append(_reference(parent))
+        _protocol_dependencies(read_json(parent),dependencies,closure)
+
+
+def _protect_output(output,references,canonical_roots):
+    """Reject every planned write that could modify retained inputs or a run tree."""
+    relative_paths=('manifest.json','findings.md','tables/scalars.json',
+                    'figures/shear.png','figures/cycles.png','figures/condition.png','figures/tradeoff.png')
+    targets=[output.resolve()]+[(output/name).resolve() for name in relative_paths]
+    if any(path.is_relative_to(root) for path in targets for root in canonical_roots):
+        raise ValueError('report output must be outside all transitive canonical artifact roots')
+    # Resolved paths handle symlink aliases; inode identities also catch hard links.
+    retained_paths={Path(ref['path']).resolve() for ref in references}
+    retained_ids={(info.st_dev,info.st_ino) for path in retained_paths for info in (path.stat(),)}
+    for path in targets:
+        if path in retained_paths:raise IntegrityError('report output collides with retained evidence')
+        if path.exists():
+            info=path.stat()
+            if (info.st_dev,info.st_ino) in retained_ids:raise IntegrityError('report output aliases retained evidence')
+
+
 def _checkpoint(root,name,provenance):
     state,arrays=load_checkpoint(root/f'{name}.json',provenance)
     if arrays:raise IntegrityError(f'unexpected arrays in {name}')
@@ -155,8 +202,9 @@ def _inference_status(protocol,paired,inference,admission,oracle):
     return 'robust_superiority' if primary['upper']<0 and boot['upper']<0 else 'no_superiority'
 
 
-def _run(ref,protocols,dependencies):
+def _run(ref,protocols,dependencies,closure):
     config=validate_config(read_json(ref['path']));root=Path(config['artifact_root'])
+    closure['roots'].add(root.resolve())
     if not (root/'manifest.json').exists():raise IntegrityError('claimed run has no canonical manifest')
     provenance=_read(root/'manifest.json','manifest')['provenance']
     if provenance['configuration_hash']!=digest(config):raise IntegrityError('run configuration differs from canonical data')
@@ -179,7 +227,7 @@ def _run(ref,protocols,dependencies):
         if phase=='confirmatory':
             candidates=[p for p in protocols if p['config']==config]
             if len(candidates)!=1:raise IntegrityError('confirmation requires exactly one matching sealed protocol')
-            protocol=candidates[0];_validate_protocol(protocol,sealed=True)
+            protocol=candidates[0]
             if protocol['provenance']!=provenance:raise IntegrityError('protocol provenance mismatch')
             primary=protocol['primary'];paired=summarize_pairs(store,config,primary['candidate_id'],primary['comparator_id'])
             retained=retained_confirmation(store,protocol,paired);inference=retained['inference']
@@ -193,7 +241,6 @@ def _run(ref,protocols,dependencies):
                 protocol_scope=protocol['protocol_scope'],production_claim_eligible=protocol['protocol_scope']=='production_main',
                 claim_status=_inference_status(protocol,paired,inference,admission,oracle),
                 replication=protocol.get('replication'),independent_oracle=oracle,freeze_hash=protocol['freeze_hash'])
-            for binding in (protocol['selection'],protocol['pilot']):_inventory(Path(binding['artifact']).parent,dependencies)
         elif phase in ('development','pilot') and not (root/'frontier.json').exists():
             stage='selection' if phase=='development' else 'pilot'
             value=_checkpoint(root,stage,provenance)[stage]
@@ -205,11 +252,12 @@ def _run(ref,protocols,dependencies):
                 if digest(paired)!=value['paired_summary_hash']:raise IntegrityError('pilot summary differs from canonical suites')
                 result.update(selection=selection,claim_status=value['planning_status'],planned_suites=len(value['suite_ids']))
                 config=dict(config,suite_ids=value['suite_ids'])
-                _inventory(Path(binding['artifact']).parent,dependencies)
+                _stage_dependency(binding,'selection',dependencies,closure)
         elif (root/'frontier.json').exists():
             from .study import retained_frontier
             value=retained_frontier(config,store);admission=value['admission'];result['phase']='frontier'
             result['frontier_selection_binding']=value['selection_binding']
+            _stage_dependency(value['selection_binding'],'selection',dependencies,closure)
         elif phase=='stress':
             value=_checkpoint(root,'robustness',provenance)['robustness']
             admission=_checkpoint(root,'robustness-admission',provenance)['stress_admission']
@@ -243,6 +291,8 @@ def qualify_publication(runs):
 def _assemble(roots):
     references,indices=_inputs(roots);dependencies=list(indices)+[_reference(r['path']) for r in references]
     protocols=[read_json(r['path']) for r in references if r['kind']=='protocol']
+    closure=dict(roots=set(),stages=defaultdict(set),protocols=set())
+    for protocol in protocols:_protocol_dependencies(protocol,dependencies,closure)
     sources=[];diagnostics=[]
     for ref in references:
         if ref['kind']=='source_ledger':
@@ -260,12 +310,14 @@ def _assemble(roots):
                 if gate['passed']!=all(c['passed'] for c in gate['checks'].values()):raise IntegrityError('gate outcome changed')
             diagnostics.append(value)
     if not sources or len(diagnostics)!=1:raise ValueError('one deterministic record and nonempty source ledger required')
-    runs=[_run(ref,protocols,dependencies) for ref in references if ref['kind']=='run']
+    runs=[_run(ref,protocols,dependencies,closure) for ref in references if ref['kind']=='run']
     stages={s:dict(status='conditional_unexecuted',evidence=[]) for s in STAGES}
     for gate in diagnostics[0]['gates']:stages[gate['command']]=dict(status='executed_passed' if gate['passed'] else 'executed_failed',evidence=[gate['command']])
     for run in runs:
         stage='replication' if run.get('replication') else run['phase']
         stages[stage]=dict(status='executed',evidence=stages[stage]['evidence']+[run['role']])
+    for stage,receipts in closure['stages'].items():
+        stages[stage]=dict(status='executed',evidence=sorted(set(stages[stage]['evidence'])|receipts))
     qualify_publication(runs)
     tables=dict(schema_version=1,stages=stages,runs=runs,source_limitations=sources,
         deterministic=diagnostics[0]['tables'],gates=diagnostics[0]['gates'],
@@ -286,7 +338,7 @@ def _assemble(roots):
         if claim.startswith('M'):value['validation_passed']=all(g['passed'] for g in diagnostics[0]['gates'])
     canonical(tables)
     unique={r['path']:r for r in dependencies}
-    return tables,[unique[k] for k in sorted(unique)]
+    return tables,[unique[k] for k in sorted(unique)],closure['roots']
 
 
 def _findings(tables):
@@ -328,7 +380,9 @@ def build_report(artifact_roots:list[Path],output:Path)->JsonObject:
         if ref['kind']=='run':
             root=Path(read_json(ref['path'])['artifact_root']).resolve()
             if output.resolve().is_relative_to(root):raise ValueError('report output must be outside canonical artifact roots')
-    tables,references=_assemble(roots);output.mkdir(parents=True,exist_ok=True)
+    tables,references,canonical_roots=_assemble(roots)
+    _protect_output(output,references,canonical_roots)
+    output.mkdir(parents=True,exist_ok=True)
     (output/'tables').mkdir(exist_ok=True);(output/'figures').mkdir(exist_ok=True)
     table=output/'tables/scalars.json';table.write_bytes(canonical(tables))
     from .report_figures import export_figures
@@ -357,7 +411,8 @@ def audit_artifacts(report:Path)->JsonObject:
         path=output/relative
         if Path(relative).is_absolute() or '..' in Path(relative).parts:raise IntegrityError('unsafe output path')
         _verify_reference(dict(path=str(path.resolve()),sha256=sha))
-    tables,references=_assemble([Path(p) for p in manifest['artifact_roots']])
+    tables,references,canonical_roots=_assemble([Path(p) for p in manifest['artifact_roots']])
+    _protect_output(output,references,canonical_roots)
     if references!=manifest['references']:raise IntegrityError('report references differ from canonical evidence closure')
     if canonical(tables)!=(output/'tables/scalars.json').read_bytes():raise IntegrityError('scalar table or claimed stage differs from canonical evidence')
     if _findings(tables)!=(output/'findings.md').read_text():raise IntegrityError('findings differ from evidence-derived claims')

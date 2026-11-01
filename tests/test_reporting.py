@@ -249,3 +249,75 @@ class ReportingTests(unittest.TestCase):
         output=self.root/'named-report';reporting.build_report([self.root],output)
         with self.assertRaises((ValueError,IntegrityError,OSError)):
             reporting.audit_artifacts(output/'absent.md')
+
+    def test_output_guard_covers_transitive_development_and_pilot_roots(self):
+        for phase in ('selection','pilot'):
+            with self.subTest(phase=phase),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);protocol=report_fixture(root)
+                victim=Path(protocol[phase]['artifact']).parent
+                marker=victim/'manifest.json'
+                before=marker.read_bytes() if marker.exists() else None
+                with self.assertRaises((ValueError,IntegrityError)):
+                    reporting.build_report([root],victim)
+                self.assertEqual(marker.read_bytes() if marker.exists() else None,before)
+                self.assertFalse((victim/'findings.md').exists())
+
+    def test_standalone_confirmation_derives_executed_upstream_stages(self):
+        output=self.root/'closure-stages';reporting.build_report([self.root],output)
+        tables=read_json(output/'tables/scalars.json');manifest=read_json(output/'manifest.json')
+        references={r['path'] for r in manifest['references']}
+        for stage,kind in (('development','selection'),('pilot','pilot')):
+            self.assertEqual(tables['stages'][stage]['status'],'executed')
+            receipt=str((Path(self.protocol[kind]['artifact']).parent/f'{kind}-admission.json').resolve())
+            self.assertIn(receipt,references)
+            self.assertIn(receipt,tables['stages'][stage]['evidence'])
+        self.assertTrue(reporting.audit_artifacts(output/'findings.md')['passed'])
+
+    def test_output_guard_preserves_retained_evidence_at_every_report_target(self):
+        for relative in ('manifest.json','findings.md','tables/scalars.json','figures/shear.png'):
+            with self.subTest(relative=relative),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);output=root/'output';victim=output/relative
+                victim.parent.mkdir(parents=True,exist_ok=True)
+                original=(ROOT/'protocol/source_ledger.jsonl').read_bytes();victim.write_bytes(original)
+                index=read_json(self.root/'report-input.json')
+                source=next(r for r in index['references'] if r['kind']=='source_ledger')
+                source.update(path=str(victim),sha256=file_hash(victim))
+                (root/'report-input.json').write_bytes(canonical(index))
+                with self.assertRaises((ValueError,IntegrityError)):
+                    reporting.build_report([root],output)
+                self.assertEqual(victim.read_bytes(),original)
+
+    def test_replication_only_index_protects_linked_parent_root_and_reference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);protocol=report_fixture(root)
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles):
+                child=runner.confirm_replication(protocol,registry=Path(protocol['config']['registry_path']))
+            child_protocol=read_json(child['protocol_artifact']);child_root=Path(child_protocol['config']['artifact_root'])
+            index=read_json(root/'report-input.json')
+            for ref in index['references']:
+                if ref['kind']=='run':ref.update(path=str(child_root/'config.json'),sha256=file_hash(child_root/'config.json'))
+                if ref['kind']=='protocol':ref.update(path=child['protocol_artifact'],sha256=child['protocol_sha256'])
+            (root/'report-input.json').write_bytes(canonical(index))
+            parent_root=Path(protocol['config']['artifact_root']);before=(parent_root/'manifest.json').read_bytes()
+            with self.assertRaises((ValueError,IntegrityError)):reporting.build_report([root],parent_root)
+            self.assertEqual((parent_root/'manifest.json').read_bytes(),before)
+            output=root/'safe-report';manifest=reporting.build_report([root],output)
+            self.assertIn(str(Path(child_protocol['replication']['parent_artifact']).resolve()),{r['path'] for r in manifest['references']})
+
+    def test_output_guard_rejects_symlink_and_hardlink_evidence_aliases(self):
+        import os
+        for alias in ('hardlink','symlink'):
+            with self.subTest(alias=alias),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);output=root/'output';output.mkdir()
+                index=read_json(self.root/'report-input.json')
+                source=root/'ledger.jsonl';original=(ROOT/'protocol/source_ledger.jsonl').read_bytes();source.write_bytes(original)
+                ref=next(r for r in index['references'] if r['kind']=='source_ledger')
+                ref.update(path=str(source),sha256=file_hash(source))
+                canonical_arrays=Path(self.protocol['pilot']['artifact']).parent/'arrays'
+                before=set(canonical_arrays.iterdir())
+                if alias=='hardlink':os.link(source,output/'findings.md')
+                else:(output/'figures').symlink_to(canonical_arrays,target_is_directory=True)
+                (root/'report-input.json').write_bytes(canonical(index))
+                with self.assertRaises((ValueError,IntegrityError)):reporting.build_report([root],output)
+                self.assertEqual(source.read_bytes(),original)
+                self.assertEqual(set(canonical_arrays.iterdir()),before)
