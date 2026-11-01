@@ -1,0 +1,679 @@
+"""Strict stage authorization, sealed fixed-N execution and historical inference.
+
+Production low-level driver calls enter admit_execution before data draws.
+Fixtures exercise the same controllers but can never become claim eligible.
+"""
+import copy
+from pathlib import Path
+from time import perf_counter_ns
+import numpy as np
+from .artifacts import IntegrityError, SuiteStore, SuiteKey, _atomic_write, _locked
+from .configuration import fields, read_json
+from .provenance import build_provenance, digest, canonical, write_evidence
+from .trajectory_config import validate_trajectory_config
+from .trajectory_evidence import (publish_receipt,read_receipt,write_pointer,verify_file,file_reference,
+    finalized_suites,suite_endpoints,resource_totals,read_stage_receipt,finalize_stage_receipt,FINALIZED_KINDS,finalization_references,suite_resource_measurements)
+from .trajectory_analysis import pilot_sd,infer_endpoints
+from .runner import GateError
+
+PROTOCOL_FIELDS={'schema_version','kind','state','seal_hash','claim_eligible','purpose','config','provenance',
+    'provenance_evidence','allocation','admission','selection','pilot','prior_stages','reservation','parent','finalization_evidence'}
+RESERVATION_FIELDS={'status','fixed_n','prior_elapsed_ns','suite_elapsed_ns','suite_bytes','peak_rss_bytes',
+    'reserved_seconds','reserved_bytes','inference_seconds','oracle_seconds','report_seconds',
+    'inference_oracle_report_bytes','equal_n_replication','multiplier','prior_retained_bytes','protected_batches'}
+
+
+def _selection_ref(config):
+    binding=config['selection_binding']
+    if binding['receipt_path'] is None:return None
+    return dict(path=binding['receipt_path'],sha256=binding['receipt_sha256'],kind='trajectory_selection_v1')
+
+
+def _hash_protocol(protocol):
+    return digest({k:v for k,v in protocol.items() if k!='seal_hash'})
+
+
+def _verify_selection(config,ref):
+    if ref is None:raise ValueError('selected-stage execution requires immutable training selection')
+    receipt,_=read_stage_receipt(ref,'trajectory_selection_v1');source=receipt['search_config']
+    validate_trajectory_config(source,expected_stage='development')
+    if config['run_id']!=source['run_id'] or (not config['replication']['is_replication'] and config['replication_id']!=source['replication_id']):
+        raise IntegrityError('selection belongs to a different study identity')
+    if config['selection_binding']!=dict(receipt_path=ref['path'],receipt_sha256=ref['sha256'],selected_rates_hash=receipt['selected_rates_hash']):
+        raise IntegrityError('selection configuration binding changed')
+    if receipt['selected_rates_hash']!=digest(receipt['selected_methods']):raise IntegrityError('selected methods hash mismatch')
+    methods={m['method_id']:m for m in receipt['selected_methods']}
+    if any(m!=methods.get(m['method_id']) for m in config['method_configs']):
+        raise IntegrityError('protected methods/rates differ from development selection')
+    if any(config[k]!=source[k] for k in ('population','stratum_ids','execution_scope','numerics','horizon','rewrites','seed_maps','tuning')):
+        raise IntegrityError('selected population/numerics/search grammar changed')
+    for profile in receipt['profiles']:
+        for trial in profile['trials']:
+            saved,_=read_receipt(trial['receipt'],'trajectory_trial_v1')
+            if saved['summary']!={k:v for k,v in trial.items() if k!='receipt'}:
+                raise IntegrityError('selection trial summary changed')
+    return receipt
+
+
+def _verify_stage_source(value,provenance):
+    actual=value.get('provenance',{})
+    for key in ('source_tree_hash','generator_hash','dependencies_hash','environment_hash'):
+        if actual.get(key)!=provenance.get(key) or key not in actual:
+            raise IntegrityError('stage source/dependency/environment differs from frozen execution')
+
+
+def verify_pilot_plan(ref,config,provenance,*,require_feasible=True):
+    """Read SD draws and exact finalized prefix; verify planning without new RNG."""
+    planning,_=read_stage_receipt(ref,'trajectory_pilot_v1');pilot=validate_trajectory_config(planning['config'],expected_stage='pilot')
+    _verify_stage_source(planning,provenance)
+    for key in ('run_id','population','execution_scope','stratum_ids','method_configs','numerics','seed_maps','horizon','rewrites','selection_binding'):
+        if pilot[key]!=config[key]:raise IntegrityError('pilot settings/population/selection differ from protected plan')
+    from .trajectory_oracle import audit_pilot_samples
+    previous=None
+    for item in planning['checks']:
+        check,arrays=read_receipt(item,'trajectory_pilot_check_v1')
+        if check['configuration_hash']!=digest(pilot):raise IntegrityError('pilot check configuration changed')
+        n=check['used_suites'];settings=pilot['statistics']['pilot']
+        if (previous is None and n!=settings['initial_suites']) or (previous is not None and
+                (not previous['expand_for_sd'] or n!=settings['max_suites'])):
+            raise IntegrityError('pilot expanded without an initial SD precision decision')
+        snapshot=finalized_suites(pilot,planning['provenance'],suite_ids=pilot['suite_ids'][:n])
+        values,_=suite_endpoints(snapshot,pilot)
+        if values!=check['values']:raise IntegrityError('pilot check does not use its complete planned prefix')
+        for evidence in check['evidence']:verify_file(evidence)
+        if 'resamples' in check:audit_pilot_samples(check,arrays['sd_samples'],pilot)
+        elif check['required_n'] is not None or check['expand_for_sd']:raise IntegrityError('failed pilot acquired a plan')
+        previous=check
+    if previous is not None:
+        measured=suite_resource_measurements(snapshot,memory_budget=pilot['resources']['memory_budget_bytes'])
+        if any(planning[k]!=v for k,v in measured.items()):raise IntegrityError('pilot suite resource measurement changed')
+    if previous is None or planning['required_n']!=previous['required_n']:
+        raise IntegrityError('pilot plan has no matching retained SD check')
+    if require_feasible and (planning['planning_status']!='feasible' or not planning['resource_passed'] or
+                            planning['required_n']!=config['statistics']['fixed_n']):
+        raise GateError('pilot precision/fixed N unresolved')
+    return planning
+
+
+def _verify_provenance(protocol,*,live=False):
+    evidence=read_json(verify_file(protocol['provenance_evidence']));prov=protocol['provenance']
+    if digest(evidence['source_manifest'])!=prov['source_tree_hash'] or digest(evidence['generator_manifest'])!=prov['generator_hash']:
+        raise IntegrityError('source/generator provenance evidence changed')
+    if digest(evidence['dependencies'])!=prov['dependencies_hash'] or digest(evidence['stable_environment'])!=prov['environment_hash']:
+        raise IntegrityError('dependency/environment provenance evidence changed')
+    if live:
+        from .provenance import ROOT,file_hash
+        paths=sorted(set(ROOT.glob('src/rilo/**/*.py'))|set(ROOT.glob('tests/**/*.py'))|{ROOT/'bootstrap_smoke.py',ROOT/'pyproject.toml'})
+        current={str(p.relative_to(ROOT)):file_hash(p) for p in paths}
+        if current!=evidence['source_manifest']:raise IntegrityError('source changed since trajectory authorization')
+    return evidence
+
+
+def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admission=None,
+                                prior_stages=None,pilot=None,parent=None):
+    """Prepare owned exact-config authorization; does not allocate or draw.
+
+    Production receives immutable allocation/admission receipt refs and a full
+    nonoverlapping list of prior scientific stage receipts. Fixture defaults
+    deliberately have no production eligibility or synthetic allocation receipt.
+    """
+    config=validate_trajectory_config(config)
+    if purpose not in ('study','selection','calibration'):raise ValueError('unknown purpose')
+    if config['resources']['profiling']['enabled']!=(purpose=='calibration'):
+        raise ValueError('profiling is calibration only')
+    prov,evidence=build_provenance(config);root=Path(config['artifact_root']);root.mkdir(parents=True,exist_ok=True)
+    evidence_ref=file_reference(write_evidence(root,evidence))
+    protocol=dict(schema_version=1,kind='trajectory_protocol_v1',state='authorized',seal_hash=None,
+        claim_eligible=False,purpose=purpose,config=config,provenance=prov,provenance_evidence=evidence_ref,
+        allocation=allocation,admission=admission,selection=_selection_ref(config),pilot=pilot,
+        prior_stages=[] if prior_stages is None else copy.deepcopy(prior_stages),reservation=None,parent=parent)
+    # Fixture config helpers carry placeholder selection hashes; no claim can use them.
+    if config['execution_scope']=='fixture' and protocol['selection'] and not Path(protocol['selection']['path']).exists():
+        protocol['selection']=None
+    protocol['finalization_evidence']=finalization_references(protocol['prior_stages']+[protocol['selection'],protocol['pilot']])
+    protocol['seal_hash']=_hash_protocol(protocol)
+    validate_protocol(protocol)
+    return protocol
+
+
+def validate_protocol(protocol,*,sealed=False,live=False):
+    """Closed shapes first, hash and historical closure next, live source last."""
+    fields(protocol,PROTOCOL_FIELDS,'trajectory protocol')
+    if protocol['schema_version']!=1 or protocol['kind']!='trajectory_protocol_v1':raise ValueError('unknown trajectory protocol')
+    config=validate_trajectory_config(protocol['config']);production=config['execution_scope']=='production'
+    if protocol['state'] not in ('authorized','sealed') or sealed and protocol['state']!='sealed':raise ValueError('fixed-N execution requires sealed protocol')
+    if protocol['purpose'] not in ('study','selection','calibration'):raise ValueError('unknown protocol purpose')
+    if config['resources']['profiling']['enabled']!=(protocol['purpose']=='calibration'):
+        raise ValueError('profiling cannot enter ordinary protocol routes')
+    if protocol['purpose']=='selection' and (config['stage']!='development' or protocol['selection'] is not None):
+        raise ValueError('selection is only immutable starting development')
+    from .artifacts import _provenance
+    _provenance(protocol['provenance'])
+    if digest(config)!=protocol['provenance']['configuration_hash'] or protocol['seal_hash']!=_hash_protocol(protocol):
+        raise IntegrityError('trajectory protocol/config seal changed')
+    if protocol['claim_eligible']!=(production and protocol['state']=='sealed'):
+        raise IntegrityError('protocol claim eligibility changed')
+    if not isinstance(protocol['prior_stages'],list):raise ValueError('prior stages require ordered references')
+    for ref in protocol['finalization_evidence']:verify_file(ref)
+    if protocol['finalization_evidence']!=finalization_references(protocol['prior_stages']+[protocol['selection'],protocol['pilot']]):
+        raise IntegrityError('frozen stage finalization closure changed')
+    if production:
+        allocation,_=read_receipt(protocol['allocation'],'trajectory_allocation_v1')
+        if allocation['run_id']!=config['run_id'] or allocation['replication_id']!=config['replication_id'] or config['replication_id'] not in allocation['allocated_replication_ids']:
+            raise IntegrityError('immutable allocation does not admit this identity')
+        from .trajectory_evidence import verify_admission_snapshot
+        verify_admission_snapshot(protocol['admission'])
+        if protocol['purpose']=='study':
+            selection=_verify_selection(config,protocol['selection'])
+            _verify_stage_source(selection,protocol['provenance'])
+            if config['stage'] in ('pilot','confirmatory') and not selection['primary_eligible']:
+                raise GateError('primary development tuning unresolved')
+        if protocol['state']=='sealed':
+            if config['stage']!='confirmatory' or protocol['purpose']!='study':raise ValueError('only protected study can freeze')
+            planning=verify_pilot_plan(protocol['pilot'],config,protocol['provenance'])
+            validate_reservation(protocol['reservation'],config,planning)
+            if protocol['reservation']['status']!='feasible':raise GateError('confirmation and equal-N replication not reserved')
+    elif protocol['allocation'] is not None or protocol['admission'] is not None:
+        raise ValueError('fixtures cannot carry production allocation/admission')
+    if protocol['selection'] is not None:_verify_selection(config,protocol['selection'])
+    for ref in protocol['prior_stages']:
+        prior,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
+        if production:_verify_stage_source(prior,protocol['provenance'])
+        for evidence in prior.get('evidence',[]):verify_file(evidence)
+    if protocol['parent'] is not None:
+        parent=read_json(verify_file(protocol['parent']));validate_protocol(parent,sealed=True)
+        _validate_replication_config(config,parent['config'])
+    _verify_provenance(protocol,live=live)
+    return protocol
+
+
+def _reservation(protocol):
+    config=protocol['config'];resources=config['resources'];n=config['statistics']['fixed_n']
+    totals=resource_totals(protocol['prior_stages']);planning=verify_pilot_plan(protocol['pilot'],config,protocol['provenance'])
+    seconds=planning['measured_suite_elapsed_ns']/1e9;size=planning['measured_suite_bytes']
+    fixed=2*3*config['statistics']['bootstrap']['max_seconds']+2*resources['audit_budget_seconds']+resources['report_budget_seconds']
+    batches=1 if config['replication']['is_replication'] else 2
+    reserved=totals['prior_scientific_elapsed_ns']/1e9+batches*n*resources['reserve_suite_cost_multiplier']*seconds+fixed
+    reserved_bytes=totals['prior_retained_artifact_bytes']+math_ceil(batches*n*resources['reserve_suite_cost_multiplier']*size)+64*2**20
+    feasible=(totals['accounting_complete'] and reserved<=resources['runtime_budget_seconds'] and
+        reserved_bytes<=resources['storage_budget_bytes'] and totals['prior_peak_rss_bytes']<=planning['memory_allowance_bytes'])
+    return dict(status='feasible' if feasible else 'resource_limited',fixed_n=n,
+        prior_elapsed_ns=totals['prior_scientific_elapsed_ns'],suite_elapsed_ns=planning['measured_suite_elapsed_ns'],
+        suite_bytes=size,peak_rss_bytes=totals['prior_peak_rss_bytes'],reserved_seconds=reserved,reserved_bytes=reserved_bytes,
+        inference_seconds=2*3*config['statistics']['bootstrap']['max_seconds'],oracle_seconds=2*resources['audit_budget_seconds'],
+        report_seconds=resources['report_budget_seconds'],inference_oracle_report_bytes=64*2**20,
+        equal_n_replication=True,multiplier=resources['reserve_suite_cost_multiplier'],
+        prior_retained_bytes=totals['prior_retained_artifact_bytes'],protected_batches=batches)
+
+
+def validate_reservation(value,config,pilot):
+    fields(value,RESERVATION_FIELDS,'trajectory reservation')
+    resources=config['resources'];n=config['statistics']['fixed_n']
+    batches=1 if config['replication']['is_replication'] else 2
+    fixed=2*3*config['statistics']['bootstrap']['max_seconds']+2*resources['audit_budget_seconds']+resources['report_budget_seconds']
+    if (value['fixed_n']!=n or value['protected_batches']!=batches or value['multiplier']!=1.5
+            or value['equal_n_replication'] is not True or value['suite_elapsed_ns']!=pilot['measured_suite_elapsed_ns']
+            or value['suite_bytes']!=pilot['measured_suite_bytes'] or value['inference_oracle_report_bytes']!=64*2**20
+            or value['inference_seconds']!=720. or value['oracle_seconds']!=1200. or value['report_seconds']!=600.):
+        raise IntegrityError('reservation differs from fixed population/count/allowances')
+    seconds=value['prior_elapsed_ns']/1e9+batches*n*1.5*(value['suite_elapsed_ns']/1e9)+fixed
+    size=value['prior_retained_bytes']+math_ceil(batches*n*1.5*value['suite_bytes'])+64*2**20
+    if seconds!=value['reserved_seconds'] or size!=value['reserved_bytes']:
+        raise IntegrityError('frozen resource reservation arithmetic changed')
+    if value['status']=='feasible' and (seconds>resources['runtime_budget_seconds'] or size>resources['storage_budget_bytes'] or value['peak_rss_bytes']>pilot['memory_allowance_bytes']):
+        raise IntegrityError('infeasible reservation labelled feasible')
+
+
+def math_ceil(value):
+    import math
+    return math.ceil(value)
+
+
+def freeze_trajectory_protocol(protocol,output):
+    validate_protocol(protocol,live=True);result=copy.deepcopy(protocol);config=result['config']
+    actual,_=build_provenance(config)
+    if actual!=protocol['provenance']:raise IntegrityError('freeze source/dependency/environment differs from authorization')
+    if config['stage']!='confirmatory' or result['purpose']!='study':raise ValueError('only confirmation is frozen')
+    if config['resources']['profiling']['enabled']:raise ValueError('profiling is not a statistical study')
+    if Path(output).resolve()!=Path(config['protocol_path']).resolve():raise ValueError('frozen protocol destination differs from config')
+    if config['execution_scope']=='production':
+        if result['pilot'] is None:raise GateError('pilot evidence required before freeze')
+        prior=[(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))[0] for ref in result['prior_stages']]
+        kinds={ref['kind'] for ref in result['prior_stages']}
+        stages={v.get('stage') for v in prior}
+        if not {'trajectory_selection_v1','trajectory_calibration_v1','trajectory_pilot_v1'}<=kinds or not {'development','frontier','pilot'}<=stages:
+            raise GateError('freeze requires retained selection, calibration, development, frontier and pilot costs')
+        if any(v.get('resource_passed') is False or v.get('accounting_status')!='exact' for v in prior):
+            raise GateError('prior stage resource accounting unresolved')
+        result['reservation']=_reservation(result)
+        if result['reservation']['status']!='feasible':raise GateError('confirmation plus replication resource reserve unresolved')
+    result.update(state='sealed',claim_eligible=config['execution_scope']=='production')
+    result['seal_hash']=_hash_protocol(result);validate_protocol(result,sealed=True)
+    output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
+    with _locked(output.with_name(output.name+'.lock')):
+        if output.is_symlink():raise IntegrityError('protocol must not be a symlink')
+        if output.exists():
+            existing=read_json(output)
+            if existing==result:return result
+            if existing!=protocol or protocol['state']!='authorized':
+                raise IntegrityError('existing seal differs; use an append-only amendment and a fresh linked freeze')
+        _atomic_write(output,canonical(result),immutable=not output.exists())
+    return result
+
+
+def _admit_pilot_expansion(config,provenance,suite_id):
+    if config['stage']!='pilot' or suite_id is None:return
+    initial=config['statistics']['pilot']['initial_suites']
+    if suite_id in config['suite_ids'][:initial]:return
+    pointer=Path(config['artifact_root'])/f'pilot-check-{initial}.json'
+    if not pointer.exists():raise GateError('pilot expansion requires retained initial SD check')
+    check,arrays=read_receipt(read_json(pointer),'trajectory_pilot_check_v1')
+    if check['configuration_hash']!=digest(config) or check['expand_for_sd'] is not True:
+        raise GateError('pilot expansion is SD precision only')
+    snapshot=finalized_suites(config,provenance,suite_ids=config['suite_ids'][:initial])
+    values,_=suite_endpoints(snapshot,config)
+    if values!=check['values'] or any(s['receipt']['status']!='passed' for s in snapshot['suites']):
+        raise IntegrityError('pilot expansion evidence differs from initial completed prefix')
+    from .trajectory_oracle import audit_pilot_samples
+    audit_pilot_samples(check,arrays['sd_samples'],config)
+
+
+def preflight_execution(config,*,purpose='study',suite_id=None):
+    """Static production gate before environment discovery on every driver route."""
+    config=validate_trajectory_config(config)
+    if purpose not in ('study','selection','calibration'):raise ValueError('unknown execution purpose')
+    path=Path(config['protocol_path'])
+    if not path.is_file():raise ValueError('trajectory production protocol verifier requires authorization')
+    protocol=read_json(path)
+    validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
+    if protocol['config']!=config or protocol['purpose']!=purpose:
+        raise IntegrityError('execution differs from exact authorization')
+    if suite_id is not None and suite_id not in config['suite_ids']:raise ValueError('unplanned suite')
+    _admit_pilot_expansion(config,protocol['provenance'],suite_id)
+    return protocol
+
+
+def admit_execution(config,provenance,*,purpose='study',suite_id=None):
+    """Exact Task5 production seam; no discovery or draw is performed here."""
+    config=validate_trajectory_config(config)
+    if purpose not in ('study','selection','calibration'):raise ValueError('unknown execution purpose')
+    protocol=read_json(Path(config['protocol_path']))
+    validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
+    if protocol['config']!=config or protocol['provenance']!=provenance or protocol['purpose']!=purpose:
+        raise IntegrityError('execution differs from exact authorized configuration/provenance/purpose')
+    if suite_id is not None and suite_id not in config['suite_ids']:raise ValueError('unplanned suite')
+    from .runner import _registry_admits
+    _registry_admits(config)
+    totals=resource_totals(protocol['prior_stages'],exclude_root=config['artifact_root'])
+    if not totals.pop('accounting_complete'):raise GateError('prior physical accounting is incomplete')
+    if totals['prior_scientific_elapsed_ns']>=config['resources']['runtime_budget_seconds']*1e9:
+        raise GateError('cumulative runtime exhausted')
+    _admit_pilot_expansion(config,provenance,suite_id)
+    return dict(schema_version=1,admitted=True,claim_eligible=protocol['claim_eligible'] and purpose=='study',
+        configuration_hash=digest(config),purpose=purpose,suite_id=suite_id,protocol_hash=protocol['seal_hash'],
+        allocation=protocol['allocation'],admission=protocol['admission'],**totals)
+
+
+def authorize_trajectory_protocol(protocol,output):
+    """Publish nonprotected exact-stage authorization before scientific work."""
+    validate_protocol(protocol,live=True)
+    if protocol['config']['stage']=='confirmatory':raise ValueError('protected authorization requires freeze')
+    if Path(output).resolve()!=Path(protocol['config']['protocol_path']).resolve():raise ValueError('authorization path differs')
+    Path(output).parent.mkdir(parents=True,exist_ok=True)
+    _atomic_write(Path(output),canonical(protocol),immutable=True)
+    return protocol
+
+
+def _stage_receipt(config,prov,snapshot,*,extra_elapsed_ns=0):
+    receipts=[s['receipt'] for s in snapshot['suites']]
+    evidence=[r for s in snapshot['suites'] for r in s['evidence']]
+    peak=max([0]+[r['finalization']['measured_peak_rss_bytes'] for r in receipts])
+    elapsed=sum(r['finalized_elapsed_ns']+r['receipt_allowance']['elapsed_ns'] for r in receipts)+extra_elapsed_ns
+    exact=all(r['accounting_status']=='exact' for r in receipts)
+    passed=not snapshot['missing_suite_ids'] and all(r['status']=='passed' for r in receipts) and exact
+    return dict(schema_version=1,config=config,provenance=prov,stage=config['stage'],
+        artifact_root=str(Path(config['artifact_root']).resolve()),elapsed_ns=elapsed,peak_rss_bytes=peak,
+        accounting_status='exact' if exact else 'lower_bound',evidence=evidence,
+        planned_suite_ids=snapshot['planned_suite_ids'],missing_suite_ids=snapshot['missing_suite_ids'],
+        resource_passed=passed,claim_eligible=False,passed=passed,
+        status='completed' if passed else 'resource_or_completion_unresolved')
+
+
+def _pilot_check(config,prov,n):
+    root=Path(config['artifact_root']);root.mkdir(parents=True,exist_ok=True);pointer=root/f'pilot-check-{n}.json'
+    if pointer.exists():return read_receipt(read_json(pointer),'trajectory_pilot_check_v1')[0]
+    marker=root/f'pilot-check-{n}-start.json'
+    if marker.exists():raise GateError('interrupted pilot SD check has unknown physical cost; no redraw')
+    _atomic_write(marker,canonical(dict(configuration_hash=digest(config),n=n)),immutable=True)
+    snapshot=finalized_suites(config,prov,suite_ids=config['suite_ids'][:n]);values,detail=suite_endpoints(snapshot,config)
+    resource_failed=any(s['receipt']['status']!='passed' for s in snapshot['suites'])
+    if resource_failed or any(v is None for v in values['primary']):
+        check=dict(schema_version=1,used_suites=n,sd_precision_satisfied=False,expand_for_sd=False,
+            required_n=None,planning_status='resource_limited' if resource_failed else 'missing_or_failed_primary_rows',elapsed_ns=0)
+        samples=np.empty(0,dtype=np.float64)
+    else:check,samples=pilot_sd(values['primary'],config)
+    check.update(configuration_hash=digest(config),suite_ids=config['suite_ids'][:n],values=values,details=detail,
+                 evidence=[r for s in snapshot['suites'] for r in s['evidence']])
+    ref=publish_receipt(root,'trajectory_pilot_check_v1',check,{'sd_samples':samples});write_pointer(pointer,ref)
+    return check
+
+
+def run_trajectory_phase(config,*,protocol=None):
+    controller_started=perf_counter_ns();executing_ns=0
+    config=validate_trajectory_config(config)
+    if config['resources']['profiling']['enabled']:raise ValueError('ordinary run rejects calibration profiling')
+    root=Path(config['artifact_root']);stage=config['stage']
+    if protocol is None and config['execution_scope']=='production':protocol=read_json(Path(config['protocol_path']))
+    if protocol is not None:
+        validate_protocol(protocol,sealed=stage=='confirmatory',live=True)
+        if protocol['config']!=config:raise IntegrityError('run configuration differs from authorization')
+    elif stage=='confirmatory':raise ValueError('protected trajectory execution requires protocol')
+    prov,evidence=build_provenance(config)
+    if protocol is not None and protocol['provenance']!=prov:raise IntegrityError('live source/config/dependency/environment differs')
+    from .trajectories import execute_trajectory_suite
+    with SuiteStore(root,prov,row_schema='trajectory_v1') as store:
+        if stage=='development' and config['selection_binding']['receipt_path'] is None:
+            from .trajectory_tuning import select_trajectory_rates
+            selection=select_trajectory_rates(config,store)
+            return dict(kind='trajectory_selection_result_v1',passed=selection['primary_eligible'],
+                claim_eligible=False,selection=read_json(root/'selection.json'),limitations=selection['limitations'])
+        if (root/'run-result.json').exists():
+            return analyze_trajectories(protocol) if stage=='confirmatory' else read_stage_receipt(read_json(root/'run-result.json'))[0]
+        marker=root/'stage-start.json';interrupted=marker.exists()
+        if not interrupted:_atomic_write(marker,canonical(dict(configuration_hash=digest(config))),immutable=True)
+        def execute(sid):
+            nonlocal executing_ns
+            key=SuiteKey(config['run_id'],config['replication_id'],'trajectories',sid)
+            cached=(root/('completed-finalization-'+digest(key.to_json())+'.json')).exists()
+            started=perf_counter_ns()
+            try:receipt=execute_trajectory_suite(config,sid,store)
+            except ValueError as error:
+                if (root/('completed-admission-'+digest(key.to_json())+'.overrun.json')).exists():
+                    raise GateError('completed suite finalization resource allowance exceeded') from error
+                raise
+            if not cached:executing_ns+=perf_counter_ns()-started
+            return receipt
+        ids=config['suite_ids'];initial=config['statistics']['pilot']['initial_suites']
+        if stage=='pilot':ids=ids[:initial]
+        for sid in ids:
+            receipt=execute(sid)
+            if receipt['status']!='passed':break
+        checks=[]
+        if stage=='pilot':
+            check=_pilot_check(config,prov,initial);checks.append(check)
+            if check['expand_for_sd']:
+                for sid in config['suite_ids'][initial:]:
+                    receipt=execute(sid)
+                    if receipt['status']!='passed':break
+                check=_pilot_check(config,prov,config['statistics']['pilot']['max_suites']);checks.append(check)
+            snapshot=finalized_suites(config,prov,suite_ids=config['suite_ids'][:check['used_suites']])
+            result=_stage_receipt(config,prov,snapshot)
+            receipts=[s['receipt'] for s in snapshot['suites']]
+            from .runner import _storage_bytes
+            result.update(kind='trajectory_pilot_v1',planning_status=check['planning_status'],required_n=check['required_n'],
+                sd_precision_satisfied=check['sd_precision_satisfied'],checks=[read_json(root/f"pilot-check-{c['used_suites']}.json") for c in checks],
+                **suite_resource_measurements(snapshot,memory_budget=config['resources']['memory_budget_bytes']))
+            result['passed']=result['passed'] and result['planning_status']=='feasible'
+            if not result['resource_passed']:result['planning_status']='resource_limited'
+        else:
+            snapshot=finalized_suites(config,prov);result=_stage_receipt(config,prov,snapshot)
+            result['kind']='trajectory_stage_v1'
+        result['controller_elapsed_ns']=perf_counter_ns()-controller_started-executing_ns
+        result['publication_reserve_ns']=0
+        result['elapsed_ns']+=result['controller_elapsed_ns']
+        if interrupted:result['accounting_status']='lower_bound'
+        prior=resource_totals([] if protocol is None else protocol['prior_stages'],exclude_root=root)
+        from .runner import _whole_peak,_storage_bytes
+        result['peak_rss_bytes']=max(result['peak_rss_bytes'],_whole_peak())
+        memory=min([config['resources']['memory_budget_bytes']]+[suite['receipt']['resource_gate']['memory_admission']['allowance_bytes'] for suite in snapshot['suites']])
+        if (interrupted or not prior['accounting_complete'] or result['elapsed_ns']+prior['prior_scientific_elapsed_ns']>config['resources']['runtime_budget_seconds']*1e9
+                or result['peak_rss_bytes']>memory or _storage_bytes(root)+prior['prior_retained_artifact_bytes']+65536>config['resources']['storage_budget_bytes']):
+            result.update(resource_passed=False,passed=False,status='resource_or_completion_unresolved')
+            if stage=='pilot':result['planning_status']='resource_limited'
+        result=finalize_stage_receipt(root,result['kind'],result,root/'run-result.json',config=config,prior=prior)
+    if stage=='confirmatory':return analyze_trajectories(protocol)
+    return result
+
+
+def _cached_inference(protocol,*,reference=None):
+    pointer=Path(protocol['config']['artifact_root'])/'inference.json'
+    if reference is None and not pointer.exists():return None
+    result,arrays=read_stage_receipt(read_json(pointer) if reference is None else reference,'trajectory_inference_v1')
+    if result['protocol_hash']!=protocol['seal_hash']:raise IntegrityError('cached inference belongs to another protocol')
+    for ref in result['evidence']:verify_file(ref)
+    # Algebraic readback verifies percentiles/MCSE without RNG or new inference.
+    from .trajectory_oracle import audit_resamples
+    snapshot=finalized_suites(protocol['config'],protocol['provenance'])
+    values,_=suite_endpoints(snapshot,protocol['config'])
+    if values!=result['values']:raise IntegrityError('cached suite endpoint values changed')
+    audit_resamples(result['inference'],arrays,values)
+    return dict(result,admission=result['finalization'])
+
+
+def analyze_trajectories(protocol):
+    """Historical only: immutable results survive reader runtime/source changes."""
+    if protocol['config']['stage']=='pilot':
+        validate_protocol(protocol)
+        config=protocol['config'];ref=read_json(Path(config['artifact_root'])/'run-result.json')
+        return verify_pilot_plan(ref,config,protocol['provenance'],require_feasible=False)
+    validate_protocol(protocol,sealed=True)
+    if protocol['purpose']!='study':raise ValueError('only study inference')
+    cached=_cached_inference(protocol)
+    if cached is not None:return _join_linked_inference(protocol,cached)
+    if not (Path(protocol['config']['artifact_root'])/'run-result.json').exists():
+        raise GateError('fixed-N execution must finish before inference')
+    began=perf_counter_ns();config=protocol['config'];root=Path(config['artifact_root'])
+    validate_protocol(protocol,sealed=True,live=True)
+    actual,_=build_provenance(config)
+    if actual!=protocol['provenance']:raise IntegrityError('first inference source/dependency/environment changed')
+    start_marker=root/'inference-start.json'
+    if start_marker.exists():raise GateError('interrupted inference has unknown cost; saved samples are never redrawn')
+    root.mkdir(parents=True,exist_ok=True)
+    _atomic_write(start_marker,canonical(dict(protocol_hash=protocol['seal_hash'])),immutable=True)
+    snapshot=finalized_suites(config,protocol['provenance']);values,detail=suite_endpoints(snapshot,config)
+    inference,arrays=infer_endpoints(values,config)
+    resource_ok=not snapshot['missing_suite_ids'] and all(s['receipt']['status']=='passed' for s in snapshot['suites'])
+    if not resource_ok:
+        inference.update(primary_positive=False,material=False,claim_status='resource_or_completion_unresolved')
+    cost_differences=[cell['actual_costs']['right_raw']['rewritten']['elapsed_ns']-
+                      cell['actual_costs']['gd_raw']['rewritten']['elapsed_ns']
+                      for suite in detail for cell in suite['cells']]
+    cost_tradeoff=dict(metric='actual rewritten optimizer elapsed_ns including recovery',
+        mean_right_minus_gd_ns=sum(cost_differences)/len(cost_differences) if cost_differences else None,
+        right_slower=bool(cost_differences and sum(cost_differences)>0),
+        interpretation='descriptive measured cost, not a wall-time speedup claim')
+    result=dict(schema_version=1,kind='trajectory_inference_v1',protocol_hash=protocol['seal_hash'],
+        config=config,provenance=protocol['provenance'],values=values,details=detail,inference=inference,cost_tradeoff=cost_tradeoff,
+        evidence=[r for s in snapshot['suites'] for r in s['evidence']],
+        claim_eligible=False,passed=inference['claim_status'] in ('nonpositive','positive_pending_replication'),
+        claim_status=inference['claim_status'],artifact_root=str(root.resolve()),elapsed_ns=perf_counter_ns()-began,
+        peak_rss_bytes=0,accounting_status='exact')
+    # Publish all numerical intervals/arrays before measured final admission.
+    prior=resource_totals(protocol['prior_stages'],exclude_root=root)
+    stage_cost,_=read_stage_receipt(read_json(root/'run-result.json'))
+    prior['prior_scientific_elapsed_ns']+=stage_cost['elapsed_ns']
+    result['resource_passed']=resource_ok and stage_cost['resource_passed']
+    if protocol['pilot'] is not None:result['memory_allowance_bytes']=read_stage_receipt(protocol['pilot'])[0]['memory_allowance_bytes']
+    finalize_stage_receipt(root,'trajectory_inference_v1',result,root/'inference.json',config=config,prior=prior,arrays=arrays)
+    return load_trajectory_inference(protocol)
+
+
+def _validate_replication_config(child,parent):
+    if child['run_id']!=parent['run_id'] or child['replication_id']==parent['replication_id']:
+        raise IntegrityError('replication requires the same run and a fresh independent replication ID')
+    expected=copy.deepcopy(parent)
+    for key in ('replication_id','artifact_root','protocol_path','replication'):expected[key]=child[key]
+    if expected!=child or child['suite_ids']!=parent['suite_ids']:
+        raise IntegrityError('replication may change only identity/root/protocol path and parent metadata')
+    metadata=child['replication']
+    if metadata!=dict(is_replication=True,parent_run_id=parent['run_id'],parent_replication_id=parent['replication_id'],parent_configuration_hash=digest(parent)):
+        raise IntegrityError('replication parent binding mismatch')
+    if Path(child['artifact_root']).resolve()==Path(parent['artifact_root']).resolve():raise IntegrityError('replication needs a fresh root')
+
+
+def replication_consensus(parent,children):
+    """Every linked outcome stays visible, including unfinished/ineligible children."""
+    all_results=[parent]+children
+    completed=bool(children and all(r.get('eligible') and r.get('oracle_passed') for r in all_results))
+    eligible=bool(children and all(r.get('eligible') and r.get('primary_positive') and r.get('oracle_passed') for r in all_results))
+    return dict(schema_version=1,claim_eligible=eligible,positive=eligible,passed=completed,
+                status=('replicated_positive' if eligible else 'ineligible_or_unfinished_replication' if not completed else
+                        'replicated_nonpositive' if all(not r.get('primary_positive') for r in all_results) else 'mixed_replication'),outcomes=all_results)
+
+
+def replicate_trajectories(protocol):
+    validate_protocol(protocol,sealed=True,live=True)
+    if protocol['config']['replication']['is_replication']:raise ValueError('replication children link from original parent')
+    parent_result=analyze_trajectories(protocol);parent_config=protocol['config'];root=Path(parent_config['artifact_root'])
+    from .trajectory_oracle import audit_trajectory_oracle
+    parent_oracle=_retain_oracle(parent_config)
+    links=root/'replications';links.mkdir(exist_ok=True)
+    existing=sorted(links.glob('link-*.json'))
+    if existing:
+        # Repeated invocation resumes the same recorded child; never best-of-replica selection.
+        link=read_json(existing[-1]);child_protocol=read_json(verify_file(link['protocol']))
+    else:
+        from .artifacts import allocate_ids
+        from .trajectory_evidence import allocation_snapshot
+        child=copy.deepcopy(parent_config)
+        if child['execution_scope']=='fixture':replication_id=child['replication_id']+1
+        else:_,replication_id=allocate_ids(Path(child['registry_path']),new_run=False,run_id=child['run_id'])
+        child.update(replication_id=replication_id,artifact_root=str(root.parent/f'{root.name}-replication-{replication_id}'),
+                     protocol_path=str(links/f'protocol-{replication_id}.json'),
+                     replication=dict(is_replication=True,parent_run_id=parent_config['run_id'],
+                         parent_replication_id=parent_config['replication_id'],parent_configuration_hash=digest(parent_config)))
+        allocation=None if child['execution_scope']=='fixture' else allocation_snapshot(child,Path(child['artifact_root']))
+        child_protocol=prepare_trajectory_protocol(child,allocation=allocation,admission=protocol['admission'],
+            prior_stages=protocol['prior_stages']+[read_json(root/name) for name in ('run-result.json','inference.json','oracle.json')],
+            pilot=protocol['pilot'],parent=file_reference(parent_config['protocol_path']))
+        child_protocol=freeze_trajectory_protocol(child_protocol,Path(child['protocol_path']))
+        link=dict(schema_version=1,replication_id=replication_id,protocol=file_reference(child['protocol_path']))
+        _atomic_write(links/f'link-{replication_id}.json',canonical(link),immutable=True)
+    try:run_trajectory_phase(child_protocol['config'],protocol=child_protocol)
+    except (GateError,IntegrityError,OSError,ValueError):pass  # linked child is retained and classified below
+    outcomes=[]
+    for path in sorted(links.glob('link-*.json')):
+        linked=read_json(path);p=read_json(verify_file(linked['protocol']));validate_protocol(p,sealed=True)
+        try:
+            result=load_trajectory_inference(p);oracle=_retain_oracle(p['config'])
+            outcome=dict(replication_id=p['config']['replication_id'],eligible=p['claim_eligible'] and result['passed'],
+                         primary_positive=result['inference']['primary_positive'],oracle_passed=oracle['passed'],status=result['claim_status'])
+        except (OSError,IntegrityError,ValueError,GateError) as error:
+            outcome=dict(replication_id=p['config']['replication_id'],eligible=False,primary_positive=False,oracle_passed=False,status='unfinished_or_integrity_failure',reason=str(error))
+        outcomes.append(outcome)
+    parent=dict(replication_id=parent_config['replication_id'],eligible=protocol['claim_eligible'] and parent_result['passed'],
+        primary_positive=parent_result['inference']['primary_positive'],oracle_passed=parent_oracle['passed'],status=parent_result['claim_status'])
+    return load_trajectory_inference(protocol)['replication']
+
+
+def _retain_oracle(config):
+    from .trajectory_oracle import audit_trajectory_oracle
+    from .runner import _whole_peak
+    root=Path(config['artifact_root']);pointer=root/'oracle.json'
+    if pointer.exists():
+        result,_=read_stage_receipt(read_json(pointer),'trajectory_oracle_v1')
+        if result['configuration_hash']!=digest(config):raise IntegrityError('oracle configuration changed')
+        for ref in result['evidence']:verify_file(ref)
+        return result
+    began=perf_counter_ns()
+    try:result=audit_trajectory_oracle(root,config)
+    except IntegrityError as error:
+        result=dict(schema_version=1,kind='trajectory_oracle_v1',configuration_hash=digest(config),
+            passed=False,failure_reason=str(error),elapsed_ns=perf_counter_ns()-began)
+    if result['elapsed_ns']>config['resources']['audit_budget_seconds']*1e9:result['passed']=False
+    from .artifacts import _read
+    snapshot=finalized_suites(config,_read(root/'manifest.json','manifest')['provenance'])
+    result.update(artifact_root=str(root.resolve()),peak_rss_bytes=_whole_peak(),accounting_status='exact',
+                  provenance=_read(root/'manifest.json','manifest')['provenance'],
+                  evidence=[r for suite in snapshot['suites'] for r in suite['evidence']])
+    result['elapsed_ns']=perf_counter_ns()-began
+    protocol=read_json(Path(config['protocol_path']))
+    prior=resource_totals(protocol['prior_stages'],exclude_root=root)
+    for name in ('run-result.json','inference.json'):
+        prior['prior_scientific_elapsed_ns']+=read_stage_receipt(read_json(root/name))[0]['elapsed_ns']
+    return finalize_stage_receipt(root,'trajectory_oracle_v1',result,pointer,config=config,prior=prior)
+
+
+def load_trajectory_inference(protocol,*,linked_children=None,qualification_snapshot=None):
+    """Pure historical reader; optional exact link refs freeze the report's child set.
+
+    Default snapshots every current link into replication_links. Reports retain
+    those refs and pass them back for later audit; future appends are then ignored.
+    No cold bootstrap, oracle execution, live discovery or mutable-head lookup.
+    """
+    validate_protocol(protocol,sealed=True)
+    reference=None if qualification_snapshot is None else qualification_snapshot['parent_inference']
+    result=_cached_inference(protocol,reference=reference)
+    if result is None:raise GateError('no completed retained inference; historical readers do not bootstrap')
+    return _join_linked_inference(protocol,result,linked_children=linked_children,qualification_snapshot=qualification_snapshot)
+
+
+def _join_linked_inference(protocol,result,*,linked_children=None,qualification_snapshot=None):
+    if protocol['config']['replication']['is_replication']:return result
+    root=Path(protocol['config']['artifact_root'])
+    if linked_children is not None and qualification_snapshot is not None:raise ValueError('choose current links or a complete historical qualification snapshot')
+    def child_protocol(link_ref):
+        path=verify_file(link_ref)
+        if path.parent.resolve()!=(root/'replications').resolve():raise IntegrityError('linked child outside parent root')
+        link=read_json(path);fields(link,{'schema_version','replication_id','protocol'},'replication link')
+        if path.name!=f"link-{link['replication_id']}.json":raise IntegrityError('replication link filename/identity mismatch')
+        child=read_json(verify_file(link['protocol']));validate_protocol(child,sealed=True)
+        _validate_replication_config(child['config'],protocol['config'])
+        if child['config']['replication_id']!=link['replication_id']:raise IntegrityError('linked child identity changed')
+        return child
+    def optional_receipt(config,name):
+        path=Path(config['artifact_root'])/name
+        if not path.exists():return None
+        ref=read_json(path);raw,_=read_receipt(ref)
+        receipt_root=Path(ref['path']).parent.parent;seal=receipt_root/raw['finalization_pointer']
+        if not seal.exists() or (receipt_root/(raw['finalization_pointer']+'.overrun')).exists():return None
+        read_stage_receipt(ref)
+        return ref
+    if qualification_snapshot is None:
+        links=([file_reference(path) for path in sorted((root/'replications').glob('link-*.json'))]
+               if linked_children is None else copy.deepcopy(linked_children))
+        if not isinstance(links,list) or len({r['path'] for r in links})!=len(links):raise ValueError('linked-child snapshot requires unique references')
+        snapshot=dict(schema_version=1,parent_inference=read_json(root/'inference.json'),parent_oracle=None,parent_error=None,children=[],finalizations=[])
+        try:snapshot['parent_oracle']=optional_receipt(protocol['config'],'oracle.json')
+        except IntegrityError:raise
+        except (OSError,ValueError,KeyError,TypeError) as error:raise IntegrityError('invalid parent oracle evidence') from error
+        for link in links:
+            item=dict(link=link,inference=None,oracle=None,error=None)
+            try:
+                child=child_protocol(link)
+                item['inference']=optional_receipt(child['config'],'inference.json')
+                item['oracle']=optional_receipt(child['config'],'oracle.json')
+            except IntegrityError:raise
+            except (OSError,ValueError,KeyError,TypeError) as error:raise IntegrityError('invalid linked child evidence') from error
+            except GateError as error:item.update(inference=None,oracle=None,error=str(error))
+            snapshot['children'].append(item)
+        refs=[snapshot['parent_inference'],snapshot['parent_oracle']]+[item[k] for item in snapshot['children'] for k in ('inference','oracle')]
+        snapshot['finalizations']=finalization_references(refs)
+    else:snapshot=copy.deepcopy(qualification_snapshot)
+    fields(snapshot,{'schema_version','parent_inference','parent_oracle','parent_error','children','finalizations'},'qualification snapshot')
+    if snapshot['schema_version']!=1:raise ValueError('unknown qualification snapshot')
+    for ref in snapshot['finalizations']:verify_file(ref)
+    refs=[snapshot['parent_inference'],snapshot['parent_oracle']]+[item[k] for item in snapshot['children'] for k in ('inference','oracle')]
+    if snapshot['finalizations']!=finalization_references(refs):raise IntegrityError('historical qualification finalization closure changed')
+    def outcome(p,cached,oracle_ref,error=None):
+        oracle_passed=False;oracle_reason=error
+        if oracle_ref is not None:
+            oracle,_=read_stage_receipt(oracle_ref,'trajectory_oracle_v1')
+            if oracle['configuration_hash']!=digest(p['config']):raise IntegrityError('linked oracle identity changed')
+            for evidence in oracle['evidence']:verify_file(evidence)
+            oracle_passed=oracle['passed'] and oracle['resource_passed'];oracle_reason=oracle.get('failure_reason')
+        return dict(replication_id=p['config']['replication_id'],eligible=bool(cached and p['claim_eligible'] and cached['passed']),
+            primary_positive=bool(cached and cached['inference']['primary_positive']),oracle_passed=oracle_passed,
+            oracle_failure_reason=oracle_reason,status=cached['claim_status'] if cached else 'unfinished_or_ineligible')
+    parent=outcome(protocol,result,snapshot['parent_oracle'],snapshot['parent_error']);children=[]
+    for item in snapshot['children']:
+        fields(item,{'link','inference','oracle','error'},'child qualification snapshot')
+        if item['error'] is not None:
+            verify_file(item['link'])
+            children.append(dict(replication_id=None,eligible=False,primary_positive=False,oracle_passed=False,
+                status='unfinished_or_ineligible',reason=item['error'],link_path=item['link']['path']));continue
+        child=child_protocol(item['link'])
+        cached=None if item['inference'] is None else _cached_inference(child,reference=item['inference'])
+        children.append(outcome(child,cached,item['oracle']))
+    return dict(result,replication_links=[item['link'] for item in snapshot['children']],replication_snapshot=snapshot,
+                replication=replication_consensus(parent,children))

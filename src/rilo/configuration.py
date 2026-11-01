@@ -53,6 +53,10 @@ def method_config(value):
 
 
 def validate_config(config, *, expected_phase=None):
+    if isinstance(config,dict) and config.get('kind')=='trajectory_config_v1':
+        if expected_phase not in (None,'trajectories'):raise ValueError('trajectory config requires trajectories phase')
+        from .trajectory_config import validate_trajectory_config
+        return validate_trajectory_config(config)
     phase=config.get('phase') if isinstance(config,dict) else None
     additions={'selection'} if phase=='development' else {'pilot'} if phase=='pilot' else {'stress'} if phase=='stress' else set()
     fields(config, COMMON | additions, 'configuration')

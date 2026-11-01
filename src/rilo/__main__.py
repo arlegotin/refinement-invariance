@@ -32,7 +32,7 @@ def main(argv:list[str]|None=None)->int:
     run.add_argument('--protocol',type=Path)
     replication=commands.add_parser('confirm-replication');replication.add_argument('--protocol',type=Path,required=True)
     freeze=commands.add_parser('freeze');freeze.add_argument('--protocol',type=Path,required=True)
-    analyze=commands.add_parser('analyze');analyze.add_argument('--phase',choices=('pilot','confirmatory'),required=True);analyze.add_argument('--protocol',type=Path,required=True)
+    analyze=commands.add_parser('analyze');analyze.add_argument('--phase',choices=('pilot','confirmatory','trajectories'),required=True);analyze.add_argument('--protocol',type=Path,required=True)
     report=commands.add_parser('report');report.add_argument('--output',type=Path,required=True)
     report.add_argument('--artifact-root',type=Path,action='append')
     audit=commands.add_parser('audit-artifacts');audit.add_argument('--report',type=Path,required=True)
@@ -53,12 +53,27 @@ def main(argv:list[str]|None=None)->int:
             from .reporting import audit_artifacts
             summary=audit_artifacts(args.report);code=0
         elif args.command=='freeze':
-            summary=freeze_protocol(read_json(args.protocol),args.protocol);code=0
+            protocol=read_json(args.protocol)
+            if protocol.get('kind')=='trajectory_protocol_v1':
+                from .trajectory_protocol import freeze_trajectory_protocol
+                summary=freeze_trajectory_protocol(protocol,args.protocol)
+            else:summary=freeze_protocol(protocol,args.protocol)
+            code=0
         elif args.command=='confirm-replication':
             protocol=read_json(args.protocol)
-            summary=runner.confirm_replication(protocol,registry=Path(protocol['config']['registry_path']));code=0 if summary['passed'] else 4
+
+            if protocol.get('kind')=='trajectory_protocol_v1':
+                from .trajectory_protocol import replicate_trajectories
+                summary=replicate_trajectories(protocol);code=0 if summary['passed'] else 4
+            else:
+                summary=runner.confirm_replication(protocol,registry=Path(protocol['config']['registry_path']));code=0 if summary['passed'] else 4
         elif args.command=='analyze':
             protocol=read_json(args.protocol)
+            if protocol.get('kind')=='trajectory_protocol_v1':
+                from .trajectory_protocol import analyze_trajectories
+                if args.phase!='trajectories' and args.phase!=protocol['config']['stage']:raise ValueError('analysis phase differs from trajectory stage')
+                summary=analyze_trajectories(protocol)
+                print(json.dumps(summary,allow_nan=False));return 0 if summary['passed'] else 4
             _validate_protocol(protocol,sealed=args.phase=='confirmatory')
             if args.phase=='pilot':
                 root=Path(protocol['pilot']['artifact']).parent;provenance=protocol['pilot']['provenance']
@@ -67,6 +82,12 @@ def main(argv:list[str]|None=None)->int:
                 summary=analyze_suites(store,protocol,args.phase)
             code=4 if summary['claim_status'] in ('missing_or_failed_primary_rows','resource_limited','sd_precision_unresolved','mc_precision_unresolved','confirmation_admission_unresolved','independent_oracle_failed') else 0
         else:
+            if args.command=='run' and args.phase=='trajectories':
+                from .trajectory_protocol import run_trajectory_phase
+                config=read_json(args.config)
+                if config.get('kind')!='trajectory_config_v1':raise ValueError('trajectories requires explicit trajectory_config_v1')
+                summary=run_trajectory_phase(config,protocol=read_json(args.protocol) if args.protocol else None)
+                print(json.dumps(summary,allow_nan=False));return 0 if summary['passed'] else 4
             # Unsupported phases are rejected even before environment discovery.
             if args.command=='run' and args.phase not in ('development','pilot','confirmatory','stress'):
                 raise ValueError('phase requires implemented selection/freeze/stress/trajectory gates')

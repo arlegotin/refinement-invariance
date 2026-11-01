@@ -41,6 +41,12 @@ def admit_execution(config, store=None, *, purpose='study', suite_id=None):
         raise ValueError('suite is outside configured membership')
     if purpose == 'selection' and config['stage'] != 'development':
         raise ValueError('rate selection is development only')
+    if config['execution_scope'] == 'production':
+        try:
+            preflight = importlib.import_module('.trajectory_protocol', __package__).preflight_execution
+        except (ImportError, AttributeError) as error:
+            raise ValueError('trajectory production protocol verifier is unavailable') from error
+        preflight(config, purpose=purpose, suite_id=suite_id)
     provenance, evidence = build_provenance(config)
     if store is not None and (store.row_schema != 'trajectory_v1' or store.provenance != provenance
             or store.root.resolve() != Path(config['artifact_root']).resolve()):

@@ -1,0 +1,106 @@
+"""Suite-only trajectory inference with retained resamples and SD-only planning.
+
+These numeric kernels do not open stores, discover sources or select methods.
+The historical controller supplies the complete, ordered planned denominator.
+"""
+import math
+from time import perf_counter_ns
+import numpy as np
+from .analysis import paired_interval, choose_suite_count, bootstrap_interval, _moments, _differences
+from .generators import child_rng
+
+ENDPOINT_STREAMS={'primary':10,'final_risk':11,'D':12,'pilotSD':13}
+
+
+def bootstrap_spec(config, endpoint, *, suite_id=0):
+    """Use the actual stage word, never legacy phase='trajectories' (word6)."""
+    return dict(run_id=config['run_id'],replication_id=config['replication_id'],
+                phase='stress' if config['stage']=='frontier' else config['stage'],
+                suite_id=suite_id,stratum_id=0,data_repetition_id=0,
+                stream_id=ENDPOINT_STREAMS[endpoint])
+
+
+def bootstrap_budget(config):
+    b=config['statistics']['bootstrap']
+    # Tiny fixtures explicitly permit 2..3: use the existing kernel's minimum3.
+    return dict(batch_resamples=b['resamples_per_batch'],min_batches=max(3,b['min_batches']),
+                max_batches=b['max_batches'],max_resamples=b['max_resamples'],
+                max_wall_seconds=b['max_seconds'],max_memory_bytes=b['memory_bytes'])
+
+
+def pilot_sd(differences, config):
+    """One prefix check, stream13 only. Returns JSON and read-only SD samples.
+
+    n enters the suite slot to distinguish the initial/expanded checks; each
+    check starts repetition0. No sign, mean, coverage simulation or stream14.
+    """
+    a=_differences(differences);settings=config['statistics']['pilot'];n=len(a)
+    if config['stage']!='pilot' or n not in (settings['initial_suites'],settings['max_suites']):
+        raise ValueError('pilot requires an exact initial or maximum prefix')
+    _,sd,degenerate=_moments(a);scale=max(float(np.max(np.abs(a))),1e-300)
+    spec=bootstrap_spec(config,'pilotSD',suite_id=n);samples=[];began=perf_counter_ns()
+    budget=bootstrap_budget(config);reason=None
+    for repetition in range(settings['bootstrap_resamples']):
+        if (perf_counter_ns()-began)/1e9>=budget['max_wall_seconds']:
+            reason='runtime_budget';break
+        if 32*n+32*(len(samples)+1)>budget['max_memory_bytes']:
+            reason='memory_budget';break
+        rng,_=child_rng('bootstrap',**spec,repetition_id=repetition)
+        samples.append(float(np.std((a/scale)[rng.integers(0,n,size=n)],ddof=1))*scale)
+    draws=np.array(samples,dtype=np.float64);draws.setflags(write=False)
+    bounds=np.quantile(draws,[.025,.975]).tolist() if len(draws) else [None,None]
+    complete=len(draws)==settings['bootstrap_resamples']
+    relative=(bounds[1]-bounds[0])/(2*sd) if complete and sd>0 else None
+    precision=bool(complete and not degenerate and relative<=settings['relative_sd_half_width'])
+    upper=max(sd,bounds[1]) if complete else None
+    minimum=2 if config['execution_scope']=='fixture' else 8
+    required=None
+    if precision:
+        try:required=choose_suite_count(upper,config['statistics']['h'],minimum=minimum)
+        except ValueError:reason='required_n_outside_seed_capacity'
+    cap=2 if config['execution_scope']=='fixture' else 32
+    planning=('feasible' if required is not None and required<=cap else 'sample_size_infeasible') if precision else 'sd_precision_unresolved'
+    return dict(schema_version=1,used_suites=n,sd=sd,sd_interval=bounds,sd_upper=upper,
+        degenerate=degenerate,relative_half_width=relative,sd_precision_satisfied=precision,
+        expand_for_sd=not precision and complete and n<settings['max_suites'],
+        required_n=required,planning_status=planning,resource_reason=reason,
+        rng_spec=spec,repetition_range=[0,len(draws)-1] if len(draws) else None,
+        resamples=len(draws),elapsed_ns=perf_counter_ns()-began),draws
+
+
+def infer_endpoints(values,config):
+    """Compute all three prespecified intervals; never select a favorable subset."""
+    if set(values)!={'primary','final_risk','D'}:
+        raise ValueError('requires primary, final risk and D planned suite vectors')
+    n=config['statistics']['fixed_n']
+    if n is None or any(len(v)!=n for v in values.values()):
+        raise ValueError('inference requires the exact fixed N denominator')
+    began=perf_counter_ns();endpoints={};arrays={};complete=True
+    for name,vector in values.items():
+        missing=any(v is None or not isinstance(v,(float,int)) or not math.isfinite(v) for v in vector)
+        if missing:
+            complete=False;endpoints[name]=dict(student_t=None,bootstrap=None,status='missing_or_failed_primary_rows')
+            arrays[name]=np.empty(0,dtype=np.float64);continue
+        t=paired_interval(np.array(vector,dtype=np.float64),config['statistics']['confidence'])
+        retained=[]
+        boot=bootstrap_interval(np.array(vector,dtype=np.float64),rng_spec=bootstrap_spec(config,name),
+                                h=config['statistics']['h'],budget=bootstrap_budget(config),samples_sink=retained.append)
+        arrays[name]=retained[0]
+        endpoints[name]=dict(student_t=t,bootstrap=boot,status=boot['status'])
+    primary=endpoints['primary'];t=primary['student_t'];b=primary['bootstrap']
+    resolved=complete and b['mc_precision_satisfied']
+    guardrails_resolved=complete and all(e['bootstrap']['mc_precision_satisfied'] and not e['student_t']['degenerate'] for name,e in endpoints.items() if name!='primary')
+    degenerate=complete and t['degenerate']
+    precision=bool(resolved and not degenerate and t['half_width']<=config['statistics']['h'])
+    positive=bool(precision and t['upper']<0 and b['upper']<0)
+    material=bool(positive and t['upper']<-config['statistics']['materiality'] and b['upper']<-config['statistics']['materiality'])
+    status=('missing_or_failed_primary_rows' if not complete else 'degenerate_unresolved' if degenerate
+            else 'mc_precision_unresolved' if not resolved else 'precision_unresolved' if not precision
+            else 'positive_pending_replication' if positive else 'nonpositive')
+    final=endpoints['final_risk'];d=endpoints['D']
+    return dict(schema_version=1,planned_n=n,complete=complete,endpoints=endpoints,
+        effective_bootstrap_budget=bootstrap_budget(config),primary_positive=positive,material=material,
+        precision_satisfied=precision,guardrails_resolved=guardrails_resolved,claim_status=status,
+        final_risk_regression=bool(final['student_t'] and final['student_t']['mean']>0),
+        reduced_rewrite_penalty_support=bool(positive and not d['student_t']['degenerate'] and d['bootstrap']['mc_precision_satisfied'] and d['student_t']['upper']<0 and d['bootstrap']['upper']<0),
+        elapsed_ns=perf_counter_ns()-began),arrays

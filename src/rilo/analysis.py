@@ -107,7 +107,8 @@ def validate_bootstrap_budget(budget):
         raise ValueError('bootstrap requires at least three independent batches and bounded repetition IDs')
 
 
-def bootstrap_interval(differences:Array,*,rng_spec:JsonObject,h:float,budget:JsonObject)->JsonObject:
+def bootstrap_interval(differences:Array,*,rng_spec:JsonObject,h:float,budget:JsonObject,
+                       samples_sink=None)->JsonObject:
     a=_differences(differences);validate_rng_spec(rng_spec);validate_bootstrap_budget(budget);positive(h,'h')
     _,_,degenerate=_moments(a)
     started=perf_counter();means=[];batches=[];mc=[None,None];reason=None
@@ -132,6 +133,9 @@ def bootstrap_interval(differences:Array,*,rng_spec:JsonObject,h:float,budget:Js
             if all(x<h/10 for x in mc):break
     endpoints=np.quantile(means,[.025,.975]).tolist() if means else [None,None]
     satisfied=len(batches)>=budget['min_batches'] and all(x is not None and x<h/10 for x in mc)
+    if samples_sink is not None:
+        retained=np.array(means,dtype=np.float64);retained.setflags(write=False)
+        samples_sink(retained)
     return dict(lower=endpoints[0],upper=endpoints[1],confidence=.95,interval_type='percentile_bootstrap',
         n=len(a),degenerate=degenerate,resampling_unit='whole_paired_suite',resamples=len(means),batches=len(batches),
         batch_endpoints=batches,endpoint_mc_se=mc,endpoint_mc_target=h/10,mc_precision_satisfied=satisfied,

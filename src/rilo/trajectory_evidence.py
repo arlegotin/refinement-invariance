@@ -1,0 +1,355 @@
+"""Immutable trajectory receipts and pure historical, finalized-suite readers.
+
+No source discovery, random draws, registry allocation, repair or writer locks.
+External references bind immutable files, never mutable registries/manifests.
+"""
+from pathlib import Path
+import numpy as np
+from .artifacts import (IntegrityError, SuiteKey, RowKey, _read, _suite_name,
+                        _atomic_write, _envelope, _registry)
+from .provenance import digest, file_hash, canonical
+from .configuration import fields, read_json
+from .trajectory_artifacts import _publish, _load
+from .trajectory_config import validate_trajectory_config
+from .trajectories import load_completed_admission, load_summary_index
+
+
+def file_reference(path):
+    path=Path(path).resolve()
+    if path.is_symlink() or not path.is_file():raise IntegrityError('missing immutable evidence')
+    return dict(path=str(path),sha256=file_hash(path))
+
+
+def verify_file(ref):
+    fields(ref,{'path','sha256'},'immutable reference')
+    path=Path(ref['path'])
+    if not path.is_absolute() or path.is_symlink() or not path.is_file() or file_hash(path)!=ref['sha256']:
+        raise IntegrityError('immutable evidence hash/path mismatch')
+    return path
+
+
+def publish_receipt(root,kind,payload,arrays=None):
+    """Return {path,sha256,kind}; typed arrays are outside checkpoint GC."""
+    root=Path(root);root.mkdir(parents=True,exist_ok=True)
+    ref=_publish(root,'trajectory_evidence',kind,payload,{} if arrays is None else arrays)
+    return dict(path=str((root/ref['path']).resolve()),sha256=ref['sha256'],kind=kind)
+
+
+def read_receipt(ref,kind=None):
+    fields(ref,{'path','sha256','kind'},'receipt reference')
+    if kind is not None and ref['kind']!=kind:raise IntegrityError('receipt kind mismatch')
+    path=verify_file({k:ref[k] for k in ('path','sha256')})
+    if path.parent.name!='trajectory_evidence':raise IntegrityError('receipt outside immutable evidence directory')
+    payload,arrays=_load(path.parent.parent,dict(path='trajectory_evidence/'+path.name,sha256=ref['sha256']),
+                         'trajectory_evidence',ref['kind'])
+    payload={k:v for k,v in payload.items() if k not in ('arrays','durability')}
+    for array in arrays.values():array.setflags(write=False)
+    return payload,arrays
+
+
+def write_pointer(path,ref):
+    read_receipt(ref)
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    _atomic_write(path,canonical(ref),immutable=True)
+
+
+def allocation_snapshot(config,root):
+    """Snapshot already allocated membership; never hash the whole registry."""
+    from .runner import _registry_admits
+    _registry_admits(config)
+    registry=_registry(_read(Path(config['registry_path']),'registry'))
+    record=next(r for r in registry['runs'] if r['run_id']==config['run_id'])
+    return publish_receipt(root,'trajectory_allocation_v1',dict(schema_version=1,
+        run_id=config['run_id'],replication_id=config['replication_id'],
+        allocated_replication_ids=list(range(record['next_replication_id'])),
+        policy='immutable membership snapshot; live registry may append'))
+
+
+def admission_snapshot(records,root):
+    """Snapshot explicitly supplied original JSON record strings, in decision order.
+
+    Historical prior links use both raw-record and canonical JSON encodings;
+    preserve and verify both rather than rewriting old human-document hashes.
+    """
+    import json,hashlib
+    if not isinstance(records,list) or len(records)<3:raise ValueError('admission requires ordered decision records')
+    root=Path(root);directory=root/'admission_decisions';directory.mkdir(parents=True,exist_ok=True)
+    decisions=[];documents=[]
+    for index,raw in enumerate(records):
+        if not isinstance(raw,str):raise ValueError('supply exact original JSON record strings')
+        record=json.loads(raw);identifier=f'TRAJ-{index+1:03d}'
+        if record.get('decision_id')!=identifier or record.get('trajectories_executed') is not False:
+            raise ValueError('admission decisions must be ordered and prospective')
+        raw_hash=hashlib.sha256(raw.encode()).hexdigest();encoding=None
+        if index:
+            prior=decisions[-1];link=record.get('prior_record_sha256')
+            if record.get('prior_decision_id')!=prior['decision_id']:raise ValueError('admission decision order/link mismatch')
+            if link==prior['raw_sha256']:encoding='raw'
+            elif link==prior['canonical_sha256']:encoding='canonical'
+            else:raise ValueError('admission prior-record hash mismatch')
+        path=directory/(raw_hash+'.json');_atomic_write(path,raw.encode(),immutable=True)
+        decisions.append(dict(decision_id=identifier,record=record,raw_sha256=raw_hash,
+            canonical_sha256=digest(record),raw_record=file_reference(path),prior_link_encoding=encoding))
+        for item in record.get('current_prospective_documents',[])+record.get('historical_document_resolution',[]):
+            ref=item['immutable_snapshot'];verify_file(ref)
+            if ref not in documents:documents.append(ref)
+    if not documents:raise ValueError('admission lacks immutable prospective document snapshots')
+    return publish_receipt(root,'trajectory_admission_v1',dict(schema_version=1,decisions=decisions,document_snapshots=documents))
+
+
+def verify_admission_snapshot(ref):
+    import json,hashlib
+    value,_=read_receipt(ref,'trajectory_admission_v1')
+    fields(value,{'schema_version','decisions','document_snapshots'},'admission snapshot')
+    if value['schema_version']!=1 or len(value['decisions'])<3:raise IntegrityError('incomplete admission history')
+    for index,item in enumerate(value['decisions']):
+        fields(item,{'decision_id','record','raw_sha256','canonical_sha256','raw_record','prior_link_encoding'},'decision snapshot')
+        raw=verify_file(item['raw_record']).read_text();record=json.loads(raw)
+        if (record!=item['record'] or hashlib.sha256(raw.encode()).hexdigest()!=item['raw_sha256']
+                or digest(record)!=item['canonical_sha256'] or item['decision_id']!=f'TRAJ-{index+1:03d}'
+                or record.get('trajectories_executed') is not False):raise IntegrityError('admission decision snapshot changed')
+        if index:
+            previous=value['decisions'][index-1];encoding=item['prior_link_encoding']
+            if encoding not in ('raw','canonical') or record.get('prior_record_sha256')!=previous[encoding+'_sha256'] or record.get('prior_decision_id')!=previous['decision_id']:
+                raise IntegrityError('admission history link mismatch')
+        elif item['prior_link_encoding'] is not None:raise IntegrityError('unexpected first-decision prior link')
+        for doc in record.get('current_prospective_documents',[])+record.get('historical_document_resolution',[]):
+            if doc['immutable_snapshot'] not in value['document_snapshots']:raise IntegrityError('unbound admission document')
+    for document in value['document_snapshots']:verify_file(document)
+    return dict(passed=True,decision_ids=[d['decision_id'] for d in value['decisions']])
+
+
+def expected_keys(config,suite_id):
+    return {RowKey(config['run_id'],config['replication_id'],'trajectories',suite_id,
+                   f'tr-s{s:03d}-d0',m['method_id'],0)
+            for s in config['stratum_ids'] for m in config['method_configs']}
+
+
+def finalized_suites(config,provenance,*,suite_ids=None):
+    """Read complete planned suites without mutating SuiteStore or live discovery."""
+    validate_trajectory_config(config)
+    if provenance['configuration_hash']!=digest(config):raise IntegrityError('historical configuration changed')
+    ids=config['suite_ids'] if suite_ids is None else suite_ids
+    if any(s not in config['suite_ids'] for s in ids) or len(ids)!=len(set(ids)):
+        raise ValueError('suite subset outside configured plan')
+    root=Path(config['artifact_root']);result=[];missing=[]
+    manifest=_read(root/'manifest.json','manifest') if (root/'manifest.json').exists() else None
+    if manifest and manifest['provenance']!=provenance:raise IntegrityError('historical store provenance changed')
+    for sid in ids:
+        key=SuiteKey(config['run_id'],config['replication_id'],'trajectories',sid)
+        if not manifest or not any(e['key']==key.to_json() for e in manifest['suites']):
+            missing.append(sid);continue
+        receipt=load_completed_admission(root,key,provenance)
+        path=root/'suites'/_suite_name(key);saved=_read(path,'suite');expected=expected_keys(config,sid)
+        if {RowKey.from_json(k) for k in saved['expected_keys']}!=expected:
+            raise IntegrityError('historical suite differs from full configured denominator')
+        refs=load_summary_index(root,receipt['summary_index_ref'],key,provenance,expected)
+        summaries=[_read(root/r['path'],'trajectory_evaluator_summary') for r in refs]
+        token=digest(key.to_json())
+        closure=[file_reference(path),file_reference(root/f'completed-admission-{token}.json'),
+                 file_reference(root/f'completed-finalization-{token}.json'),file_reference(root/f'suite-cost-{token}.jsonl'),
+                 file_reference(root/receipt['summary_index_ref']['path'])]
+        closure.extend(file_reference(root/r['path']) for r in refs)
+        for r in receipt['direct_work_refs']:
+            closure.append(file_reference(root/r['path']))
+            direct_token=digest(r['key'])
+            closure.append(file_reference(root/f'direct-cost-{direct_token}.jsonl'))
+        result.append(dict(suite_id=sid,rows=saved['rows'],summaries=summaries,receipt=receipt,evidence=closure))
+    return dict(suites=result,missing_suite_ids=missing,planned_suite_ids=list(ids))
+
+
+def suite_endpoints(snapshot,config):
+    """Complete all strata/twins before any suite contributes a finite endpoint."""
+    output={name:[] for name in ('primary','final_risk','D')};detail=[]
+    by_id={s['suite_id']:s for s in snapshot['suites']}
+    for sid in snapshot['planned_suite_ids']:
+        suite=by_id.get(sid);cells=[];failed=[]
+        summaries={} if suite is None else {(s['key']['case_id'],s['key']['method_id']):s['summary'] for s in suite['summaries']}
+        rows={} if suite is None else {(r['case_id'],r['method_id']):r for r in suite['rows']}
+        for stratum in config['stratum_ids']:
+            cid=f'tr-s{stratum:03d}-d0';r=summaries.get((cid,'right_raw'));g=summaries.get((cid,'gd_raw'))
+            if not r or not g or not r['complete'] or not g['complete']:
+                failed.append(cid);continue
+            rr=r['arms']['rewritten'];ru=r['arms']['unrewritten'];gr=g['arms']['rewritten'];gu=g['arms']['unrewritten']
+            if r['target_signal']!=g['target_signal']:raise IntegrityError('methods do not share target signal')
+            c=rr['normalized_risk_auc']-gr['normalized_risk_auc']
+            final=(rr['final_total_risk']-gr['final_total_risk'])/r['target_signal']
+            d=c-(ru['normalized_risk_auc']-gu['normalized_risk_auc'])
+            costs={m:{arm:rows[(cid,m)]['arms'][arm]['cost'] for arm in ('rewritten','unrewritten')} for m in ('right_raw','gd_raw')}
+            cells.append(dict(case_id=cid,primary=c,final_risk=final,D=d,actual_costs=costs,
+                arms={'right_rewritten':rr,'right_unrewritten':ru,'gd_rewritten':gr,'gd_unrewritten':gu}))
+        for name in output:output[name].append(None if failed else sum(c[name] for c in cells)/len(config['stratum_ids']))
+        detail.append(dict(suite_id=sid,planned_strata=len(config['stratum_ids']),failed_cases=failed,cells=cells))
+    return output,detail
+
+
+def resource_totals(refs,*,exclude_root=None):
+    """Sum nonoverlapping stage receipts once. No mutable registry hash dependency."""
+    seen=set();roots=set();work=set();elapsed=0;peak=0;exact=True
+    for ref in refs:
+        if ref['sha256'] in seen:raise IntegrityError('duplicate resource receipt would double count work')
+        seen.add(ref['sha256']);value,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
+        root=str(Path(value['artifact_root']).resolve())
+        if exclude_root is not None and root==str(Path(exclude_root).resolve()):continue
+        category='execution' if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1') else ref['kind']
+        if (root,category) in work:raise IntegrityError('overlapping stage accounting work')
+        work.add((root,category))
+        for field in ('elapsed_ns','peak_rss_bytes'):
+            if type(value[field]) is not int or value[field]<0:raise IntegrityError('invalid physical accounting')
+        cost=value['elapsed_ns'];observed_peak=value['peak_rss_bytes']
+        roots.add(root);elapsed+=cost;peak=max(peak,observed_peak)
+        exact=exact and value['accounting_status']=='exact'
+        for item in value.get('evidence',[]):verify_file(item)
+    storage=0;files=set()
+    for root in roots:
+        for p in Path(root).rglob('*'):
+            if p.is_symlink():raise IntegrityError('symlink in retained stage evidence')
+            if p.is_file() and p.resolve() not in files:
+                storage+=p.stat().st_size;files.add(p.resolve())
+    return dict(prior_scientific_elapsed_ns=elapsed,prior_retained_artifact_bytes=storage,
+                prior_peak_rss_bytes=peak,accounting_complete=exact)
+
+
+def retain_trajectory_calibration(config,result):
+    """Retain Task5's explicit collector result as cross-stage cost evidence."""
+    config=validate_trajectory_config(config)
+    if not config['resources']['profiling']['enabled']:
+        raise ValueError('only explicit calibration can publish a profiling cost receipt')
+    if (result.get('kind')!='trajectory_calibration_v1' or result.get('claim_eligible') is not False
+            or result['provenance']['configuration_hash']!=digest(config) or result['suite_id']!=10000000
+            or len(result['profiles'])!=38):
+        raise IntegrityError('calibration identity/coverage differs')
+    from .configuration import read_json
+    protocol_path=Path(config['protocol_path'])
+    retained=dict(result,config=config,stage='calibration',artifact_root=str(Path(config['artifact_root']).resolve()),
+        peak_rss_bytes=result['resource_gate']['peak_rss_bytes'],
+        accounting_status='exact' if result['resource_gate']['accounting_complete'] else 'lower_bound',
+        resource_passed=result['resource_gate']['status']=='passed',evidence=[file_reference(protocol_path)])
+    pointer=Path(config['artifact_root'])/'calibration.json'
+    prior={k:result['admission'][k] for k in ('prior_scientific_elapsed_ns','prior_retained_artifact_bytes','prior_peak_rss_bytes')}
+    prior['accounting_complete']=True
+    finalize_stage_receipt(config['artifact_root'],'trajectory_calibration_v1',retained,pointer,config=config,prior=prior)
+    return read_json(pointer)
+
+
+FINALIZED_KINDS={'trajectory_stage_v1','trajectory_pilot_v1','trajectory_selection_v1',
+                 'trajectory_calibration_v1','trajectory_inference_v1','trajectory_eta_controls_v1','trajectory_oracle_v1'}
+
+
+def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=None):
+    """Publish large data first, then close its cost journal with a bounded seal.
+
+    Returns a historical JOIN. The raw payload is immutable and its original
+    elapsed_ns excludes this measured finalization and its terminal reserve.
+    """
+    import os
+    from time import perf_counter_ns
+    from .runner import _whole_peak,_storage_bytes,GateError
+    config=validate_trajectory_config(config);root=Path(root);root.mkdir(parents=True,exist_ok=True);pointer=Path(pointer)
+    if pointer.parent.resolve()!=root.resolve() or kind not in FINALIZED_KINDS:raise ValueError('invalid finalized stage destination/kind')
+    if pointer.exists():return read_stage_receipt(read_json(pointer),kind)[0]
+    journal=root/(pointer.stem+'-finalization.jsonl')
+    if journal.exists():raise GateError('interrupted stage finalization has unknown work; no orphan adoption')
+    started=perf_counter_ns()
+    def append(event):
+        with journal.open('ab') as stream:
+            stream.write(canonical(event)+b'\n');stream.flush();os.fsync(stream.fileno())
+    payload=dict(value,finalization_pointer=pointer.stem+'-admission.json')
+    append(dict(kind='start',configuration_hash=digest(config),receipt_kind=kind,base_elapsed_ns=payload['elapsed_ns']))
+    ref=publish_receipt(root,kind,payload,arrays);write_pointer(pointer,ref)
+    prior=prior or dict(prior_scientific_elapsed_ns=0,prior_retained_artifact_bytes=0,prior_peak_rss_bytes=0,accounting_complete=True)
+    peak=max(_whole_peak(),prior['prior_peak_rss_bytes']);storage=_storage_bytes(root)+prior['prior_retained_artifact_bytes']
+    memory=config['resources']['memory_budget_bytes']
+    if 'memory_allowance_bytes' in payload:memory=min(memory,payload['memory_allowance_bytes'])
+    observed=perf_counter_ns()-started
+    elapsed=payload['elapsed_ns']+observed+10**9
+    passed=(payload.get('resource_passed',payload.get('resource_gate',{}).get('status','passed')=='passed') and
+        payload['accounting_status']=='exact' and prior['accounting_complete'] and peak<=memory and
+        storage+65536<=config['resources']['storage_budget_bytes'] and
+        elapsed+prior['prior_scientific_elapsed_ns']<=config['resources']['runtime_budget_seconds']*1e9)
+    append(dict(kind='end',raw=ref,measured_finalization_ns=observed))
+    seal=dict(schema_version=1,raw=ref,journal=file_reference(journal),configuration_hash=digest(config),
+        resource_passed=bool(passed),accounting_status=payload['accounting_status'],
+        measured_finalization_ns=observed,finalized_elapsed_ns=elapsed,peak_rss_bytes=peak,retained_bytes=storage,
+        terminal_reserve_ns=10**9,terminal_reserve_bytes=65536,
+        policy='large data and arrays published before measured finalization; bounded terminal seal')
+    raw=_envelope('trajectory_stage_finalization_v1',seal)
+    if len(raw)>65536:raise IntegrityError('final stage seal exceeds declared bound')
+    _atomic_write(root/payload['finalization_pointer'],raw,immutable=True)
+    # A rare slow/oversized final boundary cannot silently reuse optimistic admission.
+    if perf_counter_ns()-started-observed>10**9 or _storage_bytes(root)+prior['prior_retained_artifact_bytes']>config['resources']['storage_budget_bytes']:
+        _atomic_write(root/(payload['finalization_pointer']+'.overrun'),b'finalization allowance exceeded',immutable=True)
+        raise GateError('stage finalization exceeded its declared terminal allowance')
+    return read_stage_receipt(ref,kind)[0]
+
+
+def read_stage_receipt(ref,kind=None):
+    """Pure raw+array+seal+journal closure, with measured final costs joined in."""
+    import json
+    payload,arrays=read_receipt(ref,kind)
+    if ref['kind'] not in FINALIZED_KINDS:raise IntegrityError('not a finalized scientific stage receipt')
+    root=Path(ref['path']).parent.parent;name=payload.get('finalization_pointer')
+    if not isinstance(name,str) or Path(name).name!=name:raise IntegrityError('invalid finalization pointer')
+    seal_path=root/name
+    if not seal_path.exists() or (root/(name+'.overrun')).exists():raise IntegrityError('stage lacks completed bounded finalization')
+    seal=_read(seal_path,'trajectory_stage_finalization_v1')
+    fields(seal,{'schema_version','raw','journal','configuration_hash','resource_passed','accounting_status',
+        'measured_finalization_ns','finalized_elapsed_ns','peak_rss_bytes','retained_bytes',
+        'terminal_reserve_ns','terminal_reserve_bytes','policy'},'stage finalization seal')
+    if seal['schema_version']!=1 or type(seal['resource_passed']) is not bool:raise IntegrityError('invalid finalization schema/status')
+    for field in ('measured_finalization_ns','finalized_elapsed_ns','peak_rss_bytes','retained_bytes'):
+        if type(seal[field]) is not int or seal[field]<0:raise IntegrityError('invalid measured finalization cost')
+    if seal['raw']!=ref:raise IntegrityError('final stage seal refers to different raw data')
+    journal=verify_file(seal['journal'])
+    if journal.parent.resolve()!=root.resolve():raise IntegrityError('stage finalization journal outside root')
+    events=[json.loads(line) for line in journal.read_text().splitlines()]
+    if len(events)==2:
+        fields(events[0],{'kind','configuration_hash','receipt_kind','base_elapsed_ns'},'finalization start')
+        fields(events[1],{'kind','raw','measured_finalization_ns'},'finalization end')
+    if (len(events)!=2 or events[0]['kind']!='start' or events[1]['kind']!='end'
+            or events[0]['receipt_kind']!=ref['kind'] or events[1]['raw']!=ref
+            or events[0]['base_elapsed_ns']!=payload['elapsed_ns']
+            or events[0]['configuration_hash']!=seal['configuration_hash']
+            or events[1]['measured_finalization_ns']!=seal['measured_finalization_ns']
+            or seal['terminal_reserve_ns']!=10**9 or seal['terminal_reserve_bytes']!=65536
+            or seal['finalized_elapsed_ns']!=payload['elapsed_ns']+seal['measured_finalization_ns']+10**9):
+        raise IntegrityError('stage finalization transaction/cost closure changed')
+    joined=dict(payload,finalization=seal,elapsed_ns=seal['finalized_elapsed_ns'],peak_rss_bytes=seal['peak_rss_bytes'],
+                resource_passed=seal['resource_passed'])
+    if 'controller_elapsed_ns' in joined:
+        joined['controller_elapsed_ns']+=seal['measured_finalization_ns'];joined['publication_reserve_ns']=10**9
+    if not seal['resource_passed']:
+        if 'passed' in joined:joined['passed']=False
+        if 'primary_eligible' in joined:joined['primary_eligible']=False
+        if 'claim_status' in joined:joined['claim_status']='resource_limited'
+        if 'planning_status' in joined:joined['planning_status']='resource_limited'
+    return joined,arrays
+
+
+def finalization_references(refs):
+    """Freeze final seals/journals separately from their immutable raw receipts."""
+    result=[];seen=set()
+    for ref in refs:
+        if ref is None or ref['sha256'] in seen or ref['kind'] not in FINALIZED_KINDS:continue
+        seen.add(ref['sha256']);value,_=read_stage_receipt(ref)
+        root=Path(ref['path']).parent.parent
+        for item in (file_reference(root/value['finalization_pointer']),value['finalization']['journal']):
+            if item not in result:result.append(item)
+    return result
+
+
+def suite_resource_measurements(snapshot,*,memory_budget):
+    """Maximum measured suite cost, with external storage and prior suites removed."""
+    previous=0;increments=[];times=[];allowances=[memory_budget]
+    for suite in snapshot['suites']:
+        receipt=suite['receipt'];external=receipt['admission'].get('prior_retained_artifact_bytes',0)
+        local=receipt['finalization']['measured_storage_bytes']-external
+        if local<0:raise IntegrityError('negative within-store retained byte measurement')
+        increment=max(0,local-previous);previous=local
+        increments.append(dict(suite_id=suite['suite_id'],store_bytes=local,increment_bytes=increment,
+                               terminal_seal_allowance_bytes=receipt['receipt_allowance']['bytes']))
+        times.append(receipt['finalized_elapsed_ns']+receipt['receipt_allowance']['elapsed_ns'])
+        allowances.append(receipt['resource_gate']['memory_admission']['allowance_bytes'])
+    return dict(measured_suite_bytes=max([0]+[r['increment_bytes']+r['terminal_seal_allowance_bytes'] for r in increments]),
+                measured_suite_elapsed_ns=max([0]+times),memory_allowance_bytes=min(allowances),
+                suite_storage_increments=increments)
