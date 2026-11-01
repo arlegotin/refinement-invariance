@@ -443,3 +443,22 @@ print(json.dumps({k:result.get(k) for k in ('passed','memory_budget_satisfied','
             self.assertFalse(resumed['passed'])
             self.assertEqual(resumed['resource_gate']['failure_code'],'RESOURCE_BLOCKED')
             self.assertEqual(failure_path.read_bytes(),before)
+
+    def test_completed_admission_is_published_only_after_final_gate_and_reused_immutably(self):
+        from rilo.provenance import file_hash
+        with tempfile.TemporaryDirectory() as tmp:
+            config=tiny_config(Path(tmp));root=Path(config['artifact_root'])
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner._complete_admission',side_effect=InterruptedError('before final admission')):
+                with self.assertRaises(InterruptedError):runner.run_phase(config)
+            self.assertTrue((root/'selection.json').is_file());self.assertTrue((root/'selection-cost.json').is_file())
+            self.assertFalse((root/'selection-admission.json').exists())
+            with patch('rilo.runner.generate_case',side_effect=AssertionError('redraw')),patch('rilo.runner.select_local_rules',side_effect=AssertionError('retune')):
+                resumed=runner.run_phase(config)
+            receipt=root/'selection-admission.json';before=receipt.read_bytes()
+            self.assertEqual(resumed['completed_admission_hash'],file_hash(receipt))
+            self.assertEqual(resumed['completed_admission']['resource_gate']['status'],'passed')
+            self.assertGreaterEqual(resumed['completed_admission']['accounted_experiment_ns'],resumed['retained_selection_stage_ns'])
+            with patch('rilo.runner.generate_case',side_effect=AssertionError('redraw')),patch('rilo.runner.select_local_rules',side_effect=AssertionError('retune')):
+                again=runner.run_phase(config)
+            self.assertEqual(receipt.read_bytes(),before)
+            self.assertEqual(again['completed_admission'],resumed['completed_admission'])

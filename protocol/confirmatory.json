@@ -428,5 +428,17 @@
     ],
     "endpoint_mc_target_fraction": 0.1
   },
-  "expected_row_keys": null
+  "expected_row_keys": null,
+  "resource_evidence": {
+    "selection": {
+      "cost_sha256": null,
+      "admission_sha256": null,
+      "resource_failure_sha256": null
+    },
+    "pilot": {
+      "cost_sha256": null,
+      "admission_sha256": null,
+      "resource_failure_sha256": null
+    }
+  }
 }

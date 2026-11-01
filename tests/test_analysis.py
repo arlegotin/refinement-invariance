@@ -178,8 +178,14 @@ class AnalysisTests(unittest.TestCase):
             config['pilot']=dict(h=.1,sd_precision_criterion=criterion,bootstrap_calibration_budget=bootstrap_budget(),
                 resource_forecast=dict(h_values=[.05,.1],confirmation_resources=copy.deepcopy(config['resources'])),
                 selection=dict(artifact=selected['selection_artifact'],sha256=selected['selection_artifact_hash'],provenance=selected['provenance']))
-            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner.select_local_rules',side_effect=AssertionError('pilot retuned')):
+            with patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner.select_local_rules',side_effect=AssertionError('pilot retuned')),patch('rilo.runner._complete_admission',side_effect=InterruptedError('before completed pilot admission')):
+                with self.assertRaises(InterruptedError):runner.run_phase(config)
+            pilot_root=Path(config['artifact_root'])
+            self.assertTrue((pilot_root/'pilot.json').is_file());self.assertTrue((pilot_root/'pilot-cost.json').is_file())
+            self.assertFalse((pilot_root/'pilot-admission.json').exists())
+            with patch('rilo.runner.generate_case',side_effect=AssertionError('admission recovery redraw')),patch('rilo.runner.select_local_rules',side_effect=AssertionError('pilot retuned')):
                 result=runner.run_phase(config)
+            self.assertEqual(result['completed_admission']['stage'],'pilot')
             self.assertIn(result['pilot']['planning_status'],('feasible','no_distinct_candidate','sd_precision_unresolved','resource_limited'))
             self.assertGreaterEqual(result['completed_suites'],2)
             with SuiteStore(Path(config['artifact_root']),result['provenance']) as store:

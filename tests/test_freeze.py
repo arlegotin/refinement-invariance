@@ -26,18 +26,32 @@ def stage_evidence(path,provenance,stage,*,elapsed_ns=100,peak=1000,allowance=10
     save_checkpoint(path.parent/f'{stage}-cost.json',dict(schema_version=1,provenance=provenance,**{f'{stage}_cost':cost}),{})
 
 
+def admission_evidence(path,provenance,stage,config):
+    from types import SimpleNamespace
+    from rilo.runner import _publish_completed_admission,_storage_bytes
+    from rilo.artifacts import load_checkpoint
+    owner=SimpleNamespace(root=path.parent,provenance=provenance)
+    state,_=load_checkpoint(path.parent/f'{stage}-cost.json',provenance);cost=state[f'{stage}_cost']
+    gate=dict(schema_version=1,status='passed',failure_code=None,failure_reason=None,memory_budget_satisfied=True,
+        memory_allowance_bytes=cost['memory_admission']['allowance_bytes'],whole_run_peak_rss_bytes=cost['whole_run_peak_rss_bytes'],
+        current_process_peak_rss_bytes=cost['whole_run_peak_rss_bytes'],storage_budget_satisfied=True,
+        storage_used_bytes=_storage_bytes(path.parent),storage_budget_bytes=config['resources']['storage_budget_bytes'])
+    _publish_completed_admission(config,owner,stage,path,gate,cost['elapsed_ns'],True,0)
+
+
 def protocol_fixture(root,*,distinct=True,limited=False):
     """Real selection/checkpoint/provenance codecs; only calibration data are synthetic."""
-    from rilo.analysis import calibrate_pilot,summarize_pairs
+    from rilo.analysis import calibrate_pilot,summarize_pairs,stage_resource_binding
     from rilo.artifacts import SuiteStore
     from tests.test_analysis import sd_criterion,bootstrap_budget,rng_spec,forecast
-    config=tiny_config(root);config.pop('selection');config.update(phase='confirmatory',suite_ids=list(range(3)))
+    config=tiny_config(root);settings=config.pop('selection');config.update(phase='confirmatory',suite_ids=list(range(3)))
     candidate=MethodConfig('synthetic_candidate','mixed',(.2,.7,.1),False).to_json()
     comparator=fixed_methods()[2].to_json()
     if not distinct:candidate=comparator
     config['method_configs']=list({m['method_id']:m for m in (candidate,comparator)}.values())
     provenance,evidence=build_provenance(config)
     development=copy.deepcopy(config);development.update(phase='development',suite_ids=[0],artifact_root=str(root/'development'))
+    development['selection']=settings
     dev_provenance,_=build_provenance(development)
     cases=[generate_case(s,run_id=config['run_id'],replication_id=config['replication_id'],phase='development',suite_id=0) for s in strata(config)]
     selected=select_local_rules(cases,tau_tune=1e-6,budget=dict(max_q=8,max_evaluations=1000,max_wall_seconds=10.))
@@ -75,6 +89,8 @@ def protocol_fixture(root,*,distinct=True,limited=False):
     save_checkpoint(pilot_path,dict(schema_version=1,provenance=pilot_provenance,pilot=result),{})
     stage_evidence(selection_path,dev_provenance,'selection')
     stage_evidence(pilot_path,pilot_provenance,'pilot')
+    admission_evidence(selection_path,dev_provenance,'selection',development)
+    admission_evidence(pilot_path,pilot_provenance,'pilot',pilot_config)
     expected=[]
     for suite in config['suite_ids']:
         for s in strata(config):
@@ -90,6 +106,8 @@ def protocol_fixture(root,*,distinct=True,limited=False):
         confidence=.95,interval_type='paired_student_t',bootstrap=dict(rng_spec=rng_spec(),budget=bootstrap_budget(),master_seed=20261031,
             namespace='bootstrap',bit_generator='PCG64',seed_derivation='SeedSequence_words_v1',
             percentiles=[.025,.975],endpoint_mc_target_fraction=.1),expected_row_keys=expected)
+    draft['resource_evidence']=dict(selection=stage_resource_binding(binding,'selection'),
+        pilot=stage_resource_binding(draft['pilot'],'pilot'))
     return freeze_protocol(draft,root/'frozen.json')
 
 
@@ -214,3 +232,76 @@ class FreezeTests(unittest.TestCase):
                 save_checkpoint(path,state,{});draft['pilot']['sha256']=file_hash(path)
                 stage_evidence(path,binding['provenance'],'pilot')
                 with self.assertRaises(ValueError):freeze_protocol(draft,root/'retrospective.json')
+
+    def test_seal_rejects_changed_retained_resource_sidecars(self):
+        from rilo.artifacts import load_checkpoint
+        for stage in ('selection','pilot'):
+            with self.subTest(stage=stage),tempfile.TemporaryDirectory() as tmp:
+                protocol=protocol_fixture(Path(tmp));binding=protocol[stage];root=Path(binding['artifact']).parent
+                path=root/f'{stage}-cost.json';state,arrays=load_checkpoint(path,binding['provenance'])
+                state[f'{stage}_cost']['elapsed_ns']=987654321
+                save_checkpoint(path,state,arrays)
+                with patch('rilo.generators.child_rng',side_effect=AssertionError('protected draw')),self.assertRaises(ValueError):
+                    validate_frozen_run(protocol['config'],protocol,protocol['provenance'])
+
+    def test_freeze_requires_explicit_completed_selection_and_pilot_admission(self):
+        for stage in ('selection','pilot'):
+            with self.subTest(stage=stage),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);protocol=protocol_fixture(root)
+                receipt=Path(protocol[stage]['artifact']).parent/f'{stage}-admission.json'
+                if receipt.exists():receipt.unlink()
+                draft=copy.deepcopy(protocol);draft.update(state='draft',freeze_hash=None)
+                with patch('rilo.generators.child_rng',side_effect=AssertionError('protected draw')),self.assertRaises(ValueError):
+                    freeze_protocol(draft,root/'incomplete-admission.json')
+
+    def test_elapsed_cost_cannot_claim_feasible_without_completed_admission(self):
+        for stage in ('selection','pilot'):
+            with self.subTest(stage=stage),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);protocol=protocol_fixture(root);binding=protocol[stage]
+                stage_evidence(Path(binding['artifact']),binding['provenance'],stage,elapsed_ns=10**18)
+                draft=copy.deepcopy(protocol);draft.update(state='draft',freeze_hash=None)
+                with self.assertRaises(ValueError):freeze_protocol(draft,root/'impossible-time.json')
+
+    def test_completed_admission_and_failure_bytes_are_frozen(self):
+        from rilo.artifacts import load_checkpoint
+        for stage in ('selection','pilot'):
+            for sidecar in ('admission','failure'):
+                with self.subTest(stage=stage,sidecar=sidecar),tempfile.TemporaryDirectory() as tmp:
+                    protocol=protocol_fixture(Path(tmp),limited=True);binding=protocol[stage];root=Path(binding['artifact']).parent
+                    receipt=root/f'{stage}-admission.json';state,arrays=load_checkpoint(receipt,binding['provenance'])
+                    if sidecar=='admission':
+                        state['completed_admission']['accounted_experiment_ns']+=1000
+                        save_checkpoint(receipt,state,arrays)
+                    else:
+                        gate=copy.deepcopy(state['completed_admission']['resource_gate'])
+                        gate.update(status='resource_blocked',failure_code='RESOURCE_BLOCKED',failure_reason='synthetic retained peak',
+                                    whole_run_peak_rss_bytes=2_000_000,memory_budget_satisfied=False)
+                        failure=dict(resource_gate=gate,runtime_budget_satisfied=True,accounted_experiment_ns=100,boundary='synthetic completed failure')
+                        save_checkpoint(root/'resource-failure.json',dict(schema_version=1,provenance=binding['provenance'],resource_failure=failure),{})
+                    with patch('rilo.generators.child_rng',side_effect=AssertionError('protected draw')),self.assertRaises(ValueError):
+                        validate_frozen_run(protocol['config'],protocol,protocol['provenance'])
+
+    def test_completed_admission_independently_checks_upstream_resource_outcome(self):
+        from rilo.analysis import stage_resource_binding
+        from rilo.artifacts import load_checkpoint
+        for stage in ('selection','pilot'):
+            for issue in ('runtime','omitted_cost','memory','storage','budget'):
+                with self.subTest(stage=stage,issue=issue),tempfile.TemporaryDirectory() as tmp:
+                    root=Path(tmp);protocol=protocol_fixture(root);binding=protocol[stage];directory=Path(binding['artifact']).parent
+                    cost_path=directory/f'{stage}-cost.json';cost_state,_=load_checkpoint(cost_path,binding['provenance'])
+                    receipt_path=directory/f'{stage}-admission.json';state,_=load_checkpoint(receipt_path,binding['provenance'])
+                    outcome=state['completed_admission']
+                    if issue in ('runtime','omitted_cost'):
+                        cost_state[f'{stage}_cost']['elapsed_ns']=10**18
+                        save_checkpoint(cost_path,cost_state,{})
+                        outcome['cost_hash']=file_hash(cost_path)
+                        if issue=='runtime':outcome['accounted_experiment_ns']=10**18
+                    elif issue=='memory':outcome['resource_gate']['whole_run_peak_rss_bytes']=2_000_000
+                    elif issue=='storage':outcome['resource_gate']['storage_used_bytes']=outcome['config']['resources']['storage_budget_bytes']+1
+                    else:outcome['config']['resources']['runtime_budget_seconds']=1e20
+                    save_checkpoint(receipt_path,state,{})
+                    draft=copy.deepcopy(protocol);draft.update(state='draft',freeze_hash=None)
+                    # Refresh outer hashes: rejection must come from semantic consistency.
+                    draft['resource_evidence'][stage]=stage_resource_binding(binding,stage)
+                    with patch('rilo.generators.child_rng',side_effect=AssertionError('protected draw')),self.assertRaises(ValueError):
+                        freeze_protocol(draft,root/'inconsistent-resource.json')

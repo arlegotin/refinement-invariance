@@ -32,7 +32,7 @@ PILOT_FIELDS={'schema_version','h','sd','sd_upper','degenerate','used_suites','a
     'paired_summary','paired_summary_hash','distinct_candidate','no_comparison_reason','pilot_config','calibration_resamples_actual'}
 PROTOCOL_FIELDS={'schema_version','protocol_scope','state','freeze_hash','config','provenance','source_revision',
     'selection','primary','planned_n','h','sd_upper','sd_precision_criterion','pilot','planning_status',
-    'tau_tune','missing_failure_policy','confidence','interval_type','bootstrap','expected_row_keys'}
+    'tau_tune','missing_failure_policy','confidence','interval_type','bootstrap','expected_row_keys','resource_evidence'}
 
 
 def _differences(values):
@@ -241,14 +241,34 @@ def _bound_artifact(binding,kind):
     return state[kind]
 
 
-def _bound_stage(binding,stage):
+def stage_resource_binding(binding,stage):
+    """Explicit draft input: exact completed upstream cost/admission/failure bytes."""
+    if stage not in ('selection','pilot'):raise ValueError('unknown upstream resource stage')
+    root=Path(binding['artifact']).parent
+    paths={name:root/filename for name,filename in (
+        ('cost_sha256',f'{stage}-cost.json'),('admission_sha256',f'{stage}-admission.json'),
+        ('resource_failure_sha256','resource-failure.json'))}
+    result={}
+    for name,path in paths.items():
+        if path.is_symlink():raise ValueError('resource evidence must not be a symlink')
+        if not path.is_file():
+            if name!='resource_failure_sha256':raise ValueError(f'{stage} lacks completed resource evidence')
+            result[name]=None
+        else:result[name]=file_hash(path)
+    return result
+
+
+def _bound_stage(binding,stage,evidence):
     # Use the runner's existing retained-stage and sticky-failure codecs.
-    from .runner import _stage_cost, _resource_failure, SELECTION_COST_BOUNDARY, PILOT_COST_BOUNDARY
+    from .runner import _stage_cost, _resource_failure, _completed_admission, SELECTION_COST_BOUNDARY, PILOT_COST_BOUNDARY
+    fields(evidence,{'cost_sha256','admission_sha256','resource_failure_sha256'},f'{stage} frozen resource evidence')
+    if evidence!=stage_resource_binding(binding,stage):raise ValueError(f'{stage} frozen resource evidence drift')
     owner=SimpleNamespace(root=Path(binding['artifact']).parent,provenance=binding['provenance'])
     cost=_stage_cost(owner,Path(binding['artifact']),stage,
                      SELECTION_COST_BOUNDARY if stage=='selection' else PILOT_COST_BOUNDARY)
     failure=_resource_failure(owner)
-    return cost,failure
+    admission=_completed_admission(owner,stage,Path(binding['artifact']))
+    return cost,failure,admission
 
 
 def selection_binding(binding,methods):
@@ -304,14 +324,15 @@ def _validate_protocol(protocol,*,sealed):
     if protocol['sd_upper'] is not None:positive(protocol['sd_upper'],'upper pilot SD',zero=True)
     validate_sd_criterion(protocol['sd_precision_criterion'])
     primary=protocol['primary'];fields(primary,{'candidate_id','comparator_id','metric','independent_unit','distinct_candidate','no_comparison_reason'},'primary comparison')
+    fields(protocol['resource_evidence'],{'selection','pilot'},'frozen upstream resource evidence')
     if primary['metric']!='suite_mean_r' or primary['independent_unit']!='suite_index' or type(primary['distinct_candidate']) is not bool:raise ValueError('invalid suite-level primary comparison')
     selection=selection_binding(protocol['selection'],config['method_configs'])
-    selection_cost,selection_failure=_bound_stage(protocol['selection'],'selection')
+    selection_cost,selection_failure,selection_admission=_bound_stage(protocol['selection'],'selection',protocol['resource_evidence']['selection'])
     if any(primary[name]!=selection[key] for name,key in [('distinct_candidate','distinct_candidate'),('no_comparison_reason','no_comparison_reason')]):raise ValueError('selection decision changed')
     if primary['candidate_id']!=selection['candidate']['method_id'] or primary['comparator_id']!=selection['comparator']['method_id'] or protocol['tau_tune']!=selection['tau_tune']:raise ValueError('selected comparison or tuning tolerance changed')
     pilot=_bound_artifact(protocol['pilot'],'pilot')
     fields(pilot,PILOT_FIELDS,'pilot calibration result')
-    pilot_cost,pilot_failure=_bound_stage(protocol['pilot'],'pilot')
+    pilot_cost,pilot_failure,pilot_admission=_bound_stage(protocol['pilot'],'pilot',protocol['resource_evidence']['pilot'])
     for binding in (protocol['selection'],protocol['pilot']):
         if any(binding['provenance'][name]!=protocol['provenance'][name] for name in HASH_KEYS-{'configuration_hash'}):
             raise ValueError('development/pilot scientific identity differs from freeze')
@@ -346,7 +367,8 @@ def _validate_protocol(protocol,*,sealed):
         for identity in selection['case_identities']:
             words=identity['seed_material'];grouped.setdefault(tuple(words[2:6]),set()).add(words[6])
         if any(ids!=set(range(270)) for ids in grouped.values()):raise ValueError('production development selection must cover all 270 strata per suite')
-    limited=selection_failure is not None or pilot_failure is not None or not selection_cost['memory_budget_satisfied'] or not pilot_cost['memory_budget_satisfied']
+    limited=(selection_failure is not None or pilot_failure is not None or
+             selection_admission['resource_gate']['status']!='passed' or pilot_admission['resource_gate']['status']!='passed')
     effective='resource_limited' if limited else pilot['planning_status']
     if pilot['sd_upper']!=protocol['sd_upper'] or pilot['sd_precision_criterion']!=protocol['sd_precision_criterion'] or pilot['h']!=protocol['h'] or effective!=protocol['planning_status']:raise ValueError('pilot calibration changed')
     if protocol['planning_status'] not in ('feasible','resource_limited','sd_precision_unresolved','no_distinct_candidate','missing_or_failed_primary_rows'):raise ValueError('unresolved planning branch')
