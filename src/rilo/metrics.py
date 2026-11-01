@@ -129,6 +129,28 @@ def measure(G: Array, parent: Array, split: Array) -> Measurement:
         else:
             values[name] = x
 
+    def quotient(name, numerator, *denominators, maximum=None):
+        # Keep powers of two separate: even a representable final quotient can
+        # have an overflowing norm product or an underflowing squared norm.
+        if numerator == 0 or not math.isfinite(numerator):
+            number(name, numerator)
+            return
+        mantissa, exponent = math.frexp(numerator)
+        for denominator in denominators:
+            fraction, power = math.frexp(denominator)
+            mantissa /= fraction
+            exponent -= power
+        try:
+            value = math.ldexp(mantissa, exponent)
+        except OverflowError:
+            number(name, math.inf)
+            return
+        if value == 0:
+            unresolved.append(f'{name} underflowed outside float64 range')
+            values[name] = None
+            return
+        number(name, min(maximum, max(0., value)) if maximum is not None else value)
+
     def norm(a):
         scale = np.max(np.abs(a))
         return scale*np.sqrt(np.sum((a/scale)**2)) if scale else np.float64(0)
@@ -165,18 +187,19 @@ def measure(G: Array, parent: Array, split: Array) -> Measurement:
             number(f'{name}_pairing_uncertainty', uncertainty)
             if gn > 0:
                 if pairing is not None:
-                    number(f'{name}_gain', pairing/(gn*gn))
-                number(f'{name}_speed', an/gn)
+                    quotient(f'{name}_gain', pairing, gn, gn)
+                quotient(f'{name}_speed', an, gn)
                 if an > 0:
                     number(f'{name}_cosine', np.clip(np.sum((g/gn)*(a/an)), -1, 1))
     if len(arrays) == 2:
         pn, sn = norms['parent'], norms['split']
         defect = norm(arrays['parent']-arrays['split'])
         number('residual_absolute', defect)
-        if pn+sn > 0:
-            number('residual_relative', np.clip(2*defect/(pn+sn), 0, 2))
+        scale = max(pn, sn)
+        if scale > 0:
+            quotient('residual_relative', defect, scale, .5*(pn/scale+sn/scale), maximum=2.)
         if gn is not None and gn > 0:
-            number('residual_gradient_scaled', defect/gn)
+            quotient('residual_gradient_scaled', defect, gn)
         if pn > 0 and sn > 0:
             cosine = np.clip(np.sum((arrays['parent']/pn)*(arrays['split']/sn)), -1, 1)
             number('angle', np.arccos(cosine))

@@ -130,6 +130,44 @@ class MetricTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 Measurement.from_json(payload | change)
 
+    def test_relative_residual_survives_overflowing_norm_sum(self):
+        G = np.diag([1., 0.])
+        result = measure(G, 1e308*G, 1.1e308*G)
+        self.assertEqual(result.status, 'ok')
+        self.assertAlmostEqual(result.residual_relative, 2/21, places=14)
+        json.dumps(result.to_json(), allow_nan=False)
+
+    def test_gains_survive_overflowing_squared_gradient_norm(self):
+        G = np.diag([1e200, 0.])
+        parent = np.diag([1e-100, 0.])
+        result = measure(G, parent, 2*parent)
+        self.assertEqual(result.status, 'ok')
+        self.assertAlmostEqual(result.parent_gain/1e-300, 1., places=14)
+        self.assertAlmostEqual(result.split_gain/1e-300, 2., places=14)
+        json.dumps(result.to_json(), allow_nan=False)
+
+    def test_gains_survive_underflowing_squared_gradient_norm(self):
+        G = np.diag([1e-200, 0.])
+        parent = np.diag([1e100, 0.])
+        result = measure(G, parent, 2*parent)
+        self.assertEqual(result.status, 'ok')
+        self.assertAlmostEqual(result.parent_gain/1e300, 1., places=14)
+        self.assertAlmostEqual(result.split_gain/1e300, 2., places=14)
+        json.dumps(result.to_json(), allow_nan=False)
+
+    def test_unrepresentable_quotients_are_explicit_failures(self):
+        for gscale, pscale in ((1e200, 1e-200), (1e-200, 1e200)):
+            with self.subTest(gscale=gscale, pscale=pscale):
+                result = measure(np.diag([gscale, 0.]), np.diag([pscale, 0.]),
+                                 np.diag([2*pscale, 0.]))
+                self.assertEqual(result.status, 'numerical_unresolved')
+                self.assertEqual(result.failure_code, 'NUMERICAL_UNRESOLVED')
+                self.assertIsNone(result.parent_gain)
+                self.assertIsNone(result.parent_speed)
+                self.assertIsNone(result.residual_gradient_scaled)
+                self.assertAlmostEqual(result.residual_relative, 2/3)
+                json.dumps(result.to_json(), allow_nan=False)
+
     def test_underflowed_pairing_is_unresolved_not_zero_descent(self):
         G = np.diag([1., 1e-300])
         P = np.diag([0., 1e-300])
