@@ -42,3 +42,24 @@ class CliTests(unittest.TestCase):
     def test_unwritable_output_returns_config_error(self):
         with tempfile.TemporaryDirectory() as temporary, redirect_stderr(io.StringIO()):
             self.assertEqual(main(["discover", "--output", temporary]), 2)
+
+    def test_missing_freeze_consumes_no_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'protected.json'; path.write_text('{"schema_version":1,"phase":"confirmatory"}')
+            with patch('rilo.runner.generate_case') as generate, redirect_stderr(io.StringIO()):
+                self.assertEqual(main(['run','--phase','confirmatory','--config',str(path)]),2)
+            generate.assert_not_called()
+
+    def test_scientific_validation_commands(self):
+        config=Path(__file__).resolve().parents[1]/'configs/smoke.json'
+        for command in ('verify-theory','validate-harness','baseline-checks'):
+            with self.subTest(command=command), redirect_stdout(io.StringIO()):
+                self.assertEqual(main([command,'--config',str(config)]),0)
+
+    def test_runner_errors_have_distinct_exit_codes(self):
+        from rilo.artifacts import IntegrityError
+        from rilo.runner import GateError
+        config=Path(__file__).resolve().parents[1]/'configs/smoke.json'
+        for error, code in ((ValueError('bad config'),2),(IntegrityError('corrupt'),3),(GateError('unresolved'),4)):
+            with self.subTest(code=code), patch('rilo.runner.verify_theory',side_effect=error), redirect_stderr(io.StringIO()):
+                self.assertEqual(main(['verify-theory','--config',str(config)]),code)

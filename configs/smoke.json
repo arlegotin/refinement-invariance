@@ -1,17 +1,203 @@
 {
   "schema_version": 1,
-  "purpose": "independent_g0_bootstrap",
-  "master_seed": 20261031,
-  "dimensions": [2, 3, 5],
-  "identity_insertion_kappas": [1.0, 2.0, 10.0, 100.0],
-  "masses": [0.3, 0.7],
-  "eta": 0.07,
+  "phase": "development",
+  "run_id": 0,
+  "replication_id": 0,
+  "suite_ids": [
+    0
+  ],
+  "method_configs": [
+    {
+      "schema_version": 1,
+      "method_id": "gd_raw",
+      "family": "gd",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "gd_normalized",
+      "family": "gd",
+      "weights": null,
+      "normalized": true
+    },
+    {
+      "schema_version": 1,
+      "method_id": "left_raw",
+      "family": "left",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "left_normalized",
+      "family": "left",
+      "weights": null,
+      "normalized": true
+    },
+    {
+      "schema_version": 1,
+      "method_id": "right_raw",
+      "family": "right",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "right_normalized",
+      "family": "right",
+      "weights": null,
+      "normalized": true
+    },
+    {
+      "schema_version": 1,
+      "method_id": "symmetric_raw",
+      "family": "symmetric",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "symmetric_normalized",
+      "family": "symmetric",
+      "weights": null,
+      "normalized": true
+    },
+    {
+      "schema_version": 1,
+      "method_id": "trace",
+      "family": "trace",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "central",
+      "family": "central",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "bad",
+      "family": "bad",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "zero",
+      "family": "zero",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "dense_flow",
+      "family": "context",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "one_metric_factor",
+      "family": "context",
+      "weights": null,
+      "normalized": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "one_metric_gram",
+      "family": "context",
+      "weights": null,
+      "normalized": false
+    }
+  ],
+  "population": {
+    "name": "tiny_main_subset_v1",
+    "independent_unit": "suite_id",
+    "manifest": "data/manifests/main_population.json",
+    "stratum_weights": [
+      0.5,
+      0.5
+    ],
+    "mass_map": {
+      "0": 0.1,
+      "1": 0.5,
+      "2": 0.9
+    },
+    "mass_weights": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "data_repetitions": 1,
+    "dimension_map": {
+      "0": 2,
+      "1": 8,
+      "2": 32
+    },
+    "regime_map": {
+      "0": "independent_factors",
+      "1": "independent_product_split"
+    },
+    "gradient_family_map": {
+      "0": "dense",
+      "1": "symmetric",
+      "2": "skew",
+      "3": "trace",
+      "4": "nilpotent_rank_one"
+    },
+    "namespace_map": {
+      "development": 1,
+      "pilot": 2,
+      "confirmatory": 3,
+      "robustness": 4,
+      "timing_order": 5,
+      "trajectories": 6,
+      "bootstrap": 7
+    },
+    "stream_map": {
+      "base_data": 0
+    },
+    "condition_map": {
+      "0": 1.0,
+      "1": 2.0,
+      "2": 10.0
+    },
+    "stratum_ids": [
+      0,
+      44
+    ]
+  },
   "numerics": {
     "backend": "cpu",
     "dtype": "float64",
     "fixture_rtol": 1e-11,
     "fixture_atol": 1e-13,
-    "policy_scope": "small well-conditioned fixtures only; exact checks retain blueprint thresholds"
+    "condition_aware_error_policy": {
+      "name": "condition_dimension_roundoff_v1",
+      "multiplier": 128.0,
+      "maximum_bound": 1e-06
+    }
   },
-  "protected_data_consumed": false
+  "timing": {
+    "warmup": 1,
+    "repeats": 3,
+    "order_namespace": "timing_order",
+    "stream_id": 0,
+    "measurement_boundaries": "validated_local_or_context_kernel; snapshot_and_diagnostics_separate_v1",
+    "rss_dimensions": [
+      2
+    ]
+  },
+  "resources": {
+    "memory_budget_bytes": 536870912,
+    "storage_budget_bytes": 268435456,
+    "runtime_budget_seconds": 600.0,
+    "admission_policy": "measured_representative_peak_with_conservative_allowance_v1"
+  },
+  "artifact_root": "runs/smoke-preview",
+  "execution_scope": "exploratory",
+  "registry_path": "data/manifests/registry.json"
 }

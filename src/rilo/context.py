@@ -95,6 +95,8 @@ def directions(circuit: Circuit, snap: CircuitSnapshot, method_id: str) -> tuple
         'schema_version': 1, 'method_id': method_id, 'status': 'SUCCESS_NARROW',
         'category': 'contextual_exact_control', 'candidate_eligible': False,
         'direction_convention': 'unweighted_positive', 'information_access': access,
+        'update_information_access': access,
+        'diagnostic_information_access': ['factors', 'prefix_factors', 'suffix_factors', 'global_product', 'global_gradient', 'local_gradients'],
         'solve_residuals': records, 'lift_relative_residuals': lift_errors,
         'numerical_policy': {'condition_times_eps_limit': _CONDITION_BUDGET,
                              'relative_residual_limit': _RESIDUAL_BUDGET},
@@ -112,3 +114,29 @@ def directions(circuit: Circuit, snap: CircuitSnapshot, method_id: str) -> tuple
             'context_setup': 'snapshot prefix/suffix/global/local-gradient construction charged separately; Gram construction included in arithmetic_cost',
             'metric_maintenance': 'Gram recomputed on each call; rebuild snapshot after every rewrite'},
     }
+
+
+def update_directions(circuit: Circuit, snap: CircuitSnapshot, method_id: str) -> list[Array]:
+    """Update arithmetic only, after ``directions`` admits this immutable snapshot.
+
+    No condition SVD or independent residual oracle is hidden in this boundary.
+    The runner separately validates this result against the diagnostic route.
+    """
+    if method_id not in ('dense_flow', 'one_metric_factor', 'one_metric_gram'):
+        raise ValueError('unknown contextual method_id')
+    _check_snapshot(circuit, snap)
+    result=[]
+    with np.errstate(over='raise', invalid='raise', divide='raise'):
+        H = snap.W.T @ snap.global_grad if method_id == 'one_metric_factor' else None
+        for i,A in enumerate(circuit.factors):
+            P,Q=snap.prefix[i],snap.suffix[i+1]
+            if method_id == 'dense_flow':
+                F=np.linalg.solve(Q.T,np.linalg.solve(P,snap.global_grad).T).T
+            elif method_id == 'one_metric_gram':
+                R=Q@Q.T
+                F=A@np.linalg.solve(R.T,(R@(A.T@snap.local_grads[i])).T).T
+            else:
+                F=A@np.linalg.solve(Q.T,(Q@H).T).T
+            if not np.isfinite(F).all(): raise ValueError('NUMERICAL_UNRESOLVED: nonfinite context update')
+            result.append(F)
+    return result

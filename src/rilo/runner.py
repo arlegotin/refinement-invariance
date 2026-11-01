@@ -1,0 +1,357 @@
+"""Validated exploratory measurements, immutable snapshots and exactly-once suites.
+
+Production/protected phases remain closed until their protocol gates exist.
+Local adapters cannot receive a CircuitSnapshot; contextual kernels are separate.
+"""
+from dataclasses import replace
+import math
+from pathlib import Path
+import shutil
+import resource
+import sys
+import subprocess
+from time import perf_counter_ns
+
+import numpy as np
+
+from . import context
+from .artifacts import (IntegrityError, RowKey, SuiteKey, SuiteStore, load_checkpoint,
+                        save_checkpoint, _read)
+from .circuits import Circuit, snapshot, represented_velocity, JsonObject
+from .configuration import (load_config, validate_config, strata, method_config)
+from .generators import Case, child_rng, generate_case
+from .metrics import Measurement, aggregate_suite, measure, ROW_KEY_FIELDS
+from .profiling import collect_profiles
+from .provenance import build_provenance, write_evidence
+from .rules import direction, rule_metadata
+
+
+class GateError(RuntimeError):
+    """A scientific numerical/resource gate remains unresolved (CLI exit 4)."""
+
+
+def local_directions(factors, local_grads, config):
+    """Strict factor-local API: factors, corresponding old gradients, fixed config."""
+    if len(factors)!=len(local_grads): raise ValueError('one local gradient per factor')
+    return [direction(A,G,config) for A,G in zip(factors,local_grads)]
+
+
+def _tuple(key):
+    return tuple(getattr(key,name) for name in ROW_KEY_FIELDS)
+
+
+def _key(config,suite_id):
+    if suite_id not in config['suite_ids']: raise ValueError('suite_id not prospectively configured')
+    return SuiteKey(config['run_id'],config['replication_id'],config['phase'],suite_id)
+
+
+def _expected(config,key,case_ids=None):
+    ids=case_ids if case_ids is not None else [f"s{s['stratum_id']:03d}-d0" for s in strata(config)]
+    return {RowKey(key.run_id,key.replication_id,key.phase,key.suite_id,c,m['method_id'],int(mass))
+            for c in ids for m in config['method_configs'] for mass in config['population']['mass_map']}
+
+
+def _registry_admits(config):
+    path=Path(config['registry_path'])
+    if not path.is_file(): raise ValueError('run/replication IDs must be allocated in the registry before drawing')
+    registry=_read(path,'registry')
+    # The artifact registry validator also enforces contiguous allocation history.
+    from .artifacts import _registry
+    try: registry=_registry(registry)
+    except ValueError as error: raise IntegrityError(f'invalid allocated-ID registry: {error}') from error
+    record=next((r for r in registry['runs'] if r['run_id']==config['run_id']),None)
+    if record is None or config['replication_id'] >= record['next_replication_id']:
+        raise ValueError('run/replication IDs have not been allocated')
+
+
+def _phase_admits(config):
+    if config['phase']!='development':
+        raise ValueError('phase is gated until selection, freeze, stress or trajectory implementation')
+    _registry_admits(config)
+
+
+def _memory_admission(config,discovery):
+    hardware=discovery['hardware']
+    physical=hardware['physical_memory_bytes']['value']
+    available=hardware['available_memory_bytes']['value']
+    allowances=[config['resources']['memory_budget_bytes']]
+    if isinstance(physical,int) and physical>0: allowances.append(physical//2)
+    if isinstance(available,int) and available>0: allowances.append(int(.7*available))
+    return {'allowance_bytes':min(allowances),'configured_bytes':config['resources']['memory_budget_bytes'],
+            'physical_memory_bytes':physical,'available_memory_bytes':available,
+            'policy':'min(configured conservative allowance, half physical RAM, 0.7 available estimate); missing probes use configured allowance'}
+
+
+def _whole_peak():
+    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1 if sys.platform=='darwin' else 1024))
+
+
+def _storage_admits(config,root):
+    planned=sum(len(_expected(config,_key(config,suite))) for suite in config['suite_ids'])
+    floor=planned*1200  # prospective conservative minimum terminal-row storage estimate
+    occupied=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+    if max(floor,occupied)>config['resources']['storage_budget_bytes']:
+        raise GateError('configured storage budget cannot admit planned terminal artifacts or existing run bytes')
+    if shutil.disk_usage(root).free<config['resources']['storage_budget_bytes']:
+        raise GateError('configured storage allowance exceeds measured free space')
+
+
+def _calibration(config,store,discovery):
+    path=store.root/'calibration.json'
+    if path.exists():
+        state,arrays=load_checkpoint(path,store.provenance)
+        if set(state)!={'schema_version','provenance','calibration'} or arrays:
+            raise IntegrityError('invalid calibration checkpoint schema')
+        calibration=state['calibration']
+    else:
+        try: calibration=collect_profiles(config)
+        except (OSError,subprocess.SubprocessError) as error:
+            raise GateError(f'fresh-process memory calibration unresolved: {error}') from error
+        calibration['memory_admission']=_memory_admission(config,discovery)
+        save_checkpoint(path,dict(schema_version=1,provenance=store.provenance,calibration=calibration),{})
+    try:
+        if type(calibration['elapsed_ns']) is not int or calibration['elapsed_ns']<0: raise ValueError('elapsed_ns')
+        if type(calibration['memory_admission']['allowance_bytes']) is not int or calibration['memory_admission']['allowance_bytes']<=0: raise ValueError('memory allowance')
+        if calibration['schema_version']!=1 or calibration['policy']!='representative_dimension_ladder_v1': raise ValueError('policy')
+        if set(calibration['profiles'])!={m['method_id'] for m in config['method_configs']}: raise ValueError('method coverage')
+        for records in calibration['profiles'].values():
+            if [r['dimension'] for r in records]!=config['timing']['rss_dimensions']: raise ValueError('dimension coverage')
+            if any(type(r['peak_rss_bytes']) is not int or r['peak_rss_bytes']<=0 for r in records): raise ValueError('peak')
+    except (KeyError,TypeError,ValueError) as error: raise IntegrityError(f'invalid RSS calibration: {error}') from error
+    return calibration
+
+
+def _update(circuit,snap,method,local):
+    if local is not None: return local_directions(circuit.factors,snap.local_grads,local)
+    return context.update_directions(circuit,snap,method['method_id'])
+
+
+def _diagnostic(circuit,snap,method,local):
+    if local is None: return context.directions(circuit,snap,method['method_id'])
+    metadata=rule_metadata(local)
+    metadata.update(update_information_access=metadata['information_access'],
+                    diagnostic_information_access=['factors','global_gradient','global_product','prefix_factors','suffix_factors','local_gradients'])
+    return local_directions(circuit.factors,snap.local_grads,local),metadata
+
+
+def _finite_norm(array):
+    result=float(np.linalg.norm(array))
+    if not math.isfinite(result): raise ValueError('NUMERICAL_UNRESOLVED: nonfinite diagnostic norm')
+    return result
+
+
+def _base_row(config,key,case,method,mass_id):
+    return dict(schema_version=1,**{n:getattr(key,n) for n in ('run_id','replication_id','phase','suite_id')},
+                case_id=case.case_id,method_id=method['method_id'],mass_id=mass_id,
+                stratum_id=case.stratum_id,data_repetition_id=case.data_repetition_id,
+                mass_fraction=config['population']['mass_map'][str(mass_id)],seed_material=list(case.seed_material),
+                prescribed_condition_pair=list(case.prescribed_condition_pair),realized_conditions=case.realized_conditions,
+                method_config=method)
+
+
+def _measure_method(config,key,case,parent,ps,split,ss,method,mass_id,setup_ns,profile,admission):
+    method_started=perf_counter_ns()
+    row=_base_row(config,key,case,method,mass_id); local=method_config(method)
+    row['timing']={'clock':'perf_counter_ns','setup_ns':setup_ns,'setup_scope':'shared once per case; repeated metadata is not additive',
+                   'warmup_ns':0,'diagnostics_ns':0,'repetitions':[],
+                   'update_boundary':'factor-local validation+arithmetic' if local else 'context arithmetic; admitted immutable snapshot',
+                   'excluded_from_update':['snapshot construction','diagnostic SVDs/residuals','metrics','RSS subprocess calibration']}
+    row['memory_profile']=profile
+    row['backward_scaled_residual']=None; row['condition_aware_error_bound']=None
+    row['local_update_norms']=None
+    row['method_metadata']=(rule_metadata(local) if local else {'schema_version':1,'method_id':method['method_id'],
+        'category':'contextual_exact_control','candidate_eligible':False,
+        'update_information_access':['snapshot'],'diagnostic_information_access':['snapshot']})
+    if local is not None:
+        row['method_metadata'].update(update_information_access=row['method_metadata']['information_access'],
+                                      diagnostic_information_access=['global_gradient','global_product','factors','snapshot'])
+    try:
+        if admission is not None:
+            result=Measurement('resource_blocked',failure_code='RESOURCE_BLOCKED',failure_reason=admission)
+        else:
+            start=perf_counter_ns()
+            reference,metadata=_diagnostic(parent,ps,method,local)
+            split_reference,split_metadata=_diagnostic(split,ss,method,local)
+            row['method_metadata']=metadata
+            row['context_diagnostics']={'parent':metadata,'split':split_metadata} if local is None else None
+            row['timing']['diagnostics_ns']+=perf_counter_ns()-start
+            start=perf_counter_ns()
+            for _ in range(config['timing']['warmup']):
+                _update(parent,ps,method,local); _update(split,ss,method,local)
+            row['timing']['warmup_ns']=perf_counter_ns()-start
+            for repetition in range(config['timing']['repeats']):
+                rng,words=child_rng('timing_order',run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,
+                    suite_id=key.suite_id,stratum_id=case.stratum_id,repetition_id=repetition+1,
+                    mass_id=mass_id,stream_id=config['timing']['stream_id'])
+                representation_order=rng.permutation(2).tolist(); outputs={}; timings={}
+                for index in representation_order:
+                    circuit,snap=((parent,ps),(split,ss))[index]
+                    start=perf_counter_ns();outputs[index]=_update(circuit,snap,method,local);timings[index]=perf_counter_ns()-start
+                p,s=outputs[0],outputs[1]
+                row['timing']['repetitions'].append(dict(repetition_id=repetition,parent_update_ns=timings[0],split_update_ns=timings[1],
+                    representation_order=['parent' if i==0 else 'split' for i in representation_order],order_seed_material=words))
+            start=perf_counter_ns()
+            for actual,expected in zip(p+s,reference+split_reference):
+                if not np.allclose(actual,expected,rtol=config['numerics']['fixture_rtol'],atol=config['numerics']['fixture_atol']):
+                    raise ValueError('NUMERICAL_UNRESOLVED: timed and diagnostic routes disagree')
+            # represented_velocity applies sign/mass once; metrics consume positive outputs.
+            P=-represented_velocity(parent,ps,p); S=-represented_velocity(split,ss,s)
+            result=measure(case.G,P,S)
+            row['local_update_norms']={'parent':[_finite_norm(a) for a in p], 'split':[_finite_norm(a) for a in s]}
+            terms=[_finite_norm(P)]+[float(m)*_finite_norm(ss.prefix[i]@a@ss.suffix[i+1]) for i,(m,a) in enumerate(zip(split.masses,s))]
+            denominator=math.fsum(terms)
+            row['backward_scaled_residual']=result.residual_absolute/denominator if denominator and result.residual_absolute is not None else None
+            policy=config['numerics']['condition_aware_error_policy']
+            bound=policy['multiplier']*np.finfo(float).eps*case.n*max(case.realized_conditions.values())**2
+            row['condition_aware_error_bound']=float(bound)
+            # This bound diagnoses the reach of arithmetic; it is never a new equality tolerance.
+            if bound>policy['maximum_bound']:
+                result=replace(result,status='numerical_unresolved',failure_code='NUMERICAL_UNRESOLVED',
+                                   failure_reason='prospective dimension/condition roundoff bound exceeds numerical policy')
+            row['timing']['diagnostics_ns']+=perf_counter_ns()-start
+    except (ValueError,FloatingPointError,np.linalg.LinAlgError,OverflowError) as error:
+        result=Measurement('numerical_unresolved',failure_code='NUMERICAL_UNRESOLVED',failure_reason=str(error))
+    row['timing']['total_method_ns']=perf_counter_ns()-method_started
+    row['timing']['total_method_scope']='includes validation, warmup, updates and diagnostics, including failed trials'
+    row.update(result.to_json())
+    return row
+
+
+def _restore(config,key,state,arrays):
+    expected_fields={'schema_version','provenance','suite_key','next_case','rows','last_case','elapsed_ns'}
+    try:
+        if set(state)!=expected_fields or state['suite_key']!=key.to_json(): raise ValueError('checkpoint fields/key')
+        if type(state['elapsed_ns']) is not int or state['elapsed_ns']<0: raise ValueError('elapsed_ns')
+        position=state['next_case']; population=strata(config)
+        if type(position) is not int or not 1<=position<=len(population): raise ValueError('iterator position')
+        case=Case.from_json(state['last_case'])
+        if case.stratum_id!=population[position-1]['stratum_id']: raise ValueError('last case does not match iterator')
+        if set(arrays)!={'B','C','G','W','masses'}: raise ValueError('checkpoint arrays')
+        for name in ('B','C','G'):
+            if not np.array_equal(arrays[name],getattr(case,name)): raise ValueError('checkpoint case array differs')
+        circuit=Circuit([arrays['B'],arrays['C']],arrays['masses'])
+        rebuilt=snapshot(circuit,arrays['G'])  # never deserialize/trust derived prefix/suffix caches
+        if not np.allclose(rebuilt.W,arrays['W'],rtol=config['numerics']['fixture_rtol'],atol=config['numerics']['fixture_atol']):
+            raise ValueError('checkpoint stored W differs from reconstructed factors')
+        _,seeds=child_rng(config['phase'],run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,
+                          suite_id=key.suite_id,stratum_id=case.stratum_id)
+        if tuple(seeds)!=case.seed_material: raise ValueError('checkpoint case seed mismatch')
+        expected=_expected(config,key,[f"s{s['stratum_id']:03d}-d0" for s in population[:position]])
+        aggregate_suite(state['rows'],expected_keys={_tuple(k) for k in expected})
+        return position,state['rows'],state['elapsed_ns']
+    except (ValueError,TypeError,KeyError) as error: raise IntegrityError(f'invalid working case checkpoint: {error}') from error
+
+
+def run_suite(config:JsonObject,suite_id:int,store:SuiteStore)->JsonObject:
+    config=validate_config(config);_phase_admits(config)
+    provenance,evidence=build_provenance(config)
+    if provenance!=store.provenance: raise IntegrityError('store scientific provenance differs from current source/configuration/environment')
+    if not evidence['discovery']['capabilities']['passed']: raise GateError('required CPU float64 capability checks failed')
+    _storage_admits(config,store.root)
+    write_evidence(store.root,evidence)
+    return _execute_suite(config,suite_id,store,evidence['discovery'])
+
+
+def _retained_case_time(config,store):
+    elapsed=0
+    for suite in config['suite_ids']:
+        path=store.root/f'working-{suite}.json'
+        if path.exists():
+            state,_=load_checkpoint(path,store.provenance)
+            value=state.get('elapsed_ns')
+            if type(value) is not int or value<0: raise IntegrityError('invalid retained case time')
+            elapsed+=value
+    return elapsed
+
+
+def _execute_suite(config,suite_id,store,discovery,budget_clock=None):
+    key=_key(config,suite_id)
+    expected=_expected(config,key)
+    calibration=_calibration(config,store,discovery)
+    _storage_admits(config,store.root)
+    memory_allowance=min(calibration['memory_admission']['allowance_bytes'],_memory_admission(config,discovery)['allowance_bytes'])
+    try:
+        rows=store.load_suite(key)
+        return aggregate_suite(rows,expected_keys={_tuple(k) for k in expected})
+    except KeyError: pass
+    checkpoint=store.root/f'working-{suite_id}.json'
+    rows=[]; position=0; elapsed=0
+    if checkpoint.exists():
+        state,arrays=load_checkpoint(checkpoint,store.provenance)
+        position,rows,elapsed=_restore(config,key,state,arrays)
+    start=perf_counter_ns()
+    for stratum in strata(config)[position:]:
+        setup_start=perf_counter_ns()
+        case=generate_case(stratum,run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,suite_id=key.suite_id)
+        parent=Circuit([case.B@case.C],[1.]); ps=snapshot(parent,case.G)
+        split_template=Circuit([case.B,case.C],[.5,.5]); ss=snapshot(split_template,case.G)
+        setup_ns=perf_counter_ns()-setup_start
+        for mass,mass_fraction in config['population']['mass_map'].items():
+            split=Circuit([case.B,case.C],[mass_fraction,1-mass_fraction])
+            order_rng,seeds=child_rng('timing_order',run_id=key.run_id,replication_id=key.replication_id,phase=key.phase,
+                suite_id=key.suite_id,stratum_id=case.stratum_id,mass_id=int(mass),stream_id=config['timing']['stream_id'])
+            order=order_rng.permutation(len(config['method_configs'])).tolist()
+            for slot,index in enumerate(order):
+                method=config['method_configs'][index]; profile=calibration['profiles'][method['method_id']]
+                admission=None
+                if max(max(r['peak_rss_bytes'] for r in profile),_whole_peak())>memory_allowance:
+                    admission='measured representative or whole-run RSS exceeds conservative memory admission allowance'
+                spent_ns=(elapsed+perf_counter_ns()-start+calibration['elapsed_ns']) if budget_clock is None else (budget_clock[1]+perf_counter_ns()-budget_clock[0])
+                if spent_ns/1e9 > config['resources']['runtime_budget_seconds']:
+                    admission='measured experiment time exceeds configured runtime budget'
+                row=_measure_method(config,key,case,parent,ps,split,ss,method,int(mass),setup_ns,profile,admission)
+                row['resource_admission']={'memory_allowance_bytes':memory_allowance,'runtime_accounted_ns_before_trial':spent_ns}
+                row['timing'].update(order_seed_material=seeds,order_slot=slot,method_order=[config['method_configs'][i]['method_id'] for i in order])
+                rows.append(row)
+        position+=1
+        save_checkpoint(checkpoint,dict(schema_version=1,provenance=store.provenance,suite_key=key.to_json(),
+            next_case=position,rows=rows,last_case=case.to_json(),elapsed_ns=elapsed+perf_counter_ns()-start),
+            {'B':case.B,'C':case.C,'G':case.G,'W':ss.W,'masses':np.array([.5,.5])})
+        _storage_admits(config,store.root)
+    store.commit_suite(key,rows,expected)
+    return aggregate_suite(rows,expected_keys={_tuple(k) for k in expected})
+
+
+def run_phase(config:JsonObject)->JsonObject:
+    config=validate_config(config); _phase_admits(config)
+    started=perf_counter_ns(); provenance,evidence=build_provenance(config)
+    if not evidence['discovery']['capabilities']['passed']: raise GateError('required CPU float64 capability checks failed')
+    root=Path(config['artifact_root'])
+    with SuiteStore(root,provenance) as store:
+        evidence_path=write_evidence(root,evidence)
+        _storage_admits(config,root)
+        historical_ns=_retained_case_time(config,store)
+        if (root/'calibration.json').exists():
+            calibration=_calibration(config,store,evidence['discovery']);historical_ns+=calibration['elapsed_ns']
+        summaries=[_execute_suite(config,suite,store,evidence['discovery'],(started,historical_ns)) for suite in config['suite_ids']]
+        retained_case_ns=_retained_case_time(config,store)
+        calibration=_calibration(config,store,evidence['discovery'])
+        manifest=store.recover()
+    unresolved=any(m['status_counts'].get('resource_blocked',0) or m['status_counts'].get('numerical_unresolved',0)
+                   for summary in summaries for m in summary['methods'].values())
+    invocation_ns=perf_counter_ns()-started
+    accounted_ns=historical_ns+invocation_ns
+    within_runtime=accounted_ns/1e9<=config['resources']['runtime_budget_seconds']
+    return dict(schema_version=1,phase=config['phase'],execution_scope='exploratory',passed=not unresolved and within_runtime,
+                protected_data_consumed=False,completed_suites=manifest['completed_suites'],summaries=summaries,
+                provenance=provenance,provenance_evidence=evidence_path,total_invocation_ns=invocation_ns,
+                accounted_experiment_ns=accounted_ns,runtime_budget_satisfied=within_runtime,
+                retained_calibration_ns=calibration['elapsed_ns'],retained_case_processing_ns=retained_case_ns,
+                recovery_cost_limit='uncheckpointed work before abrupt interruption cannot be recovered; invocation/case/calibration totals overlap and must not be summed',
+                whole_run_peak_rss_bytes=_whole_peak(),whole_run_peak_scope='shared parent process lifetime high-water; not per-method incremental memory',
+                cost_scope='includes discovery, calibration, setup, diagnostics, updates, checkpoint and publication')
+
+
+def verify_theory(config:JsonObject)->JsonObject:
+    from .validation import verify_theory as verify
+    return verify(validate_config(config))
+
+
+def validate_harness(config:JsonObject)->JsonObject:
+    from .validation import validate_harness as verify
+    return verify(validate_config(config))
+
+
+def baseline_checks(config:JsonObject)->JsonObject:
+    from .validation import baseline_checks as verify
+    return verify(validate_config(config))
