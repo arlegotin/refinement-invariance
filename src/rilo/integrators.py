@@ -101,3 +101,16 @@ def cayley(X: Array) -> Array:
         return _resolved_matrix(result, 'Cayley endpoint')
     except FloatingPointError as error:
         raise ValueError('NUMERICAL_UNRESOLVED: Cayley arithmetic failed') from error
+
+
+_TRAJECTORY_EXPORTS = frozenset(('StepResult', 'DenseStepResult', 'TrainingPoint',
+    'NumericalTrialRejection', 'batch_hash', 'training_point', 'field_directions',
+    'propose', 'field_step', 'dense_gd_step', 'rewrite_with_diagnostics', 'finite_controls'))
+
+
+def __getattr__(name):
+    """Keep legacy integrators independent from optional trajectory adapters."""
+    if name in _TRAJECTORY_EXPORTS:
+        from . import trajectory_steps
+        return getattr(trajectory_steps, name)
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
