@@ -89,7 +89,7 @@ class _ReportReadScope:
         path=Path(ref['path'])
         if not path.is_absolute():
             if root is None or '..' in path.parts:raise IntegrityError('unanchored relative evidence')
-            path=Path(root).resolve()/path
+            path=Path(root).absolute()/path
         if '..' in path.parts:raise IntegrityError('unsafe evidence path')
         return path.absolute()
 
@@ -123,7 +123,9 @@ class _ReportReadScope:
         return key
 
     def bytes(self,ref,*,root=None):
-        self._check();fields(ref,{'path','sha256'},'immutable reference');path=self._path(ref,root)
+        self._check();fields(ref,{'path','sha256'},'immutable reference')
+        if root is not None and not Path(ref['path']).is_absolute():root=self.location(root)
+        path=self._path(ref,root)
         raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
         return raw
 
@@ -140,14 +142,24 @@ class _ReportReadScope:
         self._record(path,sha,inode)
         return dict(path=str(path),sha256=sha)
 
+    def location(self,path):
+        """Bind a cold validator's path-resolution observation, without reading
+        origin content or requiring a path that the cold check does not require.
+        """
+        self._check();original=Path(path).absolute();resolved=str(original.resolve())
+        expected=self._locations.setdefault(str(original),resolved)
+        self._guard(('resolution',str(original),expected))
+        return Path(expected)
+
     def _guard(self,guard):
         self._check()
         if guard[0]=='absent':
             path=Path(guard[1])
             if path.exists() or path.is_symlink():raise IntegrityError('forbidden report evidence marker present')
-        elif guard[0]=='location':
+        elif guard[0] in ('location','resolution'):
             path=Path(guard[1])
-            if path.is_symlink() or str(path.resolve())!=guard[2]:raise IntegrityError('pinned evidence location changed')
+            if (guard[0]=='location' and path.is_symlink()) or str(path.resolve())!=guard[2]:
+                raise IntegrityError('pinned evidence location changed')
         else:raise IntegrityError('unknown report read guard')
         self._guards.add(guard)
         for frame in self._frames:frame['guards'].add(guard)
@@ -158,12 +170,13 @@ class _ReportReadScope:
     def read_input(self,path):return self.json(self.pin(path),retain=True)
 
     def json(self,ref,*,root=None,retain=False):
+        if root is not None and not Path(ref['path']).is_absolute():root=self.location(root)
         raw=self.bytes(ref,root=root)
         key=(str(self._path(ref,root)),ref['sha256'],'strict-json')
         if key in self._json:
             value,size=self._json.pop(key);self._json[key]=(value,size)
             return copy.deepcopy(value)
-        value=json.loads(raw,object_pairs_hook=strict_object,
+        value=json.loads(raw.decode('utf-8'),object_pairs_hook=strict_object,
             parse_constant=lambda v:(_ for _ in ()).throw(ValueError(f'nonfinite JSON {v}')))
         if retain:
             size=_size(value)+_size(key)

@@ -139,7 +139,7 @@ def _validate(value,*,report_read=None):
     from .trajectory_artifacts import validate_trajectory_rows,_validate_trajectory_evidence
     fields(value,FIELDS,'unfinished stage')
     if value['schema_version']!=1 or value['kind']!=KIND:raise IntegrityError('unknown unfinished stage schema')
-    p=(validate_protocol(read_json(verify_file(value['protocol']))) if report_read is None else report_read.protocol(value['protocol']));c=p['config'];root=Path(c['artifact_root']).resolve()
+    p=(validate_protocol(read_json(verify_file(value['protocol']))) if report_read is None else report_read.protocol(value['protocol']));c=p['config'];root=(Path(c['artifact_root']).resolve() if report_read is None else report_read.location(c['artifact_root']))
     if (value['config']!=c or value['provenance']!=p['provenance'] or value['artifact_root']!=str(root)
             or value['stage']!=c['stage'] or value['planned_suite_ids']!=c['suite_ids']):
         raise IntegrityError('unfinished stage identity changed')
@@ -222,14 +222,14 @@ def _read_operation_accounting(ref,*,report_read=None):
     root=Path(value['artifact_root'])
     from .trajectory_config import validate_trajectory_config
     config=validate_trajectory_config(value['config'])
-    if (not root.is_absolute() or '..' in root.parts or str(Path(config['artifact_root']).resolve())!=str(root) or
+    if (not root.is_absolute() or '..' in root.parts or str(Path(config['artifact_root']).resolve() if report_read is None else report_read.location(config['artifact_root']))!=str(root) or
             digest(config)!=value['configuration_hash'] or value['provenance']['configuration_hash']!=value['configuration_hash']):
         raise IntegrityError('operation snapshot requires bound root and configuration')
     if not value['protocols'] and (config['execution_scope']!='fixture' or not value['receipts']):
         raise IntegrityError('production operation snapshot requires protocol')
     for protocol_ref in value['protocols']:
         p=(validate_protocol(read_json(verify_file(protocol_ref))) if report_read is None else report_read.protocol(protocol_ref))
-        if (p['config']!=config or str(Path(p['config']['artifact_root']).resolve())!=str(root) or p['provenance']!=value['provenance'] or
+        if (p['config']!=config or str(Path(p['config']['artifact_root']).resolve() if report_read is None else report_read.location(p['config']['artifact_root']))!=str(root) or p['provenance']!=value['provenance'] or
                 digest(p['config'])!=value['configuration_hash']):
             raise IntegrityError('operation snapshot protocol/config/source ownership changed')
     expected=set()

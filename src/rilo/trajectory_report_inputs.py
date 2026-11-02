@@ -31,11 +31,11 @@ FIELD_REPORT_SIGNATURE = {'artifact_roots','references','outputs','figures_sourc
                           'reporting_elapsed_ns','reporting_cost_boundary'}
 
 
-def _absolute_reference(ref,root=None):
+def _absolute_reference(ref,root=None,*,report_read=None):
     path=Path(ref['path'])
     if not path.is_absolute():
         if root is None or '..' in path.parts:raise IntegrityError('unanchored relative evidence')
-        path=Path(root).resolve()/path
+        path=(Path(root).resolve() if report_read is None else report_read.location(root))/path
     return dict(path=str(path.absolute()),sha256=ref['sha256'])
 
 
@@ -122,7 +122,7 @@ class EvidenceClosure:
         self._field_contexts={}
 
     def _retain(self,ref,root=None):
-        plain=_absolute_reference(ref,root)
+        plain=_absolute_reference(ref,root,report_read=self._report_read)
         path=verify_file(plain) if self._report_read is None else Path(plain["path"])
         if self._report_read is not None:self._report_read.bytes(plain)
         if path.is_symlink():
@@ -137,7 +137,7 @@ class EvidenceClosure:
     def file(self,ref,root=None):
         path,seen=self._retain(ref,root)
         if seen:return
-        value,namespace_root=_evidence_value(path,root,report_read=self._report_read,ref=_absolute_reference(ref,root))
+        value,namespace_root=_evidence_value(path,root,report_read=self._report_read,ref=_absolute_reference(ref,root,report_read=self._report_read))
         if isinstance(value,dict) and FIELD_REPORT_SIGNATURE<=set(value):
             from .reporting import _retained_report_closure
             contextual,roots=_retained_report_closure(path,value,report_read=self._report_read)
@@ -207,7 +207,7 @@ class EvidenceClosure:
                 validate_protocol(value) if self._report_read is None else self._report_read.protocol(value)
             config=value.get('config',value.get('search_config'))
             if isinstance(config,dict) and config.get('kind')=='trajectory_config_v1':
-                self.roots.add(str(Path(config['artifact_root']).resolve()))
+                self.roots.add(str(Path(config['artifact_root']).resolve() if self._report_read is None else self._report_read.location(config['artifact_root'])))
             for child in value.values():self.walk(child,root)
         elif isinstance(value,list):
             for child in value:self.walk(child,root)
@@ -222,7 +222,8 @@ class EvidenceClosure:
         """
         pending={**self._pending_records,**self._pending_field};seen=set();order=[]
         def visit(ref,root):
-            try:plain=_absolute_reference(ref,root)
+            try:
+                plain=_absolute_reference(ref,root,report_read=self._report_read)
             except (TypeError,ValueError):return
             if not isinstance(plain['sha256'],str):return
             key=(plain['path'],plain['sha256'])
@@ -230,7 +231,8 @@ class EvidenceClosure:
             seen.add(key)
             if plain['path'] in self.references and key not in pending:return
             try:
-                path=verify_file(plain)
+                path=verify_file(plain) if self._report_read is None else Path(plain['path'])
+                if self._report_read is not None:self._report_read.bytes(plain)
                 value,namespace_root=pending[key] if key in pending else _evidence_value(path,root,report_read=self._report_read,ref=plain)
             except (OSError,ValueError):
                 # A prospective edge may be contextual. If it remains a real

@@ -302,7 +302,7 @@ def verify_producer_attempt(ref,configuration_hash,kind,pointer):
 
 def _verify_producer_attempt(ref,configuration_hash,kind,pointer,*,report_read=None):
     """Pure validation of the immutable pre-work boundary, closed by final seal."""
-    path=verify_file(ref);pointer=Path(pointer).resolve()
+    path=verify_file(ref);pointer=(Path(pointer).resolve() if report_read is None else report_read.location(pointer))
     value=(_read(path,'trajectory_producer_attempt_v1') if report_read is None else report_read.envelope(ref,'trajectory_producer_attempt_v1'))
     expected=dict(schema_version=1,configuration_hash=configuration_hash,receipt_kind=kind,
                   pointer=str(pointer),accounting_status='lower_bound_until_final_seal')
@@ -461,10 +461,10 @@ def _read_stage_receipt(ref,kind=None,*,report_read=None):
                 owner['journal_origin']!=str(Path(owner['artifact_root'])/('execution-'+owner['operation_kind']+'.jsonl')) or
                 owner['configuration_hash']!=payload['provenance']['configuration_hash'] or
                 digest(owner_config)!=owner['configuration_hash'] or
-                str(Path(owner_config['artifact_root']).resolve())!=owner['artifact_root']):
+                str(Path(owner_config['artifact_root']).resolve() if report_read is None else report_read.location(owner_config['artifact_root']))!=owner['artifact_root']):
             raise IntegrityError('stage execution ownership changed')
         config=payload.get('config',payload.get('search_config'))
-        if config is not None and str(Path(config['artifact_root']).resolve())!=owner['artifact_root']:
+        if config is not None and str(Path(config['artifact_root']).resolve() if report_read is None else report_read.location(config['artifact_root']))!=owner['artifact_root']:
             raise IntegrityError('stage execution owner differs from configuration root')
     if not isinstance(name,str) or Path(name).name!=name:raise IntegrityError('invalid finalization pointer')
     if ref['kind'] in ATTEMPT_KINDS:

@@ -276,9 +276,9 @@ def _validate_recovery_binding(protocol,*,live=False,report_read=None):
         raise IntegrityError('recovery protocol exceeds its descriptive authorization')
     from .trajectory_protocol import _verify_stage_source
     _verify_stage_source(value,protocol['provenance'])
-    if not Path(c['protocol_path']).resolve().is_relative_to(Path(value['corrected_root'])):
+    if not (Path(c['protocol_path']).resolve() if report_read is None else report_read.location(c['protocol_path'])).is_relative_to(Path(value['corrected_root'])):
         raise IntegrityError('recovery protocol metadata must live in the corrected storage root')
-    root=str(Path(c['artifact_root']).resolve())
+    root=str(Path(c['artifact_root']).resolve() if report_read is None else report_read.location(c['artifact_root']))
     if protocol['purpose']=='calibration':expected=['calibration']
     elif protocol['purpose']=='selection':expected=['eta-controls','selection']
     else:expected=[c['stage']]
@@ -291,7 +291,7 @@ def _validate_recovery_binding(protocol,*,live=False,report_read=None):
     actual=[]
     for ref in protocol['prior_stages']:
         prior=(read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref))
-        prior_root=Path(prior['artifact_root']).resolve();name=prior_root.name
+        prior_root=(Path(prior['artifact_root']).resolve() if report_read is None else report_read.location(prior['artifact_root']));name=prior_root.name
         if name not in required or str(prior_root)!=value['stage_roots'][name] or ref['kind']!=kinds[name]:
             raise IntegrityError('recovery prior stage root/kind outside prescribed prefix')
         if prior['accounting_status']!='exact' or not prior['resource_passed']:

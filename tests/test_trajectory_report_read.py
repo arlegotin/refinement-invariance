@@ -277,3 +277,64 @@ class ReportReadScopeTests(unittest.TestCase):
                 value=owner.json(ref,retain=True);value['value'].clear()
                 self.assertLessEqual(owner._json_size,owner._JSON_LIMIT)
             self.assertEqual(owner.json(refs[0],retain=True),{'value':[0]*20})
+
+
+    def test_plain_json_parser_matches_cold_encoding_contract(self):
+        from rilo.configuration import read_json
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp).resolve()/'encoded.json'
+            for raw in (b'\xef\xbb\xbf{"value":1}', '{"value":1}'.encode('utf-16')):
+                with self.subTest(raw=raw):
+                    path.write_bytes(raw)
+                    with self.assertRaises(ValueError):read_json(path)
+                    with _ReportReadScope() as owner:
+                        with self.assertRaises(ValueError):owner.json(file_reference(path))
+
+    def test_unfinished_root_resolution_guard_survives_reuse(self):
+        from rilo.trajectory_protocol import _hash_protocol
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();config=settings(root/'raw')
+            config['protocol_path']=str(root/'detached-protocol.json')
+            protocol=prepare_trajectory_protocol(config)
+            source=root/'detached-source.json';source.write_bytes(Path(protocol['provenance_evidence']['path']).read_bytes())
+            protocol['provenance_evidence']=file_reference(source);protocol['seal_hash']=_hash_protocol(protocol)
+            folder,ref,_,_,_=frozen_fixture(root,config=config,protocol=protocol)
+            raw=Path(config['artifact_root']);parked=root/'parked';other=root/'other';other.mkdir()
+            with _ReportReadScope() as owner:
+                result=owner.unfinished(ref)
+                self.assertTrue(all(not Path(path).is_relative_to(raw) for path,sha in result.proof.dependencies))
+                raw.rename(parked)
+                # The cold check observes resolution, not live existence/content.
+                self.assertEqual(read_unfinished_stage(ref),owner.unfinished(ref).payload_copy())
+                owner.barrier([])
+                raw.mkdir();later=raw/'later-origin.jsonl';later.write_text('ordinary live origin change')
+                self.assertEqual(read_unfinished_stage(ref),owner.unfinished(ref).payload_copy())
+                owner.barrier([])
+                later.unlink();raw.rmdir();raw.symlink_to(other,target_is_directory=True)
+                try:
+                    with self.assertRaises(IntegrityError):read_unfinished_stage(ref)
+                    with self.assertRaises(IntegrityError):owner.unfinished(ref)
+                    with self.assertRaises(IntegrityError):owner.barrier([])
+                finally:raw.unlink();parked.rename(raw)
+
+    def test_attempt_pointer_resolution_guard_survives_reuse(self):
+        from rilo.trajectory_evidence import begin_producer_attempt,read_stage_receipt
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();folder,_,config,protocol,_=frozen_fixture(root)
+            raw=Path(config['artifact_root']);pointer=raw/'calibration.json'
+            attempt=begin_producer_attempt(config,pointer,'trajectory_calibration_v1')
+            value=dict(schema_version=1,artifact_root=str(raw),provenance=protocol['provenance'],elapsed_ns=1,
+                peak_rss_bytes=0,accounting_status='exact',resource_passed=True,attempt=attempt)
+            finalize_stage_receipt(raw,'trajectory_calibration_v1',value,pointer,config=config)
+            ref=json.loads(pointer.read_bytes());parked=raw/'calibration-saved.json'
+            with _ReportReadScope() as owner:
+                owner.stage_payload(ref)
+                pointer.write_text('later ordinary pointer content, not consumed by the cold validator')
+                self.assertEqual(read_stage_receipt(ref)[0],owner.stage_payload(ref))
+                owner.barrier([])
+                pointer.rename(parked);pointer.symlink_to(parked)
+                try:
+                    with self.assertRaises(IntegrityError):read_stage_receipt(ref)
+                    with self.assertRaises(IntegrityError):owner.stage_payload(ref)
+                    with self.assertRaises(IntegrityError):owner.barrier([])
+                finally:pointer.unlink();parked.rename(pointer)

@@ -43,7 +43,8 @@ def _retained_report_closure(path,manifest,*,report_read=None):
         raise ValueError('report version')
     def absolute(value):
         p=Path(value)
-        if not p.is_absolute() or '..' in p.parts or p!=p.resolve() or any(q.is_symlink() for q in (p,*p.parents)):
+        resolved=p.resolve() if report_read is None else report_read.location(p)
+        if not p.is_absolute() or '..' in p.parts or p!=resolved or any(q.is_symlink() for q in (p,*p.parents)):
             raise IntegrityError('unsafe retained FIELD path')
         return p
     path=absolute(path);declared={};contexts={};roots=set()
