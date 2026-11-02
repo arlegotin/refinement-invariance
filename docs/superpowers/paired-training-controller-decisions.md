@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `c91a71153047f39db6cc7df99dccdb1781c415d4d039cf4ed4d1ff66e4d2abd1`. The 50 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `34cc9cbadcc6434d8235c15b20f786d6499424505d9adcbc9e2f7fe54fa706ae`. The 51 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -752,6 +752,21 @@ Keep the600-second native acceptance gate; permit an identity- and phase-checked
 
 ```text
 - Ruling: retain the native600s report/audit acceptance gates and add phase-aware exact-owned-PID metadata supervision. Start from a genuine monotonic observation while the specific operation is active; if the SAME operation remains active after600s observed time plus small detection/grace, it cannot meet its allowance and targeted SIGINT may bound further work. Recheck PID identity/operation receipt/phase so a passed build's audit/regeneration is never hit by the prior deadline. Prefer natural native gate failure/completion, preserve every artifact/log, label external time lower-bound/operational only, never manufacture exact receipts. Mtime remains context, not proof. Reason: API gate is retrospective and input graph scaling is large; cost if wrong: premature interruption/unknown metadata tail and rework, controlled by phase+identity guards; no scientific data/retry/budget change. Any actual bound failure routes a separately authorized report-only scaling repair, not sixthH1/source or new science.
+```
+
+</details>
+
+## 51. Report-only reader repair after science closed
+
+Authorize one scoped historical report-reader repair with operation-owned typed proofs, full dependency rechecks and a separate reviewed renderer identity; reuse the frozen input under unchanged limits.
+
+**Cost if wrong:** Added reader complexity could still exceed the allowance or weaken integrity; fresh builder/source reviews, adversarial tests and publication barriers hold release.
+
+<details>
+<summary>Original ruling, ledger line 497</summary>
+
+```text
+- Ruling: authorize a distinct report-only reader repair after the demonstrated605.723s build lower bound; preserve scientific source82 and frozen input8f, add independent prospective TRAJ-RPT administrative records, private per-operation completed typed-proof reuse with full dependency/guard rechecks, fresh builder/source gates and same-operator historical-only R2 under unchanged600s/4GiB/8GiB. Existing execute/proceed supplies authority; no new science, capture, allocation or sixth parked-H1 loop. Reason: repeated full evidence semantics blocks necessary publication after science has closed. Cost if wrong: added reader complexity may still miss the allowance or introduce integrity bugs; adversarial tests/fresh review/final barriers and preserved failed evidence hold release.
 ```
 
 </details>
