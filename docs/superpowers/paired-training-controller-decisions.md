@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `446d219fbe71a999c69b69c5c433f85c2ed38196c19a109231f3c4b115991fb2`. The 45 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `b962eca79e2a2e427e6f5a0321aaec77abb1769829f9c2bcd26bb9a5714060d6`. The 46 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -677,6 +677,21 @@ Represent outer owner journals as a typed attempt snapshot with copied bound con
 
 ```text
 - Ruling: acceptfocusedthirdattemptkindforownedaccounting snapshots insteadoftopindexextension, preserveoldstageentryfields; copiedexecution_owner.config digest/root/provenance/resultbound. Protocol-freesnapshotONLYfixturematchingdeclaringfinalizedreceipt; productionnewownersrequireexplicitproto; oldproduction79Eta withoutowner/config stayslegacyhistorical. Reason: retainstandaloneforeign-outputfixtureAPIwithoutfalseownerproof; costifwrong extraMetadata/refclosure/regressions, source-scopedreviewrequired.
+```
+
+</details>
+
+## 46. Order-independent historical records
+
+Resolve exact hash-bound raw decision records through verified typed admissions; traverse every unowned record normally before closure publication.
+
+**Cost if wrong:** Deferred closure state adds finalization complexity and requires ordering, tamper and end-to-end checks.
+
+<details>
+<summary>Original ruling, ledger line 364</summary>
+
+```text
+- Ruling: permit small per-EvidenceClosure deferred traversal for exact raw decision/record-snapshot files, keyed by full path+hash and interpreted only through verified typed admission; immediate byte/hash retention, no global/path/ID waiver or inherited external mapping. Before result/protection/publication every unowned deferred record must traverse normally; conflicting resolutions and genuine dependency tampering reject. Reason: frozen reference ordering must not change declared historical evidence semantics; cost if wrong: extra closure state/finalization complexity, permutation/unowned-record/end-to-end audit and independent scoped review required. No persisted schema, history, numerical or execution-policy change.
 ```
 
 </details>
