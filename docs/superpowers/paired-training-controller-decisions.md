@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `1f4e9c4e88d72b82842cb2e240d93d4c4f1208669e321d6c5f69b48a7bb129a8`. The 47 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `12645c6f834cebc64fd4c13f92979c68f196981d4fbdf98a1ab3734fe7132d2a`. The 48 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -707,6 +707,21 @@ Read the earlier report through its declared, schema-validated files, outputs an
 
 ```text
 - Ruling: consume the exact existing legacy FIELD report manifest through a pure schema-validated declared-graph projection, checking known input roles, nested suite/checkpoint array edges, all explicit references/outputs and precise scientific/output roots; full legacy scalar/figure recomputation remains explicit audit_artifacts only. Retain contextual source-ledger/provenance bytes without inventing live dependencies, exact path+hash roles and order-independent unowned fallback; no broad skip/cwd waiver/live glob. Permit one focused pure helper module if needed, no general type framework or persisted schema change. Reason: faithful historical foreign-report semantics without rerunning old science per trajectory read; cost if wrong: extra pure validation/import surface and context complexity, actual-shaped foreign-report fixtures, genuine-edge tamper/alias checks, exact real protocol read, stable gates and independent review required.
+```
+
+</details>
+
+## 48. Bounded release with a known reader limitation
+
+Proceed only with canonical external references and schema-owned roots, recording closure checks before each stage; preserve the residual Important namespace finding for final triage.
+
+**Cost if wrong:** Generated metadata could still encounter the edge and block publication; generic callers retain order-dependent rejection, with no further scientific retry allowed.
+
+<details>
+<summary>Original ruling, ledger line 408</summary>
+
+```text
+- Task8recovery: parked — H1sharedrelativewrapper genericorderfailure — Ruling: real but not load-bearing for the bounded actual canonical graph; accept source repair with one parked Important after five-round cap. Prospectively restrict admitted metadata to canonical absolute external refs/schema-owned roots and require full explicit closure checks before old report freeze and each corrected producer; anyfailure holds dependent work. Preserve verbatim review in docs/superpowers/paired-training-known-limitations.md; final whole-branch reviewer must triage. Reason: actual17,313-ref/seven-root graph independently passes with all71foreignrefs/sixoutputs and bothdocarchives, current126cover/461full/preservation pass; reproduced residual requires conflicting inherited namespaces not used by this execution. Cost if wrong: generated metadata could hit the edge and block publication, causing rework/inconclusive outcome; generic callers retain order-dependent rejection. No scientific/hash/budget relaxation, retry or favorable selection.
 ```
 
 </details>
