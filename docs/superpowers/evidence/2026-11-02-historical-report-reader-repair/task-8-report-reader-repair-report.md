@@ -1,5 +1,7 @@
 # Task8 R1 historical report-reader source deliverable
 
+Durable evidence home: `docs/superpowers/evidence/2026-11-02-historical-report-reader-repair/`. The 25 committed handoff artifacts live here; byte-identical ignored working copies remain in `.superpowers/sdd/2026-11-01-paired-training/` until workflow cleanup. Historical command, script and log path values are preserved unchanged.
+
 Status: DONE for source deliverable R1. Final focused, covering, full and preservation gates passed on the frozen renderer source. Fresh controller-routed source review and actual release remain separate subsequent steps. No actual report, audit, recapture, allocation, science, source82 rewrite or release record 003 was performed.
 
 ## Implementation and boundaries
