@@ -4,172 +4,172 @@
   "phase": "trajectories",
   "stage": "development",
   "row_schema": "trajectory_v1",
-  "run_id": null,
-  "replication_id": null,
+  "run_id": 1,
+  "replication_id": 0,
   "suite_ids": [
     6000000,
     6000001
   ],
   "method_configs": [
     {
-      "schema_version": 1,
+      "family": "gd",
       "method_id": "gd_raw",
-      "family": "gd",
       "normalized": false,
-      "weights": null,
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "left_raw",
-      "family": "left",
-      "normalized": false,
-      "weights": null,
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "right_raw",
-      "family": "right",
-      "normalized": false,
-      "weights": null,
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "symmetric_raw",
-      "family": "symmetric",
-      "normalized": false,
-      "weights": null,
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "gd_normalized",
-      "family": "gd",
-      "normalized": true,
-      "weights": null,
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "left_normalized",
-      "family": "left",
-      "normalized": true,
-      "weights": null,
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "right_normalized",
-      "family": "right",
-      "normalized": true,
-      "weights": null,
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "symmetric_normalized",
-      "family": "symmetric",
-      "normalized": true,
-      "weights": null,
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "dense_flow",
-      "family": "context",
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "one_metric_factor",
-      "family": "context",
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "anchor",
-      "family": "context",
-      "rate": null,
-      "rate_scale": "inverse_Lx"
-    },
-    {
-      "schema_version": 1,
-      "method_id": "collapse",
-      "family": "context",
-      "rate": null,
+      "rate": 1.4142135623730951,
       "rate_scale": "inverse_Lx",
-      "mode": "discard_extra_factors"
+      "schema_version": 1,
+      "weights": null
     },
     {
+      "family": "left",
+      "method_id": "left_raw",
+      "normalized": false,
+      "rate": 1.0,
+      "rate_scale": "inverse_Lx",
       "schema_version": 1,
-      "method_id": "trace_exponential",
+      "weights": null
+    },
+    {
+      "family": "right",
+      "method_id": "right_raw",
+      "normalized": false,
+      "rate": 0.7071067811865476,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "symmetric",
+      "method_id": "symmetric_raw",
+      "normalized": false,
+      "rate": 1.0,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "gd",
+      "method_id": "gd_normalized",
+      "normalized": true,
+      "rate": 1.4142135623730951,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "left",
+      "method_id": "left_normalized",
+      "normalized": true,
+      "rate": 1.0,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "right",
+      "method_id": "right_normalized",
+      "normalized": true,
+      "rate": 0.7071067811865476,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "symmetric",
+      "method_id": "symmetric_normalized",
+      "normalized": true,
+      "rate": 1.0,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
       "family": "context",
-      "rate": null,
-      "rate_scale": "inverse_Lx"
+      "method_id": "dense_flow",
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
     },
     {
-      "schema_version": 1,
-      "method_id": "dense_gd",
+      "family": "context",
+      "method_id": "one_metric_factor",
+      "rate": 1.0,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "family": "context",
+      "method_id": "anchor",
+      "rate": 1.4142135623730951,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "family": "context",
+      "method_id": "collapse",
+      "mode": "discard_extra_factors",
+      "rate": 1.4142135623730951,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "family": "context",
+      "method_id": "trace_exponential",
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
       "family": "dense",
-      "rate": null,
-      "rate_scale": "inverse_Lx"
+      "method_id": "dense_gd",
+      "rate": 1.4142135623730951,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
     },
     {
-      "schema_version": 1,
-      "method_id": "dense_adam",
-      "family": "native_adam",
-      "rate": null,
-      "rate_scale": "absolute",
+      "amsgrad": false,
+      "backtracking": false,
       "beta1": 0.9,
       "beta2": 0.999,
-      "epsilon": 1e-08,
       "bias_correction": true,
-      "weight_decay": 0.0,
-      "amsgrad": false,
-      "backtracking": false
+      "epsilon": 1e-08,
+      "family": "native_adam",
+      "method_id": "dense_adam",
+      "rate": 0.0625,
+      "rate_scale": "absolute",
+      "schema_version": 1,
+      "weight_decay": 0.0
     },
     {
-      "schema_version": 1,
-      "method_id": "dense_lbfgs",
+      "alpha_max": 64.0,
+      "checkpoint_policy": "completed_outer_transactions",
+      "curvature_policy": "skip_and_record",
+      "curvature_threshold": 1e-12,
+      "fallback": null,
       "family": "native_lbfgs",
+      "ftol": null,
       "history_size": 10,
       "initial_inverse_scale": 1.0,
+      "max_search_iterations": 20,
+      "method_id": "dense_lbfgs",
+      "schema_version": 1,
       "subsequent_inverse_scale": "sTy_over_yTy",
       "wolfe_c1": 0.0001,
-      "wolfe_c2": 0.9,
-      "max_search_iterations": 20,
-      "alpha_max": 64.0,
-      "ftol": null,
-      "curvature_threshold": 1e-12,
-      "curvature_policy": "skip_and_record",
-      "fallback": null,
-      "checkpoint_policy": "completed_outer_transactions"
+      "wolfe_c2": 0.9
     },
     {
-      "schema_version": 1,
-      "method_id": "least_squares_qr",
-      "family": "direct",
+      "cond": 1e-12,
       "driver": "gelsy",
-      "cond": 1e-12
+      "family": "direct",
+      "method_id": "least_squares_qr",
+      "schema_version": 1
     },
     {
-      "schema_version": 1,
-      "method_id": "least_squares_svd",
-      "family": "direct",
+      "cond": 1e-12,
       "driver": "gelsd",
-      "cond": 1e-12
+      "family": "direct",
+      "method_id": "least_squares_svd",
+      "schema_version": 1
     }
   ],
   "population": {
@@ -513,9 +513,9 @@
     "accounting": "cumulative_nonoverlapping_scientific_execution"
   },
   "selection_binding": {
-    "receipt_path": null,
-    "receipt_sha256": null,
-    "selected_rates_hash": null
+    "receipt_path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/development-search/trajectory_evidence/c2a757ec4f49b5d2355300137d5180671c186a3bb90056e61361cacbaeccc5ed.json",
+    "receipt_sha256": "c2a757ec4f49b5d2355300137d5180671c186a3bb90056e61361cacbaeccc5ed",
+    "selected_rates_hash": "3bbb398a013210760067e1a9629f9e8667d0efb30dad06bb91801a34917587cf"
   },
   "protocol_path": "protocol/trajectories-development-selected.json",
   "replication": {
