@@ -1,0 +1,682 @@
+# Paired-training controller decisions
+
+This record preserves every chronological controller ruling in the paired-training ledger, with a readable decision and its cost if wrong. It is coordination provenance, not scientific evidence. The earlier study’s decisions remain in [execution-decisions.md](execution-decisions.md). The [paired-training design](specs/2026-11-01-paired-training-design.md) and [execution recovery design](specs/2026-11-02-paired-training-execution-recovery-design.md) define the scientific contracts.
+
+Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
+
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `446d219fbe71a999c69b69c5c433f85c2ed38196c19a109231f3c4b115991fb2`. The 45 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+
+## 1. Execution authorization
+
+Proceed under the user’s existing instruction and approved paired-training scope.
+
+**Cost if wrong:** A mistaken interpretation requires a linked amendment and fresh data.
+
+<details>
+<summary>Original ruling, ledger line 5</summary>
+
+```text
+- Ruling: existing approved spec§11/originalTask12 plus user proceed authorize the paired-twin linear-regression approach and its execution without repeating approval questions. The supplement fixes builder-latitude/runtime choices prospectively, reviewable before draws. Cost if wrong: linked protocol amendment and new data required; historical study remains untouched.
+```
+
+</details>
+
+## 2. Current branch
+
+Use the current main checkout and local milestone commits.
+
+**Cost if wrong:** Shared checkout conflicts may require targeted rework.
+
+<details>
+<summary>Original ruling, ledger line 53</summary>
+
+```text
+- Ruling: Current main is the user-selected workspace; normalrepo detected, no newworktree. Milestonecommits keep changes reviewable; costifwrong is currentcopyconflict/rework, not a hidden merge.
+```
+
+</details>
+
+## 3. Primary endpoint
+
+Normalize finite-budget learning risk by target signal.
+
+**Cost if wrong:** Different horizons or normalizations may rank methods differently.
+
+<details>
+<summary>Original ruling, ledger line 54</summary>
+
+```text
+- Ruling: Admit risk-AUC primary normalized by targetsignal, not initialerror; this measuresfinitebudgetlearning and avoidsnearidentity/noise instability. Costifwrong: otherhorizons/scales mayrankmethods differently; no broaderclaim.
+```
+
+</details>
+
+## 4. Population and horizon
+
+Use all 32 strata, dimensions 2 and 8, 128 gradients and fixed rewrite events.
+
+**Cost if wrong:** Large, stochastic and nonlinear tasks remain untested.
+
+<details>
+<summary>Original ruling, ledger line 55</summary>
+
+```text
+- Ruling: Use all32strata atn2/8; H128/fullbatch/depth2 and fixedsplitclock4/16/48. Costifwrong: stochastic/large/nonlinear tasks remain untested; protocolscope explicit.
+```
+
+</details>
+
+## 5. Baseline comparison
+
+Use two development suites and four fresh descriptive suites across 18 methods.
+
+**Cost if wrong:** The frontier cannot establish protected best-optimizer superiority.
+
+<details>
+<summary>Original ruling, ledger line 56</summary>
+
+```text
+- Ruling: Use2devsuites and4fresh18methodfrontiersuites; pilot/confirmation/replication onlyright/GD twins withall32strata. Costifwrong: strongbaseline comparisons aredescriptive, so no best-optimizer/application superiorityclaim.
+```
+
+</details>
+
+## 6. Native optimizers
+
+Preserve native Adam and resumable L-BFGS semantics under the gradient budget.
+
+**Cost if wrong:** Additional state complexity needs independent recurrence and restart checks.
+
+<details>
+<summary>Original ruling, ledger line 57</summary>
+
+```text
+- Ruling: Native denseAdam/LBFGS retainnative semantics; use explicitresumableL-BFGS state and hardgradientbudget. Costifwrong: implementationcomplexity; independentrecurrence/Wolfe/resumetests required.
+```
+
+</details>
+
+## 7. Persistence format
+
+Add an explicit trajectory row mode, immutable curves and bounded checkpoints.
+
+**Cost if wrong:** Shared storage changes can regress historical evidence handling.
+
+<details>
+<summary>Original ruling, ledger line 58</summary>
+
+```text
+- Ruling: New trajectory rowmode/immutablecurves/boundedpackedcheckpoints; keep oldfielddefaults and71refs unchanged. Costifwrong: sharedstorage regression; fulllegacytests/manualhashgates required.
+```
+
+</details>
+
+## 8. Original resource limits
+
+Use 4 GiB RAM, 8 GiB retained artifacts and 14400 scientific seconds, preserving inconclusive outcomes.
+
+**Cost if wrong:** The requested precision may be infeasible within those limits.
+
+<details>
+<summary>Original ruling, ledger line 59</summary>
+
+```text
+- Ruling: Resourcecap4GiBmemory/8GiBnewartifacts/14400scumulativeexecution andN8..32,h.02; preserveinconclusivebranch. Costifwrong: precisionmaynotbefeasible; no post-hocrelaxation.
+```
+
+</details>
+
+## 9. Fresh identities
+
+Keep old seed maps and allocate fresh trajectory IDs and reserved suite ranges.
+
+**Cost if wrong:** Incorrect encoding would invalidate the new data.
+
+<details>
+<summary>Original ruling, ledger line 60</summary>
+
+```text
+- Ruling: Keep globalnamespace/maps unchanged; namespace6+newstage/purposemaps and reserved6M/7M/8M/9M/10Msuite ranges withfreshregisteredIDs. Costifwrong: identitymisencoding wouldinvalidatefreshdata; exactwordtests/freeze gatesrequired.
+```
+
+</details>
+
+## 10. Twin request schema
+
+Wrap an unchanged runtime configuration in a strict per-pair request.
+
+**Cost if wrong:** New schema integration needs codec and fixture-promotion checks.
+
+<details>
+<summary>Original ruling, ledger line 61</summary>
+
+```text
+- Ruling: Treatrun_twins config asstrictTwinRequest wrapperaround unchangedrun_config; fixture-onlysmallH/suites neverproductioneligible. Costifwrong: type/schema mismatch; explicitcodec/anti-promotiontestsrequired.
+```
+
+</details>
+
+## 11. Agent selection
+
+Use scoped implementation/review agents and stronger architecture/final-review agents.
+
+**Cost if wrong:** Higher model cost may fail to save rework.
+
+<details>
+<summary>Original ruling, ledger line 62</summary>
+
+```text
+- Ruling: Use gpt-6.1-sol high for scopednumeric implementations/reviews; gpt-6-astra high forstate/protocol/report architecture andfinalwholebranchreview. Costifwrong: highermodelspend; intendedfewerintegration/reworkturns.
+```
+
+</details>
+
+## 12. Calibration identity
+
+Permit the dedicated calibration suite only through the explicit nonstatistical profiling branch.
+
+**Cost if wrong:** Calibration must never be mistaken for study observations.
+
+<details>
+<summary>Original ruling, ledger line 66</summary>
+
+```text
+- Ruling: explicit resources.profiling.enabled calibration branch may use dedicateddevelopmentSID10000000 while ordinary development2suiteIDs stayfixed. Profiling is nonstatistical and normalrun/tuning/freeze/inference/report-run gates reject it evenunderproductionscope. Costifwrong: calibration couldbe mistakenforstudydata; Task5/6admissiontestsrequired. Numericpop/methods/primaryprotocolunchanged.
+```
+
+</details>
+
+## 13. Prospective document snapshots
+
+Preserve old journal bytes and bind immutable admission snapshots.
+
+**Cost if wrong:** Historical reference validation becomes more complex.
+
+<details>
+<summary>Original ruling, ledger line 68</summary>
+
+```text
+- Ruling: mutableprospectiveplan/spec hashes inTRAJ-001 arehistorical b0ad350 observations; preserveoriginaljournalrecord and resolvewithimmutablecontent-addressedsnapshots, appendTRAJ-002 forprofilingclarification/currentprospective snapshots. Futurefreeze/report bindsimmutableadmission snapshots andfinalruntimeconfig, not mutablechecklists. Costifwrong: historicalreferencevalidationcouldbreak; directshaassertionsverifiedbothold/current snapshots beforeappend.
+```
+
+</details>
+
+## 14. Search and chosen-development stores
+
+Keep search settings immutable and materialize a separate selection-bound development configuration.
+
+**Cost if wrong:** Two artifact roots require linkage and duplicate-observation checks.
+
+<details>
+<summary>Original ruling, ledger line 77</summary>
+
+```text
+- Ruling: Task6 materializes positive starting-grid rates for strict runtime generation, retains immutable search-config provenance and per-trial settings, then uses a separate selection-bound chosen-development store/config. Never mutate an open store configurationhash or relax null-rate rejection. Reason: resolve runtime schema vs rate-search producer/consumer boundary without scopechange. Costifwrong: two developmentartifactroots and explicit linkage; tests must prevent duplicate suite observations. Handoff recorded in integration-notes.md.
+```
+
+</details>
+
+## 15. Step scaling
+
+Apply the configured rate scale once and reuse a valid ordinary gradient across a rewrite.
+
+**Cost if wrong:** A scaling or clock mistake would bias the comparison.
+
+<details>
+<summary>Original ruling, ledger line 79</summary>
+
+```text
+- Ruling: Task2 eta0 is actualstepsize; driver scalesconfiguredrate/Lxonce. Permitfocusedtrainingpoint/batchhash/direction/finitecontrolhelpers toserveTask5 withoutduplicatingarithmetic. Reusedpoint aftervalidrewrite mustacceptpolicy-boundedproductroundoff withoutgradientrefresh; unchangedrejectionstate andinitialgradientscale diagnostic remainrequired. Costifwrong: scaling/gradientclockbias; Task2explicitbehaviorchecks andTask5clocktests.
+```
+
+</details>
+
+## 16. Existing test targets
+
+Use the repository’s actual controls/rules modules for the requested coverage.
+
+**Cost if wrong:** Missing legacy coverage remains possible and requires full discovery.
+
+<details>
+<summary>Original ruling, ledger line 81</summary>
+
+```text
+- Ruling: Task2 coveringchecks name existing tests.test_controls/tests.test_rules in placeof nonexistent tests.test_context/tests.test_local_rules. Repositoryrgconfirmed contextvelocity/one-metric/illconditionedcoverage; no coverage or scientific requirement dropped. Correctedplan/brief prospectively; initialimporterrors retainedinreport andcorrectedfullresultrequired. Costifwrong: missedlegacycoverage; fullunittestdiscovery followsstablecode.
+```
+
+</details>
+
+## 17. Timing windows
+
+Record nonoverlapping gradient, objective and residual update/context costs outside scientific state.
+
+**Cost if wrong:** Instrumentation adds charged overhead and needs reconciliation.
+
+<details>
+<summary>Original ruling, ledger line 84</summary>
+
+```text
+- Ruling: add internalobservationaltimingwindows inTask2 beforefullgate becauseopaqueoutertiming cannotrecoverrequiredTask5gradient/objectivetrial/context costs. Residualstep/update/validationwork isexplicitlydefinedcontext window, not claimedpurecontextarithmeticonly; gradients/objectivetrials nonoverlap andsumtototal. Timingsoutsideacceptedscientificstate anddecisions; rewriteouterwindowsnotdoublecounted. CarryanalogousnativeboundarytoTask3. Costifwrong: additionaldiagnosticoverhead, explicitlycharged; testshapes/reconciliation ratherthanspeed. Task2correctedcover32tests passedbeforetimingaddition; finalsourcegaterestartsafteraddition.
+```
+
+</details>
+
+## 18. Trajectory provenance
+
+Bind the new row mode in trajectory-only provenance.
+
+**Cost if wrong:** An additional identity field requires legacy byte checks.
+
+<details>
+<summary>Original ruling, ledger line 104</summary>
+
+```text
+- Ruling: Task4alsochangesprovenance.pyconditionallytoaddtrajectory-onlyrow_schema=trajectory_v1, becauseSuiteStoreconstructorhasnoconfigandcurrentprovenanceonlyfivehashes cannotexplicitlybindmode. Legacyprovenanceomitsnewtag/fieldenvelopebytesunchanged; configsha stillbindsschema. Plan/Task4brief Files/tests correctedbeforeimplementation. Costifwrong: extraidentityfieldonlyfornewstudy; fulllegacysuite/oldbytegatesrequired. Thisimplementsalreadyrequiredmodebinding, nochangetoscientificscope.
+```
+
+</details>
+
+## 19. Native API location
+
+Keep new native optimizer APIs in their focused module.
+
+**Cost if wrong:** Consumers must import that module directly.
+
+<details>
+<summary>Original ruling, ledger line 108</summary>
+
+```text
+- Ruling: Task3native_step/least_squares/codecs remain directtrajectory_native APIs; nointegratorslazywrapperneeded. CheckedoriginalTask12interfaceatplanline248: nativeAPIsarenew,sowordingoriginalTask12publicnamesonlybindsTask1generation/Task2StepResult+propose/Task5run_twins. Reason: avoidunrequestedlegacyexports; costifwrong: consumersimportfocusedmodule(notlegacymodule), coveredbyTask3/4/5integrationtests.
+```
+
+</details>
+
+## 20. Saved evaluator evidence
+
+Persist task cases and terminal states outside checkpoint garbage collection.
+
+**Cost if wrong:** More persistence helpers require transitive hash and tamper checks.
+
+<details>
+<summary>Original ruling, ledger line 114</summary>
+
+```text
+- Ruling: Task4alsoownsminimalimmutabletask-case/terminal-state publication/load helpers becauseterminalrows andindependentoracle/reportmustbindsavedT/Sigma/X/Y/noise/descriptor/factors/W outsidecheckpointGC. ExactAPIslefttopersistencearchitectandreport, notparallelcodecs; Task3nativecodeccomposed. Plan/briefproducercontract clarifiedbeforeTask4dispatch. Costifwrong: modestpersistencehelperarea increase; transitivehash/tampertests andTask5/6/7consumerreviewsrequired. No population/estimand/budgetchange.
+```
+
+</details>
+
+## 21. Persistence module split
+
+Separate pure state codecs from filesystem artifacts.
+
+**Cost if wrong:** Extra imports and composition require integration checks.
+
+<details>
+<summary>Original ruling, ledger line 121</summary>
+
+```text
+- Ruling: approveTask4two-module split followingarchitect's650–850lineforecast: trajectory_state.py puretyped/model/drivercodecs+boundedvalidation, trajectory_artifacts.py files/hashchains/rows/refvalidation/save-restorecomposition. Addtest_trajectory_state.py andcoveringtarget; requiredartifactpublicAPI retained. Reason: focusedresponsibilitieswithoutduplicatenativecodec; costifwrong: extraimportsurface, thincomposition/import/fulllegacytestsrequired. Plan/briefupdatedbeforecompletion.
+```
+
+</details>
+
+## 22. Logical and physical budgets
+
+Treat 128 as the logical optimizer horizon; charge replay and preserve unknown interrupted cost.
+
+**Cost if wrong:** Readers could mistake the logical horizon for a physical all-call cap.
+
+<details>
+<summary>Original ruling, ledger line 125</summary>
+
+```text
+- Ruling: H128 boundsauthoritativelogicaloptimizertrajectory; recoveryreacquiresoriginalclockpositionsonce whilephysicalexcesslost/replay/cacheworkisvisibleoverhead. Knownextra-callcountersmustnotdoublecountcanonicalredo; unknowninterruptedwork retainsincomplete/lowerboundstatus, insufficientaloneforresourceceilingadmission. Reason: satisfyexactscientificresume+chargedphysicalworkwithoutfakeprogress. Costifwrong: userscouldmisreadH asphysicalall-callcap; spec/plan/TRAJ-003 prospectivelyexplicitandreportmustdistinguish. No actualdraws/population/endpoint/horizon/resourceallowancechange. Immutablecurrentdoc snapshots verified; TRAJ-003appendonlyuncommittedcontrollerdocs/journaluntilTask4milestone.
+```
+
+</details>
+
+## 23. Shared persistence test fixture
+
+Keep state/artifact/crash coverage in one shared test module.
+
+**Cost if wrong:** The test file may become unwieldy.
+
+<details>
+<summary>Original ruling, ledger line 128</summary>
+
+```text
+- Ruling: retainall26state/artifact/crash testsinshared tests/test_trajectory_artifacts.py fixture ratherthanrequireanextratestmodule. Controlleroriginallyapprovedtestsplitasoptional butplaneditmadeitmandatory; correctedFiles/commands toactualsingleintegrationmodule. Reason: samecoverage/sharedrealfilesystemfixture withoutduplicatingtestsetup. Costifwrong: testfileorganizationcouldbecomeunwieldy, reviewerjudgesquality; nostatecoveragewaived,nosourcetestrewriteorfullrerunneeded. Sourcecode splitremainsasapproved.
+```
+
+</details>
+
+## 24. Post-rewrite reconstruction
+
+Rebuild the exact outstanding ordinary point from saved pre-rewrite products and charge the extra gradient.
+
+**Cost if wrong:** One extra physical gradient and lookup complexity are incurred on such resumes.
+
+<details>
+<summary>Original ruling, ledger line 133</summary>
+
+```text
+- Ruling: resolveTask4pendingTrainingPointCannotVerify withexistingtypedpre-Wcurve+chargedrebuild, notnewslot. Architectactualtwo-locationfixtureproof shows exactoldW/loss/G/hashandnextstep despite1.1102230246251565e-16rewrite drift; save/restoreexistingclosedstate/costschemaaccepted. Task5mustvalidateexplicitoutstandingmarkerandexactarm/kproduct, chargeextraGphysicallywithoutcanonicaladvance,skipconsumedrewrite,clearwithattempt. Reason: sourcecontractalreadyadequateunderTRAJ-003; costifwrong: extraonegradientperpostrewriteresumeandlookupcomplexity; fullTask5crash/bitwise/costtestsrequired. No source/index/HEADchanges forproof.
+```
+
+</details>
+
+## 25. Driver module split
+
+Separate numerical events, orchestration and profiling while keeping evaluator data outside the learner.
+
+**Cost if wrong:** More seams require explicit isolation, clock and recovery checks.
+
+<details>
+<summary>Original ruling, ledger line 140</summary>
+
+```text
+- Ruling: approveTask5threefocusedmodules(engine,orchestration,profiles) afterarchitectforecast>900lines; useaccepted-model/trainingeventiteration withcanonical evaluator/training-onlyscoreroutsidecore, no evaluatorclosureorcasecapturedrewritecallback intolearnercore. Outcome-independentS predeterminedoutsidecore. Reason: reusabletraining-onlyselectionwithoutduplicatedloop/oracleinfluenceandfocusedfiles; costifwrong: event/seamcomplexity, explicitisolation/clock/recoverytestsrequired. Plan/Task5briefupdatedbeforeimplementation.
+```
+
+</details>
+
+## 26. Large suite summaries
+
+Publish a bounded immutable summary index before the compact final receipt.
+
+**Cost if wrong:** An extra reference and reader contract require boundary/tamper checks.
+
+<details>
+<summary>Original ruling, ledger line 163</summary>
+
+```text
+- Ruling: includeimmutableboundedsummaryindexinTask5fixround1finding2layout becausefull32×18=576summaryrefs canexceed64KiBcompletedreceipt. Keep64KiB/1secfinalreceipt/sealallowanceunchanged; largeindexpublished/countedbeforefinalchecks andcompactreceiptbindsindexref/statictransitivevalidation. Reason: actualmandatorypopulationmustnotbe falselyresourceblockedbyreceiptformat; costifwrong: oneextraindex/ref andreadercontract,576-refboundary/tampertestandscopedrereviewrequired. No population/budget/algorithmchange.
+```
+
+</details>
+
+## 27. Saved bootstrap draws
+
+Retain computed bootstrap/SD arrays for historical audit without new RNG.
+
+**Cost if wrong:** Roughly 1 MiB plus pilot arrays is retained and charged.
+
+<details>
+<summary>Original ruling, ledger line 173</summary>
+
+```text
+- Ruling: Task6 retainscomputedbootstrapmeans andpilotSDresample arrays soTask7auditspercentile/MC/SDplanningbounds withoutnewRNG; preservelegacygenericdefaultrandorder/output viaopt-inhelperextension. Reason: pooledbootstrapquantiles cannotbeverifiedfrombatchendpointsalone. Costifwrong: <=roughly1MiBfor3max40000float64vectorspluspilotarrays, insideexistingbudgets andfullycharged; nonewestimator/resampling. Plan/briefclarifiedbeforeTask6code.
+```
+
+</details>
+
+## 28. Eta control artifact
+
+Collect deterministic eta controls after source freeze and audit their saved inputs.
+
+**Cost if wrong:** A small nonclaimable artifact and compute cost are added.
+
+<details>
+<summary>Original ruling, ledger line 174</summary>
+
+```text
+- Ruling: Task6providesexplicitdeterministiceta-controlcollectorusingexistingfinite_controls/frozenfixtures; Task8generatesretainedreceipt aftersourcefreeze,Task7auditreads/validateswithoutfreshscience. Reason: requiredetaplotneedstraceabledata, unittestpassesisnotevidence. Costifwrong: smallnonclaimablecontrolartifact/CPUcost, retainedinputs/source/costsandfourfiguretestsrequired. No newstatisticalpopulation.
+```
+
+</details>
+
+## 29. Shared evidence helpers
+
+Centralize focused immutable receipt/allocation/admission/cost validation.
+
+**Cost if wrong:** Another import surface requires strict read-only and closure checks.
+
+<details>
+<summary>Original ruling, ledger line 180</summary>
+
+```text
+- Ruling: approveTask6trajectory_evidence.py focusedsharedreceipts/arrays/finalizedsuite/allocation/admission/crossstagecosts; no newstatistics/livehistoricaldiscovery/cycles. Keepstatsinanalysis/tuning/oracleandseals/controllersinprotocol; prepare_trajectory_protocol helperapprovedforprospectiveimmutableauthorization. Reason: avoid>700lineprotocolandduplicatedreceipthelpers; costifwrong: extraimportsurface, strictreadonly/source/closuretestsrequired. Plan/briefupdated.
+```
+
+</details>
+
+## 30. Incomplete tuning
+
+Prefer full finite training objectives and leave all-incomplete profiles unresolved.
+
+**Cost if wrong:** Conservative tuning gates can prevent protected comparison.
+
+<details>
+<summary>Original ruling, ledger line 181</summary>
+
+```text
+- Ruling: completefinitefull-denominatortrainingobjectives outranknull/incomplete; nulltiesusefailedarms/work/rejections/rate/moments; all-incompleteprofilesunresolved. Primaryeligibilityrequiresresolvedright/GD; failedtrace/othercontrolsretaineddescriptivelyandneverusefulinvariance. Reason: undefinedfullHscoresmustnotbeaveragedovervalidsubset; costifwrong: conservativesearchadmission/provisionalbaselinechoices, futurefinalreportmustlabeltuninglimits. Choiceprospectivebeforeactualdata.
+```
+
+</details>
+
+## 31. Pre-discovery checks
+
+Reject invalid production requests before discovery, then run full admission.
+
+**Cost if wrong:** Duplicated validation and imports add complexity and cost.
+
+<details>
+<summary>Original ruling, ledger line 183</summary>
+
+```text
+- Ruling: Task6addsminimalproduction-onlystaticpreflightintrajectories.admit_execution BEFOREbuild_provenance/discovery, existingfullverifierafterwardunchanged. Reason: directproductionpair/suite/calibration routesmustrejectbadclosedconfig/source/sealsbeforediscovery too,notonlynewCLI. Costifwrong: doublevalidation/importsurface, zero-discovery/RNG directroute regressions andtest_trajectoriescoverrequired; no optimizer/accounting/fixture/legacychange. PlanFilescorrected.
+```
+
+</details>
+
+## 32. Primary and guardrails
+
+Use the prespecified primary C endpoint; retain final-risk and D guardrails separately.
+
+**Cost if wrong:** Primary benefit can coexist with secondary uncertainty or adverse tradeoffs.
+
+<details>
+<summary>Original ruling, ledger line 187</summary>
+
+```text
+- Ruling: primaryqualification/degeneracy/MC/precision areprespecifiedC-only; F/D retainedsecondaryguardrails, guardrails_resolvedexplicit, Dsupportblockedifdegenerate/MCunresolved, finalriskmean/costregressionflaggedprominentlyevenifsecondaryunresolved. Reason: donotchangeto3endpointjointsignificance; costifwrong: primarybenefitmaycoexistwithsecondaryuncertainty/tradeoff, forbiduniform/mediationclaims. RestatesexistingSpec, noTRAJ-004planned.
+```
+
+</details>
+
+## 33. Ordered admission history
+
+Bind immutable ordered decision snapshots instead of a mutable latest lookup.
+
+**Cost if wrong:** Additional metadata must be validated before data generation.
+
+<details>
+<summary>Original ruling, ledger line 188</summary>
+
+```text
+- Ruling: Task8admissionreceiptusesorderedimmutableTRAJ-001/002/003decision snapshots withhash/order/availablepriorlinks; nevermutablelatestlookuporreplacehistory. OriginaldocSHAobservationsr1resolvedvia r2immutable_snapshotrefs; latestruntimeSource/configboundseparately. Future substantiveamendmentappendsnapshot. Reason: preserveauthorization/history andavoidmutablehumanpathfalsemismatch; costifwrong: moreexplicitmetadata/testfixtures, fullsnapshotclosurevalidatedbeforedata.
+```
+
+</details>
+
+## 34. Stage finalization
+
+Charge large publication before checks and require successful finalization seals.
+
+**Cost if wrong:** More seals and journals require unknown-tail and cost-carry checks.
+
+<details>
+<summary>Original ruling, ledger line 191</summary>
+
+```text
+- Ruling: reuseTask5-stylefinalizationforTask6stage/inference results;64KiBterminalsealboundmustnotbeclaimedforlargepayload. Measuredlargepayloadpublication/arrays beforechecks, successfulsealrequiredforcache/admission, preserveunknownfinalization/elapsed+reserve. Reason: crossstagecost/eligibilitymustremainfailclosed; costifwrong: extra immutable seal/journal metadata, before-afterseal/large-receipt/carrytests andhistoricalreadonlyvalidationrequired.
+```
+
+</details>
+
+## 35. Decision hash encoding
+
+Preserve historical bytes and explicitly declare raw versus canonical prior-link encodings.
+
+**Cost if wrong:** A small admission wrapper and additional lineage tests are required.
+
+<details>
+<summary>Original ruling, ledger line 204</summary>
+
+```text
+- Ruling: appendTRAJ-004metadataresolution,preservealloriginaljournalbytes, declareprior_link_encoding canonical;historical_prior_link_encodings{TRAJ002:raw,TRAJ003:canonical};future canonical. Explicitencodingdefinitionsandsavedrawdecision001..003/currentprospectivedoc snapshots. Futureadmissionordered001..004 validatesdeclaredpolicy,notautomaticmultiplehashguess. Reason: removehashambiguitybeforedata; costifwrong: smallstaticadmissionwrapperfollowup/tests, nomathematics/experimentalparameterchange.
+```
+
+</details>
+
+## 36. Safe calibration boundary
+
+Place durable accounting around raw and safe profile producers.
+
+**Cost if wrong:** Additional markers/helpers and crash/cache coverage are required.
+
+<details>
+<summary>Original ruling, ledger line 221</summary>
+
+```text
+- Ruling: includeminimaltrajectory_profiles.collect_trajectory_profilespreworkboundarywithinTask6finding2 andexposecollect_trajectory_calibration(config) safeTask8wrapper. Rawcollectorotherwisebypassespost-hocretainmarker; staticpreflightbeforemarker/fulladmission+collectionaftermarker, retentionbindsmarker. Reason: samephysicalaccountingrequirement; costifwrong: extra marker/helperandfixturemocks, profiling/drivercrash/cachecoverage+scopedrereviewrequired. No optimizer/statistic/budgetchange. PlanFilesupdatedbeforefixcommit.
+```
+
+</details>
+
+## 37. Report input module
+
+Separate frozen input/closure validation from scalar assembly and plotting.
+
+**Cost if wrong:** An extra public/import surface needs snapshot and tamper checks.
+
+<details>
+<summary>Original ruling, ledger line 236</summary>
+
+```text
+- Ruling: allowfocusedtrajectory_report_inputs.py forstrictimmutableinputschema/builder/transitiveclosure; scalarassemblyclaims staytrajectory_reporting andplots staytrajectory_figures. Reason: avoidmonolithicreader/renderer whilematchingSpec responsibilities. Costifwrong: extraimport/API surface, closure/tamper/frozen-snapshot tests andTask7reviewrequired; no newscience/liveinventory.
+```
+
+</details>
+
+## 38. Historical subsets
+
+Validate only the exact frozen report subset; do not adopt later completed data.
+
+**Cost if wrong:** Pure reader validation adds code and regression burden.
+
+<details>
+<summary>Original ruling, ledger line 243</summary>
+
+```text
+- Ruling: reportconsumer independentlyvalidatesexactfrozenreferencedsuite/row/productsubset; do not invokeall-current-configsuiteoracle onhistoricalpartialreports oradoptlatercompleteddata. Reason: source-independenthistoricalasofsemantics; costifwrong: extra purevalidationcode/regression, latercompletionunchangedauditrequired. No numericalproducerchange; substantialduplicationrequiresfocusedpure-readerextractionproposal.
+```
+
+</details>
+
+## 39. Pre-study root hardening
+
+Resolve the eta-output root protection Minor before scientific execution.
+
+**Cost if wrong:** A focused import/test/consumer check is added.
+
+<details>
+<summary>Original ruling, ledger line 259</summary>
+
+```text
+- Ruling: resolveMinorwithonevoluntarypre-studyhardeningfollowup(notCritical/Importantfixloop), sameTask7implementer +focusedfreshreview. Verifiedrootcollectorreadsconfigonly; eta standalonevalidatedreceiptretainsartifact_root. Reason: completeconsistentwhole-rootoutputboundarybeforecalibration, costifwrong extraimport/test/consumercheck, no scientificsource/datachange; do notrerunfullfornonnumericfocusedfix,52ishcoverandTask8finalfullsuffice.
+```
+
+</details>
+
+## 40. One corrected descriptive attempt
+
+After the stopped attempt, allow one fresh linked descriptive run with 7200 additional scientific seconds and shared 8 GiB.
+
+**Cost if wrong:** Up to two additional compute hours plus repair/review time; the original combined ceiling remains uncertified.
+
+<details>
+<summary>Original ruling, ledger line 303</summary>
+
+```text
+- Ruling: authorizednecessarysource/reporterrepairandONEfreshlinkedDESCRIPTIVEcorrectedexecution underexistinguserproceed; prospectiveadditionalcap7200000000000ns(7200s), notcertifiedremainingoriginal14400s. Oldunknownelapsedremainsunknownandoriginalaggregateceilinguncertified. Shared8GiBacrossbothattempts,4GiB/native/oneworker/600sreport-auditunchanged. ExactlyfreshregisteredID/source/calibration/eta/selection,2chosenDev+4full18methodfrontier; SAME180sprofile/scienceparams; NO pilot/protected/replication evenifnewtimingsearchresolves; no furtherretry/positivityhunt. Reason: finishactualbaselinecomparisonafterengineeringdefectwithoutweakeningsource/history orsilentlyreinterpretingoldcost; costifwrong≤2additionalhours+repair/reviewtime,inconclusiveallowed. Userinformedchoiceexplicitly; no newapprovalloop.
+```
+
+</details>
+
+## 41. Versioned recovery evidence
+
+Use explicit v2 protocols and typed recovery/unfinished evidence while preserving v1 source and history rules.
+
+**Cost if wrong:** New metadata interfaces and regressions need independent review.
+
+<details>
+<summary>Original ruling, ledger line 304</summary>
+
+```text
+- Ruling: typedtrajectory_protocol_v2+trajectory_execution_recovery_v1 links ORIGINALprospectiveadmission001004 andhonestactualrecords005006/recovery007; v1strictsource/prospectiveparserunchanged, nocrosssourcecompatibilityreuse. Ownedprivateexecutioncontext+boundedtransactionchecks, genuineunfinishedsnapshotunion inreportattempts andomission-safelowerboundaccounting; no numericalkernel/seed/estimatorchanges. Reason: repairs operationalproofboundary, costifwrong newversionedmetadatainterfaces/regressions andindependentreviewbeforeactual.
+```
+
+</details>
+
+## 42. Every producer owns its budget
+
+Extend only operational wrappers so direct calibration, eta, search and suite entry points enforce the recovery allowance.
+
+**Cost if wrong:** More integration and fixture scope require direct-entry fake-clock checks.
+
+<details>
+<summary>Original ruling, ledger line 307</summary>
+
+```text
+- Ruling: expandrepairpermissionsONLYoperationalwrappers intrajectory_tuning/profiles/oracleEta/evidence topropagateownedparentledger; no globalambientcontext, no optionalexternaldispatcher thatallowsnominalfallback. Initialadmissionincludedonce; raw+safeprofiles oneowner; Eta dedicatedV2selectionpurpose fullmethoddevconfig; childworkbounded; allmathematics/searchgrammarunchanged. Reason: everyproducer mustenforce7200cap, costifwrong integration/fixturescopegrowth, direct-entryfakeclockregressions+freshsourceReviewrequired.
+```
+
+</details>
+
+## 43. One corrected root
+
+Bind exactly one fresh root with fixed calibration/eta/selection/development/frontier children.
+
+**Cost if wrong:** A restrictive path contract requires operator adjustment and review.
+
+<details>
+<summary>Original ruling, ledger line 316</summary>
+
+```text
+- Ruling: fixedcorrectedRootparentofinitialcal root; childrencalibration/eta-controls/selection/development/frontier, operation_kind+purpose/rootbindingpreventspermissioncrossuse/alternate-rootretry. Actualpathruns/trajectories/recovery-run-freshId, fixturebasenamefree. Old+allnewmetadata/siblingbyteschargedonce. Reason: exactlyoneattempt/source-boundbudgetowner; costifwrong restrictivepathcontract/operatoradjustment, tests+independentreviewrequired.
+```
+
+</details>
+
+## 44. Immutable historical inventory
+
+Keep historical inventory reads pure; check live storage membership only at execution boundaries.
+
+**Cost if wrong:** The live/historical validator split needs regression coverage.
+
+<details>
+<summary>Original ruling, ledger line 331</summary>
+
+```text
+- SourceactoraskedhistoricalInventoryboundarybeforefreeze. Ruling: STRICTPUREread_execution_recovery validatesimmutableinventoryonly; observedorigin entriesDESCRIPTIVE notgenericpath+sharefs, soGC/orphanphysicalspacefilesnotScientificDeps. LIVEpath/size/membershipcheckatcold/publicationONLY; live=Falsehistoricalneverglob. Existingfrozenoldreportinputownsactualscientificclosure. Reason: asofhistoricalreport andno mutableGC dependencies; costifwrong live/historicalvalidator split+regression. Testlaterunreferencedinventorychangehistoricalstable/coldV2rejectprediscoveryRNG; avoidbroadparentrootsconsumingfuturecorrectedfiles. Sourceactorfinishactivegatebeforeedit/newfinalgates, no actualproducers.
+```
+
+</details>
+
+## 45. Frozen owner accounting
+
+Represent outer owner journals as a typed attempt snapshot with copied bound configuration.
+
+**Cost if wrong:** Additional metadata and reference closure require scoped review.
+
+<details>
+<summary>Original ruling, ledger line 344</summary>
+
+```text
+- Ruling: acceptfocusedthirdattemptkindforownedaccounting snapshots insteadoftopindexextension, preserveoldstageentryfields; copiedexecution_owner.config digest/root/provenance/resultbound. Protocol-freesnapshotONLYfixturematchingdeclaringfinalizedreceipt; productionnewownersrequireexplicitproto; oldproduction79Eta withoutowner/config stayslegacyhistorical. Reason: retainstandaloneforeign-outputfixtureAPIwithoutfalseownerproof; costifwrong extraMetadata/refclosure/regressions, source-scopedreviewrequired.
+```
+
+</details>
