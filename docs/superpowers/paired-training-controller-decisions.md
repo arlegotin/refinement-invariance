@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `12645c6f834cebc64fd4c13f92979c68f196981d4fbdf98a1ab3734fe7132d2a`. The 48 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `955f47c4ca01cc818ad3a768aad745476c0abaf46319336fdd200f4a51706346`. The 49 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -722,6 +722,21 @@ Proceed only with canonical external references and schema-owned roots, recordin
 
 ```text
 - Task8recovery: parked — H1sharedrelativewrapper genericorderfailure — Ruling: real but not load-bearing for the bounded actual canonical graph; accept source repair with one parked Important after five-round cap. Prospectively restrict admitted metadata to canonical absolute external refs/schema-owned roots and require full explicit closure checks before old report freeze and each corrected producer; anyfailure holds dependent work. Preserve verbatim review in docs/superpowers/paired-training-known-limitations.md; final whole-branch reviewer must triage. Reason: actual17,313-ref/seven-root graph independently passes with all71foreignrefs/sixoutputs and bothdocarchives, current126cover/461full/preservation pass; reproduced residual requires conflicting inherited namespaces not used by this execution. Cost if wrong: generated metadata could hit the edge and block publication, causing rework/inconclusive outcome; generic callers retain order-dependent rejection. No scientific/hash/budget relaxation, retry or favorable selection.
+```
+
+</details>
+
+## 49. Count mandatory stage preparation in the additional allowance
+
+Count mandatory corrected-stage protocol preparation and closure checks alongside producer work in the same 7200-second allowance, preserving separate timing categories.
+
+**Cost if wrong:** Conservative supervision can stop earlier and leave fewer complete suites or unknown tails; no retry is allowed.
+
+<details>
+<summary>Original ruling, ledger line 432</summary>
+
+```text
+- Ruling: count mandatory corrected per-stage protocol preparation and closure validation toward the same additional7200s allowance as associated scientific orchestration, while retaining separate nonoverlapping categories. Producer-only totals cannot stand for complete corrected-stage elapsed. Require operator supervisor/phase admission to enforce the stricter remaining aggregate using genuine records, conservative forecasts and exact-owned-process watchdog if needed; never pad receipts/priors or alter source/config limits. Known prefix~357.707s before current selection work; fixed profile maxima fit, later development/frontier must pass aggregate gate. Old pre-recovery report/audit stays separately bounded. Reason: preserve original declared runtime scope despite added canonical-graph checks; cost if wrong: conservative early stop/fewer complete suites and unknown interrupted tails, all retained; no retry or outcome-based decision.
 ```
 
 </details>
