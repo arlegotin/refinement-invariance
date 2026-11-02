@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "historical_items": 85,
+  "old_summary_preserved": true,
+  "stopped_paths": 17355,
+  "registry_append_only": true,
+  "fresh_runs": 1,
+  "fresh_replications": 0,
+  "source_files": 76,
+  "source_hash": "82a1709279d4ff2c4006972ee3e644ee2963c79b35bf6541688a4c069954a055",
+  "frozen_storage_inventory": 17476,
+  "all_configs_valid": true,
+  "prior_retained_bytes": 813951035,
+  "new_retained_bytes": 778724534,
+  "shared_retained_bytes": 1592675569,
+  "shared_limit_bytes": 8589934592
+}

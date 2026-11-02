@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/monitor-publication-build.py", line 10, in <module>
+    initial=identity();assert initial is not None and initial.startswith(expected+' '),initial
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: /opt/homebrew/Ce Mon Nov  2 10:39:07 2026

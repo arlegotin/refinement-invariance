@@ -1,0 +1,49 @@
+{
+  "audit_passed": false,
+  "audit_status": "not_run",
+  "canonical_roots": [
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/development",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/frontier",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/stress",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/calibration",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/development-search",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/development-selected",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/eta-controls",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/calibration",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/development",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/eta-controls",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/selection"
+  ],
+  "exit_code": 130,
+  "kind": "operator_publication_blocker_v1",
+  "manifest_present": false,
+  "monitor_result": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/publication-build-monitor-result.json",
+    "sha256": "92290ff0c162e09ebdf7e6e31062bff83166c4636bd18ef076592493b2bf6660"
+  },
+  "native_cpu_sample": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/publication-cpu-sample.txt",
+    "sha256": "0132dee7725ab8fb08111d197b2aa14df56c5d5c69f131862a1db1704613b1d8"
+  },
+  "note": "Operational lower-bound stop only. No API receipt manufactured; frozen scientific source and evidence remain unchanged. No retry or additional scientific attempt authorized.",
+  "plot_inspection_status": "not_run_no_report_plots",
+  "protected_protocol": null,
+  "publication_log": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/publication.log",
+    "sha256": "9952bedb137960373b1ee70363d8913fff41592eae5e757e4e02d42217c7cd79"
+  },
+  "publication_operation_receipt_present": false,
+  "references": 39995,
+  "regeneration_status": "not_run",
+  "report_input": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/report-input-001/report-input.json",
+    "sha256": "8f416ff52fc2f8e760c0e9e59922de8c0da43063bc4468bb0da06d6fb2b27e6c"
+  },
+  "schema_version": 1,
+  "source_hash": "82a1709279d4ff2c4006972ee3e644ee2963c79b35bf6541688a4c069954a055",
+  "status": "initial_report_build_stopped_after_demonstrated_600s_allowance_excess",
+  "unfinished_snapshot": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/unfinished/development.json",
+    "sha256": "bf1d31d6814e4c949e93753e350e4d30183f310a84d9726b313453f3a80a0d5f"
+  }
+}
