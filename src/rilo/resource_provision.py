@@ -77,14 +77,29 @@ def _roots(values):
     if not isinstance(values,list) or not values:raise ValueError('storage roots required')
     paths=sorted(set(_path(p) for p in values),key=str)
     if any(not p.is_dir() for p in paths):raise ValueError('storage roots must exist')
-    return [p for p in paths if not any(parent in paths for parent in p.parents)]
+    # A nested mount is a separate capacity domain, even under an inventoried
+    # ancestor. Only a same-device nearest declared ancestor makes it redundant.
+    return [p for p in paths if not any(parent in paths for parent in p.parents) or
+        next(parent for parent in p.parents if parent in paths).stat().st_dev!=p.stat().st_dev]
+
+
+def _declared_device(path, roots):
+    owners=[Path(root) for root in roots if path.is_relative_to(root)]
+    if not owners:raise ValueError('path outside declared storage roots')
+    owner=max(owners,key=lambda root:len(root.parts))
+    device=owner.stat().st_dev
+    if path.stat().st_dev!=device:raise ValueError('undeclared filesystem crossing requires an explicit storage root')
+    return device
 
 
 def _inventory(roots):
-    records={}
+    records={};seen_paths=set()
     for root in roots:
         for path in sorted(root.rglob('*')):
+            if path in seen_paths:continue
+            seen_paths.add(path)
             if path.is_symlink():raise ValueError('symlink in retained inventory')
+            _declared_device(path,roots)
             if path.is_dir():continue
             if not path.is_file():raise ValueError('nonregular retained inventory entry')
             stat=path.stat();key=(stat.st_dev,stat.st_ino)
@@ -116,6 +131,8 @@ def _validate_inventory(value,roots):
             path=_path(name)
             if str(path)!=name or name in seen or not any(path.is_relative_to(root) for root in map(Path,roots)):
                 raise ValueError('duplicate/foreign inventory path')
+            owner=max((Path(root) for root in roots if path.is_relative_to(root)),key=lambda root:len(root.parts))
+            if row['device']!=owner.stat().st_dev:raise ValueError('inventory device lacks declared root coverage')
             seen.add(name)
         occupied[row['device']]=occupied.get(row['device'],0)+row['bytes']
     return occupied
@@ -137,7 +154,7 @@ def _plan(value,roots):
         path=_path(row['root'])
         if str(path)!=row['root'] or not path.is_dir() or not any(path.is_relative_to(root) for root in map(Path,roots)):
             raise ValueError('forecast destination not inventoried')
-        device=path.stat().st_dev;totals[device]=totals.get(device,0)+row['bytes']
+        device=_declared_device(path,roots);totals[device]=totals.get(device,0)+row['bytes']
     if set(value['unknown']) & seen:raise ValueError('forecast requirement both known and unknown')
     required={'confirmation','equal_n_replication','inference','publication'}
     if not required<=seen|set(value['unknown']):raise ValueError('omitted remaining-work forecast')
@@ -180,8 +197,10 @@ def prepare_resource_provision(config, *, discovery, storage_roots, planned_byte
         if prior['planned_bytes']['fixed_n'] is not None and prior['planned_bytes']['fixed_n']!=planned_bytes['fixed_n']:
             raise ValueError('reprovision cannot change frozen N')
     inventory=_inventory(roots);occupied=_validate_inventory(inventory,names)
+    devices={r.stat().st_dev for r in roots}
+    if not (set(occupied)|set(planned))<=devices:raise ValueError('unrepresented inventory/forecast filesystem')
     filesystems=[]
-    for device in sorted({r.stat().st_dev for r in roots}):
+    for device in sorted(devices):
         device_roots=[str(r) for r in roots if r.stat().st_dev==device]
         free=_integer(shutil.disk_usage(device_roots[0]).free,'free bytes')
         growth=free*7//10;used=occupied.get(device,0)
@@ -239,7 +258,7 @@ def validate_resource_provision(ref, *, config, live=False):
             devices.add(device)
             if (fs['occupied_bytes']!=occupied.get(device,0) or fs['permitted_growth_bytes']!=fs['free_bytes']*7//10 or
                 fs['envelope_bytes']!=fs['occupied_bytes']+fs['permitted_growth_bytes'] or fs['planned_growth_bytes']!=planned.get(device,0) or fs['planned_growth_bytes']>fs['permitted_growth_bytes']):raise ValueError('filesystem accounting inconsistent')
-        if devices!={Path(r).stat().st_dev for r in roots}:raise ValueError('filesystem coverage incomplete')
+        if devices!={Path(r).stat().st_dev for r in roots} or not (set(occupied)|set(planned))<=devices:raise ValueError('filesystem coverage incomplete')
         current=value['previous']
     for newer,older in zip(chain,chain[1:]):
         if newer['source_tree_hash']!=older['source_tree_hash']:raise ValueError('reprovision source changed')
@@ -258,6 +277,10 @@ def observe_resources(provision):
     """Raw current physical observations; callers bind the validated provision."""
     inventory=_inventory([Path(r) for r in provision['storage_roots']])
     occupied=_validate_inventory(inventory,provision['storage_roots']);filesystems=[]
+    devices=[fs['device'] for fs in provision['filesystems']]
+    planned=_plan(provision['planned_bytes'],provision['storage_roots'])
+    if (len(set(devices))!=len(devices) or set(devices)!={Path(r).stat().st_dev for r in provision['storage_roots']} or
+        not (set(occupied)|set(planned))<=set(devices)):raise ValueError('live filesystem coverage incomplete')
     for fs in provision['filesystems']:
         used=occupied.get(fs['device'],0);free=_integer(shutil.disk_usage(fs['roots'][0]).free,'free bytes')
         # Leave the originally recorded 30% reserve intact even if another

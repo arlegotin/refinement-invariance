@@ -196,6 +196,60 @@ class ResourceProvisionTests(unittest.TestCase):
             with self.assertRaises(ValueError):m.validate_resource_provision({'path':str(path),'sha256':file_hash(path)},config=config)
 
 
+    def test_explicit_nested_device_is_inventoried_planned_and_checked_live(self):
+        m=self.module()
+        with tempfile.TemporaryDirectory() as tmp:
+            config=new_config(Path(tmp).resolve());root=Path(config['artifact_root']);mounted=root/'mounted';mounted.mkdir(parents=True)
+            (mounted/'retained').write_bytes(b'1234567')
+            original=Path.stat;device=original(root).st_dev+1
+            def stat(path,*args,**kwargs):
+                result=original(path,*args,**kwargs)
+                if path.is_relative_to(mounted):
+                    values=list(result);values[2]=device;return os.stat_result(values)
+                return result
+            plan=forecast(root);plan['estimates'][0].update(root=str(mounted),bytes=123)
+            with patch.object(Path,'stat',stat),patch('rilo.resource_provision._peak_rss',return_value=1000),patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=1000000)):
+                ref=m.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root,mounted],planned_bytes=plan,output=root/'provision.json')
+                value=m.validate_resource_provision(ref,config=config)
+                self.assertEqual(value['storage_roots'],[str(root),str(mounted)])
+                self.assertEqual(sum(fs['occupied_bytes'] for fs in value['filesystems']),7)
+                child=next(fs for fs in value['filesystems'] if fs['device']==device)
+                self.assertEqual(child['occupied_bytes'],7);self.assertEqual(child['planned_growth_bytes'],123)
+                inventory=json.loads(Path(value['inventory']['path']).read_text())
+                self.assertEqual(len(inventory['files']),1);self.assertEqual(inventory['files'][0]['paths'],[str(mounted/'retained')])
+                def free(path):return SimpleNamespace(free=1 if Path(path).is_relative_to(mounted) else 1000000)
+                with patch('rilo.resource_provision.shutil.disk_usage',side_effect=free):
+                    self.assertFalse(m.observe_resources(value)['storage_satisfied'])
+                    with self.assertRaises(ValueError):m.validate_resource_provision(ref,config=config,live=True)
+                forged=copy.deepcopy(value);forged['filesystems']=[fs for fs in forged['filesystems'] if fs['device']!=device]
+                measurement=json.loads(Path(value['measurement']['path']).read_text());measurement['filesystems']=forged['filesystems']
+                measurement_path=root/'forged-measurement.json';measurement_path.write_text(json.dumps(measurement))
+                forged['measurement']={'path':str(measurement_path),'sha256':file_hash(measurement_path)}
+                path=root/'forged.json';path.write_text(json.dumps(forged))
+                with self.assertRaises(ValueError):m.validate_resource_provision({'path':str(path),'sha256':file_hash(path)},config=config)
+
+    def test_undisclosed_nested_device_rejects_before_publication_and_live(self):
+        m=self.module()
+        with tempfile.TemporaryDirectory() as tmp:
+            config=new_config(Path(tmp).resolve());root=Path(config['artifact_root']);root.mkdir()
+            ref=self.prepare(m,config);value=m.validate_resource_provision(ref,config=config)
+            mounted=root/'mounted';mounted.mkdir();(mounted/'retained').write_bytes(b'1234567')
+            original=Path.stat;device=original(root).st_dev+1
+            def stat(path,*args,**kwargs):
+                result=original(path,*args,**kwargs)
+                if path.is_relative_to(mounted):
+                    values=list(result);values[2]=device;return os.stat_result(values)
+                return result
+            with patch.object(Path,'stat',stat),patch('rilo.resource_provision._peak_rss',return_value=1000),patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=1000000)):
+                for destination in (root,mounted):
+                    plan=forecast(root);plan['estimates'][0]['root']=str(destination)
+                    with self.subTest(destination=destination),self.assertRaises(ValueError):
+                        m.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],planned_bytes=plan,output=root/'unrepresented.json')
+                    self.assertFalse((root/'unrepresented.json').exists())
+                with self.assertRaises(ValueError):m.observe_resources(value)
+                with self.assertRaises(ValueError):m.validate_resource_provision(ref,config=config,live=True)
+
+
 def field_provenance(config):
     """Real current source identity, explicitly synthetic hardware/environment."""
     from rilo.resource_provision import source_manifest

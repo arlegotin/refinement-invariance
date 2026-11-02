@@ -222,6 +222,7 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
                 for weights in best_points[normalized]: add(weights,'previous_best')
                 for weights in plateau: add(weights,'lattice_local_minimum')
                 family=dict(normalized=normalized,plateau_representatives=plateau,lattice_count=len(lattice),starts=len(sources))
+                if uncapped:family['lattice_scores']=list(values)
                 step['families'].append(family)
                 new_optima=[]
                 for weights,specified_by in sources.items():
@@ -230,11 +231,18 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
                                  success=False,status=None,message=None,final_weights=None,feasible=False,
                                  objective=None,boundary_optimum=False,nit=None,nfev=None,
                                  best_feasible_weights=None,best_feasible_objective=None)
+                    if uncapped:outcome.update(evaluations_before=evaluations,evaluations_after=None,objective_evaluations=[])
                     outcomes.append(outcome)
                     def objective(w):
+                        if uncapped:
+                            observation=dict(weights=[float(x) if math.isfinite(float(x)) else None for x in w],
+                                status='numerical_unresolved',score=None,feasible=False)
+                            outcome['objective_evaluations'].append(observation)
                         value=score(w,normalized)
+                        if uncapped:observation.update(status='finite',score=value)
                         try: feasible=_weights(w)
                         except ValueError: return value
+                        if uncapped:observation['feasible']=True
                         retain(feasible,normalized,value,'solver_evaluation')
                         if outcome['best_feasible_objective'] is None or value < outcome['best_feasible_objective']:
                             outcome.update(best_feasible_weights=feasible.tolist(),best_feasible_objective=value)
@@ -246,16 +254,21 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
                     except _BudgetEnd as error:
                         outcome.update(status='budget_exhausted',message=str(error));raise
                     except (ValueError,FloatingPointError,np.linalg.LinAlgError,OverflowError) as error:
-                        outcome.update(status='solver_exception',message=str(error));continue
+                        outcome.update(status='solver_exception',message=str(error))
+                        if uncapped:outcome['evaluations_after']=evaluations
+                        continue
                     raw=np.asarray(result.x)
                     outcome.update(success=bool(result.success),status=int(result.status),message=str(result.message),
                                    final_weights=[float(w) if math.isfinite(float(w)) else None for w in raw],
                                    nit=int(result.nit),nfev=int(result.nfev))
                     try: feasible=_weights(raw)
-                    except ValueError: continue
+                    except ValueError:
+                        if uncapped:outcome['evaluations_after']=evaluations
+                        continue
                     outcome['feasible']=True
                     value=score(feasible,normalized)
                     outcome.update(objective=value,boundary_optimum=bool(np.any(feasible==0.)))
+                    if uncapped:outcome['evaluations_after']=evaluations
                     retain(feasible,normalized,value,'solver_final')
                     if result.success and not any(np.allclose(feasible,w,rtol=0.,atol=NUMERICAL_RESOLUTION) for w in new_optima):
                         new_optima.append(feasible.tolist())
@@ -290,36 +303,148 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
                 numerical_resolution=NUMERICAL_RESOLUTION)
 
 
+
+def _selection_observation(weights, normalized, score):
+    positive(score,'retained selection score',zero=True)
+    method=MethodConfig(f'candidate_{"normalized" if normalized else "raw"}','mixed',tuple(_weights(weights)),normalized)
+    return dict(method=method,score=score)
+
+
+def _read_solver_observations(outcome, *, q, normalized, weights, sources, evaluations):
+    names={'q','normalized','start_weights','start_sources','success','status','message','final_weights','feasible',
+        'objective','boundary_optimum','nit','nfev','best_feasible_weights','best_feasible_objective',
+        'evaluations_before','evaluations_after','objective_evaluations'}
+    fields(outcome,names,'complete local search')
+    if (type(outcome['q']) is not int or outcome['q']!=q or outcome['normalized'] is not normalized or
+        content_hash(outcome['start_weights'])!=content_hash(list(weights)) or outcome['start_sources']!=sources):
+        raise ValueError('required unique local start/order/sources changed')
+    for name in ('success','feasible','boundary_optimum'):
+        if type(outcome[name]) is not bool:raise ValueError('local search outcome flag type')
+    if not isinstance(outcome['message'],str):raise ValueError('local search diagnostic required')
+    for name in ('evaluations_before','evaluations_after'):positive(outcome[name],name,integer=True)
+    if outcome['evaluations_before']!=evaluations:raise ValueError('local evaluation sequence gap')
+    trace=outcome['objective_evaluations']
+    if not isinstance(trace,list):raise ValueError('local objective observations required')
+    retained=[];unresolved=False
+    for index,observation in enumerate(trace):
+        fields(observation,{'weights','status','score','feasible'},'objective evaluation')
+        raw=observation['weights']
+        if not isinstance(raw,list) or len(raw)!=3 or any(x is not None and (type(x) not in (int,float) or not math.isfinite(x)) for x in raw):
+            raise ValueError('objective evaluation coordinates')
+        if type(observation['feasible']) is not bool:raise ValueError('objective feasibility type')
+        if observation['status']=='numerical_unresolved':
+            if index!=len(trace)-1 or observation['score'] is not None or observation['feasible'] is not False:raise ValueError('unresolved objective observation')
+            unresolved=True;continue
+        if observation['status']!='finite':raise ValueError('unknown objective status')
+        positive(observation['score'],'objective score',zero=True)
+        try:feasible=_weights(raw)
+        except ValueError:feasible=None
+        if observation['feasible']!=(feasible is not None):raise ValueError('objective feasibility mismatch')
+        if feasible is not None:retained.append(_selection_observation(feasible,normalized,observation['score']))
+    best=min(retained,key=lambda r:r['score']) if retained else None
+    if outcome['best_feasible_objective'] is not None:positive(outcome['best_feasible_objective'],'best feasible score',zero=True)
+    if (outcome['best_feasible_objective']!=(best['score'] if best else None) or
+        content_hash(outcome['best_feasible_weights'])!=content_hash(list(best['method'].weights) if best else None)):
+        raise ValueError('solver best observation omitted/changed')
+    if outcome['status']=='solver_exception':
+        if (outcome['success'] or outcome['feasible'] or outcome['boundary_optimum'] or
+            any(outcome[k] is not None for k in ('final_weights','objective','nit','nfev'))):raise ValueError('solver exception outcome inconsistent')
+        optimum=None
+    else:
+        if type(outcome['status']) is not int or unresolved:raise ValueError('local solve status inconsistent')
+        positive(outcome['nit'],'solver iterations',integer=True,zero=True)
+        positive(outcome['nfev'],'solver function calls',integer=True,zero=True)
+        if outcome['nit']>200 or outcome['nfev']!=len(trace):raise ValueError('solver evaluation/iteration accounting inconsistent')
+        raw=outcome['final_weights']
+        if not isinstance(raw,list) or len(raw)!=3 or any(x is not None and (type(x) not in (int,float) or not math.isfinite(x)) for x in raw):raise ValueError('solver final coordinates')
+        try:feasible=_weights(raw)
+        except ValueError:feasible=None
+        if outcome['feasible']!=(feasible is not None):raise ValueError('solver final feasibility mismatch')
+        if feasible is None:
+            if outcome['objective'] is not None or outcome['boundary_optimum']:raise ValueError('infeasible solver final has a score')
+        else:
+            retained.append(_selection_observation(feasible,normalized,outcome['objective']))
+            if outcome['boundary_optimum']!=bool(np.any(feasible==0.)):raise ValueError('solver boundary outcome inconsistent')
+        optimum=feasible.tolist() if outcome['success'] and feasible is not None else None
+    after=evaluations+len(trace)+int(outcome['feasible'])
+    if outcome['evaluations_after']!=after:raise ValueError('retained solver evaluations do not reconcile')
+    return retained,optimum,after
+
+
 def validate_results_first_selection(result, tau_tune):
-    """Read the new completion claim without promoting a capped search result."""
+    """Reconstruct complete fixed/lattice/start denominators from saved observations.
+
+    No objectives or RNG are rerun. Solver failures stay visible; finite start
+    attempts and retained observations establish completion, not global optimality.
+    """
     if result.get('budget')!={'completion_policy':'two_consecutive_refinements_v1'} or result.get('tau_tune')!=tau_tune:
         raise ValueError('results-first selection requires its uncapped completion policy')
     if result.get('stopping_status')!='two_consecutive_refinements' or result.get('result_kind')!='best_found' or result.get('certified') is not False or result.get('tuning_error_unresolved') is not True:
         raise ValueError('selection completion/interpretation changed')
-    history=result.get('q_history')
-    if not isinstance(history,list) or len(history)<3:raise ValueError('incomplete refinement history')
-    previous=None;previous_evaluations=8;small=0
+    for name in ('minimum_observed','candidate_score','comparator_score'):positive(result.get(name),name,zero=True)
+    fixed=result.get('fixed_scores');methods=fixed_methods();records=[]
+    if not isinstance(fixed,list) or len(fixed)!=len(methods):raise ValueError('missing fixed comparator denominator')
+    for saved,method in zip(fixed,methods):
+        fields(saved,{'method','weights','score','tie_break'},'fixed comparator observation')
+        expected_tie=list(_tie_key(method)[:3])+[list(coefficients(method))]
+        if (content_hash(saved['method'])!=content_hash(method.to_json()) or
+            content_hash(saved['weights'])!=content_hash(list(coefficients(method))) or
+            content_hash(saved['tie_break'])!=content_hash(expected_tie)):raise ValueError('fixed comparator identity/order/tie metadata')
+        records.append(_selection_observation(saved['weights'],method.normalized,saved['score']))
+    if type(result.get('mandatory_fixed_evaluations')) is not int or result['mandatory_fixed_evaluations']!=8 or result.get('fixed_methods_hash')!=content_hash([m.to_json() for m in methods]):raise ValueError('fixed comparator accounting/identity')
+    fixed_min=min(saved['score'] for saved in fixed)
+    comparator=min((saved for saved in fixed if saved['score']<=fixed_min+tau_tune),key=lambda saved:_tie_key(MethodConfig.from_json(saved['method'])))
+    if content_hash(result.get('comparator'))!=content_hash(comparator['method']) or result.get('comparator_score')!=comparator['score']:raise ValueError('fixed comparator selection mismatch')
+    history=result.get('q_history');outcomes=result.get('solver_outcomes')
+    if not isinstance(history,list) or len(history)<3 or not isinstance(outcomes,list):raise ValueError('incomplete refinement history')
+    previous_best=None;previous={False:[],True:[]};best_points={False:[],True:[]}
+    evaluations=8;cursor=0;small=0
     for index,step in enumerate(history):
         fields(step,{'q','completed','minimum_before','evaluations_before','families','minimum_after','improvement','evaluations_after'},'refinement')
-        if type(step['q']) is not int or step['q']!=8*2**index or step['completed'] is not True:raise ValueError('refinement grammar incomplete')
+        q=step['q']
+        if type(q) is not int or q!=8*2**index or step['completed'] is not True:raise ValueError('refinement grammar incomplete')
         for name in ('minimum_before','minimum_after'):positive(step[name],name,zero=True)
         for name in ('evaluations_before','evaluations_after'):positive(step[name],name,integer=True)
-        if step['evaluations_before']!=previous_evaluations or step['evaluations_after']<=previous_evaluations or step['minimum_after']>step['minimum_before']:raise ValueError('nonmonotone refinement')
-        if previous is not None:
-            positive(step['improvement'],'refinement improvement',zero=True)
-            if step['minimum_before']!=previous or step['improvement']!=previous-step['minimum_after']:raise ValueError('refinement improvement mismatch')
-            small=small+1 if step['improvement']<tau_tune else 0
-        elif step['improvement'] is not None:raise ValueError('initial refinement cannot claim prior improvement')
-        if small>=2 and index!=len(history)-1:raise ValueError('search continued past completion')
+        if step['evaluations_before']!=evaluations or step['minimum_before']!=min(r['score'] for r in records):raise ValueError('refinement initial accounting mismatch')
         families=step['families']
         if not isinstance(families,list) or len(families)!=2:raise ValueError('refinement family coverage')
         for family,normalized in zip(families,(False,True)):
-            fields(family,{'normalized','plateau_representatives','lattice_count','starts'},'refinement family')
-            if family['normalized'] is not normalized or type(family['lattice_count']) is not int or family['lattice_count']!=(step['q']+1)*(step['q']+2)//2:raise ValueError('incomplete refinement lattice')
-            positive(family['starts'],'local search starts',integer=True)
-            outcomes=[o for o in result['solver_outcomes'] if o['q']==step['q'] and o['normalized'] is normalized]
-            if len(outcomes)!=family['starts'] or any(o['status']=='budget_exhausted' for o in outcomes):raise ValueError('incomplete local searches')
-        previous=step['minimum_after'];previous_evaluations=step['evaluations_after']
-    if small<2 or result.get('minimum_observed')!=previous or result.get('evaluations')!=previous_evaluations:raise ValueError('selection resolution not reached')
-    if len(result.get('fixed_scores',[]))!=8:raise ValueError('missing fixed comparator denominator')
+            fields(family,{'normalized','plateau_representatives','lattice_count','starts','lattice_scores'},'refinement family')
+            count=(q+1)*(q+2)//2
+            if family['normalized'] is not normalized or type(family['lattice_count']) is not int or family['lattice_count']!=count:raise ValueError('incomplete refinement lattice')
+            scores=family['lattice_scores']
+            if not isinstance(scores,list) or len(scores)!=count:raise ValueError('missing mandatory lattice evaluations')
+            for value in scores:positive(value,'lattice score',zero=True)
+            prior_best=min((r for r in records if r['method'].normalized is normalized),key=lambda r:r['score'])
+            lattice=simplex_lattice(q);plateau=_plateau_starts(lattice,np.array(scores),q)
+            if content_hash(family['plateau_representatives'])!=content_hash(plateau):raise ValueError('lattice local minimum coverage changed')
+            records.extend(_selection_observation(w,normalized,value) for w,value in zip(lattice,scores));evaluations+=count
+            sources={}
+            def add(weights,source):sources.setdefault(tuple(weights),[]).append(source)
+            for weights in FIXED_WEIGHTS.values():add(weights,'fixed')
+            for weights in previous[normalized]:add(weights,'previous_optimum')
+            if prior_best['method'].weights not in best_points[normalized]:best_points[normalized].append(prior_best['method'].weights)
+            for weights in best_points[normalized]:add(weights,'previous_best')
+            for weights in plateau:add(weights,'lattice_local_minimum')
+            if type(family['starts']) is not int or family['starts']!=len(sources):raise ValueError('required unique local-start denominator')
+            new_optima=[]
+            for weights,specified_by in sources.items():
+                if cursor>=len(outcomes):raise ValueError('missing mandatory local search')
+                retained,optimum,evaluations=_read_solver_observations(outcomes[cursor],q=q,normalized=normalized,weights=weights,sources=specified_by,evaluations=evaluations)
+                cursor+=1;records.extend(retained)
+                if optimum is not None and not any(np.allclose(optimum,w,rtol=0.,atol=NUMERICAL_RESOLUTION) for w in new_optima):new_optima.append(optimum)
+            for optimum in new_optima:
+                if not any(np.allclose(optimum,w,rtol=0.,atol=NUMERICAL_RESOLUTION) for w in previous[normalized]):previous[normalized].append(optimum)
+        after=min(r['score'] for r in records)
+        if step['minimum_after']!=after or step['evaluations_after']!=evaluations:raise ValueError('refinement observation/evaluation accounting mismatch')
+        if previous_best is not None:
+            positive(step['improvement'],'refinement improvement',zero=True)
+            if step['improvement']!=previous_best-after:raise ValueError('refinement improvement mismatch')
+            small=small+1 if step['improvement']<tau_tune else 0
+        elif step['improvement'] is not None:raise ValueError('initial refinement cannot claim prior improvement')
+        if small>=2 and index!=len(history)-1:raise ValueError('search continued past completion')
+        previous_best=after
+    if cursor!=len(outcomes) or small<2 or result.get('minimum_observed')!=after or result.get('evaluations')!=evaluations:raise ValueError('selection resolution/denominator not established')
+    winner=min((r for r in records if r['score']<=after+tau_tune),key=lambda r:_tie_key(r['method']))
+    if content_hash(result.get('candidate'))!=content_hash(winner['method'].to_json()) or result.get('candidate_score')!=winner['score']:raise ValueError('best-found candidate inconsistent with retained observations')
     return result

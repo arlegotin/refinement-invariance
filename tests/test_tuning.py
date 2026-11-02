@@ -273,6 +273,7 @@ class TuningTests(unittest.TestCase):
         self.assertEqual(result['stopping_status'],'two_consecutive_refinements')
         self.assertEqual(result['elapsed_seconds'],20000.)
         from rilo.tuning import validate_results_first_selection
+        validate_results_first_selection(result,1e-6)
         invalid=copy.deepcopy(result);invalid['q_history'][-1]['improvement']=False
         with self.assertRaises(ValueError):validate_results_first_selection(invalid,1e-6)
         self.assertTrue(all(not o['success'] for o in result['solver_outcomes']))
@@ -284,3 +285,87 @@ class TuningTests(unittest.TestCase):
             if additional_memory_bytes:raise Shortage('measured capacity cannot fit next lattice')
         with self.assertRaises(Shortage),patch('rilo.tuning.simplex_lattice',side_effect=AssertionError('allocated before resource admission')):
             select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'},boundary=boundary)
+
+    def test_results_first_reader_rejects_eleven_evaluation_metadata_only_search(self):
+        from rilo.tuning import validate_results_first_selection
+        history=[];outcomes=[]
+        for index,q in enumerate((8,16,32)):
+            history.append(dict(q=q,completed=True,minimum_before=1.,minimum_after=1.,improvement=None if index==0 else 0.,
+                evaluations_before=8+index,evaluations_after=9+index,
+                families=[dict(normalized=normalized,plateau_representatives=[],lattice_count=(q+1)*(q+2)//2,starts=1) for normalized in (False,True)]))
+            outcomes.extend(dict(q=q,normalized=normalized,status=0) for normalized in (False,True))
+        forged=dict(budget={'completion_policy':'two_consecutive_refinements_v1'},tau_tune=1e-6,
+            stopping_status='two_consecutive_refinements',result_kind='best_found',certified=False,tuning_error_unresolved=True,
+            q_history=history,solver_outcomes=outcomes,fixed_scores=[{} for _ in range(8)],minimum_observed=1.,evaluations=11)
+        with self.assertRaises(ValueError):validate_results_first_selection(forged,1e-6)
+
+    def test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage(self):
+        from rilo.tuning import validate_results_first_selection
+        def failed(fun,x0,**kwargs):
+            return SimpleNamespace(x=np.array(x0),success=False,status=9,message='iteration limit',nit=1,nfev=0)
+        with patch('rilo.tuning._quadratic_r',return_value=1.),patch('rilo.tuning.minimize',side_effect=failed):
+            result=select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'})
+        validate_results_first_selection(result,1e-6)
+        self.assertEqual(result['evaluations'],1550)  # 1,526 fixed/lattice + 24 feasible final scores.
+        for mutation in ('fixed_identity','missing_fixed_start','duplicate_start','start_sources','plateau','lattice_scores','evaluation_span'):
+            value=copy.deepcopy(result)
+            if mutation=='fixed_identity':value['fixed_scores'][1]=copy.deepcopy(value['fixed_scores'][0])
+            elif mutation=='missing_fixed_start':
+                value['solver_outcomes'].pop();value['q_history'][-1]['families'][-1]['starts']-=1
+                value['q_history'][-1]['evaluations_after']-=1;value['evaluations']-=1
+            elif mutation=='duplicate_start':value['solver_outcomes'][-1]['start_weights']=value['solver_outcomes'][-2]['start_weights']
+            elif mutation=='start_sources':value['solver_outcomes'][0]['start_sources']=[]
+            elif mutation=='lattice_scores':value['q_history'][0]['families'][0]['lattice_scores'].pop()
+            elif mutation=='evaluation_span':value['solver_outcomes'][0]['evaluations_after']+=1
+            else:value['q_history'][0]['families'][0]['plateau_representatives']=[]
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(value,1e-6)
+
+    def test_results_first_retained_solver_calls_establish_history_starts_and_failures(self):
+        from rilo.tuning import validate_results_first_selection
+        target=np.array([.3,.2,.5])
+        def optimizer(fun,x0,**kwargs):
+            fun(x0);fun(target)
+            return SimpleNamespace(x=target,success=True,status=0,message='ok',nit=1,nfev=2)
+        def objective(g,w):return 1. if np.array_equal(w,target) else 2.
+        with patch('rilo.tuning._quadratic_r',side_effect=objective),patch('rilo.tuning.minimize',side_effect=optimizer):
+            result=select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'})
+        validate_results_first_selection(result,1e-6)
+        self.assertEqual(result['evaluations'],1610)  # 1,526 + (8+10+10) starts * 3 scores.
+        retained=[o for o in result['solver_outcomes'] if o['q']==32 and o['start_weights']==target.tolist()]
+        self.assertEqual(len(retained),2)
+        self.assertTrue(all('previous_optimum' in o['start_sources'] and 'previous_best' in o['start_sources'] for o in retained))
+        for mutation in ('missing_history_start','missing_objective_call','best_observation'):
+            bad=copy.deepcopy(result)
+            if mutation=='missing_history_start':
+                removed=bad['solver_outcomes'].pop();self.assertEqual(removed['start_weights'],target.tolist())
+                bad['q_history'][-1]['families'][-1]['starts']-=1
+                bad['q_history'][-1]['evaluations_after']-=3;bad['evaluations']-=3
+            elif mutation=='missing_objective_call':bad['solver_outcomes'][0]['objective_evaluations'].pop()
+            else:bad['solver_outcomes'][0]['best_feasible_objective']=2.
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(bad,1e-6)
+        def unresolved(g,w):
+            if np.array_equal(w,target):raise ValueError('fixture numerical failure')
+            return 1.
+        with patch('rilo.tuning._quadratic_r',side_effect=unresolved),patch('rilo.tuning.minimize',side_effect=optimizer):
+            failed=select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'})
+        validate_results_first_selection(failed,1e-6)
+        self.assertEqual(failed['evaluations'],1574)  # 1,526 + 24 starts * 2 attempted calls.
+        self.assertTrue(all(o['status']=='solver_exception' and o['objective_evaluations'][-1]['status']=='numerical_unresolved' for o in failed['solver_outcomes']))
+
+    def test_results_first_retained_score_and_method_fields_reject_boolean_aliases(self):
+        from rilo.tuning import validate_results_first_selection
+        def optimizer(fun,x0,**kwargs):
+            fun(x0)
+            return SimpleNamespace(x=x0,success=True,status=0,message='ok',nit=1,nfev=1)
+        with patch('rilo.tuning._quadratic_r',return_value=0.),patch('rilo.tuning.minimize',side_effect=optimizer):
+            result=select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'})
+        validate_results_first_selection(result,1e-6)
+        for mutation in ('minimum','candidate_score','best_score','best_weights','candidate_method','comparator_method'):
+            bad=copy.deepcopy(result)
+            if mutation=='minimum':bad['minimum_observed']=False
+            elif mutation=='candidate_score':bad['candidate_score']=False
+            elif mutation=='best_score':bad['solver_outcomes'][0]['best_feasible_objective']=False
+            elif mutation=='best_weights':bad['solver_outcomes'][0]['best_feasible_weights']=[True,False,False]
+            elif mutation=='candidate_method':bad['candidate']['normalized']=0
+            else:bad['comparator']['normalized']=0
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(bad,1e-6)
