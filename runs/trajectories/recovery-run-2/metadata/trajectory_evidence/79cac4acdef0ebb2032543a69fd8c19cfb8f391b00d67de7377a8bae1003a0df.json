@@ -1,0 +1,1 @@
+{"kind":"trajectory_allocation_v1","payload":{"allocated_replication_ids":[0],"arrays":{},"durability":{"directory_fsync":"supported","limitations":[]},"policy":"immutable membership snapshot; live registry may append","replication_id":0,"run_id":2,"schema_version":1},"schema_version":1,"sha256":"40c1b295c6dedbd9bfcc4eb4f7958eb59f990895a13c2a05d7d7a4bf3d0754f2"}

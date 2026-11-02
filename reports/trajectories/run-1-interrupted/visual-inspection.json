@@ -1,0 +1,18 @@
+{
+  "figures": {
+    "risk_budget.png": "b60e157b13d5a00ed01ba67c7ce02b4ea992217c7b2cc5e3f1501e36679135f0",
+    "stratum_effects.png": "1d30013e74bc3073c612181165c395e67d76ffeb35a9bbcafccba77b3d9569c4",
+    "time_risk_cost.png": "3488da7cda9afe4c99dfa330af6c926f1e9cc281f52f47d0b34f85cc55d22d8d",
+    "twin_eta.png": "dcfbf855c57af4b725a1aae4b0137b65d0cbe9c8ce4e0f484ce765d2843ff6fe"
+  },
+  "limitations": [
+    "Generic reader shared-wrapper ordering Important issue remains parked and disclosed separately."
+  ],
+  "observations": [
+    "No complete suite observations: risk, stratum and time/risk panels are unavailable placeholders; four partial rows are correctly excluded.",
+    "Eta controls render actual retained fixed-gradient values with no sampling bands; axis labels and legend visible.",
+    "The generic plot phrase No executed trajectory stage means no completed trajectory stage in these plots; findings explicitly retain incomplete development and four partial rows."
+  ],
+  "passed": true,
+  "tool": "view_image"
+}

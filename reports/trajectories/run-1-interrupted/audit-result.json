@@ -1,0 +1,23 @@
+{
+  "historical_evidence_only": true,
+  "operation_receipt": {
+    "allowance_seconds": 600,
+    "boundary": "validation, independent readback and rendering; excludes receipt publication",
+    "elapsed_ns": 303685976750,
+    "kind": "trajectory_audit_operation_v1",
+    "schema_version": 1,
+    "within_allowance": true
+  },
+  "passed": true,
+  "references": 17370,
+  "report_input": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/run-1-report-input/report-input.json",
+    "sha256": "a433751928d0ab7b6dd9febae66988b64b85d958239b41e41df985b77eb95a54"
+  },
+  "report_manifest": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/reports/trajectories/run-1-interrupted/manifest.json",
+    "sha256": "1b5f779936365f0ab1dcef221e2bc2bbe6a5f6be058c8109071d78c9c6f8e73e"
+  },
+  "resampling_repeated": false,
+  "schema_version": 1
+}

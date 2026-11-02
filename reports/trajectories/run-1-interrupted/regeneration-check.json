@@ -1,0 +1,24 @@
+{
+  "accounting_complete": false,
+  "files": {
+    "execution-summary.md": "9580fb8fca84396f07c065d7be62e8c3464106a6709407d4ab0ea065a38cf8af",
+    "figures/risk_budget.png": "b60e157b13d5a00ed01ba67c7ce02b4ea992217c7b2cc5e3f1501e36679135f0",
+    "figures/stratum_effects.png": "1d30013e74bc3073c612181165c395e67d76ffeb35a9bbcafccba77b3d9569c4",
+    "figures/time_risk_cost.png": "3488da7cda9afe4c99dfa330af6c926f1e9cc281f52f47d0b34f85cc55d22d8d",
+    "figures/twin_eta.png": "dcfbf855c57af4b725a1aae4b0137b65d0cbe9c8ce4e0f484ce765d2843ff6fe",
+    "findings.md": "3bb1a2c9c7e90e5b53346689177a748585dbb44dccd030a951133735fc38bc24",
+    "tables/scalars.json": "aea82a1fb0b2e2f3d58180b272e27007896e2010850f1ef0b2b3f66928b77be7"
+  },
+  "passed": true,
+  "regeneration_root": "/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/trajectory-run1-regeneration-btfuovec",
+  "report_input": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/run-1-report-input/report-input.json",
+    "sha256": "a433751928d0ab7b6dd9febae66988b64b85d958239b41e41df985b77eb95a54"
+  },
+  "scientific_elapsed_ns": 2204586296459,
+  "snapshot": {
+    "kind": "trajectory_unfinished_stage_v1",
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/run-1-unfinished/snapshot.json",
+    "sha256": "0c0015537194204a39c61192c64801fce5dcfb75912ea5a1ce5366c8985629e5"
+  }
+}

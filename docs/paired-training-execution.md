@@ -19,3 +19,11 @@ The chosen development process was stopped with SIGINT at 2026-11-02T03:04:42Z a
 All stage/suite journals, partial rows and logs are preserved. The unmatched suite-start journal means the cumulative scientific cost is a lower bound with unknown unfinished work. The three completed prior stages account for 2,204.586296459 seconds; that is not the complete study total. No retry, reset, source edit, protected draw or report publication followed the stop.
 
 The existing report attempt schema does not admit these unfinished stage/suite markers, so a report must wait for a reviewed amendment that accurately preserves their unknown-cost status. The controller is routing that amendment before further computation. All original evidence and all 72 source-manifest files still match their pre-execution hashes.
+
+## Audited historical closure and one descriptive recovery
+
+The original interruption now has a frozen [historical report](../reports/trajectories/run-1-interrupted/findings.md). Its audit passed with17,370 references in303.686 seconds; independent regeneration reproduced the scalar table, findings, summary and four plots byte-for-byte. All four plots were inspected. Four partial terminal rows remain outside every suite denominator, and the known2,204.586296459 seconds remain a lower bound with unknown unfinished work.
+
+Exactly one fresh descriptive recovery has been allocated as run2/replication0. Its prospective TRAJ-007 binds repaired source `82a1709279d4ff2c4006972ee3e644ee2963c79b35bf6541688a4c069954a055`, the audited original history, a7200-second additional scientific allowance and a shared8GiB retained-artifact limit. The full original population, H128,180-second/profile tuning and18-method baseline set remain fixed. No pilot, protected inference or replication is authorized, regardless of the fresh search result.
+
+The [known reader limitation](superpowers/paired-training-known-limitations.md) remains an Important parked review finding. This execution uses canonical absolute external references and schema-owned artifact roots, with complete closure checks before each producer; it does not claim general reader correctness. Corrected calibration has not started at this milestone.

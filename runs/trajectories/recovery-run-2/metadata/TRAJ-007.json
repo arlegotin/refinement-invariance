@@ -1,0 +1,32 @@
+{
+  "additional_runtime_ns": 7200000000000,
+  "corrected_attempts": 1,
+  "corrected_execution_started": false,
+  "decision_id": "TRAJ-007",
+  "descriptive_only": true,
+  "kind": "trajectory_execution_recovery_amendment_v1",
+  "original_admission": {
+    "kind": "trajectory_admission_v1",
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/execution-metadata/trajectory_evidence/71213525c054654071c7dd647af56f40436efdb39530d01c1a47d39065941e8f.json",
+    "sha256": "71213525c054654071c7dd647af56f40436efdb39530d01c1a47d39065941e8f"
+  },
+  "previous_attempt_executed": true,
+  "previous_report_audit": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/reports/trajectories/run-1-interrupted/audit-result.json",
+    "sha256": "f8f43edb421ac04f437ee103ddb8304fe998208c58d508bf8aa4c3a30713d3eb"
+  },
+  "previous_report_input": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/run-1-report-input/report-input.json",
+    "sha256": "a433751928d0ab7b6dd9febae66988b64b85d958239b41e41df985b77eb95a54"
+  },
+  "prior_decision_id": "TRAJ-006",
+  "prior_link_encoding": "canonical",
+  "prior_record_sha256": "2c74706f826d7e566ab0b0375ad7b56a875eed978263303a29cea761eae38ba7",
+  "repaired_source_manifest": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/repaired-source-manifest.json",
+    "sha256": "dc9440be0d1bf12438db37abd72d63545e22364d08c722a78b218b2193609f68"
+  },
+  "repaired_source_tree_hash": "82a1709279d4ff2c4006972ee3e644ee2963c79b35bf6541688a4c069954a055",
+  "schema_version": 1,
+  "shared_storage_budget_bytes": 8589934592
+}
