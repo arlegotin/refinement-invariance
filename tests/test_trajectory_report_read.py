@@ -49,6 +49,68 @@ def frozen_fixture(root, *, rows=False, config=None, protocol=None):
 
 
 class ReportReadScopeTests(unittest.TestCase):
+    def test_field_contextual_mutation_does_not_enter_authoritative_barrier(self):
+        from tests.test_trajectory_execution_recovery import retained_field_report_fixture
+        for separately_retained in (False,True):
+            with self.subTest(separately_retained=separately_retained), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp).resolve();citation=root/'context-only.txt';citation.write_text('original citation')
+                citation_ref=file_reference(citation)
+                manifest,field=retained_field_report_fixture(root/'field',citation=citation_ref)
+                wrapper=root/'wrapper.jsonl';wrapper.write_text(json.dumps(manifest)+'\n')
+                refs=[file_reference(wrapper),field['ledger']]
+                cold=EvidenceClosure();cold.walk(refs);expected=cold.result()
+                with _ReportReadScope() as owner:
+                    # An independent authoritative route must survive contextual planning.
+                    if separately_retained:owner.bytes(citation_ref)
+                    owned=EvidenceClosure(_report_read=owner);owned.walk(refs);actual=owned.result()
+                    self.assertEqual(actual,expected);self.assertEqual(owned.roots,cold.roots)
+                    self.assertNotIn(citation_ref,actual);owner.barrier(actual)
+                    citation.write_text('later contextual citation')
+                    later=EvidenceClosure();later.walk(refs)
+                    self.assertEqual(later.result(),expected);self.assertEqual(later.roots,cold.roots)
+                    if separately_retained:
+                        with self.assertRaises(IntegrityError):owner.barrier(actual)
+                    else:
+                        owner.barrier(actual)
+                        Path(field['outputs'][0]['path']).write_text('changed retained output')
+                        with self.assertRaises(IntegrityError):owner.barrier(actual)
+
+    def test_admission_contextual_mutation_preserves_unfinished_proof(self):
+        from tests.test_trajectory_execution_recovery import resolved_admission_fixture
+        from rilo.trajectory_protocol import _hash_protocol
+        import rilo.trajectory_unfinished as unfinished
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();admission,history=resolved_admission_fixture(root)
+            # Existing, hash-matching live documents are still only contextual.
+            for resolution in history['resolutions']:
+                Path(resolution['original_document_path']).write_bytes(Path(resolution['immutable_snapshot']['path']).read_bytes())
+            wrapper=root/'wrapper.jsonl';wrapper.write_text(json.dumps(admission)+'\n')
+            refs=[file_reference(wrapper),history['snapshots'][0]['immutable_snapshot']]
+            config=settings(root/'raw');protocol=prepare_trajectory_protocol(config)
+            evidence=json.loads(Path(protocol['provenance_evidence']['path']).read_bytes())
+            evidence['historical_context']=refs
+            source=root/'detached-source.json';source.write_bytes(canonical(evidence))
+            protocol['provenance_evidence']=file_reference(source);protocol['seal_hash']=_hash_protocol(protocol)
+            _,ref,_,_,_=frozen_fixture(root,config=config,protocol=protocol)
+            cold=EvidenceClosure();cold.walk(ref);expected=cold.result()
+            with _ReportReadScope() as owner, patch.object(unfinished,'_validate',wraps=unfinished._validate) as calls:
+                first=owner.unfinished(ref);self.assertIsNotNone(first.proof)
+                owned=EvidenceClosure(_report_read=owner);owned.walk(ref);actual=owned.result()
+                self.assertEqual(actual,expected);self.assertEqual(owned.roots,cold.roots)
+                for original in history['originals']:self.assertNotIn(original,actual)
+                owner.barrier(actual)
+                for original in history['originals']:Path(original['path']).write_text('later live document')
+                second=owner.unfinished(ref)
+                self.assertEqual(first.payload_copy(),second.payload_copy())
+                self.assertEqual(first.closure_view(),second.closure_view());self.assertEqual(calls.call_count,1)
+                owner.barrier(actual)
+                later=EvidenceClosure();later.walk(ref)
+                self.assertEqual(later.result(),expected);self.assertEqual(later.roots,cold.roots)
+                Path(history['resolutions'][0]['immutable_snapshot']['path']).write_text('changed retained snapshot')
+                with self.assertRaises(IntegrityError):owner.unfinished(ref)
+                with self.assertRaises(IntegrityError):owner.barrier(actual)
+                with self.assertRaises(IntegrityError):read_unfinished_stage(ref)
+
     def test_unfinished_validation_once_per_assembly(self):
         import rilo.trajectory_unfinished as unfinished
         with tempfile.TemporaryDirectory() as tmp:

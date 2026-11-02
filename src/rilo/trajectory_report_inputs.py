@@ -219,11 +219,16 @@ class EvidenceClosure:
         when ordinary deferred wrappers lead to that owner. Only result()'s
         authoritative walk can make a planned descendant pending or install a
         context; citations suppressed by a verified owner never become work.
+
+        Planning uses cold reads: a contextual citation may disappear from the
+        authoritative closure, so neither its bytes nor its path resolutions
+        may enter an operation's dependency ledger or active proof frames.
+        Actual adoption below still performs the full owned validation.
         """
         pending={**self._pending_records,**self._pending_field};seen=set();order=[]
         def visit(ref,root):
             try:
-                plain=_absolute_reference(ref,root,report_read=self._report_read)
+                plain=_absolute_reference(ref,root)
             except (TypeError,ValueError):return
             if not isinstance(plain['sha256'],str):return
             key=(plain['path'],plain['sha256'])
@@ -231,9 +236,8 @@ class EvidenceClosure:
             seen.add(key)
             if plain['path'] in self.references and key not in pending:return
             try:
-                path=verify_file(plain) if self._report_read is None else Path(plain['path'])
-                if self._report_read is not None:self._report_read.bytes(plain)
-                value,namespace_root=pending[key] if key in pending else _evidence_value(path,root,report_read=self._report_read,ref=plain)
+                path=verify_file(plain)
+                value,namespace_root=pending[key] if key in pending else _evidence_value(path,root)
             except (OSError,ValueError):
                 # A prospective edge may be contextual. If it remains a real
                 # dependency, normal traversal below must verify it and fail.
