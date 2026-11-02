@@ -216,7 +216,7 @@ def suite_endpoints(snapshot,config):
 
 def resource_totals(refs,*,exclude_root=None):
     """Sum nonoverlapping stage receipts once. No mutable registry hash dependency."""
-    seen=set();roots=set();work=set();elapsed=0;peak=0;exact=True;root_elapsed={}
+    seen=set();roots=set();work=set();elapsed=0;peak=0;exact=True;root_elapsed={};expected_journals=set()
     for ref in refs:
         if ref['sha256'] in seen:raise IntegrityError('duplicate resource receipt would double count work')
         seen.add(ref['sha256']);value,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
@@ -228,11 +228,14 @@ def resource_totals(refs,*,exclude_root=None):
         for field in ('elapsed_ns','peak_rss_bytes'):
             if type(value[field]) is not int or value[field]<0:raise IntegrityError('invalid physical accounting')
         cost=value['elapsed_ns'];observed_peak=value['peak_rss_bytes']
-        roots.add(root);elapsed+=cost;root_elapsed[root]=root_elapsed.get(root,0)+cost;peak=max(peak,observed_peak)
+        owner=value.get('execution_owner');operation_root=owner['artifact_root'] if owner else root
+        if owner:expected_journals.add(owner['journal_origin'])
+        roots.update((root,operation_root));elapsed+=cost;root_elapsed[operation_root]=root_elapsed.get(operation_root,0)+cost;peak=max(peak,observed_peak)
         exact=exact and value['accounting_status']=='exact'
         for item in value.get('evidence',[]):verify_file(item)
     from .trajectory_execution_scope import _operation_accounting
-    for root in roots:
+    exact=exact and all(Path(path).is_file() for path in expected_journals)
+    for root in root_elapsed:
         operations=_operation_accounting(root)
         elapsed+=max(0,operations['known_elapsed_ns']-root_elapsed[root])
         exact=exact and operations['accounting_complete']
@@ -349,7 +352,9 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
     if journal.exists():raise GateError('interrupted stage finalization has unknown work; no orphan adoption')
     if execution is not None:
         execution.publication()
-        value=dict(value,elapsed_ns=execution.local_prior_ns+execution.elapsed_ns)
+        value=dict(value,elapsed_ns=execution.local_prior_ns+execution.elapsed_ns,
+            execution_owner=dict(operation_kind=execution.operation_kind,config=execution.config,artifact_root=str(execution.root),journal_origin=str(execution.journal),
+                                 configuration_hash=execution.configuration_hash))
         prior=execution.prior
     started=perf_counter_ns()
     def append(event):
@@ -392,6 +397,19 @@ def read_stage_receipt(ref,kind=None):
     payload,arrays=read_receipt(ref,kind)
     if ref['kind'] not in FINALIZED_KINDS:raise IntegrityError('not a finalized scientific stage receipt')
     root=Path(ref['path']).parent.parent;name=payload.get('finalization_pointer')
+    if 'execution_owner' in payload:
+        owner=payload['execution_owner'];fields(owner,{'operation_kind','config','artifact_root','journal_origin','configuration_hash'},'stage execution owner')
+        owner_config=validate_trajectory_config(owner['config'])
+        if (owner['operation_kind'] not in ('phase','calibration','eta_controls','selection','suite','twins') or
+                not Path(owner['artifact_root']).is_absolute() or '..' in Path(owner['artifact_root']).parts or
+                owner['journal_origin']!=str(Path(owner['artifact_root'])/('execution-'+owner['operation_kind']+'.jsonl')) or
+                owner['configuration_hash']!=payload['provenance']['configuration_hash'] or
+                digest(owner_config)!=owner['configuration_hash'] or
+                str(Path(owner_config['artifact_root']).resolve())!=owner['artifact_root']):
+            raise IntegrityError('stage execution ownership changed')
+        config=payload.get('config',payload.get('search_config'))
+        if config is not None and str(Path(config['artifact_root']).resolve())!=owner['artifact_root']:
+            raise IntegrityError('stage execution owner differs from configuration root')
     if not isinstance(name,str) or Path(name).name!=name:raise IntegrityError('invalid finalization pointer')
     if ref['kind'] in ATTEMPT_KINDS:
         if 'attempt' not in payload:raise IntegrityError('scientific producer lacks pre-work attempt')

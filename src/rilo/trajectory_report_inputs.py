@@ -30,6 +30,7 @@ INPUT_FIELDS = {'schema_version','kind','stages','protected_protocol','qualifica
 
 
 def validate_stages(stages):
+    from .trajectory_unfinished import read_operation_accounting
     fields(stages, set(REPORT_STAGES), 'report stages')
     for stage, entry in stages.items():
         fields(entry, {'status','reason','receipts','protocols','attempts'}, 'report stage')
@@ -41,6 +42,12 @@ def validate_stages(stages):
         for ref in entry['attempts']:
             from .artifacts import _read
             from .trajectory_evidence import verify_producer_attempt
+            if ref.get('kind')=='trajectory_operation_accounting_v1':
+                owned=read_operation_accounting(ref)
+                if not (any(p in entry['protocols'] for p in owned['protocols']) or
+                        any(r in entry['receipts'] for r in owned['receipts'])):
+                    raise IntegrityError('operation snapshot lacks explicit owning protocol')
+                continue
             if ref.get('kind')=='trajectory_unfinished_stage_v1':
                 from .trajectory_unfinished import read_unfinished_stage
                 unfinished=read_unfinished_stage(ref)
@@ -220,6 +227,16 @@ def _validate_index(index):
         config=value.get('config',value.get('search_config'))
         if config is not None and not any(p['config']==config and p['provenance']==value['provenance'] for p in protocols):
             raise IntegrityError('stage lacks explicit matching protocol/provenance evidence')
+    from .trajectory_unfinished import read_operation_accounting
+    for entry in index['stages'].values():
+        owned=[read_operation_accounting(r) for r in entry['attempts'] if r.get('kind')=='trajectory_operation_accounting_v1']
+        for snapshot in owned:
+            if any(r not in all_refs for r in snapshot['receipts']) or any(p not in protocol_refs for p in snapshot['protocols']):
+                raise IntegrityError('operation snapshot hides undeclared result/protocol ownership')
+        for ref in entry['receipts']:
+            value,_=read_stage_receipt(ref)
+            if 'execution_owner' in value and not any(ref in v['receipts'] for v in owned):
+                raise IntegrityError('outer operation accounting omitted from report')
     if index['qualification_snapshot'] is not None:
         parent=index['qualification_snapshot']['parent_inference']
         if parent not in index['stages']['inference']['receipts']:
@@ -246,6 +263,10 @@ def build_trajectory_report_input(output,*,stages,protected_protocol=None,contro
     if output.exists() or output.is_symlink():raise IntegrityError('report input is immutable; use a new index/root')
     stages=copy.deepcopy(stages)
     for entry in stages.values():entry.setdefault('attempts',[])
+    explicit=[r for e in stages.values() for r in e['receipts']]
+    if len({r['path'] for r in explicit})!=len(explicit):raise IntegrityError('duplicate stage receipt')
+    from .trajectory_unfinished import _capture_operation_accounting
+    _capture_operation_accounting(output,stages)
     snapshot=None
     if protected_protocol is not None and stages['inference']['receipts']:
         from .trajectory_protocol import load_trajectory_inference

@@ -142,12 +142,18 @@ def _run_tables(stage,value):
 
 
 def _resource_tables(references,stages=None):
-    receipts=[];seen=set();root_storage={};attempts=[];completed_attempts=set();unfinished=[];unfinished_seen=set();recovery_history=[]
+    receipts=[];seen=set();root_storage={};attempts=[];completed_attempts=set();unfinished=[];unfinished_seen=set();recovery_history=[];operation_snapshots={}
     for ref in references:
         path=Path(ref['path'])
         if path.suffix!='.json':continue
         envelope=read_json(path)
         if not isinstance(envelope,dict):continue
+        if envelope.get('kind')=='trajectory_operation_accounting_v1':
+            from .trajectory_unfinished import read_operation_accounting
+            value=read_operation_accounting(ref);root=value['artifact_root']
+            if root in operation_snapshots and operation_snapshots[root]!=value:
+                raise IntegrityError('conflicting frozen operation accounting for one root')
+            operation_snapshots[root]=value
         if envelope.get('kind')=='trajectory_execution_recovery_v1':
             from .trajectory_recovery import read_execution_recovery
             value=read_execution_recovery(dict(ref,kind='trajectory_execution_recovery_v1'))
@@ -174,14 +180,23 @@ def _resource_tables(references,stages=None):
         seen.add((root,category));root_storage[root]=max(root_storage.get(root,0),value['finalization']['retained_bytes'])
         receipts.append(dict(kind=kind,reference=typed,elapsed_ns=value['elapsed_ns'],
             peak_rss_bytes=value['peak_rss_bytes'],accounting_status=value['accounting_status'],
-            resource_passed=value['resource_passed'],artifact_root=root))
+            resource_passed=value['resource_passed'],artifact_root=root,
+            **({'operation_root':value['execution_owner']['artifact_root']} if 'execution_owner' in value else {})))
     unresolved=[r for r in attempts if r['sha256'] not in completed_attempts]
     missing=[name for name,entry in (stages or {}).items() if entry['status']=='incomplete' and not entry['attempts']]
-    complete=not unresolved and not unfinished and not missing and all(r['accounting_status']=='exact' for r in receipts)
+    root_elapsed={}
+    for value in receipts+unfinished:
+        root=value.get('operation_root',value['artifact_root']);root_elapsed[root]=root_elapsed.get(root,0)+value.get('elapsed_ns',value.get('known_elapsed_ns',0))
+    for root,value in operation_snapshots.items():root_elapsed[root]=max(root_elapsed.get(root,0),value['known_elapsed_ns'])
+    complete=(not unresolved and not unfinished and not missing and all(r['accounting_status']=='exact' for r in receipts)
+        and all(v['accounting_complete'] for v in operation_snapshots.values()))
     return dict(receipts=receipts,unresolved_attempts=unresolved,unfinished_stages=unfinished,
-        execution_recovery_history=recovery_history,unresolved_stage_accounting=missing,resource_ceiling_certified=complete and all(r['resource_passed'] for r in receipts),
+        execution_recovery_history=recovery_history,
+        **({'operation_accounting':list(operation_snapshots.values())} if operation_snapshots else {}),
+        unresolved_stage_accounting=missing,resource_ceiling_certified=complete and all(r['resource_passed'] for r in receipts)
+            and all(root in {r.get('operation_root',r['artifact_root']) for r in receipts} for root in operation_snapshots),
         elapsed_scope='exact' if complete else 'lower_bound',
-        scientific_elapsed_ns=sum(r['elapsed_ns'] for r in receipts)+sum(v['known_elapsed_ns'] for v in unfinished),
+        scientific_elapsed_ns=sum(root_elapsed.values()),
         peak_rss_bytes=max([0]+[r['peak_rss_bytes'] for r in receipts]),
         accounting_complete=complete,
         retained_closure_bytes=sum(Path(r['path']).stat().st_size for r in references),

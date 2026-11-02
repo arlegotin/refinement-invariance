@@ -192,3 +192,116 @@ def read_unfinished_stage(ref):
     fields(ref,{'path','sha256'}|({'kind'} if 'kind' in ref else set()),'unfinished reference')
     if 'kind' in ref and ref['kind']!=KIND:raise IntegrityError('unfinished reference kind changed')
     return _validate(_read(verify_file({k:ref[k] for k in ('path','sha256')}),KIND))
+
+OPERATION_KIND='trajectory_operation_accounting_v1'
+OPERATION_FIELDS={'schema_version','kind','artifact_root','config','configuration_hash','provenance',
+    'protocols','receipts','journals','missing_journals','known_elapsed_ns','accounting_complete',
+    'claim_eligible','observation_eligible'}
+
+
+def read_operation_accounting(ref):
+    """Frozen outer-owner accounting only; never follows journal origins."""
+    from .trajectory_protocol import validate_protocol
+    from .trajectory_evidence import read_stage_receipt
+    from .trajectory_execution_scope import _journal_accounting
+    fields(ref,{'path','sha256'}|({'kind'} if 'kind' in ref else set()),'operation snapshot reference')
+    if ref.get('kind',OPERATION_KIND)!=OPERATION_KIND:raise IntegrityError('wrong operation snapshot kind')
+    value=_read(verify_file({k:ref[k] for k in ('path','sha256')}),OPERATION_KIND);fields(value,OPERATION_FIELDS,'operation accounting snapshot')
+    if (value['schema_version']!=1 or value['kind']!=OPERATION_KIND or value['claim_eligible'] is not False or
+            value['observation_eligible'] is not False or type(value['accounting_complete']) is not bool):
+        raise IntegrityError('invalid operation accounting snapshot')
+    root=Path(value['artifact_root'])
+    from .trajectory_config import validate_trajectory_config
+    config=validate_trajectory_config(value['config'])
+    if (not root.is_absolute() or '..' in root.parts or str(Path(config['artifact_root']).resolve())!=str(root) or
+            digest(config)!=value['configuration_hash'] or value['provenance']['configuration_hash']!=value['configuration_hash']):
+        raise IntegrityError('operation snapshot requires bound root and configuration')
+    if not value['protocols'] and (config['execution_scope']!='fixture' or not value['receipts']):
+        raise IntegrityError('production operation snapshot requires protocol')
+    for protocol_ref in value['protocols']:
+        p=validate_protocol(read_json(verify_file(protocol_ref)))
+        if (p['config']!=config or str(Path(p['config']['artifact_root']).resolve())!=str(root) or p['provenance']!=value['provenance'] or
+                digest(p['config'])!=value['configuration_hash']):
+            raise IntegrityError('operation snapshot protocol/config/source ownership changed')
+    expected=set()
+    for receipt in value['receipts']:
+        v,_=read_stage_receipt(receipt)
+        owner_root=v.get('execution_owner',{}).get('artifact_root',str(Path(receipt['path']).parent.parent.resolve()))
+        if owner_root!=str(root) or v['provenance']!=value['provenance']:
+            raise IntegrityError('operation snapshot result ownership changed')
+        if 'execution_owner' in v:
+            if v['execution_owner']['config']!=config:raise IntegrityError('operation result config changed')
+            expected.add(v['execution_owner']['journal_origin'])
+        if not value['protocols']:
+            if v.get('execution_owner',{}).get('config')!=config or 'source_evidence' not in v:
+                raise IntegrityError('protocol-free fixture lacks frozen owner/source evidence')
+            from .trajectory_protocol import _verify_provenance
+            _verify_provenance(dict(provenance_evidence=v['source_evidence'],provenance=v['provenance']))
+    origins=set();known=0;complete=True
+    for journal in value['journals']:
+        fields(journal,{'origin_location','origin_sha256','archive'},'archived operation journal')
+        origin=Path(journal['origin_location'])
+        if (origin.parent!=root or not origin.name.startswith('execution-') or origin.suffix!='.jsonl' or
+                str(origin) in origins or journal['origin_sha256']!=journal['archive']['sha256']):
+            raise IntegrityError('invalid operation journal ownership')
+        origins.add(str(origin));cost=_journal_accounting(verify_file(journal['archive']).read_bytes(),value['configuration_hash'])
+        known+=cost['known_elapsed_ns'];complete=complete and cost['accounting_complete']
+    missing=sorted(expected-origins)
+    if (value['missing_journals']!=missing or value['known_elapsed_ns']!=known or
+            value['accounting_complete']!=(complete and not missing) or not (origins or missing)):
+        raise IntegrityError('operation snapshot accounting changed')
+    return value
+
+
+def _capture_operation_accounting(output,stages):
+    """Builder-only bounded discovery; snapshots are shared across stage entries."""
+    from .trajectory_report_inputs import EvidenceClosure,protect_output
+    from .trajectory_evidence import read_stage_receipt
+    if any(r.get('kind')==OPERATION_KIND for e in stages.values() for r in e['attempts']):
+        raise IntegrityError('operation snapshots are captured automatically, not supplied for recapture')
+    groups={};closure=EvidenceClosure()
+    for entry in stages.values():
+        for ref in entry['protocols']:
+            p=read_json(verify_file(ref));root=str(Path(p['config']['artifact_root']).resolve())
+            group=groups.setdefault(root,dict(protocols=[],receipts=[],entries=[],config=p['config'],provenance=p['provenance']))
+            if ref not in group['protocols']:group['protocols'].append(ref)
+            if not any(entry is e for e in group['entries']):group['entries'].append(entry)
+        closure.walk(entry)
+    for entry in stages.values():
+        for ref in entry['receipts']:
+            receipt,_=read_stage_receipt(ref)
+            root=receipt.get('execution_owner',{}).get('artifact_root',str(Path(ref['path']).parent.parent.resolve()))
+            if root not in groups and 'execution_owner' in receipt:
+                groups[root]=dict(protocols=[],receipts=[],entries=[],config=receipt['execution_owner']['config'],provenance=receipt['provenance'])
+            if root in groups:
+                group=groups[root]
+                if ref not in group['receipts']:group['receipts'].append(ref)
+                if not any(entry is e for e in group['entries']):group['entries'].append(entry)
+    for root,group in groups.items():
+        expected=set()
+        for ref in group['receipts']:
+            value,_=read_stage_receipt(ref)
+            if 'execution_owner' in value:expected.add(value['execution_owner']['journal_origin'])
+        journals=sorted(Path(root).glob('execution-*.jsonl'))
+        if not journals and not expected:continue  # Genuine legacy no-owner evidence.
+        config_hash=digest(group['config'])
+        archived=[];known=0;complete=True
+        from .trajectory_execution_scope import _journal_accounting
+        for journal in journals:
+            ref=file_reference(journal);cost=_journal_accounting(journal.read_bytes(),config_hash)
+            archive=output.parent/'operation_archives'/(ref['sha256']+'.jsonl')
+            archived.append((journal,archive,ref));known+=cost['known_elapsed_ns'];complete=complete and cost['accounting_complete']
+        missing=sorted(expected-{str(j) for j in journals})
+        value=dict(schema_version=1,kind=OPERATION_KIND,artifact_root=root,config=group['config'],configuration_hash=config_hash,
+            provenance=group['provenance'],protocols=group['protocols'],receipts=group['receipts'],
+            journals=[dict(origin_location=str(j),origin_sha256=r['sha256'],archive=dict(path=str(a.resolve()),sha256=r['sha256'])) for j,a,r in archived],
+            missing_journals=missing,known_elapsed_ns=known,accounting_complete=complete and not missing,
+            claim_eligible=False,observation_eligible=False)
+        target=output.parent/'operation_archives'/(digest(value)+'.json')
+        protect_output(output.parent,closure.result()+[r for _,_,r in archived],sorted(closure.roots|{root}),
+            [output.name,str(target.relative_to(output.parent))]+[str(a.relative_to(output.parent)) for _,a,_ in archived])
+        target.parent.mkdir(parents=True,exist_ok=True)
+        for journal,archive,ref in archived:_atomic_write(archive,verify_file(ref).read_bytes(),immutable=True)
+        _atomic_write(target,_envelope(OPERATION_KIND,value),immutable=True)
+        ref=dict(file_reference(target),kind=OPERATION_KIND);read_operation_accounting(ref)
+        for entry in group['entries']:entry['attempts'].append(ref)

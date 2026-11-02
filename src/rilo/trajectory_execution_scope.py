@@ -20,6 +20,7 @@ class TrajectoryResourceStop(GateError):
 class _StageExecution:
     def __init__(self, config, *, purpose, operation_kind, store=None):
         self.config=validate_trajectory_config(config)
+        _cheap_store_identity(self.config,store)
         from .trajectory_analysis import bootstrap_budget
         bootstrap_budget(self.config)
         if purpose not in ('study','selection','calibration'):
@@ -189,28 +190,42 @@ class _SuiteExecution:
     def check_boundary(self,kind):self.parent.check_boundary(kind)
 
 
+def _cheap_store_identity(config,store):
+    """Reject caller identities without discovery, source reads or durable work."""
+    if store is None:return
+    from .artifacts import SuiteStore
+    if (not isinstance(store,SuiteStore) or store.row_schema!='trajectory_v1' or
+            store.root.resolve()!=Path(config['artifact_root']).resolve() or
+            store.provenance.get('configuration_hash')!=digest(config)):
+        raise IntegrityError('store configuration/schema/root differs from request')
+
+
 def _open_stage_execution(config, *, purpose, operation_kind, store=None):
     return _StageExecution(config,purpose=purpose,operation_kind=operation_kind,store=store)
 
 
+def _journal_accounting(raw,configuration_hash=None):
+    """Pure independent-owner journal arithmetic, shared by live and frozen reads."""
+    from .configuration import fields
+    elapsed=0;unknown=False;outstanding=False;configuration=configuration_hash;started=False
+    for line in raw.decode('utf-8').splitlines():
+        event=json.loads(line)
+        fields(event,{'kind','configuration_hash'}|({'elapsed_ns'} if event.get('kind')=='end' else set()),'execution journal event')
+        if configuration is not None and event['configuration_hash']!=configuration:
+            raise IntegrityError('operation journal configuration changed')
+        configuration=event['configuration_hash']
+        if event['kind']=='start':
+            if outstanding:unknown=True
+            outstanding=True;started=True
+        elif event['kind']=='end' and outstanding:
+            if type(event['elapsed_ns']) is not int or event['elapsed_ns']<0:raise IntegrityError('invalid execution duration')
+            elapsed+=event['elapsed_ns'];outstanding=False
+        else:raise IntegrityError('unpaired operation accounting event')
+    return dict(known_elapsed_ns=elapsed,accounting_complete=started and not (unknown or outstanding))
+
+
 def _operation_accounting(root):
     """Cold accounting of independent owners; never sum their nested child clocks."""
-    from .configuration import fields
-    elapsed=0;unknown=False
-    for path in Path(root).glob('execution-*.jsonl'):
-        outstanding=False;configuration=None
-        for line in path.read_text().splitlines():
-            event=json.loads(line)
-            fields(event,{'kind','configuration_hash'}|({'elapsed_ns'} if event.get('kind')=='end' else set()),'execution journal event')
-            if configuration is not None and event['configuration_hash']!=configuration:
-                raise IntegrityError('operation journal configuration changed')
-            configuration=event['configuration_hash']
-            if event['kind']=='start':
-                if outstanding:unknown=True
-                outstanding=True
-            elif event['kind']=='end' and outstanding:
-                if type(event['elapsed_ns']) is not int or event['elapsed_ns']<0:raise IntegrityError('invalid execution duration')
-                elapsed+=event['elapsed_ns'];outstanding=False
-            else:raise IntegrityError('unpaired operation accounting event')
-        unknown=unknown or outstanding
-    return dict(known_elapsed_ns=elapsed,accounting_complete=not unknown)
+    values=[_journal_accounting(path.read_bytes()) for path in Path(root).glob('execution-*.jsonl')]
+    return dict(known_elapsed_ns=sum(v['known_elapsed_ns'] for v in values),
+                accounting_complete=all(v['accounting_complete'] for v in values))

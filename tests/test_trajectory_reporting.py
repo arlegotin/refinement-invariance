@@ -64,6 +64,10 @@ class TrajectoryReportingTests(unittest.TestCase):
         manifest=reporting.build_trajectory_report([root],output)
         tables=read_json(output/'tables/scalars.json')
         self.assertEqual(len(tables['methods']),18)
+        operations=tables['resources']['operation_accounting']
+        self.assertEqual(len(operations),1)  # Execution and inference share one physical owner root.
+        receipts=tables['resources']['receipts']
+        self.assertEqual(tables['resources']['scientific_elapsed_ns'],max(sum(r['elapsed_ns'] for r in receipts),operations[0]['known_elapsed_ns']))
         self.assertEqual(tables['alias'],{'selected_blend':'right_raw'})
         self.assertEqual(tables['primary']['label'],'C = A_right,rewritten - A_gd_raw,rewritten')
         self.assertEqual(tables['primary']['independent_unit'],'whole suite')
@@ -399,7 +403,11 @@ class AdditionalTrajectoryReportTests(unittest.TestCase):
             with self.assertRaisesRegex((IntegrityError,ValueError),'canonical evidence roots'):
                 build_trajectory_report([root/'input'],nested)
             self.assertFalse(nested.exists())
-            self.assertEqual(roots,[str(controls_root.resolve())])
+            owner_output=Path(config['artifact_root'])/'nested-report'
+            with self.assertRaisesRegex((IntegrityError,ValueError),'canonical evidence roots'):
+                build_trajectory_report([root/'input'],owner_output)
+            self.assertFalse(owner_output.exists())
+            self.assertEqual(roots,sorted([str(controls_root.resolve()),str(Path(config['artifact_root']).resolve())]))
             # An arbitrary dictionary cannot broaden the boundary to the project parent.
             closure=EvidenceClosure()
             closure.walk(dict(kind='trajectory_eta_controls_v1',artifact_root=str(root)))

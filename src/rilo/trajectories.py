@@ -143,6 +143,56 @@ def _training_pair(batch, method, numerics, horizon, milestones, rewrites, *, ex
         rejected_trials=sum(c['rejected_trials'] for c in state['costs'].values()))
 
 
+def _cheap_suite_identity(config,suite_id,store):
+    from .trajectory_execution_scope import _cheap_store_identity
+    config=validate_trajectory_config(config)
+    if type(suite_id) is not int or suite_id not in config['suite_ids']:
+        raise ValueError('suite is outside configured membership')
+    _cheap_store_identity(config,store)
+    return config
+
+
+def _cheap_twin_identity(task,request,store):
+    """Check caller identities before ownership; numerical evidence stays cold."""
+    if (type(request) is not dict or set(request)!={'schema_version','run_config','suite_key','case_descriptor','method_id'}
+            or type(request['schema_version']) is not int or request['schema_version']!=1):
+        raise ValueError('requires exact TwinRequest schema')
+    if type(task) is not RegressionTask:raise ValueError('requires evaluator RegressionTask')
+    suite=SuiteKey.from_json(request['suite_key'])
+    config=_cheap_suite_identity(request['run_config'],suite.suite_id,store)
+    if suite!=SuiteKey(config['run_id'],config['replication_id'],'trajectories',suite.suite_id):
+        raise ValueError('suite identity differs from configuration')
+    if type(request['method_id']) is not str or request['method_id'] not in {m['method_id'] for m in config['method_configs']}:
+        raise ValueError('method is not planned; aliases are not rows')
+    d=request['case_descriptor']
+    expected=SEED_FIELDS|{'schema_version','case_id','stratum','seed_material','orientations','rng_state_before','rng_state_after','redraw_counts'}
+    if type(d) is not dict or set(d)!=expected or type(d['schema_version']) is not int or d['schema_version']!=1:
+        raise ValueError('case requires exact trajectory descriptor')
+    if (any(type(d[k]) is not int or not 0<=d[k]<2**32 for k in SEED_FIELDS-{'stage'}) or
+            any(d[k]!=config[k] for k in ('run_id','replication_id','stage')) or
+            d['suite_id']!=suite.suite_id or d['stratum_id'] not in config['stratum_ids'] or d['data_repetition_id']!=0):
+        raise ValueError('descriptor is outside configured task set')
+    from .trajectory_tasks import trajectory_population_manifest,trajectory_seed_manifest,_validate_rng_state
+    stratum=trajectory_population_manifest()['strata'][d['stratum_id']];n=stratum['n']
+    seeds=trajectory_seed_manifest()
+    words=[seeds['master_seed'],seeds['namespace_map']['trajectories'],d['run_id'],d['replication_id'],
+           seeds['stage_map'][d['stage']],d['suite_id'],d['stratum_id'],0,0,0,seeds['stream_map']['task']]
+    if (d['case_id']!=f"tr-s{d['stratum_id']:03d}-d0" or _canonical(d['stratum'])!=_canonical(stratum) or
+            d['seed_material']!=words or not isinstance(d['seed_material'],list) or any(type(w) is not int for w in d['seed_material']) or
+            task.X.shape!=(n,4*n) or task.Y.shape!=(n,4*n) or task.T.shape!=(n,n) or task.covariance.shape!=(n,n)):
+        raise ValueError('task/descriptor differs from frozen identity')
+    for name in ('rng_state_before','rng_state_after'):_validate_rng_state(d[name])
+    redraws=d['redraw_counts'];orientations=d['orientations']
+    keys={'U','V','Q'} if stratum['target_level'].startswith('spectral') else {'target_basis','Q'}
+    if (type(redraws) is not dict or set(redraws)!={'gaussian','qr'} or
+            any(type(count) is not int or not 0<=count<2**32 for count in redraws.values()) or
+            type(orientations) is not dict or set(orientations)!=keys or
+            any(np.asarray(matrix).shape!=(n,n) for matrix in orientations.values())):
+        raise ValueError('descriptor requires exact redraw/orientation shapes')
+    _canonical(d)
+    return config,suite
+
+
 def _request(task, request, store, execution=None):
     if type(request) is not dict or set(request) != {'schema_version','run_config','suite_key','case_descriptor','method_id'} or type(request['schema_version']) is not int or request['schema_version']!=1:
         raise ValueError('requires exact TwinRequest schema')
@@ -446,10 +496,7 @@ class _Evidence:
 def run_twins(task,config,store):
     """Execute exactly one strict TwinRequest and return its terminal row."""
     from .trajectory_execution_scope import _open_stage_execution
-    # Reject request shape before a durable operation start.
-    if type(config) is not dict or set(config)!={"schema_version","run_config","suite_key","case_descriptor","method_id"}:
-        raise ValueError("requires exact TwinRequest schema")
-    suite=SuiteKey.from_json(config["suite_key"])
+    _,suite=_cheap_twin_identity(task,config,store)
     with _open_stage_execution(config["run_config"],purpose="study",operation_kind="twins",store=store) as owner:
         execution=owner.suite(suite.suite_id,store)
         row=_run_twins_in_execution(task,config,store,execution)
@@ -638,6 +685,7 @@ def execute_trajectory_suite(config,suite_id,store):
     evaluator/data/I/O/import admission work; arm costs cover optimizer work only.
     """
     from .trajectory_execution_scope import _open_stage_execution
+    config=_cheap_suite_identity(config,suite_id,store)
     with _open_stage_execution(config,purpose='study',operation_kind='suite',store=store) as owner:
         return _execute_trajectory_suite_in_execution(config,suite_id,store,owner)
 
