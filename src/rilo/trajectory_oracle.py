@@ -88,6 +88,7 @@ def audit_trajectory_oracle(store,config):
 
 def audit_resamples(inference,arrays,values=None):
     """Reconstruct saved percentiles/batch MCSE/Student-t without a random draw."""
+    if inference.get('schema_version')==2:return _audit_results_first_resamples(inference,arrays,values)
     from .analysis import paired_interval
     if set(arrays)!=set(inference['endpoints']):raise IntegrityError('resampling endpoint set changed')
     budget=inference['effective_bootstrap_budget']
@@ -194,3 +195,139 @@ def load_eta_controls(path):
     if receipt['fixture_hash']!=digest(receipt['fixture']):raise IntegrityError('eta fixture changed')
     verify_file(receipt['source_evidence'])
     return receipt
+
+def audit_bootstrap_samples(ref,*,memory_bytes,batch_resamples=None,min_batches=4,target=None):
+    """Independent rank-count oracle: bounded scans of saved draws, no RNG.
+
+    Integer bisection in the float64 ordered key space finds exact order
+    statistics. It shares the evidence codec, never the producer sort/merge or
+    online MC accumulator. Four ranks and two endpoint moments are retained.
+    """
+    from .bootstrap_samples import read_bootstrap_samples
+    samples=read_bootstrap_samples(ref,memory_bytes=memory_bytes)
+    count=samples.count;batches=samples.batches
+    scale=[0.,0.]
+    for values in samples.iter_batches():
+        if batch_resamples is not None and len(values)!=batch_resamples:raise IntegrityError('retained batch size differs from config')
+        endpoints=np.quantile(values,[.025,.975])
+        for k in (0,1):scale[k]=max(scale[k],abs(float(endpoints[k])))
+    means=[];mc=[]
+    for k in (0,1):
+        s=scale[k] or 1.
+        mean=math.fsum(float(np.quantile(a,[.025,.975])[k])/s for a in samples.iter_batches())/batches
+        variance=math.fsum((float(np.quantile(a,[.025,.975])[k])/s-mean)**2 for a in samples.iter_batches())
+        means.append(mean)
+        mc.append(math.sqrt(variance/(batches-1)/batches)*s if batches>1 else None)
+    def rank_value(rank):
+        low=0;high=2**64-1
+        while low<high:
+            middle=(low+high)//2;less=0;largest_below=None;smallest_above=None
+            for block in samples.iter_batches():
+                bits=block.view(np.uint64)
+                keys=np.where(bits>>np.uint64(63),~bits,bits^np.uint64(1<<63))
+                mask=keys<=np.uint64(middle);less+=int(np.count_nonzero(mask))
+                below=keys[mask];above=keys[~mask]
+                if len(below):
+                    value=int(below.max());largest_below=value if largest_below is None else max(largest_below,value)
+                if len(above):
+                    value=int(above.min());smallest_above=value if smallest_above is None else min(smallest_above,value)
+                del bits,keys,mask,below,above
+            # Snap to observed neighbors: exact ranks, fewer scans over ties.
+            if less>rank:high=largest_below
+            else:low=smallest_above
+        bits=(low^(1<<63)) if low&(1<<63) else (~low)&(2**64-1)
+        return np.array([bits],dtype=np.uint64).view(np.float64)[0].item()
+    quantiles=[]
+    for p in (.025,.975):
+        position=(count-1)*p;lo=math.floor(position);hi=math.ceil(position);weight=position-lo
+        a=rank_value(lo);b=rank_value(hi) if hi!=lo else a
+        quantiles.append(b-(b-a)*(1-weight) if weight>=.5 else a+(b-a)*weight)
+    _close(quantiles,samples._percentiles,'sealed bootstrap percentiles')
+    # Verify earliest completion with independent scaled raw endpoint sums.
+    # Two scalar running sums and square sums per endpoint; stable centering
+    # around the full retained mean avoids cancellation at a large offset.
+    sums=[0.,0.];squares=[0.,0.];first_resolved=None
+    if target is not None:
+        for index,block in enumerate(samples.iter_batches(),1):
+            endpoints=np.quantile(block,[.025,.975])
+            for k in (0,1):
+                centered=float(endpoints[k])/(scale[k] or 1.)-means[k]
+                sums[k]+=centered;squares[k]+=centered*centered
+            if index>=min_batches:
+                errors=[math.sqrt(max(0.,squares[k]-sums[k]*sums[k]/index)/(index-1)/index)*(scale[k] or 1.) for k in (0,1)]
+                if all(x<target for x in errors) and first_resolved is None:first_resolved=index
+        if first_resolved!=batches:raise IntegrityError('bootstrap continuation differs from precision-only completion')
+    return dict(passed=True,resampling_repeated=False,resamples=count,batches=batches,
+                percentiles=quantiles,endpoint_mc_se=mc)
+
+
+def _audit_results_first_resamples(inference,arrays,values):
+    from .configuration import fields,positive
+    from .analysis import paired_interval
+    fields(inference,{'schema_version','planned_n','complete','endpoints','effective_bootstrap_budget',
+        'primary_positive','material','precision_satisfied','guardrails_resolved','claim_status',
+        'final_risk_regression','reduced_rewrite_penalty_support','elapsed_ns'},'results-first inference')
+    if arrays:raise IntegrityError('new inference cannot embed legacy arrays')
+    if type(inference['schema_version']) is not int or inference['schema_version']!=2:raise IntegrityError('inference version')
+    fields(inference['endpoints'],{'primary','final_risk','D'},'inference endpoints')
+    budget=inference['effective_bootstrap_budget']
+    fields(budget,{'completion_policy','batch_resamples','min_batches','max_memory_bytes'},'new bootstrap budget')
+    if budget['completion_policy']!='endpoint_mc_precision_v1' or budget['min_batches']<4:raise IntegrityError('new bootstrap completion policy')
+    for k in ('batch_resamples','min_batches','max_memory_bytes'):positive(budget[k],k,integer=True)
+    for key in ('planned_n','elapsed_ns'):
+        if type(inference[key]) is not int or inference[key]<0:raise IntegrityError('inference integer field changed')
+    if inference['planned_n']<2:raise IntegrityError('invalid inference denominator')
+    for key in ('complete','primary_positive','material','precision_satisfied','guardrails_resolved','final_risk_regression','reduced_rewrite_penalty_support'):
+        if type(inference[key]) is not bool:raise IntegrityError('inference boolean field changed')
+    for name,entry in inference['endpoints'].items():
+        fields(entry,{'student_t','bootstrap','status'},'inference endpoint')
+        boot=entry['bootstrap']
+        if boot is None:
+            if entry!=dict(student_t=None,bootstrap=None,status='missing_or_failed_primary_rows'):raise IntegrityError('invalid missing endpoint')
+            continue
+        fields(boot,{'schema_version','lower','upper','confidence','interval_type','n','degenerate','resampling_unit',
+            'resamples','batches','samples','endpoint_mc_se','endpoint_mc_target','mc_precision_satisfied','mc_estimator',
+            'status','resource_reason','rng_spec','repetition_range'},'new bootstrap interval')
+        if (type(boot['schema_version']) is not int or boot['schema_version']!=2 or boot['confidence']!=.95 or
+                boot['interval_type']!='percentile_bootstrap' or boot['resampling_unit']!='whole_paired_suite' or
+                boot['mc_estimator']!='independent_batch_endpoint_sample_sd_over_sqrt_batches_approximation' or
+                boot['status']!='resolved' or entry['status']!='resolved' or boot['resource_reason'] is not None or
+                boot['mc_precision_satisfied'] is not True or type(boot['degenerate']) is not bool):raise IntegrityError('new bootstrap interval semantics changed')
+        for key in ('n','resamples','batches'):
+            if type(boot[key]) is not int or boot[key]<1:raise IntegrityError('bootstrap integer field changed')
+        positive(boot['endpoint_mc_target'],'endpoint target')
+        if type(boot['endpoint_mc_se']) is not list or len(boot['endpoint_mc_se'])!=2:raise IntegrityError('invalid endpoint MC moments')
+        for x in boot['endpoint_mc_se']:positive(x,'endpoint MC SE',zero=True)
+        for key in ('lower','upper'):
+            if type(boot[key]) not in (int,float) or not math.isfinite(boot[key]):raise IntegrityError('invalid bootstrap percentile')
+        if boot['lower']>boot['upper']:raise IntegrityError('reversed bootstrap interval')
+        from .bootstrap_samples import read_bootstrap_samples
+        saved=read_bootstrap_samples(boot['samples'],memory_bytes=budget['max_memory_bytes'])
+        if saved.identity['endpoint']!=name or saved.identity['rng_spec']!=boot['rng_spec']:raise IntegrityError('sample endpoint/RNG binding changed')
+        audit=audit_bootstrap_samples(boot['samples'],memory_bytes=budget['max_memory_bytes'],
+            batch_resamples=budget['batch_resamples'],min_batches=budget['min_batches'],target=boot['endpoint_mc_target'])
+        if (boot['resamples']!=audit['resamples'] or boot['batches']!=audit['batches'] or
+                boot['repetition_range']!=[0,audit['resamples']-1] or boot['n']!=inference['planned_n']):raise IntegrityError('bootstrap retained counts changed')
+        _close(audit['percentiles'],[boot['lower'],boot['upper']],'bootstrap pooled quantiles')
+        _close(audit['endpoint_mc_se'],boot['endpoint_mc_se'],'bootstrap MCSE')
+        if not all(x<boot['endpoint_mc_target'] for x in audit['endpoint_mc_se']):raise IntegrityError('bootstrap MC completion changed')
+        if values is not None:
+            expected=paired_interval(np.asarray(values[name],dtype=np.float64),entry['student_t']['confidence'])
+            if expected!=entry['student_t'] or expected['degenerate']!=boot['degenerate']:raise IntegrityError('saved Student-t/degeneracy changed')
+    endpoints=inference['endpoints'];primary=endpoints['primary'];t=primary['student_t'];boot=primary['bootstrap']
+    complete=all(entry['bootstrap'] is not None for entry in endpoints.values())
+    resolved=complete and boot['mc_precision_satisfied']
+    degenerate=complete and t['degenerate']
+    precision=bool(resolved and not degenerate and t['half_width']<=boot['endpoint_mc_target']*10)
+    positive_claim=bool(precision and t['upper']<0 and boot['upper']<0)
+    material=bool(positive_claim and t['upper']<-.01 and boot['upper']<-.01)
+    status=('missing_or_failed_primary_rows' if not complete else 'degenerate_unresolved' if degenerate
+        else 'mc_precision_unresolved' if not resolved else 'precision_unresolved' if not precision
+        else 'positive_pending_replication' if positive_claim else 'nonpositive')
+    final=endpoints['final_risk'];d=endpoints['D']
+    expected=dict(complete=complete,primary_positive=positive_claim,material=material,precision_satisfied=precision,
+        guardrails_resolved=bool(complete and all(e['bootstrap']['mc_precision_satisfied'] and not e['student_t']['degenerate'] for name,e in endpoints.items() if name!='primary')),
+        claim_status=status,final_risk_regression=bool(final['student_t'] and final['student_t']['mean']>0),
+        reduced_rewrite_penalty_support=bool(positive_claim and not d['student_t']['degenerate'] and d['bootstrap']['mc_precision_satisfied'] and d['student_t']['upper']<0 and d['bootstrap']['upper']<0))
+    if any(inference[k]!=v for k,v in expected.items()):raise IntegrityError('inference claim differs from retained endpoints')
+    return dict(passed=True,resampling_repeated=False)

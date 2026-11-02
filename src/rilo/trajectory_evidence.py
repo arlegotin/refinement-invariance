@@ -52,6 +52,7 @@ def _read_receipt(ref,kind=None,*,report_read=None):
                          'trajectory_evidence',ref['kind'],report_read=report_read)
     payload={k:v for k,v in payload.items() if k not in ('arrays','durability')}
     for array in arrays.values():array.setflags(write=False)
+    if ref['kind']=='trajectory_inference_v2':_validate_inference_v2_payload(payload,arrays,report_read=report_read)
     return payload,arrays
 
 
@@ -392,7 +393,7 @@ def _retain_calibration(config,result,execution=None):
 
 
 FINALIZED_KINDS={'trajectory_stage_v1','trajectory_pilot_v1','trajectory_selection_v1',
-                 'trajectory_calibration_v1','trajectory_inference_v1','trajectory_eta_controls_v1','trajectory_oracle_v1'}
+                 'trajectory_calibration_v1','trajectory_inference_v1','trajectory_inference_v2','trajectory_eta_controls_v1','trajectory_oracle_v1'}
 
 
 def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=None,execution=None):
@@ -452,8 +453,10 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
 
 
 def _validate_stage_policy_payload(payload,config,kind):
-    if type(payload.get('schema_version')) is not int or payload['schema_version']!=1:
+    version=2 if kind=='trajectory_inference_v2' else 1
+    if type(payload.get('schema_version')) is not int or payload['schema_version']!=version:
         raise IntegrityError('generic stage numerical payload version changed')
+    if kind=='trajectory_inference_v2':_validate_inference_v2_payload(payload,{})
     if payload.get('kind',kind)!=kind:raise IntegrityError('mixed stage payload kind')
     for key in ('config','search_config'):
         if key in payload and payload[key]!=config:raise IntegrityError('new stage cannot wrap capped or foreign configuration')
@@ -555,6 +558,8 @@ def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
     protocol=validate_protocol(read_json(verify_file(seal['protocol']))) if report_read is None else report_read.protocol(seal['protocol'])
     if (protocol['config']!=config or protocol['provenance']!=payload['provenance'] or protocol['resource_provision']!=seal['resource_provision']):
         raise IntegrityError('stage protocol authorization mismatch')
+    if ref['kind']=='trajectory_inference_v2' and payload['protocol_hash']!=protocol['seal_hash']:
+        raise IntegrityError('inference samples differ from finalized protocol authorization')
     if 'resource_gate' in payload:validate_resource_receipt(payload['resource_gate'],config,source_tree_hash=payload['provenance']['source_tree_hash'])
     if ref['kind']=='trajectory_calibration_v1':
         expected_suite=config['suite_ids'][0] if config['execution_scope']=='fixture' else 10000000
@@ -739,3 +744,45 @@ def suite_resource_measurements(snapshot,*,memory_budget):
     return dict(measured_suite_bytes=max([0]+[r['increment_bytes']+r['terminal_seal_allowance_bytes'] for r in increments]),
                 measured_suite_elapsed_ns=max([0]+times),memory_allowance_bytes=min(allowances),
                 suite_storage_increments=increments)
+
+
+def validate_inference_samples(payload,arrays,*,report_read=None):
+    """Bind new numeric samples to exact scientific config/source/protocol."""
+    from .trajectory_analysis import bootstrap_budget,bootstrap_spec
+    from .trajectory_oracle import audit_resamples
+    from .bootstrap_samples import read_bootstrap_samples
+    config=payload['config'];inference=payload['inference']
+    if (payload.get('schema_version')!=2 or payload.get('kind')!='trajectory_inference_v2' or
+            config.get('schema_version')!=2 or inference.get('schema_version')!=2 or arrays):
+        raise IntegrityError('new inference cannot wrap legacy config/payload/arrays')
+    if payload['provenance']['configuration_hash']!=digest(config):raise IntegrityError('inference configuration changed')
+    if inference['effective_bootstrap_budget']!=bootstrap_budget(config):raise IntegrityError('inference budget differs from configuration')
+    if inference['planned_n']!=config['statistics']['fixed_n']:raise IntegrityError('inference fixed N changed')
+    for name,entry in inference['endpoints'].items():
+        boot=entry['bootstrap']
+        if boot is None:continue
+        memory=inference['effective_bootstrap_budget']['max_memory_bytes']
+        saved=(read_bootstrap_samples(boot['samples'],memory_bytes=memory) if report_read is None else
+               report_read.bootstrap_samples(boot['samples'],memory_bytes=memory))
+        expected=dict(configuration_hash=digest(config),source_tree_hash=payload['provenance']['source_tree_hash'],
+                      protocol_hash=payload['protocol_hash'],endpoint=name,rng_spec=bootstrap_spec(config,name))
+        if saved.identity!=expected:raise IntegrityError('bootstrap scientific identity differs from inference')
+        if not saved.root.is_relative_to(Path(config['artifact_root']).resolve()):raise IntegrityError('bootstrap samples outside scientific root')
+        if boot['endpoint_mc_target']!=config['statistics']['h']/10:raise IntegrityError('bootstrap target changed')
+    audit_resamples(inference,arrays,payload['values'])
+
+
+_INFERENCE_V2_FIELDS={'schema_version','kind','protocol_hash','config','provenance','values','details','inference',
+    'cost_tradeoff','evidence','claim_eligible','passed','claim_status','artifact_root','elapsed_ns',
+    'peak_rss_bytes','accounting_status','resource_passed'}
+
+
+def _validate_inference_v2_payload(payload,arrays,*,report_read=None):
+    fields(payload,_INFERENCE_V2_FIELDS|({'execution_owner','finalization_pointer'} if 'execution_owner' in payload else set()),
+           'results-first inference receipt')
+    for key in ('passed','resource_passed','claim_eligible'):
+        if type(payload[key]) is not bool:raise IntegrityError('inference receipt boolean field changed')
+    expected=bool(payload['resource_passed'] and payload['inference']['claim_status'] in ('nonpositive','positive_pending_replication'))
+    if (payload['claim_eligible'] is not False or payload['passed']!=expected or
+            payload['claim_status']!=payload['inference']['claim_status']):raise IntegrityError('inference receipt summary differs from numeric payload')
+    validate_inference_samples(payload,arrays,report_read=report_read)

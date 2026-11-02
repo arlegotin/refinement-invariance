@@ -780,3 +780,70 @@ class ResultsFirstDispatchOrderingTests(unittest.TestCase):
                      patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
                      patch('rilo.trajectory_tasks.trajectory_rng',side_effect=AssertionError('RNG')),self.assertRaises(ValueError):
                     validate_protocol(protocol,live=live)
+
+
+class ResultsFirstInferenceReceiptTests(unittest.TestCase):
+    def test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap(self):
+        from rilo.trajectory_evidence import validate_inference_samples
+        from rilo.trajectory_analysis import infer_endpoints
+        from tests.test_execution_policy import results_first_fixture
+        from rilo.provenance import digest
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();config=results_first_fixture(root)
+            values={name:[-.031,-.029] for name in ('primary','final_risk','D')}
+            inference,arrays=infer_endpoints(values,config,samples_root=Path(config['artifact_root'])/'samples',source_tree_hash='2'*64,protocol_hash='3'*64)
+            payload=dict(schema_version=2,kind='trajectory_inference_v2',config=config,protocol_hash='3'*64,
+                provenance=dict(configuration_hash=digest(config),source_tree_hash='2'*64),inference=inference,values=values)
+            validate_inference_samples(payload,arrays)
+            for name in ('configuration_hash','source_tree_hash'):
+                bad=copy.deepcopy(payload);bad['provenance'][name]='9'*64
+                with self.assertRaises(IntegrityError):validate_inference_samples(bad,arrays)
+            bad=copy.deepcopy(payload);bad['inference']['schema_version']=1
+            with self.assertRaises(IntegrityError):validate_inference_samples(bad,arrays)
+
+    def test_owned_new_receipt_finalizes_and_reads_without_rng(self):
+        from tests.test_results_first_execution import operational_fixture
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_protocol import retain_results_first_inference
+        from rilo.trajectory_evidence import read_stage_receipt
+        from rilo.configuration import read_json
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            values={name:[-.031,-.029] for name in ('primary','final_risk','D')}
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                result=retain_results_first_inference(protocol,values=values,details=[],execution=owner)
+            ref=read_json(Path(config['artifact_root'])/'inference.json')
+            self.assertEqual(ref['kind'],'trajectory_inference_v2')
+            self.assertEqual(result['finalization']['schema_version'],2)
+            with patch('rilo.analysis.child_rng',side_effect=AssertionError('RNG')):
+                self.assertEqual(read_stage_receipt(ref)[0],result)
+                closure=EvidenceClosure();closure.walk(ref);closure.result()
+                self.assertEqual(len(closure._bootstrap_roots),3)
+
+    def test_new_receipt_summary_flags_must_match_numeric_payload(self):
+        from tests.test_results_first_execution import operational_fixture
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_protocol import retain_results_first_inference
+        from rilo.trajectory_evidence import read_receipt,_validate_inference_v2_payload
+        from rilo.configuration import read_json
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            values={name:[.03,.031] for name in ('primary','final_risk','D')}
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                retain_results_first_inference(protocol,values=values,details=[],execution=owner)
+            payload,arrays=read_receipt(read_json(Path(config['artifact_root'])/'inference.json'))
+            for key,value in (('passed',False),('claim_status','positive_pending_replication'),('resource_passed',1)):
+                bad=copy.deepcopy(payload);bad[key]=value
+                with self.subTest(key=key),self.assertRaises((ValueError,IntegrityError)):_validate_inference_v2_payload(bad,arrays)
+
+    def test_retained_writer_rejects_foreign_protocol_before_rng(self):
+        from tests.test_results_first_execution import operational_fixture
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_protocol import retain_results_first_inference
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            values={name:[.03,.031] for name in ('primary','final_risk','D')}
+            bad=copy.deepcopy(protocol);bad['seal_hash']='9'*64
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                with patch('rilo.analysis.child_rng',side_effect=AssertionError('RNG before protocol binding')):
+                    with self.assertRaises(IntegrityError):retain_results_first_inference(bad,values=values,details=[],execution=owner)
+            self.assertFalse((Path(config['artifact_root'])/'bootstrap-samples').exists())

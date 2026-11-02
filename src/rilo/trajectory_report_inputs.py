@@ -20,7 +20,7 @@ STAGE_KINDS = {
     'calibration': {'trajectory_calibration_v1'}, 'selection': {'trajectory_selection_v1'},
     'development': {'trajectory_stage_v1'}, 'pilot': {'trajectory_pilot_v1'},
     'confirmatory': {'trajectory_stage_v1'}, 'frontier': {'trajectory_stage_v1'},
-    'replication': {'trajectory_stage_v1'}, 'inference': {'trajectory_inference_v1'},
+    'replication': {'trajectory_stage_v1'}, 'inference': {'trajectory_inference_v1','trajectory_inference_v2'},
     'oracle': {'trajectory_oracle_v1'}, 'eta_controls': {'trajectory_eta_controls_v1'}}
 NAMESPACES = {'trajectory_evidence','trajectory_tasks','trajectory_terminals',
               'trajectory_curves','trajectory_summary_indexes','suites','provenance',
@@ -115,6 +115,7 @@ class EvidenceClosure:
             _report_read._check()
         self._report_read=_report_read
         self.references={}
+        self._bootstrap_roots={}
         self.roots=set()
         self._pending_records={}
         self._record_contexts={}
@@ -138,6 +139,14 @@ class EvidenceClosure:
         path,seen=self._retain(ref,root)
         if seen:return
         value,namespace_root=_evidence_value(path,root,report_read=self._report_read,ref=_absolute_reference(ref,root,report_read=self._report_read))
+        if isinstance(value,dict) and value.get('kind')=='bootstrap_samples_v1':
+            typed=dict(path=str(path),sha256=ref['sha256'],kind='bootstrap_samples_v1')
+            from .bootstrap_samples import read_bootstrap_samples
+            samples=(read_bootstrap_samples(typed,memory_bytes=67108864) if self._report_read is None else
+                     self._report_read.bootstrap_samples(typed))
+            self._bootstrap_roots[(typed['path'],typed['sha256'])]=typed
+            self.roots.add(str(samples.root))
+            return
         if isinstance(value,dict) and (FIELD_REPORT_SIGNATURE<=set(value) or value.get('kind')=='field_report_manifest_v2'):
             from .reporting import _retained_report_closure
             contextual,roots=_retained_report_closure(path,value,report_read=self._report_read)
@@ -289,6 +298,8 @@ class EvidenceClosure:
                 ref=dict(path=key[0],sha256=key[1])
                 verify_file(ref) if self._report_read is None else self._report_read.bytes(ref)
                 self.walk(value,root)
+        from .bootstrap_samples import read_bootstrap_samples
+        for ref in self._bootstrap_roots.values():read_bootstrap_samples(ref,memory_bytes=67108864)
         return [self.references[k] for k in sorted(self.references)]
 
 
@@ -297,7 +308,7 @@ class EvidenceClosure:
         refs=self.result()
         return _ClosureView(tuple((r['path'],r['sha256']) for r in refs),tuple(sorted(self.roots)),
             tuple((key,canonical(value)) for key,value in sorted(self._record_contexts.items())),
-            tuple(sorted(self._field_contexts.items())))
+            tuple(sorted(self._field_contexts.items())),tuple(sorted(self._bootstrap_roots)))
 
     def _merge_unfinished(self,result):
         import json
@@ -313,6 +324,10 @@ class EvidenceClosure:
                 raise IntegrityError('conflicting typed FIELD report contexts')
             self._field_contexts[key]=context;self._pending_field.pop(key,None)
         for path,sha in view.references:self._retain(dict(path=path,sha256=sha))
+        for path,sha in view.bootstrap_roots:
+            ref=dict(path=path,sha256=sha,kind='bootstrap_samples_v1')
+            self._bootstrap_roots[(path,sha)]=ref
+            self._report_read.bootstrap_samples(ref)
         self.roots.update(view.roots)
 
 
@@ -382,7 +397,7 @@ def _validate_index(index,*,report_read=None):
     if inferences and (index['protected_protocol'] is None or index['qualification_snapshot'] is None):
         raise IntegrityError('completed inference requires an explicit protected qualification snapshot')
     for ref in inferences:
-        inferred=(read_stage_receipt(ref,'trajectory_inference_v1')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_inference_v1'))
+        inferred=(read_stage_receipt(ref,ref['kind'])[0] if report_read is None else report_read.stage_payload(ref,kind=ref['kind']))
         stage='replication' if inferred['config']['replication']['is_replication'] else 'confirmatory'
         executions=[(read_stage_receipt(r)[0] if report_read is None else report_read.stage_payload(r)) for r in index['stages'][stage]['receipts']]
         if not any(v['config']==inferred['config'] and v['provenance']==inferred['provenance'] for v in executions):
@@ -527,6 +542,15 @@ def protect_output(output,references,roots,relative_paths):
     paths=[output]+[output/name for name in relative_paths]
     retained={Path(r['path']).resolve() for r in references}
     inodes={(p.stat().st_dev,p.stat().st_ino) for p in retained}
+    # Child chunks are intentionally absent from flat maps. Stream their
+    # inodes against the small output set before any output mutation.
+    output_inodes={(p.stat().st_dev,p.stat().st_ino) for p in paths if p.exists()}
+    from .bootstrap_samples import sample_roots_in_references,iter_bootstrap_files
+    for ref in sample_roots_in_references(references):
+        for child in iter_bootstrap_files(ref):
+            stat=child.stat()
+            if (stat.st_dev,stat.st_ino) in output_inodes:
+                raise IntegrityError('report output aliases bootstrap evidence')
     for path in paths:
         if any(p.is_symlink() for p in (path,*path.parents) if p==output or p.is_relative_to(output)):
             raise IntegrityError('report output contains a symlink')

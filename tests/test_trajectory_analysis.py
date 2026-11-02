@@ -95,3 +95,42 @@ class TrajectoryAnalysisTests(unittest.TestCase):
         self.assertTrue(all(len(a)==0 for a in draws.values()))
         self.assertIsNotNone(unresolved['endpoints']['primary']['student_t'])
         self.assertEqual(unresolved['endpoints']['primary']['bootstrap']['resource_reason'],'memory_budget')
+
+
+class ResultsFirstTrajectoryAnalysisTests(unittest.TestCase):
+    def test_results_first_endpoints_have_typed_samples_and_independent_audit(self):
+        from tests.test_execution_policy import results_first_fixture
+        from rilo.provenance import digest
+        from rilo.trajectory_oracle import audit_resamples
+        from rilo.trajectory_config import default_config
+        production=default_config(Path('/tmp/production-contract'),'confirmatory')['statistics']['bootstrap']
+        self.assertEqual((production['resamples_per_batch'],production['min_batches']),(2000,4))
+        with tempfile.TemporaryDirectory() as tmp:
+            c=results_first_fixture(tmp)
+            values={name:[-.031,-.029] for name in ('primary','final_risk','D')}
+            result,arrays=infer_endpoints(values,c,samples_root=Path(tmp).resolve()/'samples',
+                source_tree_hash='2'*64,protocol_hash='3'*64)
+            self.assertEqual(result['schema_version'],2);self.assertEqual(arrays,{})
+            self.assertTrue(result['primary_positive'])
+            with patch('rilo.analysis.child_rng',side_effect=AssertionError('RNG')):
+                self.assertTrue(audit_resamples(result,arrays,values)['passed'])
+            for name,entry in result['endpoints'].items():
+                self.assertEqual(entry['bootstrap']['samples']['kind'],'bootstrap_samples_v1')
+
+    def test_new_saved_schema_rejects_unknown_and_changed_claims(self):
+        from tests.test_execution_policy import results_first_fixture
+        from rilo.trajectory_oracle import audit_resamples
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            c=results_first_fixture(Path(tmp).resolve())
+            values={name:[.03,.031] for name in ('primary','final_risk','D')}
+            result,arrays=infer_endpoints(values,c,samples_root=Path(c['artifact_root'])/'samples',source_tree_hash='2'*64,protocol_hash='3'*64)
+            for mutate in ('extra','flag','count_bool','missing','wrong_target','wrong_dtype'):
+                bad=copy.deepcopy(result)
+                if mutate=='extra':bad['endpoints']['primary']['bootstrap']['max_batches']=20
+                elif mutate=='flag':bad['primary_positive']=True
+                elif mutate=='count_bool':bad['endpoints']['primary']['bootstrap']['n']=True
+                elif mutate=='missing':bad['complete']=False
+                elif mutate=='wrong_target':bad['endpoints']['primary']['bootstrap']['endpoint_mc_target']=-1
+                else:bad['endpoints']['primary']['bootstrap']['resamples']=float(bad['endpoints']['primary']['bootstrap']['resamples'])
+                with self.subTest(mutate=mutate),self.assertRaises((ValueError,IntegrityError)):audit_resamples(bad,arrays,values)

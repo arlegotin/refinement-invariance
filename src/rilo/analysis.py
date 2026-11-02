@@ -152,6 +152,90 @@ def bootstrap_interval(differences:Array,*,rng_spec:JsonObject,h:float,budget:Js
         rng_spec=copy.deepcopy(rng_spec),repetition_range=[0,len(means)-1] if means else None)
 
 
+class _EndpointMoments:
+    """Two scaled Welford accumulators; state does not grow with batch count."""
+    def __init__(self):
+        self.count=0;self.scale=np.zeros(2);self.mean=np.zeros(2);self.m2=np.zeros(2)
+        self.minimum=np.full(2,np.inf);self.maximum=np.full(2,-np.inf)
+    def add(self,values):
+        self.count+=1
+        for k,x in enumerate(values):
+            self.minimum[k]=min(self.minimum[k],x);self.maximum[k]=max(self.maximum[k],x)
+            if abs(x)>self.scale[k]:
+                factor=self.scale[k]/abs(x);self.mean[k]*=factor;self.m2[k]*=factor*factor;self.scale[k]=abs(x)
+            scaled=x/self.scale[k] if self.scale[k] else 0.
+            delta=scaled-self.mean[k];self.mean[k]+=delta/self.count
+            self.m2[k]+=delta*(scaled-self.mean[k])
+    def standard_errors(self):
+        if self.count<2:return [None,None]
+        result=[math.sqrt(max(float(v),0.)/(self.count-1)/self.count)*float(s) for v,s in zip(self.m2,self.scale)]
+        if not all(math.isfinite(x) for x in result) or any(result[k]==0 and self.minimum[k]!=self.maximum[k] for k in (0,1)):
+            raise ValueError('NUMERICAL_UNRESOLVED: endpoint MC moments')
+        return result
+
+
+def bootstrap_interval_results_first(differences,*,rng_spec:dict,h:float,
+    samples,batch_resamples:int,min_batches:int=4,boundary=None)->dict:
+    """Complete whole independent batches until both endpoint MC errors resolve.
+
+    The owner supplies physical-resource boundaries. No elapsed, sign, pooled
+    interval or materiality observation enters the stopping predicate.
+    """
+    from .bootstrap_samples import BootstrapSamples
+    if type(samples) is not BootstrapSamples:raise TypeError('owned BootstrapSamples required')
+    validate_rng_spec(rng_spec);positive(h,'h')
+    positive(batch_resamples,'batch resamples',integer=True);positive(min_batches,'minimum batches',integer=True)
+    if min_batches<4:raise ValueError('results-first bootstrap requires minimum four batches')
+    if samples.identity['rng_spec']!=rng_spec:raise IntegrityError('bootstrap RNG identity mismatch')
+    if samples.batches or samples._sealed or samples._pending is not None:raise IntegrityError('bootstrap helper requires a fresh closed-start operation')
+    # Inspect shape before coercing: no unbounded conversion/index/draw scratch.
+    if not isinstance(differences,np.ndarray) or differences.ndim!=1:raise ValueError('bounded one-dimensional input array required')
+    working=40*len(differences)+48*batch_resamples+32768
+    if working>samples.memory_bytes:raise MemoryError('bootstrap input/index/draw scratch exceeds working allowance')
+    samples.working_bytes=max(samples.working_bytes,working)
+    samples._boundary=boundary
+    a=_differences(differences);_,_,degenerate=_moments(a)
+    scale=max(float(np.max(np.abs(a))),1e-300);scaled=a/scale
+    moments=_EndpointMoments()
+    def check(label):
+        if boundary is not None:boundary(label)
+    while True:
+        check('bootstrap_batch_begin')
+        start=samples.count
+        token=samples.begin_batch(samples.identity,start,count=batch_resamples)
+        block=np.empty(batch_resamples,dtype=np.float64)
+        for offset in range(batch_resamples):
+            rng,_=child_rng('bootstrap',**rng_spec,repetition_id=start+offset)
+            draw=scaled[rng.integers(0,len(a),size=len(a))]
+            block[offset]=float(np.mean(draw))*scale
+        check('bootstrap_batch_publication')
+        ref=samples.append_batch(block,repetition_start=start)
+        samples.commit_batch(token,ref)
+        moments.add(np.quantile(block,[.025,.975]))
+        mc=moments.standard_errors()
+        if samples.batches>=min_batches and all(x<h/10 for x in mc):break
+    del block,draw
+    check('bootstrap_pooled_percentiles')
+    endpoints=samples.percentiles((.025,.975))
+    check('bootstrap_sample_seal')
+    ref=samples.seal()
+    return dict(schema_version=2,lower=endpoints[0],upper=endpoints[1],confidence=.95,interval_type='percentile_bootstrap',
+        n=len(a),degenerate=degenerate,resampling_unit='whole_paired_suite',resamples=samples.count,batches=samples.batches,
+        samples=ref,endpoint_mc_se=mc,endpoint_mc_target=h/10,mc_precision_satisfied=True,
+        mc_estimator='independent_batch_endpoint_sample_sd_over_sqrt_batches_approximation',
+        status='resolved',resource_reason=None,rng_spec=copy.deepcopy(rng_spec),repetition_range=[0,samples.count-1])
+
+
+def field_bootstrap_interval(differences,*,rng_spec,h,budget,samples=None,boundary=None):
+    """Explicit field policy dispatch; the old capped algorithm remains exact."""
+    validate_bootstrap_budget(budget)
+    if 'completion_policy' not in budget:
+        if samples is not None:raise ValueError('legacy field bootstrap uses its historical sample sink')
+        return bootstrap_interval(differences,rng_spec=rng_spec,h=h,budget=budget)
+    return bootstrap_interval_results_first(differences,rng_spec=rng_spec,h=h,samples=samples,
+        batch_resamples=budget['batch_resamples'],min_batches=budget['min_batches'],boundary=boundary)
+
+
 def validate_sd_criterion(criterion):
     fields(criterion,{'initial_suites','max_suites','relative_half_width','confidence','sd_resamples','stream_id'},'SD precision criterion')
     for name in ('initial_suites','max_suites','sd_resamples'):positive(criterion[name],name,integer=True)
@@ -517,7 +601,7 @@ def summarize_pairs(store,config,candidate,comparator):
         failures=failures,failure_rows=len(failures),suite_summaries=summaries,per_stratum=list(per_stratum.values()))
 
 
-def analyze_suites(store:SuiteStore,protocol:JsonObject,phase:str)->JsonObject:
+def analyze_suites(store:SuiteStore,protocol:JsonObject,phase:str,*,bootstrap_boundary=None)->JsonObject:
     if phase=='pilot':
         _validate_protocol(protocol,sealed=False)
         pilot=_bound_artifact(protocol['pilot'],'pilot')
@@ -551,7 +635,14 @@ def analyze_suites(store:SuiteStore,protocol:JsonObject,phase:str)->JsonObject:
         interval=inference['primary_interval'];boot=inference['bootstrap_interval']
     else:
         interval=paired_interval(np.asarray(result['differences']),protocol['confidence'])
-        boot=bootstrap_interval(np.asarray(result['differences']),rng_spec=protocol['bootstrap']['rng_spec'],h=protocol['h'],budget=protocol['bootstrap']['budget'])
+        budget=protocol['bootstrap']['budget'];samples=None
+        if 'completion_policy' in budget:
+            from .bootstrap_samples import BootstrapSamples
+            samples=BootstrapSamples(store.root/'bootstrap-samples',identity=dict(configuration_hash=digest(config),
+                source_tree_hash=store.provenance['source_tree_hash'],protocol_hash=protocol['freeze_hash'],
+                endpoint='primary',rng_spec=protocol['bootstrap']['rng_spec']),memory_bytes=budget['max_memory_bytes'])
+        boot=field_bootstrap_interval(np.asarray(result['differences']),rng_spec=protocol['bootstrap']['rng_spec'],
+            h=protocol['h'],budget=budget,samples=samples,boundary=bootstrap_boundary)
     from .runner import _resource_failure
     retained_failure=_resource_failure(store)
     sensitive=boot['upper'] is not None and (interval['upper']<0)!=(boot['upper']<0)

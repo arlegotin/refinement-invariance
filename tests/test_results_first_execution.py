@@ -220,7 +220,10 @@ class ResultsFirstExecutionTests(unittest.TestCase):
         from rilo.trajectory_protocol import validate_protocol,prepare_trajectory_protocol,freeze_trajectory_protocol,run_trajectory_phase,_hash_protocol,validate_reservation
         from rilo.trajectory_analysis import bootstrap_budget
         with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
-            for operation in (lambda:bootstrap_budget(config),lambda:freeze_trajectory_protocol(protocol,config['protocol_path']),
+            budget=bootstrap_budget(config)
+            self.assertEqual(budget,dict(completion_policy='endpoint_mc_precision_v1',batch_resamples=20,
+                min_batches=4,max_memory_bytes=67108864))
+            for operation in (lambda:freeze_trajectory_protocol(protocol,config['protocol_path']),
                               lambda:run_trajectory_phase(config)):
                 with self.assertRaisesRegex(ValueError,'closed|integration'):operation()
             self.assertFalse(list(Path(config['artifact_root']).glob('execution-*.jsonl')))

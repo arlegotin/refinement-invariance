@@ -279,3 +279,23 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(result['pilot']['calibration_resamples_actual'],60)
             self.assertEqual(result['completed_suites'],4)
             self.assertEqual(result['pilot']['planning_status'],'sd_precision_unresolved')
+
+
+class ResultsFirstBootstrapTests(unittest.TestCase):
+    def test_field_bootstrap_completes_after_120_seconds(self):
+        from rilo.bootstrap_samples import BootstrapSamples
+        from rilo.analysis import field_bootstrap_interval
+        from rilo.execution_policy import field_bootstrap_budget
+        from rilo.generators import child_rng
+        from tests.test_bootstrap_samples import identity
+        budget=field_bootstrap_budget();self.assertEqual((budget['batch_resamples'],budget['min_batches']),(1000,4))
+        with tempfile.TemporaryDirectory() as tmp:
+            samples=BootstrapSamples(Path(tmp).resolve()/'samples',identity=identity(),memory_bytes=budget['max_memory_bytes'])
+            observed=[]
+            with patch('rilo.analysis.perf_counter',side_effect=lambda:1000.+len(observed)*121.), \
+                 patch('rilo.analysis.child_rng',wraps=child_rng) as rng:
+                result=field_bootstrap_interval(np.array([-.001,.001]),rng_spec=rng_spec(),h=.02,
+                    samples=samples,budget=budget,boundary=observed.append)
+            self.assertEqual(result['resamples'],4000)
+            self.assertEqual([c.kwargs['repetition_id'] for c in rng.call_args_list],list(range(4000)))
+            self.assertTrue(result['mc_precision_satisfied'])

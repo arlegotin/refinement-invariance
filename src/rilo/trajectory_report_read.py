@@ -34,6 +34,7 @@ class _ClosureView:
     # Canonical immutable projections preserve nested admission and FIELD roles.
     record_contexts: tuple
     field_contexts: tuple
+    bootstrap_roots: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,7 @@ class _ReportReadScope:
     def __init__(self):
         self._active=False; self._closed=False; self._identity=object()
         self._dependencies={}; self._dependency_keys={}; self._paths={}; self._guards=set()
+        self._bootstrap_roots={}
         self._proofs={}; self._pending=set(); self._frames=[]; self._locations={}
         self._json=OrderedDict(); self._json_size=0
 
@@ -77,6 +79,7 @@ class _ReportReadScope:
 
     def __exit__(self, exc_type, exc, tb):
         self._active=False; self._closed=True
+        self._bootstrap_roots.clear()
         self._proofs.clear(); self._json.clear(); self._json_size=0
         self._dependencies.clear(); self._dependency_keys.clear(); self._paths.clear(); self._guards.clear()
         self._frames.clear(); self._pending.clear(); self._locations.clear()
@@ -203,11 +206,22 @@ class _ReportReadScope:
         for path,sha in proof.dependencies:self.bytes(dict(path=path,sha256=sha))
         for guard in proof.guards:self._guard(guard)
 
+    def bootstrap_samples(self,ref,*,memory_bytes=67108864):
+        from .bootstrap_samples import read_bootstrap_samples
+        self._check();self.mark_nonreusable('streamed bootstrap sample closure')
+        result=read_bootstrap_samples(ref,memory_bytes=memory_bytes)
+        key=(ref['path'],ref['sha256'])
+        self._bootstrap_roots[key]=(dict(ref),memory_bytes)
+        return result
+
     def barrier(self,references):
         self._check()
         for ref in references:self.bytes(ref)
         for path,sha in tuple(self._dependencies):self.bytes(dict(path=path,sha256=sha))
         for guard in tuple(self._guards):self._guard(guard)
+        for ref,memory in self._bootstrap_roots.values():
+            from .bootstrap_samples import read_bootstrap_samples
+            read_bootstrap_samples(ref,memory_bytes=memory)
 
     def _validated(self, key, loader, *, unfinished=False):
         self._check()

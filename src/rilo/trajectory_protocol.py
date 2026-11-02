@@ -588,7 +588,8 @@ def _run_phase_in_execution(config,protocol,execution):
 def _cached_inference(protocol,*,reference=None):
     pointer=Path(protocol['config']['artifact_root'])/'inference.json'
     if reference is None and not pointer.exists():return None
-    result,arrays=read_stage_receipt(read_json(pointer) if reference is None else reference,'trajectory_inference_v1')
+    kind='trajectory_inference_v2' if protocol['config']['schema_version']==2 else 'trajectory_inference_v1'
+    result,arrays=read_stage_receipt(read_json(pointer) if reference is None else reference,kind)
     if result['protocol_hash']!=protocol['seal_hash']:raise IntegrityError('cached inference belongs to another protocol')
     for ref in result['evidence']:verify_file(ref)
     # Algebraic readback verifies percentiles/MCSE without RNG or new inference.
@@ -853,3 +854,33 @@ def _join_linked_inference(protocol,result,*,linked_children=None,qualification_
         children.append(outcome(child,cached,item['oracle'],item['error']))
     return dict(result,replication_links=[item['link'] for item in snapshot['children']],replication_snapshot=snapshot,
                 replication=replication_consensus(parent,children))
+
+
+def retain_results_first_inference(protocol,*,values,details,execution,resource_passed=True):
+    """Owned RF5 numerical producer. RF6/7 retain protected controller authority.
+
+    A valid admitted owner is mandatory; public protected execution remains
+    closed until its pilot/freeze/qualification graph is released.
+    """
+    from .trajectory_analysis import infer_endpoints
+    config=protocol['config'];root=Path(config['artifact_root']).resolve()
+    if config['schema_version']!=2 or protocol['kind']!='trajectory_protocol_v3':raise IntegrityError('new inference requires results-first protocol')
+    execution.fresh(config,execution.store)
+    if read_json(execution.protocol_path)!=protocol:raise IntegrityError('inference protocol differs from admitted owner')
+    if execution.provenance!=protocol['provenance'] or execution.root!=root:raise IntegrityError('inference owner identity differs from protocol')
+    inference,arrays=infer_endpoints(values,config,samples_root=root/'bootstrap-samples',
+        source_tree_hash=protocol['provenance']['source_tree_hash'],protocol_hash=protocol['seal_hash'],
+        boundary=execution.check_boundary)
+    differences=[cell['actual_costs']['right_raw']['rewritten']['elapsed_ns']-
+                 cell['actual_costs']['gd_raw']['rewritten']['elapsed_ns'] for suite in details for cell in suite['cells']]
+    cost=dict(metric='actual rewritten optimizer elapsed_ns including recovery',
+        mean_right_minus_gd_ns=sum(differences)/len(differences) if differences else None,
+        right_slower=bool(differences and sum(differences)>0),
+        interpretation='descriptive measured cost, not a wall-time speedup claim')
+    value=dict(schema_version=2,kind='trajectory_inference_v2',protocol_hash=protocol['seal_hash'],config=config,
+        provenance=protocol['provenance'],values=values,details=details,inference=inference,cost_tradeoff=cost,evidence=[],
+        claim_eligible=False,passed=bool(resource_passed and inference['claim_status'] in ('nonpositive','positive_pending_replication')),
+        claim_status=inference['claim_status'],artifact_root=str(root),elapsed_ns=execution.elapsed_ns,
+        peak_rss_bytes=0,accounting_status='exact',resource_passed=resource_passed)
+    return finalize_stage_receipt(root,'trajectory_inference_v2',value,root/'inference.json',config=config,
+                                  arrays=arrays,execution=execution)

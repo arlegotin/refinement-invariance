@@ -8,7 +8,9 @@ from time import perf_counter_ns
 import numpy as np
 from .analysis import paired_interval, choose_suite_count, bootstrap_interval, validate_bootstrap_budget, _moments, _differences
 from .generators import child_rng
-from .execution_policy import require_execution_supported
+from .execution_policy import require_execution_supported, policy_for_config
+from pathlib import Path
+from .provenance import digest
 
 ENDPOINT_STREAMS={'primary':10,'final_risk':11,'D':12,'pilotSD':13}
 
@@ -22,8 +24,13 @@ def bootstrap_spec(config, endpoint, *, suite_id=0):
 
 
 def bootstrap_budget(config):
-    require_execution_supported(config)
     b=config['statistics']['bootstrap']
+    if not policy_for_config(config).wall_clock_termination:
+        from .trajectory_config import validate_trajectory_config
+        validate_trajectory_config(config)
+        return dict(completion_policy='endpoint_mc_precision_v1',batch_resamples=b['resamples_per_batch'],
+                    min_batches=b['min_batches'],max_memory_bytes=b['memory_bytes'])
+    require_execution_supported(config)
     # Tiny fixtures explicitly permit 2..3: use the existing kernel's minimum3.
     budget=dict(batch_resamples=b['resamples_per_batch'],min_batches=max(3,b['min_batches']),
                 max_batches=b['max_batches'],max_resamples=b['max_resamples'],
@@ -74,24 +81,43 @@ def pilot_sd(differences, config):
         resamples=len(draws),elapsed_ns=perf_counter_ns()-began),draws
 
 
-def infer_endpoints(values,config):
+def infer_endpoints(values,config,*,samples_root=None,source_tree_hash=None,protocol_hash=None,boundary=None):
     """Compute all three prespecified intervals; never select a favorable subset."""
     if set(values)!={'primary','final_risk','D'}:
         raise ValueError('requires primary, final risk and D planned suite vectors')
     n=config['statistics']['fixed_n']
     if n is None or any(len(v)!=n for v in values.values()):
         raise ValueError('inference requires the exact fixed N denominator')
+    results_first=not policy_for_config(config).wall_clock_termination
+    if results_first and (samples_root is None or source_tree_hash is None or protocol_hash is None):
+        raise ValueError('results-first inference requires owned sample root/source/protocol identity')
+    if results_first:
+        budget=bootstrap_budget(config)
+        if 40*n+48*budget['batch_resamples']+32768>budget['max_memory_bytes']:
+            raise MemoryError('inference input/index/sort scratch exceeds working allowance')
     began=perf_counter_ns();endpoints={};arrays={};complete=True
     for name,vector in values.items():
         missing=any(v is None or not isinstance(v,(float,int)) or not math.isfinite(v) for v in vector)
         if missing:
             complete=False;endpoints[name]=dict(student_t=None,bootstrap=None,status='missing_or_failed_primary_rows')
-            arrays[name]=np.empty(0,dtype=np.float64);continue
+            if not results_first:arrays[name]=np.empty(0,dtype=np.float64)
+            continue
         t=paired_interval(np.array(vector,dtype=np.float64),config['statistics']['confidence'])
-        retained=[]
-        boot=bootstrap_interval(np.array(vector,dtype=np.float64),rng_spec=bootstrap_spec(config,name),
-                                h=config['statistics']['h'],budget=bootstrap_budget(config),samples_sink=retained.append)
-        arrays[name]=retained[0]
+        if results_first:
+            from .bootstrap_samples import BootstrapSamples
+            from .analysis import bootstrap_interval_results_first
+            budget=bootstrap_budget(config)
+            samples=BootstrapSamples(Path(samples_root)/name,identity=dict(configuration_hash=digest(config),
+                source_tree_hash=source_tree_hash,protocol_hash=protocol_hash,endpoint=name,rng_spec=bootstrap_spec(config,name)),
+                memory_bytes=budget['max_memory_bytes'])
+            boot=bootstrap_interval_results_first(np.array(vector,dtype=np.float64),rng_spec=bootstrap_spec(config,name),
+                h=config['statistics']['h'],samples=samples,batch_resamples=budget['batch_resamples'],
+                min_batches=budget['min_batches'],boundary=boundary)
+        else:
+            retained=[]
+            boot=bootstrap_interval(np.array(vector,dtype=np.float64),rng_spec=bootstrap_spec(config,name),
+                                    h=config['statistics']['h'],budget=bootstrap_budget(config),samples_sink=retained.append)
+            arrays[name]=retained[0]
         endpoints[name]=dict(student_t=t,bootstrap=boot,status=boot['status'])
     primary=endpoints['primary'];t=primary['student_t'];b=primary['bootstrap']
     resolved=complete and b['mc_precision_satisfied']
@@ -104,7 +130,7 @@ def infer_endpoints(values,config):
             else 'mc_precision_unresolved' if not resolved else 'precision_unresolved' if not precision
             else 'positive_pending_replication' if positive else 'nonpositive')
     final=endpoints['final_risk'];d=endpoints['D']
-    return dict(schema_version=1,planned_n=n,complete=complete,endpoints=endpoints,
+    return dict(schema_version=2 if results_first else 1,planned_n=n,complete=complete,endpoints=endpoints,
         effective_bootstrap_budget=bootstrap_budget(config),primary_positive=positive,material=material,
         precision_satisfied=precision,guardrails_resolved=guardrails_resolved,claim_status=status,
         final_risk_regression=bool(final['student_t'] and final['student_t']['mean']>0),
