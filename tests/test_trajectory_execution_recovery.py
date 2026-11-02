@@ -582,35 +582,43 @@ class ReviewBoundaryRegressions(unittest.TestCase):
         from rilo.artifacts import SuiteKey,IntegrityError
         from rilo.provenance import digest
         from rilo.runner import GateError
-        with tempfile.TemporaryDirectory() as tmp:
-            c,ref=recovery_fixture(tmp);value=read_execution_recovery(ref)
-            c['resources']['profiling']['enabled']=False;c['suite_ids']=[6000000,6000001]
-            c['artifact_root']=value['stage_roots']['development'];c['protocol_path']=str(Path(value['corrected_root'])/'development-protocol.json')
-            priors=synthetic_recovery_prefix(c,value,('calibration','eta-controls','selection'))
-            c['selection_binding']=dict(receipt_path=priors[-1]['path'],receipt_sha256=priors[-1]['sha256'],selected_rates_hash=digest(c['method_configs']))
-            p=prepare_trajectory_protocol(c,purpose='study',allocation=value['allocation'],admission=value['original_admission'],execution_recovery=ref,prior_stages=priors)
-            authorize_trajectory_protocol(p,c['protocol_path'])
-            data=generate_regression_case(c,dict(run_id=c['run_id'],replication_id=0,stage='development',suite_id=6000000,stratum_id=0,data_repetition_id=0))
-            req=dict(schema_version=1,run_config=c,suite_key=SuiteKey(c['run_id'],0,'trajectories',6000000).to_json(),case_descriptor=data.descriptor,method_id='gd_raw')
-            invalid=[]
-            for field,value in (('schema_version',2),('method_id','not_planned'),('method_id',[])):
-                changed=copy.deepcopy(req);changed[field]=value;invalid.append(changed)
-            for field,value in (('run_id',999),('case_id','wrong'),('schema_version',2),('redraw_counts',{}),('orientations',{})):
-                changed=copy.deepcopy(req);changed['case_descriptor'][field]=value;invalid.append(changed)
-            changed=copy.deepcopy(req);changed['suite_key']['run_id']=999;invalid.append(changed)
-            root=Path(c['artifact_root'])
-            with SuiteStore(root,p['provenance'],row_schema='trajectory_v1') as store,SuiteStore(Path(tmp)/'wrong-store',p['provenance'],row_schema='trajectory_v1') as wrong:
-                with patch('rilo.provenance.discover',side_effect=AssertionError('invalid discovery')),patch('rilo.trajectory_tasks.trajectory_rng',side_effect=AssertionError('invalid RNG')):
-                    with self.assertRaises((ValueError,IntegrityError)):execute_trajectory_suite(c,9999999,store)
-                    for bad in invalid:
-                        with self.assertRaises((ValueError,IntegrityError)):run_twins(data.task,bad,store)
-                    with self.assertRaises((ValueError,IntegrityError)):run_twins(object(),req,store)
-                    with self.assertRaises((ValueError,IntegrityError)):execute_trajectory_suite(c,6000000,wrong)
-                self.assertEqual(list(root.glob('execution-*.jsonl')),[])
-                class Admitted(Exception):pass
-                def admitted(*args,**kwargs):
-                    self.assertTrue((root/'execution-suite.jsonl').exists())
-                    raise Admitted('valid request reached expensive admission')
-                with patch('rilo.trajectories.admit_execution',side_effect=admitted):
-                    with self.assertRaises(Admitted):execute_trajectory_suite(c,6000000,store)
-                with self.assertRaises(GateError):execute_trajectory_suite(c,6000000,store)
+        for operation in ('suite','twins'):
+            with self.subTest(operation=operation),tempfile.TemporaryDirectory() as tmp:
+                c,ref=recovery_fixture(tmp);value=read_execution_recovery(ref)
+                c['resources']['profiling']['enabled']=False;c['suite_ids']=[6000000,6000001]
+                c['artifact_root']=value['stage_roots']['development'];c['protocol_path']=str(Path(value['corrected_root'])/'development-protocol.json')
+                priors=synthetic_recovery_prefix(c,value,('calibration','eta-controls','selection'))
+                c['selection_binding']=dict(receipt_path=priors[-1]['path'],receipt_sha256=priors[-1]['sha256'],selected_rates_hash=digest(c['method_configs']))
+                p=prepare_trajectory_protocol(c,purpose='study',allocation=value['allocation'],admission=value['original_admission'],execution_recovery=ref,prior_stages=priors)
+                authorize_trajectory_protocol(p,c['protocol_path'])
+                data=generate_regression_case(c,dict(run_id=c['run_id'],replication_id=0,stage='development',suite_id=6000000,stratum_id=0,data_repetition_id=0))
+                req=dict(schema_version=1,run_config=c,suite_key=SuiteKey(c['run_id'],0,'trajectories',6000000).to_json(),case_descriptor=data.descriptor,method_id='gd_raw')
+                invalid=[]
+                for field,value in (('schema_version',2),('method_id','not_planned'),('method_id',[])):
+                    changed=copy.deepcopy(req);changed[field]=value;invalid.append(changed)
+                for field,value in (('run_id',999),('case_id','wrong'),('schema_version',2),('redraw_counts',{}),('orientations',{})):
+                    changed=copy.deepcopy(req);changed['case_descriptor'][field]=value;invalid.append(changed)
+                changed=copy.deepcopy(req);changed['suite_key']['run_id']=999;invalid.append(changed)
+                root=Path(c['artifact_root'])
+                with SuiteStore(root,p['provenance'],row_schema='trajectory_v1') as store,SuiteStore(Path(tmp)/'wrong-store',p['provenance'],row_schema='trajectory_v1') as wrong:
+                    with patch('rilo.provenance.discover',side_effect=AssertionError('invalid discovery')),patch('rilo.trajectory_tasks.trajectory_rng',side_effect=AssertionError('invalid RNG')):
+                        with self.assertRaises((ValueError,IntegrityError)):execute_trajectory_suite(c,9999999,store)
+                        for bad in invalid:
+                            with self.assertRaises((ValueError,IntegrityError)):run_twins(data.task,bad,store)
+                        with self.assertRaises((ValueError,IntegrityError)):run_twins(object(),req,store)
+                        with self.assertRaises((ValueError,IntegrityError)):execute_trajectory_suite(c,6000000,wrong)
+                        with self.assertRaises((ValueError,IntegrityError)):
+                            if operation=='suite':execute_trajectory_suite(c,6000000,None)
+                            else:run_twins(data.task,req,None)
+                    self.assertEqual(list(root.glob('execution-*.jsonl')),[])
+                    class Admitted(Exception):pass
+                    def admitted(*args,**kwargs):
+                        self.assertTrue((root/('execution-'+operation+'.jsonl')).exists())
+                        raise Admitted('valid request reached expensive admission')
+                    with patch('rilo.trajectories.admit_execution',side_effect=admitted):
+                        with self.assertRaises(Admitted):
+                            if operation=='suite':execute_trajectory_suite(c,6000000,store)
+                            else:run_twins(data.task,req,store)
+                    with self.assertRaises(GateError):
+                        if operation=='suite':execute_trajectory_suite(c,6000000,store)
+                        else:run_twins(data.task,req,store)

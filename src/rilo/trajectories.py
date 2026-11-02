@@ -144,6 +144,7 @@ def _training_pair(batch, method, numerics, horizon, milestones, rewrites, *, ex
 
 
 def _cheap_suite_identity(config,suite_id,store):
+    if store is None:raise ValueError('public trajectory suite/twins require a SuiteStore')
     from .trajectory_execution_scope import _cheap_store_identity
     config=validate_trajectory_config(config)
     if type(suite_id) is not int or suite_id not in config['suite_ids']:
