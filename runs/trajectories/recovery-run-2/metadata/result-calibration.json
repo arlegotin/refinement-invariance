@@ -1,0 +1,18 @@
+{
+  "accounting_status": "exact",
+  "elapsed_ns": 26927503293,
+  "kind": "trajectory_calibration_v1",
+  "missing_suite_ids": null,
+  "passed": null,
+  "planned_suite_ids": null,
+  "primary_eligible": null,
+  "reference": {
+    "kind": "trajectory_calibration_v1",
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/calibration/trajectory_evidence/d182a7d8b32d220ba3d7caf8b532d58b1a80439a1f67eb23c7fcb527402bf1d7.json",
+    "sha256": "d182a7d8b32d220ba3d7caf8b532d58b1a80439a1f67eb23c7fcb527402bf1d7"
+  },
+  "resource_passed": true,
+  "stage": "calibration",
+  "status": null,
+  "statuses": null
+}

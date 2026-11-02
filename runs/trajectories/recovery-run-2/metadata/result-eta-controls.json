@@ -1,0 +1,18 @@
+{
+  "accounting_status": "exact",
+  "elapsed_ns": 9972974125,
+  "kind": "trajectory_eta_controls_v1",
+  "missing_suite_ids": null,
+  "passed": null,
+  "planned_suite_ids": null,
+  "primary_eligible": null,
+  "reference": {
+    "kind": "trajectory_eta_controls_v1",
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/eta-controls/trajectory_evidence/be10afdedeeff46187c8a0c8ced73f12357830360669038225b6c83f1ba3f96e.json",
+    "sha256": "be10afdedeeff46187c8a0c8ced73f12357830360669038225b6c83f1ba3f96e"
+  },
+  "resource_passed": true,
+  "stage": "eta-controls",
+  "status": null,
+  "statuses": null
+}

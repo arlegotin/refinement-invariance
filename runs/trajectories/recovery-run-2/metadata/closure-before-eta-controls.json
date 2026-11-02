@@ -1,0 +1,19 @@
+{
+  "canonical_roots": [
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/development",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/frontier",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/stress",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/calibration",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/development-search",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/development-selected",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/eta-controls",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/calibration",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/eta-controls"
+  ],
+  "digest": "97c8be0b44f517995ef5b3e3e0abd5a595da56c070cfdb7a04d52c1e89619478",
+  "known_generic_reader_limitation": "parked Important shared-wrapper inherited-root ordering finding",
+  "metadata_contract": "canonical absolute external references; schema-owned artifact namespaces",
+  "preparation_and_closure_elapsed_ns": 107417941333,
+  "reference_count": 17388,
+  "stage": "eta-controls"
+}
