@@ -462,3 +462,107 @@ print(json.dumps({k:result.get(k) for k in ('passed','memory_budget_satisfied','
                 again=runner.run_phase(config)
             self.assertEqual(receipt.read_bytes(),before)
             self.assertEqual(again['completed_admission'],resumed['completed_admission'])
+
+
+class ResultsFirstFieldOperationsTests(unittest.TestCase):
+    def test_profiles_and_hardware_probes_do_not_timeout(self):
+        from rilo.environment import _probe
+        from rilo.profiling import collect_profiles
+        from tests.test_resource_provision import new_config
+        from types import SimpleNamespace
+        def child(*args,**kwargs):
+            self.assertIsNone(kwargs['timeout'])
+            request=json.loads(kwargs['input'])
+            return SimpleNamespace(stdout=json.dumps(dict(dimension=request['dimension'],pid=123,peak_rss_bytes=1000)))
+        with tempfile.TemporaryDirectory() as tmp:
+            config=new_config(Path(tmp).resolve())
+            with patch('rilo.profiling.subprocess.run',side_effect=child),patch('rilo.profiling.perf_counter_ns',side_effect=[0,20000*10**9]):
+                result=collect_profiles(config)
+            self.assertEqual(result['elapsed_ns'],20000*10**9)
+            def probe(*args,**kwargs):
+                self.assertIsNone(kwargs['timeout']);return SimpleNamespace(stdout='1000')
+            with patch('rilo.environment.subprocess.run',side_effect=probe):
+                result=_probe(['fixture'],int,execution_policy=config['execution_policy'])
+            self.assertEqual(result['value'],1000)
+
+    def test_slow_field_rows_and_completed_admission_use_measured_provision(self):
+        from tests.test_resource_provision import ResourceProvisionTests,new_config,discovery
+        from rilo import resource_provision
+        from rilo.provenance import digest
+        with tempfile.TemporaryDirectory() as tmp:
+            config=new_config(Path(tmp).resolve());root=Path(config['artifact_root'])
+            ResourceProvisionTests().prepare(resource_provision,config,free_bytes=100000000)
+            provision=resource_provision.active_resource_provision(config)
+            prov=dict(schema_version=1,configuration_hash=digest(config),source_tree_hash=resource_provision.validate_resource_provision(provision,config=config)['source_tree_hash'],generator_hash='1'*64,dependencies_hash='2'*64,environment_hash='3'*64)
+            with SuiteStore(root,prov) as store,patch('rilo.runner.collect_profiles',side_effect=fake_profiles):
+                calibration=runner._calibration(config,store,discovery())
+                selection,cache,cost=runner._selection(config,store,discovery())
+                with patch('rilo.runner.perf_counter_ns',return_value=30000*10**9):
+                    summary=runner._execute_suite(config,config['suite_ids'][0],store,discovery(),(0,0),cache)
+                    gate,_,elapsed,within=runner._complete_admission(config,store,calibration,discovery(),cost,None,0,0)
+                self.assertEqual(gate['schema_version'],2)
+                self.assertTrue(gate['memory_satisfied']);self.assertTrue(gate['storage_satisfied'])
+                self.assertEqual(elapsed,30000*10**9);self.assertIsNone(within)
+                self.assertFalse(any(m['status_counts'].get('resource_blocked',0) for m in summary['methods'].values()))
+                from types import SimpleNamespace
+                with patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=1)),self.assertRaises(runner.GateError):
+                    runner._publish_completed_admission(config,store,'selection',root/'selection.json',gate,elapsed,within,calibration['elapsed_ns'])
+                admission=runner._publish_completed_admission(config,store,'selection',root/'selection.json',gate,elapsed,within,calibration['elapsed_ns'])
+                self.assertNotIn('runtime_budget_satisfied',admission)
+                self.assertEqual(admission['execution_policy'],config['execution_policy'])
+                with patch('rilo.runner._whole_peak',return_value=10**30),patch('rilo.runner.perf_counter_ns',return_value=10**30):
+                    reused=runner._complete_admission(config,store,calibration,discovery(),cost,None,0,0)
+                self.assertEqual(reused[0],gate);self.assertEqual(reused[2],elapsed)
+                with patch('rilo.runner._whole_peak',return_value=10**30):
+                    blocked=runner._final_resources(config,root,calibration,discovery(),cost)
+                self.assertFalse(blocked['memory_satisfied']);self.assertEqual(blocked['status'],'resource_blocked')
+
+    def test_new_admission_reader_rejects_capped_selection_and_journal_tampering(self):
+        from tests.test_resource_provision import ResourceProvisionTests,new_config,discovery
+        from rilo import resource_provision
+        from rilo.provenance import digest,file_hash
+        from rilo.artifacts import save_checkpoint,load_checkpoint
+        with tempfile.TemporaryDirectory() as tmp:
+            config=new_config(Path(tmp).resolve());root=Path(config['artifact_root'])
+            ResourceProvisionTests().prepare(resource_provision,config,free_bytes=100000000)
+            ref=resource_provision.active_resource_provision(config)
+            prov=dict(schema_version=1,configuration_hash=digest(config),source_tree_hash=resource_provision.validate_resource_provision(ref,config=config)['source_tree_hash'],generator_hash='1'*64,dependencies_hash='2'*64,environment_hash='3'*64)
+            with SuiteStore(root,prov) as store,patch('rilo.runner.collect_profiles',side_effect=fake_profiles):
+                calibration=runner._calibration(config,store,discovery());_,cache,cost=runner._selection(config,store,discovery())
+                runner._execute_suite(config,config['suite_ids'][0],store,discovery(),case_cache=cache)
+                with patch('rilo.runner.perf_counter_ns',return_value=30000*10**9):
+                    gate,_,elapsed,within=runner._complete_admission(config,store,calibration,discovery(),cost,None,0,0)
+                with self.assertRaisesRegex(IntegrityError,'unknown'):
+                    runner._complete_admission(config,store,calibration,discovery(),cost,None,0,0)
+                admission=runner._publish_completed_admission(config,store,'selection',root/'selection.json',gate,elapsed,within,calibration['elapsed_ns'])
+                for mutation in ('elapsed','resource_outcome','policy_alias','capped_selection'):
+                    with self.subTest(mutation=mutation):
+                        value=copy.deepcopy(admission)
+                        if mutation=='capped_selection':
+                            state,arrays=load_checkpoint(root/'selection.json',prov)
+                            state['selection']['budget']=dict(max_q=32,max_evaluations=10000,max_wall_seconds=1800.)
+                            save_checkpoint(root/'selection.json',state,arrays)
+                            value['artifact_hash']=file_hash(root/'selection.json')
+                            cost['selection_artifact_hash']=value['artifact_hash']
+                            save_checkpoint(root/'selection-cost.json',dict(schema_version=1,provenance=prov,selection_cost=cost),{})
+                            value['cost_hash']=file_hash(root/'selection-cost.json')
+                        elif mutation=='policy_alias':value['execution_policy']['wall_clock_termination']=0
+                        elif mutation=='elapsed':value['accounted_experiment_ns']+=1
+                        else:value['resource_gate']['storage_satisfied']=False
+                        with self.assertRaises(ValueError):runner._read_completed_admission_results_first(store,'selection',root/'selection.json',value)
+
+    def test_development_operational_wrapper_dispatches_and_cold_reuses_v2(self):
+        from tests.test_resource_provision import new_config,ResourceProvisionTests,field_provenance
+        from rilo import resource_provision
+        from itertools import chain,repeat
+        with tempfile.TemporaryDirectory() as tmp:
+            config=new_config(Path(tmp).resolve());ResourceProvisionTests().prepare(resource_provision,config,free_bytes=100000000)
+            with patch('rilo.runner.build_provenance',side_effect=field_provenance),patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.runner.perf_counter_ns',side_effect=chain([0],repeat(30000*10**9))):
+                result=runner._run_development(config)
+            self.assertEqual(result['schema_version'],2);self.assertTrue(result['passed'])
+            self.assertEqual(result['accounted_experiment_ns'],30000*10**9)
+            self.assertTrue(result['memory_satisfied']);self.assertTrue(result['storage_satisfied'])
+            self.assertNotIn('runtime_budget_satisfied',result)
+            with patch('rilo.runner.build_provenance',side_effect=field_provenance),patch('rilo.resource_provision._peak_rss',return_value=10**30),patch('rilo.runner.generate_case',side_effect=AssertionError('no redraw')):
+                resumed=runner._run_development(config)
+            self.assertEqual(resumed['completed_admission'],result['completed_admission'])

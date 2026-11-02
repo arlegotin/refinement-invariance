@@ -577,3 +577,37 @@ def analyze_suites(store:SuiteStore,protocol:JsonObject,phase:str)->JsonObject:
         result['independent_oracle_sha256']=file_hash(store.root/'independent-oracle.json')
         if not oracle['passed']:result.update(claim_status='independent_oracle_failed',robust_superiority=False)
     return result
+
+
+def resource_forecast_results_first(config, forecast, *, required_n):
+    """Physical feasibility for a declared complete remaining-work forecast.
+
+    Called before protected freeze by its owner; this does not authorize data or
+    open the pilot/bootstrap routes. Seconds are descriptive, including at N>32.
+    """
+    from .resource_provision import validate_resource_provision
+    fields(forecast,{'h_values','measured_suite_seconds','measured_suite_bytes','measured_peak_rss_bytes',
+        'fixed_seconds','fixed_bytes','resource_provision'},'results-first resource forecast')
+    if not isinstance(forecast['h_values'],list) or not forecast['h_values']:raise ValueError('precision curve needs targets')
+    for h in forecast['h_values']:positive(h,'curve h')
+    for name in set(forecast)-{'h_values','resource_provision'}:positive(forecast[name],name,zero=name.startswith('fixed_'))
+    provision=validate_resource_provision(forecast['resource_provision'],config=config,live=True)
+    plan=provision['planned_bytes']
+    if required_n is None:
+        if plan['stage']!='pre_pilot':raise ValueError('fixed-N provision cannot become provisional')
+        return dict(status='provisional',required_n=None,forecast_seconds=None,forecast_bytes=None,
+            feasible=None,resource_provision=forecast['resource_provision'],unknown=plan['unknown'],precision_work=plan['precision_work'])
+    positive(required_n,'fixed N',integer=True)
+    if plan['stage']!='protected' or plan['fixed_n']!=required_n:raise ValueError('complete fixed-N remaining-work provision required')
+    frozen=config.get('statistics',{}).get('fixed_n') if 'kind' in config else (len(config['suite_ids']) if config['phase']=='confirmatory' else None)
+    if frozen is not None and frozen!=required_n:raise ValueError('forecast cannot change frozen N')
+    seconds=forecast['fixed_seconds']+required_n*forecast['measured_suite_seconds']
+    size=forecast['fixed_bytes']+2*required_n*forecast['measured_suite_bytes']
+    # Both confirmation and possible equal-N replication are retained. Precision
+    # and publication estimates must be additional to that minimum data forecast.
+    estimates={e['purpose']:e['bytes'] for e in plan['estimates']}
+    data_estimate=estimates['confirmation']+estimates['equal_n_replication']
+    feasible=(size<=data_estimate and forecast['measured_peak_rss_bytes']<=provision['memory']['allowance_bytes'])
+    return dict(status='feasible' if feasible else 'resource_limited',required_n=required_n,
+        forecast_seconds=seconds,forecast_bytes=size,feasible=feasible,resource_provision=forecast['resource_provision'],
+        unknown=[],precision_work=plan['precision_work'])

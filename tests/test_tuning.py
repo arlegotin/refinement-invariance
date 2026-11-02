@@ -255,3 +255,32 @@ class TuningTests(unittest.TestCase):
                     save_checkpoint(path,state,arrays)
                 with patch('rilo.runner.generate_case',side_effect=AssertionError('no redraw')),self.assertRaises(IntegrityError):
                     runner.run_phase(config)
+
+    def test_field_refinements_beyond_q32_reach_tau_resolution(self):
+        # A narrow deterministic lattice minimum improves at q16 and q32;
+        # failed local solves cannot shortcut either complete later refinement.
+        target=np.array([3/32,5/32,24/32])
+        def failed(fun,x0,**kwargs):
+            self.assertEqual(kwargs['options']['maxiter'],200)
+            return SimpleNamespace(x=x0,success=False,status=9,message='iteration limit',nit=1,nfev=0)
+        with patch('rilo.tuning._quadratic_r',side_effect=lambda g,w:float(np.sum((w-target)**2))),patch('rilo.tuning.minimize',side_effect=failed),patch('rilo.tuning.perf_counter',side_effect=[0.,20000.]):
+            result=select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'})
+        self.assertEqual([step['q'] for step in result['q_history']],[8,16,32,64,128])
+        self.assertTrue(all(step['completed'] for step in result['q_history']))
+        minima=[step['minimum_after'] for step in result['q_history']]
+        self.assertEqual(minima,sorted(minima,reverse=True))
+        self.assertGreater(result['evaluations'],10000)
+        self.assertEqual(result['stopping_status'],'two_consecutive_refinements')
+        self.assertEqual(result['elapsed_seconds'],20000.)
+        from rilo.tuning import validate_results_first_selection
+        invalid=copy.deepcopy(result);invalid['q_history'][-1]['improvement']=False
+        with self.assertRaises(ValueError):validate_results_first_selection(invalid,1e-6)
+        self.assertTrue(all(not o['success'] for o in result['solver_outcomes']))
+        self.assertFalse(result['certified'])
+
+    def test_results_first_checks_resources_before_refinement_allocation(self):
+        class Shortage(RuntimeError):pass
+        def boundary(*,additional_memory_bytes=0):
+            if additional_memory_bytes:raise Shortage('measured capacity cannot fit next lattice')
+        with self.assertRaises(Shortage),patch('rilo.tuning.simplex_lattice',side_effect=AssertionError('allocated before resource admission')):
+            select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'},boundary=boundary)

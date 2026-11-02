@@ -54,3 +54,25 @@ class StudyTests(unittest.TestCase):
                 self.assertEqual(config['schema_version'],2)
                 self.assertIsNone(config['run_id']);self.assertIsNone(config['replication_id'])
                 with self.assertRaises(ValueError):load_config(path)
+
+    def test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2(self):
+        from rilo import runner,resource_provision
+        from tests.test_resource_provision import new_config,ResourceProvisionTests,field_provenance
+        from itertools import chain,repeat
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();base=new_config(root);ResourceProvisionTests().prepare(resource_provision,base,free_bytes=100000000)
+            with patch('rilo.runner.build_provenance',side_effect=field_provenance),patch('rilo.runner.collect_profiles',side_effect=fake_profiles):
+                selected=runner._run_development(base)
+            binding=dict(artifact=selected['selection_artifact'],sha256=selected['selection_artifact_hash'],provenance=selected['provenance'])
+            selected_base=dict(base,method_configs=[selected['selection']['candidate'],selected['selection']['comparator']])
+            config=study.frontier_config(selected_base,binding,root/'frontier',suite_ids=[21])
+            ResourceProvisionTests().prepare(resource_provision,config,free_bytes=100000000)
+            with patch('rilo.study.build_provenance',side_effect=field_provenance),patch('rilo.runner.collect_profiles',side_effect=fake_profiles),patch('rilo.study.perf_counter_ns',return_value=0),patch('rilo.runner.perf_counter_ns',return_value=30000*10**9):
+                result=study._run_frontier(config,binding)
+            self.assertEqual(result['schema_version'],2)
+            self.assertEqual(result['admission']['schema_version'],2)
+            self.assertNotIn('runtime_budget_satisfied',result['admission'])
+            self.assertEqual(result['admission']['resource_gate']['status'],'passed')
+            with patch('rilo.study.build_provenance',side_effect=field_provenance),patch('rilo.resource_provision._peak_rss',return_value=10**30),patch('rilo.runner.generate_case',side_effect=AssertionError('no redraw')):
+                resumed=study._run_frontier(config,binding)
+            self.assertEqual(resumed,result)

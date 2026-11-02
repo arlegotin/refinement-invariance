@@ -26,6 +26,7 @@ from .provenance import build_provenance, write_evidence, file_hash
 from .rules import direction, rule_metadata
 from .tuning import select_local_rules, content_hash, fixed_methods
 from .case_failures import numerical_setup_error, case_failure, failure_rows, validate_failure_rows
+from .execution_policy import policy_for_config, validate_execution_policy
 
 
 class GateError(RuntimeError):
@@ -75,6 +76,12 @@ def _phase_admits(config):
 
 
 def _memory_admission(config,discovery):
+    if not policy_for_config(config).wall_clock_termination:
+        from .resource_provision import memory_admission, active_resource_provision, validate_resource_provision
+        measured=memory_admission(discovery)
+        provision=validate_resource_provision(active_resource_provision(config),config=config)
+        measured['allowance_bytes']=min(measured['allowance_bytes'],provision['memory']['allowance_bytes'])
+        return measured
     hardware=discovery['hardware']
     physical=hardware['physical_memory_bytes']['value']
     available=hardware['available_memory_bytes']['value']
@@ -95,6 +102,12 @@ def _storage_bytes(root):
 
 
 def _storage_admits(config,root):
+    if not policy_for_config(config).wall_clock_termination:
+        from .resource_provision import active_resource_provision, validate_resource_provision, observe_resources
+        try:
+            provision=validate_resource_provision(active_resource_provision(config),config=config,live=True)
+            return sum(fs['occupied_bytes'] for fs in observe_resources(provision)['filesystems'])
+        except ValueError as error:raise GateError(str(error)) from error
     planned=sum(len(_expected(config,_key(config,suite))) for suite in config['suite_ids'])
     floor=planned*1200  # prospective conservative minimum terminal-row storage estimate
     occupied=_storage_bytes(root)
@@ -106,6 +119,8 @@ def _storage_admits(config,root):
 
 
 def _final_resources(config,root,calibration,discovery,selection_cost=None,prior_failure=None,prior_admission=None):
+    if not policy_for_config(config).wall_clock_termination:
+        return _final_resources_results_first(config,root,calibration,discovery,selection_cost,prior_failure)
     # Publication and recovery allocate/serialize another complete row collection.
     # Observe after those boundaries and retain the completed suites on overrun.
     reasons=[]
@@ -133,6 +148,7 @@ def _final_resources(config,root,calibration,discovery,selection_cost=None,prior
 
 def _calibration(config,store,discovery):
     path=store.root/'calibration.json'
+    if not path.exists() and not policy_for_config(config).wall_clock_termination:_storage_admits(config,store.root)
     if path.exists():
         state,arrays=load_checkpoint(path,store.provenance)
         if set(state)!={'schema_version','provenance','calibration'} or arrays:
@@ -322,6 +338,9 @@ def _retained_case_time(config,store):
 def _execute_suite(config,suite_id,store,discovery,budget_clock=None,case_cache=None):
     key=_key(config,suite_id)
     expected=_expected(config,key)
+    if not policy_for_config(config).wall_clock_termination:
+        try:return aggregate_suite(store.load_suite(key),expected_keys={_tuple(k) for k in expected})
+        except KeyError:pass
     calibration=_calibration(config,store,discovery)
     _storage_admits(config,store.root)
     memory_allowance=min(calibration['memory_admission']['allowance_bytes'],_memory_admission(config,discovery)['allowance_bytes'])
@@ -367,7 +386,7 @@ def _execute_suite(config,suite_id,store,discovery,budget_clock=None,case_cache=
                 if max(max(r['peak_rss_bytes'] for r in profile),_whole_peak())>memory_allowance:
                     admission='measured representative or whole-run RSS exceeds conservative memory admission allowance'
                 spent_ns=(elapsed+perf_counter_ns()-start+calibration['elapsed_ns']) if budget_clock is None else (budget_clock[1]+perf_counter_ns()-budget_clock[0])
-                if spent_ns/1e9 > config['resources']['runtime_budget_seconds']:
+                if policy_for_config(config).wall_clock_termination and spent_ns/1e9 > config['resources']['runtime_budget_seconds']:
                     admission='measured experiment time exceeds configured runtime budget'
                 row=_measure_method(config,key,case,parent,ps,split,ss,method,int(mass),setup_ns,profile,admission)
                 row['resource_admission']={'memory_allowance_bytes':memory_allowance,'runtime_accounted_ns_before_trial':spent_ns}
@@ -454,6 +473,8 @@ def _completed_admission(store,stage,artifact_path):
     try:
         if set(state)!={'schema_version','provenance','completed_admission'} or arrays:raise ValueError('checkpoint schema')
         outcome=state['completed_admission']
+        if isinstance(outcome,dict) and outcome.get('schema_version')==2:
+            return _read_completed_admission_results_first(store,stage,artifact_path,outcome)
         expected={'schema_version','stage','config','artifact_hash','cost_hash','resource_failure_hash','resource_gate',
                   'runtime_budget_satisfied','accounted_experiment_ns','retained_case_processing_ns','retained_calibration_ns','boundary'}
         if not isinstance(outcome,dict) or set(outcome)!=expected or type(outcome['schema_version']) is not int or outcome['schema_version']!=1:
@@ -507,6 +528,8 @@ def _completed_admission(store,stage,artifact_path):
 def _publish_completed_admission(config,store,stage,artifact_path,gate,accounted_ns,within_runtime,calibration_ns):
     path=store.root/f'{stage}-admission.json'
     if path.exists():return _completed_admission(store,stage,artifact_path)
+    if not policy_for_config(config).wall_clock_termination:
+        return _publish_admission_results_first(config,store,stage,artifact_path,gate,accounted_ns,calibration_ns)
     failure_path=store.root/'resource-failure.json'
     outcome=dict(schema_version=1,stage=stage,config=config,artifact_hash=file_hash(artifact_path),
         cost_hash=file_hash(store.root/f'{stage}-cost.json'),resource_failure_hash=file_hash(failure_path) if failure_path.exists() else None,
@@ -523,6 +546,7 @@ def _selection(config,store,discovery):
     sealed checkpoint and prospective seed identities suffice; no redraw occurs.
     """
     stage_started=perf_counter_ns()
+    if not (store.root/'selection.json').exists() and not policy_for_config(config).wall_clock_termination:_storage_admits(config,store.root)
     expected=[]
     for suite in config['suite_ids']:
         for stratum in strata(config):
@@ -539,17 +563,29 @@ def _selection(config,store,discovery):
                 or result.get('configured_methods')!=config['method_configs']
                 or result.get('configured_methods_hash')!=content_hash(config['method_configs'])):
             raise IntegrityError('selection case/method binding differs')
+        if not policy_for_config(config).wall_clock_termination:
+            from .tuning import validate_results_first_selection
+            validate_results_first_selection(result,config['selection']['tau_tune'])
         return result,{},_selection_cost(store,path)
     if (store.root/'selection-cost.json').exists(): raise IntegrityError('selection cost evidence lacks selection artifact')
     configured={m['method_id']:m for m in config['method_configs']}
     if any(configured.get(m.method_id)!=m.to_json() for m in fixed_methods()):
         raise ValueError('development selection requires all eight declared fixed comparator configurations')
+    boundary=None
+    if not policy_for_config(config).wall_clock_termination:
+        def boundary(*,additional_memory_bytes=0):
+            _storage_admits(config,store.root)
+            if _whole_peak()+additional_memory_bytes>_memory_admission(config,discovery)['allowance_bytes']:
+                raise GateError('measured RSS plus next lattice exceeds memory allowance')
+        boundary()
     cases=[generate_case(stratum,run_id=config['run_id'],replication_id=config['replication_id'],
                          phase='development',suite_id=suite)
            for suite in config['suite_ids'] for stratum in strata(config)]
     selection=config['selection']
     result=select_local_rules(cases,tau_tune=selection['tau_tune'],
-                              budget={k:selection[k] for k in ('max_q','max_evaluations','max_wall_seconds')})
+        budget=({k:selection[k] for k in ('max_q','max_evaluations','max_wall_seconds')}
+            if policy_for_config(config).wall_clock_termination else {'completion_policy':selection['completion_policy']}),
+        **({'boundary':boundary} if boundary is not None else {}))
     result.update(configured_methods=config['method_configs'],configured_methods_hash=content_hash(config['method_configs']),
                   suite_keys=[_key(config,s).to_json() for s in config['suite_ids']],
                   resolution_justification=selection['resolution_justification'],
@@ -571,12 +607,18 @@ def _selection(config,store,discovery):
 def run_phase(config:JsonObject)->JsonObject:
     config=validate_config(config); _phase_admits(config)
     if config['phase']=='pilot':return _run_pilot(config)
+    return _run_development(config)
+
+
+def _run_development(config):
+    """Operational component; public release remains guarded by run_phase."""
+    config=validate_config(config,expected_phase='development');_registry_admits(config)
     started=perf_counter_ns(); provenance,evidence=build_provenance(config)
     if not evidence['discovery']['capabilities']['passed']: raise GateError('required CPU float64 capability checks failed')
     root=Path(config['artifact_root'])
     with SuiteStore(root,provenance) as store:
         evidence_path=write_evidence(root,evidence)
-        _storage_admits(config,root)
+        if policy_for_config(config).wall_clock_termination or not (root/'selection-admission.json').exists():_storage_admits(config,root)
         historical_ns=_retained_case_time(config,store)
         if (root/'calibration.json').exists():
             calibration=_calibration(config,store,evidence['discovery']);historical_ns+=calibration['elapsed_ns']
@@ -586,7 +628,7 @@ def run_phase(config:JsonObject)->JsonObject:
         selection,case_cache,selection_cost=_selection(config,store,evidence['discovery'])
         if reused_selection: historical_ns+=selection_cost['elapsed_ns']
         prior_failure=_resource_failure(store)
-        _storage_admits(config,root)
+        if policy_for_config(config).wall_clock_termination or not (root/'selection-admission.json').exists():_storage_admits(config,root)
         summaries=[_execute_suite(config,suite,store,evidence['discovery'],(started,historical_ns),case_cache) for suite in config['suite_ids']]
         retained_case_ns=_retained_case_time(config,store)
         calibration=_calibration(config,store,evidence['discovery'])
@@ -599,7 +641,7 @@ def run_phase(config:JsonObject)->JsonObject:
         admission=_publish_completed_admission(config,store,'selection',root/'selection.json',resource_gate,
             accounted_ns,within_runtime,calibration['elapsed_ns'])
         observed_storage=_storage_bytes(root)
-    return dict(schema_version=1,phase=config['phase'],execution_scope=config['execution_scope'],passed=not unresolved and resource_gate['status']=='passed',
+    return dict(schema_version=config['schema_version'],phase=config['phase'],execution_scope=config['execution_scope'],passed=not unresolved and resource_gate['status']=='passed',
                 protected_data_consumed=False,completed_suites=manifest['completed_suites'],summaries=summaries,
                 provenance=provenance,provenance_evidence=evidence_path,total_invocation_ns=invocation_ns,
                 selection=selection,selection_artifact=str(root/'selection.json'),selection_artifact_hash=file_hash(root/'selection.json'),
@@ -609,12 +651,12 @@ def run_phase(config:JsonObject)->JsonObject:
                 completed_admission_hash=file_hash(root/'selection-admission.json'),
                 completed_admission_reused=admission_reused,resource_gate_scope='archived_completed_experiment_admission',
                 invocation_cost_scope='current invocation observation; excluded from archived experiment accounting on completed-admission reuse',
-                accounted_experiment_ns=accounted_ns,runtime_budget_satisfied=within_runtime,
+                accounted_experiment_ns=accounted_ns,
                 retained_calibration_ns=calibration['elapsed_ns'],retained_case_processing_ns=retained_case_ns,
                 recovery_cost_limit='uncheckpointed work cannot be recovered; historical selection elapsed excludes cost-evidence publication; completed admission failures persist; invocation/stage/case/calibration totals overlap and must not be summed',
-                resource_gate=resource_gate,memory_budget_satisfied=resource_gate['memory_budget_satisfied'],
-                storage_budget_satisfied=resource_gate['storage_budget_satisfied'],storage_used_bytes=observed_storage,
-                admission_boundary=ADMISSION_BOUNDARY,
+                resource_gate=resource_gate,storage_used_bytes=observed_storage,
+                **_field_resource_result(config,resource_gate,within_runtime),
+                admission_boundary=ADMISSION_BOUNDARY if policy_for_config(config).wall_clock_termination else RESULTS_FIRST_ADMISSION_BOUNDARY,
                 storage_observation_scope='current invocation storage observation; archived admission observations remain in resource_gate',
                 whole_run_peak_rss_bytes=resource_gate['whole_run_peak_rss_bytes'],whole_run_peak_scope='observed at archived completed experiment admission; not current invocation or per-method incremental memory',
                 cost_scope='includes discovery, calibration, setup, diagnostics, updates, checkpoint and publication')
@@ -630,7 +672,9 @@ def _complete_admission(config,store,calibration,discovery,stage_cost,prior_fail
         # This is the completed experiment's immutable decision, not a new trial.
         # A later reader's RSS/runtime cannot create retrospective failure evidence.
         return (dict(previous['resource_gate']),perf_counter_ns()-started,
-                previous['accounted_experiment_ns'],previous['runtime_budget_satisfied'])
+                previous['accounted_experiment_ns'],previous.get('runtime_budget_satisfied'))
+    if not policy_for_config(config).wall_clock_termination:
+        return _complete_admission_results_first(config,store,calibration,discovery,stage_cost,prior_failure,started,historical_ns)
     resource_gate=_final_resources(config,root,calibration,discovery,stage_cost,prior_failure,previous)
     invocation_ns=perf_counter_ns()-started
     accounted_ns=historical_ns+invocation_ns
@@ -803,3 +847,190 @@ def run_twins(task, config, store):
     """Lazy paired-training export; config is an immutable strict TwinRequest."""
     from .trajectories import run_twins as implementation
     return implementation(task, config, store)
+
+
+RESULTS_FIRST_ADMISSION_BOUNDARY = ('observed nonoverlapping invocation and retained-prior-work segments through primary/cost/suite publication; '
+    'excludes operation-observation and terminal admission preparation/publication/verification; uncheckpointed interrupted work is unknown')
+
+
+def _final_resources_results_first(config,root,calibration,discovery,stage_cost,prior_failure):
+    from .resource_provision import active_resource_provision,validate_resource_provision,observe_resources,source_manifest
+    from .provenance import digest
+    if prior_failure is not None:raise IntegrityError('cannot reinterpret a capped resource failure as results-first')
+    ref=active_resource_provision(config);provision=validate_resource_provision(ref,config=config)
+    if provision['source_tree_hash']!=digest(source_manifest()):raise IntegrityError('resource provision source drift')
+    observations=observe_resources(provision)
+    allowance=min(provision['memory']['allowance_bytes'],calibration['memory_admission']['allowance_bytes'],_memory_admission(config,discovery)['allowance_bytes'])
+    current=_whole_peak();peak=max(current,observations['whole_run_peak_rss_bytes'])
+    if stage_cost is not None:
+        allowance=min(allowance,stage_cost['memory_admission']['allowance_bytes']);peak=max(peak,stage_cost['whole_run_peak_rss_bytes'])
+    memory=peak<=allowance;storage=observations['storage_satisfied']
+    reasons=[]
+    if not memory:reasons.append('observed RSS exceeds measured memory allowance')
+    if not storage:reasons.append('observed storage exceeds provision or live free headroom')
+    return dict(schema_version=2,status='resource_blocked' if reasons else 'passed',failure_code='RESOURCE_BLOCKED' if reasons else None,
+        failure_reason='; '.join(reasons) or None,execution_policy=config['execution_policy'],resource_provision=ref,
+        memory_satisfied=memory,storage_satisfied=storage,accounting_complete=False,
+        memory_allowance_bytes=allowance,whole_run_peak_rss_bytes=peak,current_process_peak_rss_bytes=current,
+        filesystems=observations['filesystems'])
+
+
+def _validate_resource_gate_results_first(gate,config,*,cost=None):
+    from .resource_provision import validate_resource_provision, _integer
+    fields={'schema_version','status','failure_code','failure_reason','execution_policy','resource_provision','memory_satisfied',
+        'storage_satisfied','accounting_complete','memory_allowance_bytes','whole_run_peak_rss_bytes','current_process_peak_rss_bytes','filesystems'}
+    if not isinstance(gate,dict) or set(gate)!=fields or type(gate['schema_version']) is not int or gate['schema_version']!=2:raise ValueError('new resource gate schema')
+    validate_execution_policy(gate['execution_policy'])
+    if gate['execution_policy']!=config['execution_policy'] or gate['accounting_complete'] is not False:raise ValueError('resource accounting/policy')
+    provision=validate_resource_provision(gate['resource_provision'],config=config)
+    for name in ('memory_allowance_bytes','whole_run_peak_rss_bytes','current_process_peak_rss_bytes'):_integer(gate[name],name,minimum=1)
+    if gate['memory_allowance_bytes']>provision['memory']['allowance_bytes'] or gate['whole_run_peak_rss_bytes']<gate['current_process_peak_rss_bytes']:raise ValueError('memory observations inconsistent')
+    if cost is not None and (gate['memory_allowance_bytes']>cost['memory_admission']['allowance_bytes'] or gate['whole_run_peak_rss_bytes']<cost['whole_run_peak_rss_bytes']):raise ValueError('stage memory omitted')
+    if not isinstance(gate['filesystems'],list) or len(gate['filesystems'])!=len(provision['filesystems']):raise ValueError('filesystem coverage')
+    for observation,fs in zip(gate['filesystems'],provision['filesystems']):
+        if set(observation)!={'device','occupied_bytes','free_bytes','remaining_planned_bytes','storage_satisfied'}:raise ValueError('filesystem observation schema')
+        for name in ('device','occupied_bytes','free_bytes','remaining_planned_bytes'):_integer(observation[name],name)
+        used=observation['occupied_bytes'];remaining=max(0,fs['planned_growth_bytes']-max(0,used-fs['occupied_bytes']))
+        satisfied=used<=fs['envelope_bytes'] and observation['free_bytes']>=remaining+fs['free_bytes']-fs['permitted_growth_bytes']
+        if observation['device']!=fs['device'] or observation['remaining_planned_bytes']!=remaining or type(observation['storage_satisfied']) is not bool or observation['storage_satisfied']!=satisfied:raise ValueError('filesystem outcome inconsistent')
+    memory=gate['whole_run_peak_rss_bytes']<=gate['memory_allowance_bytes'];storage=all(o['storage_satisfied'] for o in gate['filesystems'])
+    if type(gate['memory_satisfied']) is not bool or gate['memory_satisfied']!=memory or type(gate['storage_satisfied']) is not bool or gate['storage_satisfied']!=storage:raise ValueError('resource outcome inconsistent')
+    reasons=[]
+    if not memory:reasons.append('observed RSS exceeds measured memory allowance')
+    if not storage:reasons.append('observed storage exceeds provision or live free headroom')
+    if (gate['status'],gate['failure_code'],gate['failure_reason'])!=('resource_blocked' if reasons else 'passed','RESOURCE_BLOCKED' if reasons else None,'; '.join(reasons) or None):raise ValueError('resource status inconsistent')
+    return provision
+
+
+def _complete_admission_results_first(config,store,calibration,discovery,stage_cost,prior_failure,started,historical_ns,*,stage=None):
+    from .provenance import digest
+    stage=stage or {'development':'selection','pilot':'pilot','confirmatory':'confirmation'}[config['phase']]
+    if stage not in ('selection','pilot','confirmation','frontier','stress'):raise ValueError('unknown field operation stage')
+    path=store.root/f'{stage}-operation.json'
+    if path.exists():raise IntegrityError('unsealed field operation observation; terminal tail is unknown')
+    gate=_final_resources_results_first(config,store.root,calibration,discovery,stage_cost,prior_failure)
+    invocation=perf_counter_ns()-started
+    for value in (invocation,historical_ns):
+        if type(value) is not int or value<0:raise ValueError('invalid observed operation duration')
+    raw=dict(schema_version=2,stage=stage,configuration_hash=digest(config),source_tree_hash=store.provenance['source_tree_hash'],
+        execution_policy=config['execution_policy'],resource_provision=gate['resource_provision'],resource_gate=gate,
+        segments=[dict(name='retained_prior_work',elapsed_ns=historical_ns),dict(name='current_invocation',elapsed_ns=invocation)],
+        observed_elapsed_ns=historical_ns+invocation,accounting_complete=False,boundary=RESULTS_FIRST_ADMISSION_BOUNDARY)
+    save_checkpoint(path,dict(schema_version=1,provenance=store.provenance,operation=raw),{})
+    return gate,invocation,historical_ns+invocation,None
+
+
+def _publish_admission_results_first(config,store,stage,artifact_path,gate,accounted_ns,calibration_ns):
+    from .resource_provision import _reference
+    outcome=dict(schema_version=2,stage=stage,config=config,execution_policy=config['execution_policy'],resource_provision=gate['resource_provision'],
+        artifact_hash=file_hash(artifact_path),cost_hash=file_hash(store.root/f'{stage}-cost.json'),resource_gate=gate,
+        operation_journal=_reference(store.root/f'{stage}-operation.json'),accounted_experiment_ns=accounted_ns,
+        retained_case_processing_ns=_retained_case_time(config,store),retained_calibration_ns=calibration_ns,
+        accounting_complete=False,boundary=RESULTS_FIRST_ADMISSION_BOUNDARY)
+    # The terminal bookkeeping receipt is deliberately excluded from its own
+    # clock. Keep its byte footprint bounded, without a fictitious time reserve.
+    from .provenance import canonical
+    if len(canonical(outcome))>65536:raise GateError('terminal field admission exceeds 64KiB')
+    _read_completed_admission_results_first(store,stage,artifact_path,outcome)
+    _admit_terminal_field_receipt(config,store,outcome,gate)
+    save_checkpoint(store.root/f'{stage}-admission.json',dict(schema_version=1,provenance=store.provenance,completed_admission=outcome),{})
+    return _completed_admission(store,stage,artifact_path)
+
+
+def _read_completed_admission_results_first(store,stage,artifact_path,outcome):
+    from .provenance import digest
+    from .resource_provision import _read_reference,_integer
+    names={'schema_version','stage','config','execution_policy','resource_provision','artifact_hash','cost_hash','resource_gate',
+        'operation_journal','accounted_experiment_ns','retained_case_processing_ns','retained_calibration_ns','accounting_complete','boundary'}
+    if set(outcome)!=names or type(outcome['schema_version']) is not int or outcome['schema_version']!=2:raise ValueError('new admission schema')
+    config=validate_config(outcome['config'],expected_phase={'selection':'development','pilot':'pilot','confirmation':'confirmatory'}[stage])
+    if policy_for_config(config).wall_clock_termination:raise ValueError('new admission cannot wrap capped config')
+    if outcome['stage']!=stage or digest(config)!=store.provenance['configuration_hash'] or Path(config['artifact_root']).resolve()!=store.root.resolve():raise ValueError('admission configuration binding')
+    validate_execution_policy(outcome['execution_policy'])
+    if outcome['execution_policy']!=config['execution_policy'] or outcome['boundary']!=RESULTS_FIRST_ADMISSION_BOUNDARY or outcome['accounting_complete'] is not False:raise ValueError('admission policy/accounting boundary')
+    if outcome['artifact_hash']!=file_hash(artifact_path) or outcome['cost_hash']!=file_hash(store.root/f'{stage}-cost.json'):raise ValueError('admission artifact/cost binding')
+    cost=_stage_cost(store,artifact_path,stage,_stage_boundary(stage));gate=outcome['resource_gate']
+    if stage=='selection':
+        from .tuning import validate_results_first_selection
+        primary,arrays=load_checkpoint(artifact_path,store.provenance)
+        if arrays or set(primary)!={'schema_version','provenance','selection'}:raise ValueError('selection checkpoint schema')
+        validate_results_first_selection(primary['selection'],config['selection']['tau_tune'])
+    provision=_validate_resource_gate_results_first(gate,config,cost=cost)
+    if outcome['resource_provision']!=gate['resource_provision'] or provision['source_tree_hash']!=store.provenance['source_tree_hash']:raise ValueError('admission source/provision binding')
+    _read_field_operation_journal(store,config,stage,outcome)
+    for name in ('retained_case_processing_ns','retained_calibration_ns'):_integer(outcome[name],name)
+    if outcome['accounted_experiment_ns']<cost['elapsed_ns']+outcome['retained_case_processing_ns']+outcome['retained_calibration_ns']:raise ValueError('observed elapsed omits retained work')
+    if outcome['retained_case_processing_ns']!=_retained_case_time(config,store):raise ValueError('retained case accounting changed')
+    return outcome
+
+
+def _read_field_operation_journal(store,config,stage,outcome):
+    from .provenance import digest
+    from .resource_provision import _read_reference,_integer
+    journal=outcome['operation_journal'];_read_reference(journal)
+    if Path(journal['path'])!=store.root/f'{stage}-operation.json':raise ValueError('operation journal path')
+    state,arrays=load_checkpoint(Path(journal['path']),store.provenance)
+    if arrays or set(state)!={'schema_version','provenance','operation'}:raise ValueError('operation journal schema')
+    raw=state['operation']
+    fields={'schema_version','stage','configuration_hash','source_tree_hash','execution_policy','resource_provision','resource_gate','segments','observed_elapsed_ns','accounting_complete','boundary'}
+    if set(raw)!=fields or type(raw['schema_version']) is not int or raw['schema_version']!=2:raise ValueError('operation schema')
+    validate_execution_policy(raw['execution_policy'])
+    if raw['accounting_complete'] is not False:raise ValueError('raw accounting flag type/value')
+    for name in ('stage','execution_policy','resource_provision','resource_gate','accounting_complete','boundary'):
+        if raw[name]!=outcome[name]:raise ValueError('raw resource observation mismatch')
+    if raw['configuration_hash']!=digest(config) or raw['source_tree_hash']!=store.provenance['source_tree_hash']:raise ValueError('raw identity mismatch')
+    segments=raw['segments']
+    if not isinstance(segments,list) or len(segments)!=2:raise ValueError('operation segment coverage')
+    for segment,name in zip(segments,('retained_prior_work','current_invocation')):
+        if set(segment)!={'name','elapsed_ns'} or segment['name']!=name:raise ValueError('operation segment schema')
+        _integer(segment['elapsed_ns'],'segment elapsed')
+    _integer(outcome['accounted_experiment_ns'],'accounted experiment elapsed')
+    _integer(raw['observed_elapsed_ns'],'observed elapsed')
+    if outcome['accounted_experiment_ns']!=raw['observed_elapsed_ns'] or raw['observed_elapsed_ns']!=sum(s['elapsed_ns'] for s in segments):raise ValueError('operation elapsed mismatch')
+    return raw
+
+
+def _field_resource_result(config,gate,within_runtime):
+    if policy_for_config(config).wall_clock_termination:
+        return dict(runtime_budget_satisfied=within_runtime,memory_budget_satisfied=gate['memory_budget_satisfied'],storage_budget_satisfied=gate['storage_budget_satisfied'])
+    _validate_resource_gate_results_first(gate,config)
+    return dict(execution_policy=config['execution_policy'],memory_satisfied=gate['memory_satisfied'],storage_satisfied=gate['storage_satisfied'],accounting_complete=False)
+
+
+def _admit_terminal_field_receipt(config,store,outcome,gate):
+    """Prospective bounded terminal bytes, checked after substantial publication."""
+    from .provenance import canonical
+    from .resource_provision import validate_resource_provision,observe_resources
+    # Leave room inside the 64KiB bound for the checkpoint/provenance envelope.
+    if len(canonical(outcome))+len(canonical(store.provenance))+4096>65536:raise GateError('terminal field receipt exceeds 64KiB')
+    try:provision=validate_resource_provision(gate['resource_provision'],config=config,live=True)
+    except ValueError as error:raise GateError(str(error)) from error
+    observation=observe_resources(provision)
+    if max(_whole_peak(),observation['whole_run_peak_rss_bytes'])>gate['memory_allowance_bytes']:raise GateError('terminal receipt RSS exceeds allowance')
+    device=store.root.stat().st_dev
+    fs=next(f for f in provision['filesystems'] if f['device']==device)
+    current=next(f for f in observation['filesystems'] if f['device']==device)
+    if (current['occupied_bytes']+65536>fs['envelope_bytes'] or
+        current['free_bytes']<65536+fs['free_bytes']-fs['permitted_growth_bytes']):raise GateError('terminal receipt lacks physical storage reserve')
+
+
+def _field_operation_admission(config,store,stage,gate,accounted_ns):
+    from .resource_provision import _reference
+    outcome=dict(schema_version=2,stage=stage,execution_policy=config['execution_policy'],resource_provision=gate['resource_provision'],
+        resource_gate=gate,operation_journal=_reference(store.root/f'{stage}-operation.json'),accounted_experiment_ns=accounted_ns,
+        accounting_complete=False,boundary=RESULTS_FIRST_ADMISSION_BOUNDARY)
+    _read_field_operation_admission(config,store,stage,outcome)
+    return outcome
+
+
+def _read_field_operation_admission(config,store,stage,outcome):
+    from .provenance import digest
+    names={'schema_version','stage','execution_policy','resource_provision','resource_gate','operation_journal','accounted_experiment_ns','accounting_complete','boundary'}
+    if not isinstance(outcome,dict) or set(outcome)!=names or type(outcome['schema_version']) is not int or outcome['schema_version']!=2:raise ValueError('field operation admission schema')
+    if policy_for_config(config).wall_clock_termination or digest(config)!=store.provenance['configuration_hash']:raise ValueError('new operation config mismatch')
+    validate_execution_policy(outcome['execution_policy'])
+    if outcome['stage']!=stage or outcome['execution_policy']!=config['execution_policy'] or outcome['accounting_complete'] is not False or outcome['boundary']!=RESULTS_FIRST_ADMISSION_BOUNDARY:raise ValueError('operation policy/accounting mismatch')
+    gate=outcome['resource_gate'];provision=_validate_resource_gate_results_first(gate,config)
+    if outcome['resource_provision']!=gate['resource_provision'] or provision['source_tree_hash']!=store.provenance['source_tree_hash']:raise ValueError('operation provision/source mismatch')
+    _read_field_operation_journal(store,config,stage,outcome)
+    return outcome

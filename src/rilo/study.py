@@ -101,6 +101,14 @@ def retained_frontier(config,store):
     value=state['frontier'];selection_binding(value['selection_binding'],config['method_configs'])
     manifest=store.recover()
     if value['config_hash']!=digest(config) or value['suite_manifest_hash']!=digest(manifest) or value['completed_suites']!=len(config['suite_ids']) or manifest['completed_suites']!=len(config['suite_ids']):raise IntegrityError('frontier config/suites changed')
+    if value.get('schema_version')==2:
+        if set(value)!={'schema_version','config_hash','selection_binding','suite_manifest_hash','completed_suites','admission','scope'}:raise IntegrityError('frontier v2 schema')
+        try:runner._read_field_operation_admission(config,store,'frontier',value['admission'])
+        except (ValueError,KeyError,TypeError) as error:raise IntegrityError(f'invalid frontier admission: {error}') from error
+        calibration=load_checkpoint(store.root/'calibration.json',store.provenance)[0]['calibration']
+        if value['admission']['accounted_experiment_ns']<runner._retained_case_time(config,store)+calibration['elapsed_ns']:raise IntegrityError('frontier elapsed omits retained work')
+        return value
+    if config['schema_version']!=1:raise IntegrityError('new frontier cannot wrap legacy admission')
     admission=value['admission'];gate=admission['resource_gate'];resources=config['resources']
     calibration=load_checkpoint(store.root/'calibration.json',store.provenance)[0]['calibration']
     minimum=runner._retained_case_time(config,store)+calibration['elapsed_ns']
@@ -115,8 +123,13 @@ def retained_frontier(config,store):
 
 def run_frontier(config,selection):
     config=validate_config(config,expected_phase='development');require_execution_supported(config);selection_binding(selection,config['method_configs'])
+    return _run_frontier(config,selection)
+
+
+def _run_frontier(config,selection):
+    config=validate_config(config,expected_phase='development');runner._registry_admits(config);selection_binding(selection,config['method_configs'])
     if config['execution_scope']!='exploratory':raise ValueError('frontier must remain exploratory')
-    started=perf_counter_ns();provenance,evidence=build_provenance(config);runner._phase_admits(config)
+    started=perf_counter_ns();provenance,evidence=build_provenance(config)
     if not evidence['discovery']['capabilities']['passed']:raise runner.GateError('CPU capability failure')
     root=Path(config['artifact_root'])
     with SuiteStore(root,provenance) as store:
@@ -130,11 +143,17 @@ def run_frontier(config,selection):
         calibration=runner._calibration(config,store,evidence['discovery'])
         for suite in config['suite_ids']:runner._execute_suite(config,suite,store,evidence['discovery'],(started,historical))
         manifest=store.recover()
-        gate,_,accounted,within=runner._complete_admission(config,store,calibration,evidence['discovery'],None,runner._resource_failure(store),started,historical)
-        value=dict(schema_version=1,config_hash=digest(config),selection_binding=selection,
-            suite_manifest_hash=digest(manifest),completed_suites=manifest['completed_suites'],
+        if config['schema_version']==2:
+            gate,_,accounted,within=runner._complete_admission_results_first(config,store,calibration,evidence['discovery'],None,None,started,historical,stage='frontier')
+            admission=runner._field_operation_admission(config,store,'frontier',gate,accounted)
+        else:
+            gate,_,accounted,within=runner._complete_admission(config,store,calibration,evidence['discovery'],None,runner._resource_failure(store),started,historical)
             admission=dict(resource_gate=gate,runtime_budget_satisfied=within,accounted_experiment_ns=accounted,
-                boundary='complete frontier suites, setup, diagnostics, calibration and publication; excludes frontier receipt bookkeeping'),
+                boundary='complete frontier suites, setup, diagnostics, calibration and publication; excludes frontier receipt bookkeeping')
+        value=dict(schema_version=config['schema_version'],config_hash=digest(config),selection_binding=selection,
+            suite_manifest_hash=digest(manifest),completed_suites=manifest['completed_suites'],
+            admission=admission,
             scope='prospectively declared exploratory matched-case frontier; no retuning, protected pooling or optimizer-value claim')
+        if config['schema_version']==2:runner._admit_terminal_field_receipt(config,store,value,gate)
         save_checkpoint(root/'frontier.json',dict(schema_version=1,provenance=provenance,frontier=value),{})
         return retained_frontier(config,store)

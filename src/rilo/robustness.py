@@ -204,7 +204,12 @@ def run_robustness(config):
     config=validate_config(config,expected_phase='stress')
     from .execution_policy import require_execution_supported
     require_execution_supported(config)
-    r._registry_admits(config)
+    return _run_robustness(config)
+
+
+def _run_robustness(config):
+    from . import runner as r
+    config=validate_config(config,expected_phase='stress');r._registry_admits(config)
     provenance,evidence=build_provenance(config)
     if not evidence['discovery']['capabilities']['passed']:raise r.GateError('required CPU float64 capability checks failed')
     root=Path(config['artifact_root']);started=perf_counter_ns()
@@ -223,13 +228,37 @@ def run_robustness(config):
         if receipt.exists():
             state,arrays=load_checkpoint(receipt,provenance);outcome=state['stress_admission']
             if arrays or outcome['artifact_hash']!=file_hash(path):raise IntegrityError('stress admission binding changed')
+            if config['schema_version']==2:_read_stress_admission(config,store,outcome,result)
         else:
             allowance=r._memory_admission(config,evidence['discovery'])
-            gate=r._final_resources(config,root,dict(memory_admission=allowance),evidence['discovery'])
-            elapsed=(result['elapsed_ns'] if reused else 0)+perf_counter_ns()-started
-            within=r._runtime_satisfied(elapsed,config['resources']['runtime_budget_seconds'])
-            outcome=dict(artifact_hash=file_hash(path),resource_gate=gate,runtime_budget_satisfied=within,
-                         accounted_experiment_ns=elapsed,boundary='after stress artifact publication; excludes admission receipt bookkeeping')
-            save_checkpoint(receipt,dict(schema_version=1,provenance=provenance,stress_admission=outcome),{})
+            if config['schema_version']==2:
+                gate,_,elapsed,_=r._complete_admission_results_first(config,store,dict(memory_admission=allowance),evidence['discovery'],None,None,started,result['elapsed_ns'] if reused else 0,stage='stress')
+                outcome=dict(schema_version=2,artifact_hash=file_hash(path),operation_admission=r._field_operation_admission(config,store,'stress',gate,elapsed))
+                _read_stress_admission(config,store,outcome,result)
+                r._admit_terminal_field_receipt(config,store,outcome,gate)
+                save_checkpoint(receipt,dict(schema_version=1,provenance=provenance,stress_admission=outcome),{})
+            else:
+                gate=r._final_resources(config,root,dict(memory_admission=allowance),evidence['discovery'])
+                elapsed=(result['elapsed_ns'] if reused else 0)+perf_counter_ns()-started
+                within=r._runtime_satisfied(elapsed,config['resources']['runtime_budget_seconds'])
+                outcome=dict(artifact_hash=file_hash(path),resource_gate=gate,runtime_budget_satisfied=within,
+                             accounted_experiment_ns=elapsed,boundary='after stress artifact publication; excludes admission receipt bookkeeping')
+                save_checkpoint(receipt,dict(schema_version=1,provenance=provenance,stress_admission=outcome),{})
+        if config['schema_version']==2:
+            admission=outcome['operation_admission'];gate=admission['resource_gate']
+            return dict(result,schema_version=2,passed=result['passed'] and gate['status']=='passed',
+                completed_admission=admission,resource_gate=gate,**r._field_resource_result(config,gate,None),
+                admission_sha256=file_hash(receipt),artifact=str(path),artifact_sha256=file_hash(path))
         return dict(result,passed=result['passed'] and outcome['resource_gate']['status']=='passed' and outcome['runtime_budget_satisfied'],
                     resource_gate=outcome['resource_gate'],admission_sha256=file_hash(receipt),artifact=str(path),artifact_sha256=file_hash(path))
+
+
+def _read_stress_admission(config,store,outcome,result):
+    from . import runner as r
+    try:
+        if set(outcome)!={'schema_version','artifact_hash','operation_admission'} or type(outcome['schema_version']) is not int or outcome['schema_version']!=2:raise ValueError('stress admission schema')
+        if outcome['artifact_hash']!=file_hash(store.root/'robustness.json'):raise ValueError('stress artifact mismatch')
+        admission=r._read_field_operation_admission(config,store,'stress',outcome['operation_admission'])
+        if admission['accounted_experiment_ns']<result['elapsed_ns']:raise ValueError('stress retained work omitted')
+        return outcome
+    except (ValueError,KeyError,TypeError) as error:raise IntegrityError(f'invalid stress admission: {error}') from error

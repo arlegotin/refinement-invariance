@@ -102,3 +102,20 @@ class RobustnessTests(unittest.TestCase):
             config=stress_config(Path(tmp));config['resources']['runtime_budget_seconds']=30.
             with patch('rilo.robustness.perf_counter_ns',side_effect=[0,20_000_000_000,21_000_000_000]):result=runner.run_robustness(config)
             self.assertTrue(result['passed'])
+
+    def test_stress_operational_wrapper_dispatches_and_cold_reuses_v2(self):
+        from rilo import robustness,resource_provision
+        from rilo.execution_policy import results_first_policy,field_resources
+        from tests.test_resource_provision import ResourceProvisionTests,field_provenance
+        from itertools import chain,repeat
+        with tempfile.TemporaryDirectory() as tmp:
+            config=stress_config(Path(tmp).resolve());config.update(schema_version=2,execution_policy=results_first_policy(),resources=field_resources())
+            ResourceProvisionTests().prepare(resource_provision,config,free_bytes=100000000)
+            with patch('rilo.robustness.build_provenance',side_effect=field_provenance),patch('rilo.robustness.perf_counter_ns',side_effect=chain([0],repeat(30000*10**9))),patch('rilo.runner.perf_counter_ns',return_value=30000*10**9):
+                result=robustness._run_robustness(config)
+            self.assertEqual(result['schema_version'],2)
+            self.assertNotIn('runtime_budget_satisfied',result['completed_admission'])
+            self.assertEqual(result['resource_gate']['status'],'passed')
+            with patch('rilo.robustness.build_provenance',side_effect=field_provenance),patch('rilo.resource_provision._peak_rss',return_value=10**30),patch('rilo.robustness._rows',side_effect=AssertionError('no redraw')):
+                resumed=robustness._run_robustness(config)
+            self.assertEqual(resumed,result)

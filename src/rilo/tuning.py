@@ -134,14 +134,20 @@ class _BudgetEnd(Exception):
     pass
 
 
-def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject) -> JsonObject:
+def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject, boundary=None) -> JsonObject:
     positive(tau_tune,'tau_tune')
-    fields(budget,{'max_q','max_evaluations','max_wall_seconds'},'selection budget')
-    positive(budget['max_q'],'max_q',integer=True)
-    positive(budget['max_evaluations'],'max_evaluations',integer=True)
-    positive(budget['max_wall_seconds'],'max_wall_seconds')
-    if budget['max_q'] < 8 or budget['max_evaluations'] < 8:
-        raise ValueError('budget must admit q=8 and eight fixed comparator scores')
+    if boundary is not None and not callable(boundary):raise ValueError('resource boundary must be callable')
+    uncapped=isinstance(budget,dict) and 'completion_policy' in budget
+    if uncapped:
+        fields(budget,{'completion_policy'},'selection completion')
+        if budget['completion_policy']!='two_consecutive_refinements_v1':raise ValueError('unknown selection completion')
+    else:
+        fields(budget,{'max_q','max_evaluations','max_wall_seconds'},'selection budget')
+        positive(budget['max_q'],'max_q',integer=True)
+        positive(budget['max_evaluations'],'max_evaluations',integer=True)
+        positive(budget['max_wall_seconds'],'max_wall_seconds')
+        if budget['max_q'] < 8 or budget['max_evaluations'] < 8:
+            raise ValueError('budget must admit q=8 and eight fixed comparator scores')
     if not isinstance(cases,list) or not cases or any(not isinstance(c,Case) for c in cases):
         raise ValueError('nonempty development cases required')
     identities=[dict(case_id=c.case_id,seed_material=list(c.seed_material)) for c in cases]
@@ -164,13 +170,15 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
         raise ValueError('equal stratum weighting requires the same data repetitions')
     started=perf_counter(); evaluations=0; records=[]; outcomes=[]; history=[]
     # Never key by case_id alone: it repeats across suite indices.
+    if boundary is not None:boundary()
     caches={normalized:[component_grams(case,t,normalized) for case in cases for t in MASS_FRACTIONS]
             for normalized in (False,True)}
     def score(weights,normalized,*,mandatory=False):
         nonlocal evaluations
-        if not mandatory:
+        if not mandatory and not uncapped:
             if evaluations >= budget['max_evaluations']: raise _BudgetEnd('max_evaluations')
             if perf_counter()-started >= budget['max_wall_seconds']: raise _BudgetEnd('max_wall_seconds')
+        if boundary is not None and evaluations%256==0:boundary()
         evaluations+=1
         value=math.fsum(_quadratic_r(g,np.asarray(weights,dtype=float)) for g in caches[normalized])/len(caches[normalized])
         if not math.isfinite(value): raise ValueError('nonfinite selection objective')
@@ -191,7 +199,8 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
     comparator=MethodConfig.from_json(comparator_record['method'])
     previous={False:[],True:[]}; best_points={False:[],True:[]}
     previous_best=None; small=0; status='max_q'; q=8
-    while q <= budget['max_q']:
+    while uncapped or q <= budget['max_q']:
+        if boundary is not None:boundary(additional_memory_bytes=((q+1)*(q+2)//2)*3*8)
         before=min(r['score'] for r in records)
         step=dict(q=q,completed=False,minimum_before=before,evaluations_before=evaluations,families=[])
         history.append(step)
@@ -216,6 +225,7 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
                 step['families'].append(family)
                 new_optima=[]
                 for weights,specified_by in sources.items():
+                    if boundary is not None:boundary()
                     outcome=dict(q=q,normalized=normalized,start_weights=list(weights),start_sources=specified_by,
                                  success=False,status=None,message=None,final_weights=None,feasible=False,
                                  objective=None,boundary_optimum=False,nit=None,nfev=None,
@@ -270,7 +280,7 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
                 result_kind='best_found',certified=False,tuning_error_unresolved=True,distinct_candidate=distinct,
                 no_comparison_reason=None if distinct else 'candidate equals fixed comparator by coefficients and normalization',
                 tau_tune=tau_tune,budget=dict(budget),evaluations=evaluations,elapsed_seconds=perf_counter()-started,
-                mandatory_fixed_evaluations=8,mandatory_fixed_budget_policy='all eight fixed scores are indivisible; time is checked before optional search',
+                mandatory_fixed_evaluations=8,mandatory_fixed_budget_policy=('all eight fixed scores and every refinement are indivisible; no elapsed/count ceiling' if uncapped else 'all eight fixed scores are indivisible; time is checked before optional search'),
                 tie_policy='within tau_tune of minimum: dense products, support size, raw first, lexicographic weights',
                 candidate_tie_break=list(_tie_key(candidate)[:3])+[list(coefficients(candidate))],
                 comparator_tie_break=comparator_record['tie_break'],objective='equal suite/stratum/mass mean r',
@@ -278,3 +288,38 @@ def select_local_rules(cases: list[Case], *, tau_tune: float, budget: JsonObject
                 cases_hash=content_hash([c.to_json() for c in cases]),
                 fixed_methods_hash=content_hash([m.to_json() for m in fixed_methods()]),
                 numerical_resolution=NUMERICAL_RESOLUTION)
+
+
+def validate_results_first_selection(result, tau_tune):
+    """Read the new completion claim without promoting a capped search result."""
+    if result.get('budget')!={'completion_policy':'two_consecutive_refinements_v1'} or result.get('tau_tune')!=tau_tune:
+        raise ValueError('results-first selection requires its uncapped completion policy')
+    if result.get('stopping_status')!='two_consecutive_refinements' or result.get('result_kind')!='best_found' or result.get('certified') is not False or result.get('tuning_error_unresolved') is not True:
+        raise ValueError('selection completion/interpretation changed')
+    history=result.get('q_history')
+    if not isinstance(history,list) or len(history)<3:raise ValueError('incomplete refinement history')
+    previous=None;previous_evaluations=8;small=0
+    for index,step in enumerate(history):
+        fields(step,{'q','completed','minimum_before','evaluations_before','families','minimum_after','improvement','evaluations_after'},'refinement')
+        if type(step['q']) is not int or step['q']!=8*2**index or step['completed'] is not True:raise ValueError('refinement grammar incomplete')
+        for name in ('minimum_before','minimum_after'):positive(step[name],name,zero=True)
+        for name in ('evaluations_before','evaluations_after'):positive(step[name],name,integer=True)
+        if step['evaluations_before']!=previous_evaluations or step['evaluations_after']<=previous_evaluations or step['minimum_after']>step['minimum_before']:raise ValueError('nonmonotone refinement')
+        if previous is not None:
+            positive(step['improvement'],'refinement improvement',zero=True)
+            if step['minimum_before']!=previous or step['improvement']!=previous-step['minimum_after']:raise ValueError('refinement improvement mismatch')
+            small=small+1 if step['improvement']<tau_tune else 0
+        elif step['improvement'] is not None:raise ValueError('initial refinement cannot claim prior improvement')
+        if small>=2 and index!=len(history)-1:raise ValueError('search continued past completion')
+        families=step['families']
+        if not isinstance(families,list) or len(families)!=2:raise ValueError('refinement family coverage')
+        for family,normalized in zip(families,(False,True)):
+            fields(family,{'normalized','plateau_representatives','lattice_count','starts'},'refinement family')
+            if family['normalized'] is not normalized or type(family['lattice_count']) is not int or family['lattice_count']!=(step['q']+1)*(step['q']+2)//2:raise ValueError('incomplete refinement lattice')
+            positive(family['starts'],'local search starts',integer=True)
+            outcomes=[o for o in result['solver_outcomes'] if o['q']==step['q'] and o['normalized'] is normalized]
+            if len(outcomes)!=family['starts'] or any(o['status']=='budget_exhausted' for o in outcomes):raise ValueError('incomplete local searches')
+        previous=step['minimum_after'];previous_evaluations=step['evaluations_after']
+    if small<2 or result.get('minimum_observed')!=previous or result.get('evaluations')!=previous_evaluations:raise ValueError('selection resolution not reached')
+    if len(result.get('fixed_scores',[]))!=8:raise ValueError('missing fixed comparator denominator')
+    return result

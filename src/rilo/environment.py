@@ -77,10 +77,13 @@ def capability_checks() -> JsonObject:
     }
 
 
-def _probe(command: list[str], parse=str) -> JsonObject:
+def _probe(command: list[str], parse=str, *, execution_policy=None) -> JsonObject:
+    from .execution_policy import validate_execution_policy
+    timeout=5 if execution_policy is None else None
+    if execution_policy is not None:validate_execution_policy(execution_policy)
     try:
         result = subprocess.run(
-            command, capture_output=True, text=True, check=True, timeout=5
+            command, capture_output=True, text=True, check=True, timeout=timeout
         )
         raw = result.stdout.strip()
         if not raw:
@@ -111,19 +114,21 @@ def _available_memory(raw: str) -> int:
     return page_size * sum(pages)
 
 
-def discover(output: Path) -> JsonObject:
+def discover(output: Path, *, execution_policy=None) -> JsonObject:
     """Write a JSON-safe capability/provenance record to ``output``."""
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    def probe(command, parse=str):
+        return _probe(command,parse,execution_policy=execution_policy)
     hardware = {
-        "model": _probe(["/usr/sbin/sysctl", "-n", "hw.model"]),
-        "chip": _probe(["/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string"]),
-        "native_architecture": _probe(["/usr/bin/uname", "-m"]),
-        "physical_memory_bytes": _probe(["/usr/sbin/sysctl", "-n", "hw.memsize"], int),
-        "available_memory_bytes": _probe(["/usr/bin/vm_stat"], _available_memory),
-        "power_mode": _probe(["/usr/bin/pmset", "-g", "custom"]),
-        "physical_cpu_count": _probe(["/usr/sbin/sysctl", "-n", "hw.physicalcpu"], int),
-        "translated_process": _probe(["/usr/sbin/sysctl", "-n", "sysctl.proc_translated"], int),
+        "model": probe(["/usr/sbin/sysctl", "-n", "hw.model"]),
+        "chip": probe(["/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string"]),
+        "native_architecture": probe(["/usr/bin/uname", "-m"]),
+        "physical_memory_bytes": probe(["/usr/sbin/sysctl", "-n", "hw.memsize"], int),
+        "available_memory_bytes": probe(["/usr/bin/vm_stat"], _available_memory),
+        "power_mode": probe(["/usr/bin/pmset", "-g", "custom"]),
+        "physical_cpu_count": probe(["/usr/sbin/sysctl", "-n", "hw.physicalcpu"], int),
+        "translated_process": probe(["/usr/sbin/sysctl", "-n", "sysctl.proc_translated"], int),
     }
     if hardware["available_memory_bytes"]["status"] == "measured":
         hardware["available_memory_bytes"]["status"] = "estimate"

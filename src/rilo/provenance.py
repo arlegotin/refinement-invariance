@@ -43,7 +43,7 @@ def build_provenance(config):
         from .configuration import validate_config
         config=validate_config(config)
     with tempfile.TemporaryDirectory() as tmp:
-        record=discover(Path(tmp)/'environment.json')
+        record=discover(Path(tmp)/'environment.json',**({'execution_policy':config['execution_policy']} if config.get('schema_version')==2 else {}))
     paths=sorted(set(ROOT.glob('src/rilo/**/*.py'))|set(ROOT.glob('tests/**/*.py'))|{ROOT/'bootstrap_smoke.py',ROOT/'pyproject.toml'})
     source={str(p.relative_to(ROOT)):file_hash(p) for p in paths}
     generator_paths=['src/rilo/generators.py','data/manifests/main_population.json','data/manifests/seed_maps.json']

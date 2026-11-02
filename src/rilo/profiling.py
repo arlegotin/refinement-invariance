@@ -52,10 +52,11 @@ def collect_profiles(config):
     End-to-end child wall time includes imports/setup/warmup/profiling overhead.
     """
     started=perf_counter_ns(); profiles={m['method_id']:[] for m in config['method_configs']}
-    timeout=config['resources']['runtime_budget_seconds']
+    from .execution_policy import policy_for_config
+    timeout=config['resources']['runtime_budget_seconds'] if policy_for_config(config).wall_clock_termination else None
     def run(n,method):
-        remaining=timeout-(perf_counter_ns()-started)/1e9
-        if remaining<=0: raise subprocess.TimeoutExpired(['rilo.profiling representative ladder'],timeout)
+        remaining=None if timeout is None else timeout-(perf_counter_ns()-started)/1e9
+        if remaining is not None and remaining<=0: raise subprocess.TimeoutExpired(['rilo.profiling representative ladder'],timeout)
         request={'dimension':n,'method':method,'warmup':config['timing']['warmup']}
         process=subprocess.run([sys.executable,'-m','rilo.profiling'],input=json.dumps(request,allow_nan=False),
                                text=True,capture_output=True,check=True,timeout=remaining)
