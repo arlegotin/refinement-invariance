@@ -566,3 +566,39 @@ class ResultsFirstFieldOperationsTests(unittest.TestCase):
             with patch('rilo.runner.build_provenance',side_effect=field_provenance),patch('rilo.resource_provision._peak_rss',return_value=10**30),patch('rilo.runner.generate_case',side_effect=AssertionError('no redraw')):
                 resumed=runner._run_development(config)
             self.assertEqual(resumed['completed_admission'],result['completed_admission'])
+
+
+    def test_saved_v2_admission_preserves_cold_workspace_shortage_category(self):
+        from tests.test_resource_provision import new_config,ResourceProvisionTests,field_provenance
+        from rilo import resource_provision,resource_inventory
+        from rilo.artifacts import load_checkpoint,save_checkpoint
+        from types import SimpleNamespace
+        from itertools import chain,repeat
+        with tempfile.TemporaryDirectory() as tmp:
+            config=new_config(Path(tmp).resolve());root=Path(config['artifact_root'])
+            ResourceProvisionTests().prepare(resource_provision,config,free_bytes=100000000)
+            with patch('rilo.runner.build_provenance',side_effect=field_provenance),patch('rilo.runner.collect_profiles',side_effect=fake_profiles):
+                result=runner._run_development(config)
+            path=root/'selection-admission.json';retained=path.read_bytes();expected=result['completed_admission']
+            provenance=field_provenance(config)[0]
+            with SuiteStore(root,provenance) as store:
+                self.assertEqual(runner._completed_admission(store,'selection',root/'selection.json'),expected)
+                baseline=resource_inventory._peak_rss()
+                shortages={'free':patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=1)),
+                    'rss':patch('rilo.resource_inventory._peak_rss',side_effect=chain([baseline,baseline],repeat(baseline+256*1024**2)))}
+                for name,shortage in shortages.items():
+                    with self.subTest(shortage=name),shortage:
+                        with self.assertRaises(resource_inventory.InventoryResourceError):
+                            runner._completed_admission(store,'selection',root/'selection.json')
+                    self.assertEqual(path.read_bytes(),retained)
+                    self.assertEqual(runner._completed_admission(store,'selection',root/'selection.json'),expected)
+                for corruption in ('hash','shape'):
+                    state,arrays=load_checkpoint(path,provenance)
+                    if corruption=='hash':state['completed_admission']['artifact_hash']='0'*64
+                    else:state['completed_admission']['unknown']=True
+                    save_checkpoint(path,state,arrays)
+                    with self.subTest(corruption=corruption),self.assertRaises(IntegrityError):
+                        runner._completed_admission(store,'selection',root/'selection.json')
+                    path.write_bytes(retained)
+                self.assertEqual(runner._completed_admission(store,'selection',root/'selection.json'),expected)
+                self.assertEqual(path.read_bytes(),retained)

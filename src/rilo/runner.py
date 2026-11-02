@@ -467,6 +467,7 @@ def _runtime_satisfied(elapsed_ns,seconds):
 def _completed_admission(store,stage,artifact_path):
     """Validate a durable observed outcome independently of its claimed flags."""
     from .provenance import digest
+    from .resource_inventory import InventoryResourceError
     path=store.root/f'{stage}-admission.json'
     if not path.is_file() or path.is_symlink():raise IntegrityError(f'{stage} lacks completed final admission evidence')
     state,arrays=load_checkpoint(path,store.provenance)
@@ -521,6 +522,8 @@ def _completed_admission(store,stage,artifact_path):
                 raise ValueError('blocked outcome lacks explicit completed failure evidence')
         else:raise ValueError('unknown completed admission outcome')
         return outcome
+    except InventoryResourceError:
+        raise
     except (ValueError,TypeError,KeyError,OSError) as error:
         raise IntegrityError(f'invalid {stage} completed admission: {error}') from error
 

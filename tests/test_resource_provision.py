@@ -353,6 +353,90 @@ class ResourceProvisionTests(unittest.TestCase):
                 path.write_bytes(canonical(candidate));changed=dict(path=str(path),sha256=file_hash(path))
                 with self.subTest(candidate=candidate if not isinstance(candidate,dict) else set(candidate)),self.assertRaises(ValueError):
                     m.validate_resource_provision(changed,config=config)
+
+    def test_admission_guards_apply_before_inventory_or_history_spill(self):
+        m=self.module()
+        from rilo import resource_inventory as inventory, runner
+        for shortage in ('reserve','memory','envelope'):
+            with self.subTest(shortage=shortage),tempfile.TemporaryDirectory() as tmp:
+                config=new_config(Path(tmp).resolve());ref=self.prepare(m,config)
+                value=m.validate_resource_provision(ref,config=config)
+                measurement=json.loads(Path(value['measurement']['path']).read_text())
+                if shortage=='memory':
+                    sample=discovery()
+                    for entry in sample['hardware'].values():entry['value']=2*1024**2
+                    value['memory']=m.memory_admission(sample)
+                    measurement.update(discovery=sample,memory=value['memory'],peak_rss_bytes=1000)
+                elif shortage=='envelope':
+                    value['filesystems'][0].update(free_bytes=4096,permitted_growth_bytes=2867,envelope_bytes=2867)
+                    measurement['filesystems']=value['filesystems']
+                mp=Path(value['measurement']['path']);mp.write_bytes(canonical(measurement))
+                value['measurement']['sha256']=file_hash(mp)
+                pp=Path(ref['path']);pp.write_bytes(canonical(value));ref['sha256']=file_hash(pp)
+                # Literal cold reading retains its independent operation budget.
+                self.assertEqual(m.validate_resource_provision(ref,config=config),value)
+                routes={'public_live':lambda:m.validate_resource_provision(ref,config=config,live=True),
+                    'require_v2':lambda:m._require_resource_provision_v2(ref,config=config),
+                    'require_v2_live':lambda:m._require_resource_provision_v2(ref,config=config,live=True),
+                    'active_adoption':lambda:m.active_resource_provision(config),
+                    'field_memory':lambda:runner._memory_admission(config,discovery())}
+                original_mutate=inventory._InventoryWorkspace._mutate;original_read=m._read_inventory
+                for name,route in routes.items():
+                    events=[]
+                    def mutate(workspace,*args,**kwargs):
+                        events.append('sql');return original_mutate(workspace,*args,**kwargs)
+                    def read(*args,**kwargs):
+                        events.append('inventory');return original_read(*args,**kwargs)
+                    free=3000000 if shortage=='reserve' else 10000000
+                    with self.subTest(route=name),patch.object(m.shutil,'disk_usage',return_value=SimpleNamespace(free=free)), \
+                         patch.object(inventory._InventoryWorkspace,'_mutate',mutate),patch.object(m,'_read_inventory',side_effect=read):
+                        with self.assertRaises(inventory.InventoryResourceError):route()
+                        self.assertEqual(events,[],'resource rejection must precede SQLite/history/inventory work')
+
+    def test_active_adoption_uses_latest_validated_guards_before_spill(self):
+        m=self.module()
+        from rilo import resource_inventory as inventory
+        with tempfile.TemporaryDirectory() as tmp:
+            config=new_config(Path(tmp).resolve());first=self.prepare(m,config)
+            latest=self.prepare(m,config,previous=first,free_bytes=100000000)
+            value=m.validate_resource_provision(latest,config=config)
+            # The old provision would admit this free-space observation; the
+            # latest provision has the binding 30 MB reserve.
+            events=[];original=inventory._InventoryWorkspace._mutate
+            def mutate(workspace,*args,**kwargs):
+                events.append((workspace.allowance_bytes,copy.deepcopy(workspace.guards)))
+                return original(workspace,*args,**kwargs)
+            with patch.object(inventory._InventoryWorkspace,'_mutate',mutate):
+                with patch.object(m.shutil,'disk_usage',return_value=SimpleNamespace(free=8000000)):
+                    with self.assertRaises(inventory.InventoryResourceError):m.active_resource_provision(config)
+                self.assertEqual(events,[])
+                with patch.object(m.shutil,'disk_usage',return_value=SimpleNamespace(free=40000000)):
+                    self.assertEqual(m.active_resource_provision(config),latest)
+            self.assertTrue(events)
+            for allowance,guards in events:
+                self.assertEqual(allowance,14*1024**3)
+                fs=value['filesystems'][0];guard=guards[fs['device']]
+                self.assertEqual(guard,dict(root=Path(config['artifact_root']),free_bytes=100000000,
+                    reserve_bytes=30000000,envelope_bytes=fs['occupied_bytes']+70000000,
+                    retained_baseline_bytes=fs['occupied_bytes'],planned_growth_bytes=2000))
+
+    def test_admission_guard_metadata_is_validated_before_workspace_creation(self):
+        m=self.module()
+        for malformed in ('boolean_memory','boolean_free','missing_envelope','inconsistent_forecast'):
+            with self.subTest(malformed=malformed),tempfile.TemporaryDirectory() as tmp:
+                config=new_config(Path(tmp).resolve());ref=self.prepare(m,config)
+                value=m.validate_resource_provision(ref,config=config)
+                if malformed=='boolean_memory':value['memory']['allowance_bytes']=True
+                elif malformed=='boolean_free':value['filesystems'][0]['free_bytes']=True
+                elif malformed=='missing_envelope':del value['filesystems'][0]['envelope_bytes']
+                else:value['filesystems'][0]['planned_growth_bytes']=0
+                mp=Path(value['measurement']['path']);measurement=json.loads(mp.read_text())
+                measurement.update(memory=value['memory'],filesystems=value['filesystems'])
+                mp.write_bytes(canonical(measurement));value['measurement']['sha256']=file_hash(mp)
+                pp=Path(ref['path']);pp.write_bytes(canonical(value));ref['sha256']=file_hash(pp)
+                with patch.object(m,'_workspace',side_effect=AssertionError('invalid guard metadata reached workspace')):
+                    with self.assertRaises(ValueError):m._require_resource_provision_v2(ref,config=config)
+                    with self.assertRaises(ValueError):m.active_resource_provision(config)
     def test_measured_capacity_and_reprovision_preserve_plan(self):
         m=self.module()
         with tempfile.TemporaryDirectory() as tmp:

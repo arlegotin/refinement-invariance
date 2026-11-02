@@ -295,13 +295,20 @@ def _v2_header(value, config):
     return [Path(r) for r in roots]
 
 
-def _v2_accounting(value, config, occupied):
+def _v2_guard_metadata(value, config):
+    """Validate small admitted limits before allocating any live work state."""
     roots=value['storage_roots']
     measurement=_read_reference(value['measurement'])
     fields(measurement,{'schema_version','discovery','inventory','filesystems','memory','peak_rss_bytes'},'resource measurement')
     if type(measurement['schema_version']) is not int or measurement['schema_version']!=2:raise ValueError('measurement version')
     if measurement['inventory']!=value['inventory'] or measurement['filesystems']!=value['filesystems'] or measurement['memory']!=value['memory']:raise ValueError('measurement binding mismatch')
-    if value['memory']!=memory_admission(measurement['discovery']):raise ValueError('memory allowance inconsistent')
+    memory=value['memory']
+    fields(memory,{'allowance_bytes','physical_memory_bytes','available_memory_bytes','available_policy','available_observation'},'memory admission')
+    for name in ('allowance_bytes','physical_memory_bytes'):_integer(memory[name],name,minimum=1)
+    if memory['available_memory_bytes'] is not None:_integer(memory['available_memory_bytes'],'available memory',minimum=1)
+    try:expected_memory=memory_admission(measurement['discovery'])
+    except (KeyError,TypeError,AttributeError) as error:raise ValueError('invalid memory discovery observation') from error
+    if memory!=expected_memory:raise ValueError('memory allowance inconsistent')
     if _integer(measurement['peak_rss_bytes'],'peak RSS')>value['memory']['allowance_bytes']:raise ValueError('initial RSS exceeds allowance')
     if value['reserve_policy']!=config['resources']['storage_policy']:raise ValueError('storage reserve policy')
     planned=_plan(value['planned_bytes'],roots);_frozen_n(config,value['planned_bytes']);devices=set()
@@ -312,9 +319,17 @@ def _v2_accounting(value, config, occupied):
         device=fs['device']
         if device in devices or fs['roots']!=[r for r in roots if Path(r).stat().st_dev==device]:raise ValueError('filesystem roots duplicated/missing')
         devices.add(device)
-        if (fs['occupied_bytes']!=occupied.get(device,0) or fs['permitted_growth_bytes']!=fs['free_bytes']*7//10 or
+        if (fs['permitted_growth_bytes']!=fs['free_bytes']*7//10 or
             fs['envelope_bytes']!=fs['occupied_bytes']+fs['permitted_growth_bytes'] or fs['planned_growth_bytes']!=planned.get(device,0) or fs['planned_growth_bytes']>fs['permitted_growth_bytes']):raise ValueError('filesystem accounting inconsistent')
-    if devices!={Path(r).stat().st_dev for r in roots} or not (set(occupied)|set(planned))<=devices:raise ValueError('filesystem coverage incomplete')
+    if devices!={Path(r).stat().st_dev for r in roots} or not set(planned)<=devices:raise ValueError('filesystem coverage incomplete')
+
+def _v2_accounting(value, config, occupied):
+    _v2_guard_metadata(value,config)
+    devices={fs['device'] for fs in value['filesystems']}
+    if not set(occupied)<=devices:raise ValueError('filesystem coverage incomplete')
+    for fs in value['filesystems']:
+        if fs['occupied_bytes']!=occupied.get(fs['device'],0):raise ValueError('filesystem accounting inconsistent')
+
 
 
 def _hold_path(descriptor):
@@ -411,7 +426,11 @@ def _read_resource_provision(ref, *, config, live=False, require_v2=False, repor
         return _validate_resource_provision_v1(ref,config=config)
     _v2_outer(ref,value,admission=admission)
     roots=_v2_header(value,config)
-    with _workspace(roots) as workspace:
+    if admission:
+        _v2_guard_metadata(value,config)
+        work=_workspace(roots,guards=_guards(roots,provision=value),allowance=value['memory']['allowance_bytes'])
+    else:work=_workspace(roots)
+    with work as workspace:
         if admission:_preflight_history(ref,value,workspace)
         result=_read_v2_chain(ref,config=config,workspace=workspace,admission=admission,retain_paths=admission)
     if live:
@@ -559,14 +578,27 @@ def active_resource_provision(config):
     if not first.is_file():raise ValueError('noncontiguous or absent provision adoption history')
     first_ref=_reference(first);first_value=_read_reference(first_ref)
     _v2_outer(first_ref,first_value,admission=True)
-    roots=_v2_header(first_value,config)
-    with _workspace(roots) as workspace:
-        count=0
+    _v2_header(first_value,config)
+    # Count names without spill to identify the effective receipt first. Its
+    # validated admitted limits govern even initial SQLite/history allocation.
+    count=0
+    with os.scandir(folder) as entries:
+        for entry in entries:
+            name=entry.name
+            if name.endswith('.json') and len(name[:-5])==6 and name[:-5].isdigit():count+=1
+    latest=folder/f'{count-1:06d}.json'
+    if count==0 or not latest.is_file():raise ValueError('noncontiguous provision adoption history')
+    latest_ref=_reference(latest);latest_value=_read_reference(latest_ref)
+    _v2_outer(latest_ref,latest_value,admission=True)
+    roots=_v2_header(latest_value,config);_v2_guard_metadata(latest_value,config)
+    with _workspace(roots,guards=_guards(roots,provision=latest_value),allowance=latest_value['memory']['allowance_bytes']) as workspace:
+        observed=0
         with os.scandir(folder) as entries:
             for entry in entries:
                 name=entry.name
                 if name.endswith('.json') and len(name[:-5])==6 and name[:-5].isdigit():
-                    _history_key(workspace,name,prefix=b'adoption:');count+=1
+                    _history_key(workspace,name,prefix=b'adoption:');observed+=1
+        if observed!=count:raise ValueError('provision adoption history changed during enumeration')
         previous=None
         for index in range(count):
             path=folder/f'{index:06d}.json'
@@ -575,6 +607,7 @@ def active_resource_provision(config):
                 raise ValueError('noncontiguous provision adoption history')
             ref=_reference(path);value=_read_reference(ref);_v2_outer(ref,value,admission=True)
             if value['previous']!=previous:raise ValueError('provision adoption predecessor mismatch')
+            if index==count-1 and ref!=latest_ref:raise ValueError('provision adoption head changed during enumeration')
             previous=ref
         # One streamed full chain, avoiding quadratic predecessor readback.
         result=_read_v2_chain(previous,config=config,workspace=workspace,admission=True,retain_paths=True)
