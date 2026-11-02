@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `dd79b36704e254e5c2c9701c2b76a1bca879f9ca13fd55442fef444b6734d3b0`. The 64 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `548394e09c34f7e5fb646932b1ea2e4dbcc3dc696dc3be1465b2a56632795e07`. The 65 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -962,6 +962,21 @@ Keep RF5 statistical boundedness precise, retain current physical checks, and co
 
 ```text
 - Ruling: keep RF5 boundedness claims precise to statistical storage/saved-sample audit/typed closure while leaving existing common physical checks active, and add a dedicated load-bearing shared resource-inventory boundedness follow-up before actual RF7 release. The common _inventory/_physical_inventory still allocate per-file maps/lists, including samples; this is not accepted as a final end-to-end limitation. A read-only architecture audit identifies the smallest fix while RF5 remains the sole writer; implementation/review will be serial in the same branch/parent ledger. Reason: silently skipping sample inventory or claiming whole-owner boundedness would violate integrity/memory requirements; folding a general inventory rewrite into RF5 would obscure the statistical deliverable. Cost if wrong: an extra source phase or spill complexity delays results; constrain the follow-up, preserve old schemas/guards and verify the complete owner path before source freeze.
+```
+
+</details>
+
+## 65. Bounded inventory and conservative adoption
+
+Use private bounded SQLite state and exact v2 streams for all new live owners, preserve cold v1, and release live adoption only after durable receipt publication and verified preparation-hold unlink.
+
+**Cost if wrong:** Spill and strict version/path/hold boundaries can consume disk or delay work; resource/RSS, semantic integrity and publication-failure tests plus independent review must precede actual release.
+
+<details>
+<summary>Original ruling, ledger line 763</summary>
+
+```text
+- Ruling: adopt the bounded-inventory follow-up with private stdlib SQLite work state, canonical one-alias streamed inventory/provision_v2/measurement2 for every new live owner and homogeneous v2 chain, and exact v1 historical/cold/explicit conformance outside the new bounded guarantee. Reject live v1 before inventory I/O; no mixed-chain parser is needed because no actual results-first v1 provision exists. Use real free observations before work, account transient bytes separately from retained forecasts, preserve every retained alias and scientific hash, and bind a deterministic descriptor-derived preparation hold: receipt durability precedes verified hold unlink, which releases live adoption; uncertain/failed/crash-left holds block every live chain/adoption path and are never automatically removed. Three serial source/review tasks in the same parent ledger precede RF7, with no experiment deadline or generic exclusion. Reason: RF5 requires a bounded upstream owner path, and link visibility alone cannot prove publication durability; the complete self-review and fresh builder establish this smallest feasible contract. Cost if wrong: spill, strict version/path boundaries or conservative holds can delay execution and consume disk; test memory scaling, every live entry, semantic tamper and publication failures, preserve exact legacy reads, and require scoped reviews before actual release.
 ```
 
 </details>
