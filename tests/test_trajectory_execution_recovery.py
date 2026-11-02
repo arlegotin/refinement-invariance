@@ -30,6 +30,16 @@ class ExecutionRecoveryTests(unittest.TestCase):
                     execute_trajectory_suite(c,21,store)
             self.assertLessEqual(len(loads),3*188,'deep archive validation multiplied by rows')
 
+    def test_incomplete_without_affirmative_accounting_is_not_exact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stages={s:dict(status='not_run',reason='not authorized',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
+            stages['development']['status']='incomplete'
+            stages['development']['reason']='interrupted; no exact boundary accounting'
+            root=Path(tmp)/'input'
+            build_trajectory_report_input(root/'report-input.json',stages=stages,controls_reason='not run')
+            tables,_,_=assemble_trajectory_report([root])
+            self.assertFalse(tables['resources']['accounting_complete'])
+
     def test_resource_boundary_prevents_data_and_partial_suite(self):
         with tempfile.TemporaryDirectory() as tmp:
             c=settings(tmp);prov,_=build_provenance(c)
@@ -39,6 +49,48 @@ class ExecutionRecoveryTests(unittest.TestCase):
                     try:execute_trajectory_suite(c,21,store)
                     except Exception:pass
                     self.assertEqual(draw.call_count,0,'resource gate ran after task preparation')
+
+    def test_frozen_four_partial_rows_journals_and_pure_report(self):
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,authorize_trajectory_protocol
+        from rilo.trajectory_evidence import file_reference
+        from rilo.provenance import canonical,digest
+        from rilo.artifacts import SuiteKey,IntegrityError
+        from rilo.trajectories import run_twins,_row_path
+        from tests.test_trajectories import case,request
+        import rilo.trajectory_unfinished as unfinished
+        with tempfile.TemporaryDirectory() as tmp:
+            c=settings(Path(tmp)/'raw');p=prepare_trajectory_protocol(c)
+            authorize_trajectory_protocol(p,c['protocol_path']);pref=file_reference(c['protocol_path'])
+            root=Path(c['artifact_root']);data=case(c);refs=[]
+            with SuiteStore(root,p['provenance'],row_schema='trajectory_v1') as store:
+                for method in c['method_configs'][:4]:
+                    row=run_twins(data.task,request(c,data,method['method_id']),store)
+                    from rilo.artifacts import RowKey
+                    key=RowKey(**{k:row[k] for k in ('run_id','replication_id','phase','suite_id','case_id','method_id','mass_id')})
+                    refs.append(file_reference(_row_path(store,key)))
+            marker=root/'stage-start.json';marker.write_bytes(canonical(dict(configuration_hash=digest(c))))
+            key=SuiteKey(11,0,'trajectories',21);journal=root/('suite-cost-'+digest(key.to_json())+'.jsonl')
+            journal.write_bytes(b'{"kind":"start"}\n');original=journal.read_bytes()
+            args=dict(protocol=pref,reason='interrupted operation',stage_start=file_reference(marker),suite_journals=[file_reference(journal)],terminal_rows=refs)
+            with self.assertRaisesRegex(IntegrityError,'journal'):
+                unfinished.snapshot_unfinished_stage(Path(tmp)/'omit.json',**dict(args,suite_journals=[]))
+            ref=unfinished.snapshot_unfinished_stage(Path(tmp)/'snapshot'/'unfinished.json',**args)
+            value=unfinished.read_unfinished_stage(ref)
+            self.assertEqual(len(value['terminal_rows']),4);self.assertEqual(value['completed_suite_ids'],[])
+            self.assertEqual(value['known_elapsed_ns'],0);self.assertFalse(value['accounting_complete'])
+            self.assertEqual(journal.read_bytes(),original)
+            stages={s:dict(status='not_run',reason='not authorized',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
+            stages['development']=dict(status='incomplete',reason='stopped',receipts=[],protocols=[pref],attempts=[ref])
+            destination=Path(tmp)/'input';build_trajectory_report_input(destination/'report-input.json',stages=stages,controls_reason='not run')
+            before=assemble_trajectory_report([destination])[0]
+            journal.write_bytes(original+b'{"kind":"finalization_start"}\n{"kind":"end","elapsed_ns":20,"finalization_elapsed_ns":2}\n')
+            with patch('rilo.provenance.discover',side_effect=AssertionError('historical discovery')),patch('rilo.trajectories.generate_regression_case',side_effect=AssertionError('historical RNG')):
+                after=assemble_trajectory_report([destination])[0]
+            self.assertEqual(before,after);self.assertEqual(after['runs'],[])
+            self.assertEqual(after['resources']['unfinished_stages'][0]['partial_row_count'],4)
+            self.assertFalse(after['resources']['resource_ceiling_certified'])
+            archive=Path(value['suite_journals'][0]['archive']['path']);archive.write_bytes(b'corrupt')
+            with self.assertRaises(IntegrityError):unfinished.read_unfinished_stage(ref)
 
     def test_controlled_training_matches_pure_engine_and_stops_before_work(self):
         import numpy as np

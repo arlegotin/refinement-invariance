@@ -41,6 +41,13 @@ def validate_stages(stages):
         for ref in entry['attempts']:
             from .artifacts import _read
             from .trajectory_evidence import verify_producer_attempt
+            if ref.get('kind')=='trajectory_unfinished_stage_v1':
+                from .trajectory_unfinished import read_unfinished_stage
+                unfinished=read_unfinished_stage(ref)
+                if unfinished['stage']!=stage or unfinished['protocol'] not in entry['protocols']:
+                    raise IntegrityError('unfinished stage requires matching stage and explicit protocol')
+                if entry['status']!='incomplete':raise IntegrityError('unfinished stage cannot certify completion')
+                continue
             attempt=_read(verify_file(ref),'trajectory_producer_attempt_v1')
             if attempt['receipt_kind'] not in STAGE_KINDS[stage]:raise IntegrityError('attempt kind differs from stage')
             verify_producer_attempt(ref,attempt['configuration_hash'],attempt['receipt_kind'],attempt['pointer'])
@@ -98,12 +105,17 @@ class EvidenceClosure:
         else:value=read_json(path)
         if isinstance(value,dict) and {'payload','kind','sha256'}<=set(value):
             if value['sha256']!=digest(value['payload']):raise IntegrityError('evidence envelope hash mismatch')
+        if isinstance(value,dict) and value.get('kind')=='trajectory_terminal_row':
+            namespace_root=path.parent
         self.walk(value,namespace_root)
 
     def walk(self,value,root=None):
         if isinstance(value,dict):
             if {'path','sha256'}<=set(value):
                 self.file(value,root)
+                if value.get('kind')=='trajectory_unfinished_stage_v1':
+                    from .trajectory_unfinished import read_unfinished_stage
+                    self.roots.add(read_unfinished_stage(value)['artifact_root'])
                 if value.get('kind') in FINALIZED_KINDS:
                     finalizations=finalization_references([value])
                     # The validated receipt namespace owns this storage root;
@@ -111,7 +123,7 @@ class EvidenceClosure:
                     self.roots.add(str(Path(value['path']).parent.parent.resolve()))
                     for ref in finalizations:self.file(ref)
                 return
-            if value.get('kind')=='trajectory_protocol_v1':
+            if value.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
                 from .trajectory_protocol import validate_protocol
                 validate_protocol(value)
             config=value.get('config',value.get('search_config'))
@@ -247,6 +259,15 @@ def build_trajectory_report_input(output,*,stages,protected_protocol=None,contro
         controls=copy.deepcopy(controls or []),controls_reason=controls_reason,
         references=[],canonical_roots=[],finalizations=sorted(finalization_references(refs),key=lambda r:r['path']))
     _validate_index(index)
+    # Capture-time bounded omission check only. Frozen readers never look here.
+    for entry in stages.values():
+        for ref in entry['protocols']:
+            protocol=read_json(verify_file(ref));config=protocol['config'];root=Path(config['artifact_root'])
+            if entry['status']=='incomplete' and (root/'stage-start.json').exists():
+                from .trajectory_unfinished import read_unfinished_stage
+                frozen=[read_unfinished_stage(r) for r in entry['attempts'] if r.get('kind')=='trajectory_unfinished_stage_v1']
+                if not any(v['protocol']==ref for v in frozen):
+                    raise IntegrityError('unfinished stage marker omitted from report accounting')
     index['references'],index['canonical_roots']=collect_closure(index)
     # Publishing an index must not overwrite any scientific tree or inode.
     protect_output(output.parent,index['references'],index['canonical_roots'],[output.name])

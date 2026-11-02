@@ -141,13 +141,22 @@ def _run_tables(stage,value):
         suite_costs=[dict(suite_id=s['suite_id'],receipt=s['receipt']) for s in snapshot['suites']])
 
 
-def _resource_tables(references):
-    receipts=[];seen=set();root_storage={};attempts=[];completed_attempts=set()
+def _resource_tables(references,stages=None):
+    receipts=[];seen=set();root_storage={};attempts=[];completed_attempts=set();unfinished=[];unfinished_seen=set();recovery_history=[]
     for ref in references:
         path=Path(ref['path'])
         if path.suffix!='.json':continue
         envelope=read_json(path)
         if not isinstance(envelope,dict):continue
+        if envelope.get('kind')=='trajectory_unfinished_stage_v1':
+            from .trajectory_unfinished import read_unfinished_stage
+            value=read_unfinished_stage(ref)
+            identity=(value['artifact_root'],value['stage'])
+            if identity not in unfinished_seen:
+                unfinished_seen.add(identity);unfinished.append(dict(reference=dict(ref,kind='trajectory_unfinished_stage_v1'),
+                    stage=value['stage'],artifact_root=value['artifact_root'],known_elapsed_ns=value['known_elapsed_ns'],
+                    unknown_boundaries=value['unknown_boundaries'],partial_row_count=len(value['terminal_rows']),
+                    terminal_rows=value['terminal_rows'],completed_suite_ids=value['completed_suite_ids']))
         if envelope.get('kind')=='trajectory_producer_attempt_v1':attempts.append(ref)
         if envelope.get('kind') not in FINALIZED_KINDS or 'payload' not in envelope:continue
         kind=envelope['kind'];typed=dict(ref,kind=kind);value,_=read_stage_receipt(typed)
@@ -159,9 +168,14 @@ def _resource_tables(references):
             peak_rss_bytes=value['peak_rss_bytes'],accounting_status=value['accounting_status'],
             resource_passed=value['resource_passed'],artifact_root=root))
     unresolved=[r for r in attempts if r['sha256'] not in completed_attempts]
-    return dict(receipts=receipts,unresolved_attempts=unresolved,scientific_elapsed_ns=sum(r['elapsed_ns'] for r in receipts),
+    missing=[name for name,entry in (stages or {}).items() if entry['status']=='incomplete' and not entry['attempts']]
+    complete=not unresolved and not unfinished and not missing and all(r['accounting_status']=='exact' for r in receipts)
+    return dict(receipts=receipts,unresolved_attempts=unresolved,unfinished_stages=unfinished,
+        execution_recovery_history=recovery_history,unresolved_stage_accounting=missing,resource_ceiling_certified=complete and all(r['resource_passed'] for r in receipts),
+        elapsed_scope='exact' if complete else 'lower_bound',
+        scientific_elapsed_ns=sum(r['elapsed_ns'] for r in receipts)+sum(v['known_elapsed_ns'] for v in unfinished),
         peak_rss_bytes=max([0]+[r['peak_rss_bytes'] for r in receipts]),
-        accounting_complete=not unresolved and all(r['accounting_status']=='exact' for r in receipts),
+        accounting_complete=complete,
         retained_closure_bytes=sum(Path(r['path']).stat().st_size for r in references),
         sealed_storage_by_root=root_storage,
         storage_policy='closure bytes count immutable evidence once; per-root sealed storage is an as-of measurement, not a live inventory',
@@ -221,7 +235,7 @@ def assemble_trajectory_report(roots):
             rewrite_role='one-shot reference' if method.startswith('least_squares_') else 'sham event' if method in ('dense_gd','dense_adam','dense_lbfgs') else 'factor split'))
     tables=dict(schema_version=1,kind='trajectory_report_tables_v1',primary=primary,secondary=secondary,
         stages=stages,runs=runs,methods=methods,alias={'selected_blend':'right_raw'},selection=selection,
-        eta_controls=controls,controls_reason=index['controls_reason'],resources=_resource_tables(references),
+        eta_controls=controls,controls_reason=index['controls_reason'],resources=_resource_tables(references,index["stages"]),
         claim_limits=list(LIMITS),descriptive_frontier=dict(prespecified_suite_count=4,protected=False),
         failures=[dict(stage=r['stage'],suite_id=row['suite_id'],case_id=row['case_id'],method_id=row['method_id'],terminal=row['terminal']) for r in runs for row in r['rows'] if row['status']=='failure'])
     return tables,references,canonical_roots
@@ -241,7 +255,12 @@ def _findings(tables):
     lines += ['','All 18 methods are listed; selected_blend aliases right_raw and adds no hypothesis.','',
         '| Method | Status / failed rows | Access |','| --- | --- | --- |']
     for m in tables['methods']:lines.append(f"| {m['method_id']} | {m['status']} / {m['failed_rows']} | {m['access']} |")
-    lines += ['',f"Retained scientific elapsed ns: {tables['resources']['scientific_elapsed_ns']}. Accounting complete: {tables['resources']['accounting_complete']}.",
+    if tables['resources']['unfinished_stages']:
+        lines += ['','| Unfinished stage | Retained partial terminal rows | Complete suite observations from partial rows |',
+            '| --- | --- | --- |']
+        for value in tables['resources']['unfinished_stages']:
+            lines.append(f"| {value['stage']} | {value['partial_row_count']} | 0 |")
+    lines += ['',f"Retained scientific elapsed ({tables['resources']['elapsed_scope']}) ns: {tables['resources']['scientific_elapsed_ns']}. Accounting complete: {tables['resources']['accounting_complete']}.",
         'Cost windows: data, gradient, objective trials, context, rewrites, I/O, evaluator, report. Physical recovery and objective-only calls remain separate from optimizer budgets.',
         'Settings, all trials and tuning limitations, all four arm AUC/final risks, signed rewrite penalties, failures, geometry flags, determinant/condition histories and censored risk/training targets are retained in tables/scalars.json.',
         'The time/risk/cost figure uses retained optimizer time and one-shot reference costs; it is descriptive. Exact eta controls have no sampling bands.',
@@ -312,5 +331,8 @@ def audit_trajectory_report(report:Path)->dict:
         for name in names:
             if file_hash(Path(tmp)/name)!=file_hash(output/'figures'/name):raise IntegrityError('figure differs from scalar-derived rendering')
     operation=_operation('trajectory_audit_operation_v1',started)
+    from .trajectory_evidence import file_reference
     return dict(schema_version=1,passed=operation['within_allowance'],references=len(refs),historical_evidence_only=True,
+        report_input=file_reference(Path(manifest['artifact_roots'][0])/'report-input.json'),
+        report_manifest=file_reference(output/'manifest.json'),
         resampling_repeated=False,operation_receipt=operation)
