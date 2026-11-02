@@ -472,12 +472,13 @@ class RecoveryAndResourcesTests(unittest.TestCase):
             with patch('rilo.trajectory_protocol.preflight_execution'), \
                  patch('rilo.trajectories.admit_execution',return_value=(c,prov,evidence,{})), \
                  patch('rilo.trajectory_tasks.generate_regression_case',return_value=data), \
-                 patch('rilo.trajectory_profiles._fresh_child',side_effect=child):
-                receipt=collect_trajectory_profiles(c)
-            self.assertFalse(receipt['claim_eligible'])
-            self.assertEqual(len(receipt['profiles']),38)
-            self.assertEqual(receipt['resource_gate']['status'],'resource_blocked')
-            self.assertGreater(receipt['profiles'][1]['outer_elapsed_ns'],0)
+                 patch('rilo.trajectory_profiles._fresh_child',side_effect=child), \
+                 patch('rilo.trajectory_execution_scope._StageExecution.fresh'):
+                from rilo.trajectory_execution_scope import TrajectoryResourceStop
+                with self.assertRaises(TrajectoryResourceStop):collect_trajectory_profiles(c)
+            self.assertEqual(len(count),2)
+            self.assertFalse((Path(c['artifact_root'])/'calibration.json').exists())
+            self.assertTrue((Path(c['artifact_root'])/'calibration-attempt.json').exists())
 
     def test_published_receipt_without_successful_finalization_is_never_admitted(self):
         from rilo import trajectories as driver
@@ -578,7 +579,8 @@ class RecoveryAndResourcesTests(unittest.TestCase):
                     if Path(path).name.startswith('completed-admission-'):offset[0]+=2_000_000_000
                     return result
                 with patch.object(driver,'_atomic_write',publication), \
-                     patch.object(driver,'perf_counter_ns',side_effect=lambda:clock()+offset[0]):
+                     patch.object(driver,'perf_counter_ns',side_effect=lambda:clock()+offset[0]), \
+                     patch('rilo.trajectory_execution_scope.perf_counter_ns',side_effect=lambda:clock()+offset[0]):
                     first=execute_trajectory_suite(c,21,store)
                 self.assertGreaterEqual(first['finalized_elapsed_ns'],first['elapsed_ns']+2_000_000_000)
                 self.assertEqual(execute_trajectory_suite(c,21,store),first)
@@ -586,13 +588,19 @@ class RecoveryAndResourcesTests(unittest.TestCase):
                 self.assertGreater(second['resource_gate']['elapsed_ns'],first['finalized_elapsed_ns']+1_000_000_000)
 
     def test_final_publication_peak_overrun_cannot_reuse_passed_admission(self):
+        from rilo import trajectories as driver
+        from rilo.trajectory_execution_scope import TrajectoryResourceStop
         with tempfile.TemporaryDirectory() as tmp:
-            c=settings(tmp);prov,_=build_provenance(c)
+            c=settings(tmp);prov,_=build_provenance(c);peak=[0]
             with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
-                with patch('rilo.runner._whole_peak',side_effect=[0,10*2**30]):
-                    with self.assertRaisesRegex(ValueError,'publication'):
-                        execute_trajectory_suite(c,21,store)
-                with self.assertRaisesRegex(ValueError,'overrun'):
+                original=driver._atomic_write
+                def published(path,*args,**kwargs):
+                    value=original(path,*args,**kwargs)
+                    if Path(path).name.startswith('completed-admission-'):peak[0]=10*2**30
+                    return value
+                with patch.object(driver,'_atomic_write',published),patch('rilo.runner._whole_peak',side_effect=lambda:peak[0]):
+                    with self.assertRaises(TrajectoryResourceStop):execute_trajectory_suite(c,21,store)
+                with self.assertRaisesRegex(ValueError,'finalization'):
                     execute_trajectory_suite(c,21,store)
                 self.assertEqual(store.recover()['completed_suites'],1)
 

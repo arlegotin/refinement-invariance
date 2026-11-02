@@ -138,6 +138,17 @@ ETA_FIXTURE=dict(schema_version=1,name='well_conditioned_eta_v1',
 
 def collect_eta_controls(config,output):
     """Explicit producer of fixed-fixture controls; never called by report/audit."""
+    from .trajectory_execution_scope import _open_stage_execution
+    # V1 permits the historical standalone output root. V2 binds the root.
+    from .configuration import read_json
+    if Path(config["protocol_path"]).is_file() and read_json(Path(config["protocol_path"])).get("kind")=="trajectory_protocol_v2":
+        if Path(output).resolve()!=Path(config["artifact_root"]).resolve()/"eta-controls.json":
+            raise IntegrityError("recovery eta output must use its authorized root")
+    with _open_stage_execution(config,purpose="selection",operation_kind="eta_controls") as execution:
+        return _collect_eta_in_execution(config,output,execution)
+
+
+def _collect_eta_in_execution(config,output,execution):
     from .trajectory_config import validate_trajectory_config
     from .trajectory_tasks import BatchView
     from .trajectory_steps import training_point,finite_controls
@@ -151,8 +162,10 @@ def collect_eta_controls(config,output):
         receipt=load_eta_controls(output)
         if receipt['provenance']['configuration_hash']!=digest(config):raise IntegrityError('eta configuration changed')
         return receipt
-    started=perf_counter_ns();attempt=begin_producer_attempt(config,output,'trajectory_eta_controls_v1')
-    prov,evidence=build_provenance(config)
+    started=execution.started
+    attempt=execution.attempt or begin_producer_attempt(config,output,'trajectory_eta_controls_v1')
+    prov,evidence=execution.provenance,execution.evidence
+    execution.check_boundary('control_preparation')
     source=file_reference(write_evidence(output.parent,evidence));fixture=ETA_FIXTURE
     batch=BatchView(np.array(fixture['X']),np.array(fixture['Y']))
     circuit=Circuit([np.array(a) for a in fixture['factors']],np.array(fixture['masses']))
@@ -162,6 +175,7 @@ def collect_eta_controls(config,output):
     for method in methods:
         for e in config['numerics']['eta_controls']['exponents']:
             for arm,model in (('unrewritten',circuit),('rewritten',rewritten)):
+                execution.check_boundary('control')
                 control=finite_controls(model,point,method,2.**e,config['numerics'])
                 controls.append(dict(method_id=method['method_id'],arm=arm,exponent=e,control=control))
     receipt=dict(schema_version=1,kind='trajectory_eta_controls_v1',fixture=fixture,fixture_hash=digest(fixture),
@@ -172,7 +186,7 @@ def collect_eta_controls(config,output):
         claim_eligible=False,elapsed_ns=perf_counter_ns()-started,artifact_root=str(output.parent.resolve()),
         peak_rss_bytes=_whole_peak(),
         accounting_status='exact',attempt=attempt,evidence=[source])
-    return finalize_stage_receipt(output.parent,'trajectory_eta_controls_v1',receipt,output,config=config)
+    return finalize_stage_receipt(output.parent,'trajectory_eta_controls_v1',receipt,output,config=config,execution=execution)
 
 
 def load_eta_controls(path):

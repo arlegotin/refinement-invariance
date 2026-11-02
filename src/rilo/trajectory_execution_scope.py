@@ -1,0 +1,206 @@
+"""Private, operation-owned admission and resource accounting.
+
+Only controllers consume these objects. Learner engines receive neither an owner
+nor a callback. Independent public operations always perform cold admission.
+"""
+import json
+from pathlib import Path
+from time import perf_counter_ns
+
+from .artifacts import IntegrityError, _atomic_write
+from .provenance import canonical, digest
+from .trajectory_config import validate_trajectory_config
+from .runner import GateError
+
+
+class TrajectoryResourceStop(GateError):
+    """An operational boundary stop, never a numerical failed observation."""
+
+
+class _StageExecution:
+    def __init__(self, config, *, purpose, operation_kind, store=None):
+        self.config=validate_trajectory_config(config)
+        from .trajectory_analysis import bootstrap_budget
+        bootstrap_budget(self.config)
+        if purpose not in ('study','selection','calibration'):
+            raise ValueError('unknown execution purpose')
+        if self.config['resources']['profiling']['enabled']!=(purpose=='calibration'):
+            raise ValueError('profiling is calibration only')
+        if purpose=='selection' and self.config['stage']!='development':
+            raise ValueError('selection is development only')
+        self.purpose=purpose;self.operation_kind=operation_kind;self.store=store
+        self.root=Path(self.config['artifact_root']).resolve();self.closed=False
+        self.configuration_hash=digest(self.config);self.started=perf_counter_ns()
+        self.protocol_path=Path(self.config['protocol_path']);self.protocol_bytes=None
+        if self.protocol_path.is_file():
+            self.protocol_bytes=self.protocol_path.read_bytes()
+            protocol=json.loads(self.protocol_bytes)
+        self.root.mkdir(parents=True,exist_ok=True)
+        self.journal=self.root/('execution-'+operation_kind+'.jsonl')
+        self.had_operation_journal=any(self.root.glob('execution-*.jsonl'))
+        self.local_prior_ns=0;self.last_duration={};self.boundary_starts={}
+        # Only independent public owners journal time; child suites never do.
+        for path in self.root.glob('execution-*.jsonl'):
+            events=[json.loads(line) for line in path.read_text().splitlines()]
+            outstanding=False
+            for event in events:
+                if event['configuration_hash']!=self.configuration_hash:
+                    raise IntegrityError('operation configuration changed')
+                if event['kind']=='start':
+                    if outstanding and (self.config['execution_scope']=='production' or operation_kind in ('selection','calibration','eta_controls')):raise GateError('unfinished operation has unknown work')
+                    outstanding=True
+                elif event['kind']=='end' and outstanding:
+                    outstanding=False;self.local_prior_ns+=event['elapsed_ns']
+                else:raise IntegrityError('invalid operation journal')
+            if outstanding and (self.config['execution_scope']=='production' or operation_kind in ('selection','calibration','eta_controls')):
+                raise GateError('unfinished operation has unknown work; no automatic resume')
+        self._append(dict(kind='start',configuration_hash=self.configuration_hash))
+        # Historical plain starts remain plain; readers explicitly archive them.
+        if operation_kind=='phase':
+            marker=self.root/'stage-start.json'
+            if marker.exists() and not (self.root/'run-result.json').exists() and self.config['execution_scope']=='production':
+                raise GateError('unfinished legacy stage has unknown work')
+            if not marker.exists():_atomic_write(marker,canonical(dict(configuration_hash=self.configuration_hash)),immutable=True)
+        self.attempt=None
+        if operation_kind=='calibration':
+            from .trajectory_evidence import begin_producer_attempt
+            pointer=self.root/'calibration.json'
+            if not pointer.exists():
+                self.attempt=begin_producer_attempt(self.config,pointer,'trajectory_'+operation_kind+'_v1')
+        if self.protocol_bytes is not None and self.config['execution_scope']=='fixture':
+            from .trajectory_protocol import validate_protocol
+            protocol=validate_protocol(json.loads(self.protocol_bytes),live=True)
+            if protocol['config']!=self.config:raise IntegrityError('execution differs from authorization')
+        from .trajectories import admit_execution
+        self.config,self.provenance,self.evidence,self.admission=admit_execution(self.config,store,purpose=purpose)
+        self.prior={k:self.admission.get(k,0) for k in
+            ('prior_scientific_elapsed_ns','prior_retained_artifact_bytes','prior_peak_rss_bytes')}
+        self.prior['accounting_complete']=True
+        # Old sealed suites predate operation journals; only use these when no
+        # operation has closed in this root, avoiding overlapping cost sums.
+        if not self.had_operation_journal:
+            from .trajectories import load_completed_admission
+            from .artifacts import _read,SuiteKey
+            for path in self.root.glob('completed-admission-*.json'):
+                if path.name.endswith('.overrun.json'):continue
+                key=SuiteKey.from_json(_read(path,'trajectory_completed_admission')['suite_key'])
+                saved=load_completed_admission(self.root,key,self.provenance)
+                self.local_prior_ns+=saved['finalized_elapsed_ns']+10**9
+        self.runtime_limit_ns=self.admission.get('runtime_limit_ns',int(self.config['resources']['runtime_budget_seconds']*1e9))
+        from .runner import _memory_admission
+        self.observed_peak=0
+        self.memory=_memory_admission(self.config,self.evidence['discovery'])['allowance_bytes']
+        self.check_boundary('admission')
+
+    def _append(self,event):
+        import os
+        with self.journal.open('ab') as stream:
+            stream.write(canonical(event)+b'\n');stream.flush();os.fsync(stream.fileno())
+
+    @property
+    def elapsed_ns(self):return perf_counter_ns()-self.started
+
+    @property
+    def cumulative_ns(self):return self.prior['prior_scientific_elapsed_ns']+self.local_prior_ns+self.elapsed_ns
+
+    @property
+    def remaining_ns(self):return self.runtime_limit_ns-self.cumulative_ns-10**9
+
+    def fresh(self,config=None,store=None):
+        if self.closed:raise IntegrityError('execution owner is closed')
+        if digest(self.config)!=self.configuration_hash or config is not None and config!=self.config:
+            raise IntegrityError('owned configuration changed')
+        if store is not None:
+            if self.store is None:self.store=store
+            if store is not self.store or store.root.resolve()!=self.root or store.provenance!=self.provenance or store.row_schema!='trajectory_v1':
+                raise IntegrityError('execution store/root/provenance changed')
+        if Path(self.config['artifact_root']).resolve()!=self.root:
+            raise IntegrityError('execution root changed')
+        if self.protocol_bytes is not None and self.protocol_path.read_bytes()!=self.protocol_bytes:
+            raise IntegrityError('execution protocol bytes changed')
+        from .trajectory_protocol import _verify_live_source
+        _verify_live_source(self.evidence['source_manifest'])
+        if self.config['execution_scope']=='production':
+            from .runner import _registry_admits
+            _registry_admits(self.config)
+
+    def observe_peak(self,peak):
+        if type(peak) is not int or peak<0:raise IntegrityError('unknown child memory accounting')
+        self.observed_peak=max(self.observed_peak,peak)
+
+    def check_boundary(self,kind):
+        if self.closed:raise IntegrityError('execution owner is closed')
+        from .runner import _whole_peak,_storage_bytes
+        peak=max(_whole_peak(),self.prior['prior_peak_rss_bytes'],self.observed_peak)
+        forecast=self.last_duration.get(kind,0)*1.5
+        if self.remaining_ns<=forecast:raise TrajectoryResourceStop('runtime allowance exhausted before '+kind)
+        if peak>self.memory:raise TrajectoryResourceStop('memory allowance exhausted before '+kind)
+        if kind not in ('work_start','work_end','control'):
+            storage=(_storage_bytes(Path(self.admission['storage_root']))+self.admission['frozen_storage_bytes']
+                if 'storage_root' in self.admission else _storage_bytes(self.root)+self.prior['prior_retained_artifact_bytes'])
+            if storage+65536>self.config['resources']['storage_budget_bytes']:
+                raise TrajectoryResourceStop('shared retained storage exhausted before '+kind)
+        if kind.endswith('_end'):
+            start=self.boundary_starts.pop(kind[:-4]+'_start',None)
+            if start is not None:self.last_duration[kind[:-4]+'_start']=perf_counter_ns()-start
+        else:self.boundary_starts[kind]=perf_counter_ns()
+
+    def publication(self):
+        self.fresh(self.config,self.store);self.check_boundary('publication')
+        if self.protocol_bytes is not None:
+            from .trajectory_protocol import validate_protocol
+            validate_protocol(json.loads(self.protocol_bytes),live=True)
+        self.check_boundary('publication')
+
+    def suite(self,suite_id,store):
+        self.fresh(self.config,store)
+        if suite_id not in self.config['suite_ids']:raise ValueError('unplanned suite')
+        if self.config['execution_scope']=='production':
+            from .trajectory_protocol import _admit_pilot_expansion
+            _admit_pilot_expansion(self.config,self.provenance,suite_id)
+        self.check_boundary('suite_start')
+        return _SuiteExecution(self,suite_id,store)
+
+    def __enter__(self):return self
+    def __exit__(self,kind,error,trace):
+        try:
+            if kind is None:
+                self.check_boundary('operation_end')
+                self._append(dict(kind='end',configuration_hash=self.configuration_hash,elapsed_ns=self.elapsed_ns))
+        finally:self.closed=True
+
+
+class _SuiteExecution:
+    def __init__(self,parent,suite_id,store):
+        self.parent=parent;self.suite_id=suite_id;self.store=store;self.closed=False
+    def fresh(self,config,store):
+        if self.closed or store is not self.store:raise IntegrityError('closed or foreign suite owner')
+        self.parent.fresh(config,store)
+    def check_boundary(self,kind):self.parent.check_boundary(kind)
+
+
+def _open_stage_execution(config, *, purpose, operation_kind, store=None):
+    return _StageExecution(config,purpose=purpose,operation_kind=operation_kind,store=store)
+
+
+def _operation_accounting(root):
+    """Cold accounting of independent owners; never sum their nested child clocks."""
+    from .configuration import fields
+    elapsed=0;unknown=False
+    for path in Path(root).glob('execution-*.jsonl'):
+        outstanding=False;configuration=None
+        for line in path.read_text().splitlines():
+            event=json.loads(line)
+            fields(event,{'kind','configuration_hash'}|({'elapsed_ns'} if event.get('kind')=='end' else set()),'execution journal event')
+            if configuration is not None and event['configuration_hash']!=configuration:
+                raise IntegrityError('operation journal configuration changed')
+            configuration=event['configuration_hash']
+            if event['kind']=='start':
+                if outstanding:unknown=True
+                outstanding=True
+            elif event['kind']=='end' and outstanding:
+                if type(event['elapsed_ns']) is not int or event['elapsed_ns']<0:raise IntegrityError('invalid execution duration')
+                elapsed+=event['elapsed_ns'];outstanding=False
+            else:raise IntegrityError('unpaired operation accounting event')
+        unknown=unknown or outstanding
+    return dict(known_elapsed_ns=elapsed,accounting_complete=not unknown)

@@ -101,12 +101,15 @@ def _verify_provenance(protocol,*,live=False):
         raise IntegrityError('source/generator provenance evidence changed')
     if digest(evidence['dependencies'])!=prov['dependencies_hash'] or digest(evidence['stable_environment'])!=prov['environment_hash']:
         raise IntegrityError('dependency/environment provenance evidence changed')
-    if live:
-        from .provenance import ROOT,file_hash
-        paths=sorted(set(ROOT.glob('src/rilo/**/*.py'))|set(ROOT.glob('tests/**/*.py'))|{ROOT/'bootstrap_smoke.py',ROOT/'pyproject.toml'})
-        current={str(p.relative_to(ROOT)):file_hash(p) for p in paths}
-        if current!=evidence['source_manifest']:raise IntegrityError('source changed since trajectory authorization')
+    if live:_verify_live_source(evidence['source_manifest'])
     return evidence
+
+
+def _verify_live_source(manifest):
+    from .provenance import ROOT,file_hash
+    paths=sorted(set(ROOT.glob('src/rilo/**/*.py'))|set(ROOT.glob('tests/**/*.py'))|{ROOT/'bootstrap_smoke.py',ROOT/'pyproject.toml'})
+    current={str(p.relative_to(ROOT)):file_hash(p) for p in paths}
+    if current!=manifest:raise IntegrityError('source changed since trajectory authorization')
 
 
 def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admission=None,
@@ -157,6 +160,7 @@ def validate_protocol(protocol,*,sealed=False,live=False):
     for ref in protocol['finalization_evidence']:verify_file(ref)
     if protocol['finalization_evidence']!=finalization_references(protocol['prior_stages']+[protocol['selection'],protocol['pilot']]):
         raise IntegrityError('frozen stage finalization closure changed')
+    selection=_verify_selection(config,protocol['selection']) if protocol['selection'] is not None else None
     if production:
         allocation,_=read_receipt(protocol['allocation'],'trajectory_allocation_v1')
         if allocation['run_id']!=config['run_id'] or allocation['replication_id']!=config['replication_id'] or config['replication_id'] not in allocation['allocated_replication_ids']:
@@ -164,7 +168,7 @@ def validate_protocol(protocol,*,sealed=False,live=False):
         from .trajectory_evidence import verify_admission_snapshot
         verify_admission_snapshot(protocol['admission'])
         if protocol['purpose']=='study':
-            selection=_verify_selection(config,protocol['selection'])
+            if selection is None:raise ValueError('study requires selection')
             _verify_stage_source(selection,protocol['provenance'])
             if config['stage'] in ('pilot','confirmatory') and not selection['primary_eligible']:
                 raise GateError('primary development tuning unresolved')
@@ -175,7 +179,6 @@ def validate_protocol(protocol,*,sealed=False,live=False):
             if protocol['reservation']['status']!='feasible':raise GateError('confirmation and equal-N replication not reserved')
     elif protocol['allocation'] is not None or protocol['admission'] is not None:
         raise ValueError('fixtures cannot carry production allocation/admission')
-    if protocol['selection'] is not None:_verify_selection(config,protocol['selection'])
     for ref in protocol['prior_stages']:
         prior,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
         if production:_verify_stage_source(prior,protocol['provenance'])
@@ -359,7 +362,14 @@ def _pilot_check(config,prov,n):
 
 
 def run_trajectory_phase(config,*,protocol=None):
-    controller_started=perf_counter_ns();executing_ns=0
+    from .trajectory_execution_scope import _open_stage_execution
+    purpose="selection" if config["stage"]=="development" and config["selection_binding"]["receipt_path"] is None else "study"
+    with _open_stage_execution(config,purpose=purpose,operation_kind="phase") as execution:
+        return _run_phase_in_execution(config,protocol,execution)
+
+
+def _run_phase_in_execution(config,protocol,execution):
+    controller_started=execution.started;executing_ns=0
     config=validate_trajectory_config(config);bootstrap_budget(config)
     if config['resources']['profiling']['enabled']:raise ValueError('ordinary run rejects calibration profiling')
     root=Path(config['artifact_root']);stage=config['stage']
@@ -368,25 +378,25 @@ def run_trajectory_phase(config,*,protocol=None):
         validate_protocol(protocol,sealed=stage=='confirmatory',live=True)
         if protocol['config']!=config:raise IntegrityError('run configuration differs from authorization')
     elif stage=='confirmatory':raise ValueError('protected trajectory execution requires protocol')
-    prov,evidence=build_provenance(config)
+    prov,evidence=execution.provenance,execution.evidence
     if protocol is not None and protocol['provenance']!=prov:raise IntegrityError('live source/config/dependency/environment differs')
-    from .trajectories import execute_trajectory_suite
+    from .trajectories import _execute_trajectory_suite_in_execution
     with SuiteStore(root,prov,row_schema='trajectory_v1') as store:
         if stage=='development' and config['selection_binding']['receipt_path'] is None:
-            from .trajectory_tuning import select_trajectory_rates
-            selection=select_trajectory_rates(config,store)
+            from .trajectory_tuning import _select_trajectory_rates_in_execution
+            selection=_select_trajectory_rates_in_execution(config,store,execution)
             return dict(kind='trajectory_selection_result_v1',passed=selection['primary_eligible'],
                 claim_eligible=False,selection=read_json(root/'selection.json'),limitations=selection['limitations'])
         if (root/'run-result.json').exists():
             return analyze_trajectories(protocol) if stage=='confirmatory' else read_stage_receipt(read_json(root/'run-result.json'))[0]
-        marker=root/'stage-start.json';interrupted=marker.exists()
+        marker=root/'stage-start.json';interrupted=False
         if not interrupted:_atomic_write(marker,canonical(dict(configuration_hash=digest(config))),immutable=True)
         def execute(sid):
             nonlocal executing_ns
             key=SuiteKey(config['run_id'],config['replication_id'],'trajectories',sid)
             cached=(root/('completed-finalization-'+digest(key.to_json())+'.json')).exists()
             started=perf_counter_ns()
-            try:receipt=execute_trajectory_suite(config,sid,store)
+            try:receipt=_execute_trajectory_suite_in_execution(config,sid,store,execution)
             except ValueError as error:
                 if (root/('completed-admission-'+digest(key.to_json())+'.overrun.json')).exists():
                     raise GateError('completed suite finalization resource allowance exceeded') from error
@@ -420,7 +430,7 @@ def run_trajectory_phase(config,*,protocol=None):
             result['kind']='trajectory_stage_v1'
         result['controller_elapsed_ns']=perf_counter_ns()-controller_started-executing_ns
         result['publication_reserve_ns']=0
-        result['elapsed_ns']+=result['controller_elapsed_ns']
+        result['elapsed_ns']=execution.elapsed_ns
         if interrupted:result['accounting_status']='lower_bound'
         prior=resource_totals([] if protocol is None else protocol['prior_stages'],exclude_root=root)
         from .runner import _whole_peak,_storage_bytes
@@ -430,7 +440,7 @@ def run_trajectory_phase(config,*,protocol=None):
                 or result['peak_rss_bytes']>memory or _storage_bytes(root)+prior['prior_retained_artifact_bytes']+65536>config['resources']['storage_budget_bytes']):
             result.update(resource_passed=False,passed=False,status='resource_or_completion_unresolved')
             if stage=='pilot':result['planning_status']='resource_limited'
-        result=finalize_stage_receipt(root,result['kind'],result,root/'run-result.json',config=config,prior=prior)
+        result=finalize_stage_receipt(root,result['kind'],result,root/'run-result.json',config=config,prior=prior,execution=execution)
     if stage=='confirmatory':return analyze_trajectories(protocol)
     return result
 

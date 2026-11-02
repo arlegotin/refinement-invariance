@@ -89,6 +89,15 @@ def rewrite_provider(config, descriptor):
 
 
 def run_training_pair(batch, method, numerics, horizon, milestones, rewrites):
+    return _training_pair(batch,method,numerics,horizon,milestones,rewrites)
+
+
+def _run_training_pair_in_execution(batch,method,numerics,horizon,milestones,rewrites,*,execution):
+    execution.check_boundary("training")
+    return _training_pair(batch,method,numerics,horizon,milestones,rewrites,execution=execution)
+
+
+def _training_pair(batch, method, numerics, horizon, milestones, rewrites, *, execution=None):
     """Task6 training-only API: one paired engine, no evaluator or canonical rows.
 
     Inputs are BatchView, fixed method/numerics, explicit clock/rewrite schedule.
@@ -117,6 +126,8 @@ def run_training_pair(batch, method, numerics, horizon, milestones, rewrites):
             evaluation_ns+=perf_counter_ns()-start
     rewrites=tuple(rewrites)
     for event in advance_pair(batch,method,numerics,horizon,milestones,rewrites,state):
+        if execution is not None and event["kind"] in ("work_start","work_end"):
+            execution.check_boundary(event["kind"])
         if event["kind"]=="curve":
             emit(event["arm"],event["budget"],event["W"],event["diagnostics"])
     scale=max(regression_loss(np.eye(batch.X.shape[0]),batch.X,batch.Y),
@@ -132,12 +143,18 @@ def run_training_pair(batch, method, numerics, horizon, milestones, rewrites):
         rejected_trials=sum(c['rejected_trials'] for c in state['costs'].values()))
 
 
-def _request(task, request, store):
+def _request(task, request, store, execution=None):
     if type(request) is not dict or set(request) != {'schema_version','run_config','suite_key','case_descriptor','method_id'} or type(request['schema_version']) is not int or request['schema_version']!=1:
         raise ValueError('requires exact TwinRequest schema')
     if type(task) is not RegressionTask: raise ValueError('requires evaluator RegressionTask')
     suite=SuiteKey.from_json(request['suite_key'])
-    config,prov,_,_=admit_execution(request['run_config'],store,suite_id=suite.suite_id)
+    if execution is None:
+        config,prov,_,_=admit_execution(request['run_config'],store,suite_id=suite.suite_id)
+    else:
+        execution.fresh(request['run_config'],store)
+        if suite.suite_id!=execution.suite_id:raise IntegrityError('suite owner identity changed')
+        config=execution.parent.config;prov=execution.parent.provenance
+        execution.check_boundary('row')
     if suite != SuiteKey(config['run_id'],config['replication_id'],'trajectories',suite.suite_id):
         raise ValueError('suite identity differs from configuration')
     methods={m['method_id']:m for m in config['method_configs']}
@@ -220,7 +237,8 @@ def load_direct_accounting(root,key,provenance):
     return _load_direct_work(root,key,provenance)['accounting']
 
 
-def _direct(task,method,row,store,key):
+def _direct(task,method,row,store,key,execution=None):
+    if execution is not None:execution.check_boundary("direct")
     work_path,journal=_direct_paths(store.root,key)
     if work_path.exists():work=_load_direct_work(store.root,key,store.provenance)
     else:
@@ -239,6 +257,7 @@ def _direct(task,method,row,store,key):
         except (np.linalg.LinAlgError,FloatingPointError,ValueError,OverflowError) as error:
             status='failure';reason=type(error).__name__+': '+str(error)
         outer=perf_counter_ns()-began
+        if execution is not None:execution.check_boundary('direct_end')
         if status=='ok':metadata=result.metadata
         # Retain known solver work before any terminal/receipt publication window.
         append(dict(kind='solver_end',attempt_id=index,status=status,failure_reason=reason,
@@ -398,7 +417,7 @@ class _Evidence:
         self.io_ns+=perf_counter_ns()-start
         return state
 
-    def rebuild_points(self,state,batch):
+    def rebuild_points(self,state,batch,execution=None):
         from .trajectory_steps import training_point
         from .circuits import Circuit
         points={}
@@ -415,6 +434,7 @@ class _Evidence:
             error=float(np.linalg.norm(current-W))/max(1.,float(np.linalg.norm(W)),float(np.linalg.norm(current)))
             if error>self.config['numerics']['rewrite']['max_scaled_product_error']:
                 raise IntegrityError('outstanding point is not product preserving')
+            if execution is not None:execution.check_boundary('restore')
             self.work_start(state,arm,'point_rebuild')
             start=perf_counter_ns();points[arm]=training_point(W,batch);duration=perf_counter_ns()-start
             charge(state,arm,dict(gradient_evaluations=1,objective_evaluations=1,
@@ -425,7 +445,21 @@ class _Evidence:
 
 def run_twins(task,config,store):
     """Execute exactly one strict TwinRequest and return its terminal row."""
-    run,prov,data,key,method=_request(task,config,store)
+    from .trajectory_execution_scope import _open_stage_execution
+    # Reject request shape before a durable operation start.
+    if type(config) is not dict or set(config)!={"schema_version","run_config","suite_key","case_descriptor","method_id"}:
+        raise ValueError("requires exact TwinRequest schema")
+    suite=SuiteKey.from_json(config["suite_key"])
+    with _open_stage_execution(config["run_config"],purpose="study",operation_kind="twins",store=store) as owner:
+        execution=owner.suite(suite.suite_id,store)
+        row=_run_twins_in_execution(task,config,store,execution)
+        owner.publication()
+        execution.closed=True
+        return row
+
+
+def _run_twins_in_execution(task,config,store,execution):
+    run,prov,data,key,method=_request(task,config,store,execution)
     task_ref=publish_task_case(store.root,data,prov)
     row_path=_row_path(store,key)
     if row_path.exists():
@@ -435,24 +469,30 @@ def run_twins(task,config,store):
     horizon=run['horizon']['gradient_evaluations']
     row=_base_row(key,prov,task_ref,horizon)
     if method['family']=='direct':
-        row=_direct(task,method,row,store,key)
+        row=_direct(task,method,row,store,key,execution)
+        execution.check_boundary('row_publication')
         validate_trajectory_rows([row],{key},prov);validate_trajectory_evidence(store.root,[row],prov)
         _atomic_write(row_path,_envelope('trajectory_terminal_row',dict(provenance=prov,key=key.to_json(),row=row)),immutable=True)
         return row
     evidence=_Evidence(store,key,task_ref,run);batch=task.batch_view()
+    execution.check_boundary("restore")
     if evidence.path.exists():state=evidence.restore()
     else:
         state=initial_pair(batch,method,run['numerics']);evidence.save(state)
-    recovered=evidence.rebuild_points(state,batch)
+    recovered=evidence.rebuild_points(state,batch,execution)
+    execution.check_boundary("rewrite_preparation")
     provider=rewrite_provider(run,data.descriptor)
     rewrites=tuple(provider(i) for i in range(len(run['rewrites']['milestones'])))
     for event in advance_pair(batch,method,run['numerics'],horizon,run['rewrites']['milestones'],
                               rewrites,state,recovered_points=recovered):
         kind=event['kind'];arm=event['arm']
         if kind=='curve':evidence.emit(event,task,state['costs'][arm]['elapsed_ns'])
-        elif kind=='work_start':evidence.work_start(state,arm,event['operation'])
-        elif kind=='work_end':evidence.work_end(state,arm)
+        elif kind=='work_start':
+            execution.check_boundary('work_start');evidence.work_start(state,arm,event['operation'])
+        elif kind=='work_end':
+            evidence.work_end(state,arm);execution.check_boundary('work_end')
         elif kind=='checkpoint':evidence.save(state)
+    execution.check_boundary("row_publication")
     evidence.flush()
     state['progress']=evidence.projected_progress(state)
     arms={}
@@ -597,8 +637,16 @@ def execute_trajectory_suite(config,suite_id,store):
     A resource receipt records whole orchestration, including failed solver calls,
     evaluator/data/I/O/import admission work; arm costs cover optimizer work only.
     """
-    began=perf_counter_ns()
-    config,prov,evidence,admission=admit_execution(config,store,suite_id=suite_id)
+    from .trajectory_execution_scope import _open_stage_execution
+    with _open_stage_execution(config,purpose='study',operation_kind='suite',store=store) as owner:
+        return _execute_trajectory_suite_in_execution(config,suite_id,store,owner)
+
+
+def _execute_trajectory_suite_in_execution(config,suite_id,store,owner):
+    execution=owner.suite(suite_id,store)
+    began=owner.started if owner.operation_kind=='suite' else perf_counter_ns()
+    config=owner.config;prov=owner.provenance;evidence=owner.evidence
+    admission=dict(owner.admission,suite_id=suite_id)
     suite=SuiteKey(config['run_id'],config['replication_id'],'trajectories',suite_id)
     receipt_path=store.root/('completed-admission-'+digest(suite.to_json())+'.json')
     if receipt_path.with_suffix('.overrun.json').exists():
@@ -615,9 +663,12 @@ def execute_trajectory_suite(config,suite_id,store):
         import os
         with prior_cost_path.open('ab') as stream:
             stream.write(_canonical(value)+b'\n');stream.flush();os.fsync(stream.fileno())
+    if unknown and config['execution_scope']=='production':
+        raise IntegrityError('unfinished suite has unknown cost; no automatic resume')
     log(dict(kind='start'))
     rows=[];expected=set();data_ns=0;evaluator_ns=0;summary_refs=[]
     for sid in config['stratum_ids']:
+        execution.fresh(config,store);execution.check_boundary('data')
         seed=dict(run_id=config['run_id'],replication_id=config['replication_id'],stage=config['stage'],
                   suite_id=suite_id,stratum_id=sid,data_repetition_id=0)
         first=RowKey(suite.run_id,suite.replication_id,'trajectories',suite_id,f'tr-s{sid:03d}-d0',config['method_configs'][0]['method_id'],0)
@@ -633,17 +684,19 @@ def execute_trajectory_suite(config,suite_id,store):
         # Timing order has its own namespace and cannot perturb data/rewrite streams.
         rng,_=trajectory_rng(seed,stream='timing_order')
         for index in rng.permutation(len(config['method_configs'])):
+            execution.fresh(config,store);execution.check_boundary('row')
             method=config['method_configs'][int(index)]
             key=RowKey(suite.run_id,suite.replication_id,'trajectories',suite_id,data.descriptor['case_id'],method['method_id'],0)
             expected.add(key);path=_row_path(store,key)
             if path.exists():row=_load_row(path,store,key)
             else:
-                row=run_twins(data.task,dict(schema_version=1,run_config=config,suite_key=suite.to_json(),
-                    case_descriptor=data.descriptor,method_id=method['method_id']),store)
+                row=_run_twins_in_execution(data.task,dict(schema_version=1,run_config=config,suite_key=suite.to_json(),
+                    case_descriptor=data.descriptor,method_id=method['method_id']),store,execution)
                 _atomic_write(path,_envelope('trajectory_terminal_row',dict(provenance=prov,key=key.to_json(),row=row)),immutable=True)
             rows.append(row)
             summary_path=store.root/('summary-'+digest(key.to_json())+'.json')
             if not summary_path.exists():
+                execution.check_boundary('summary')
                 summary_start=perf_counter_ns();summary=summarize_pair(store.root,row)
                 evaluator_ns+=perf_counter_ns()-summary_start
                 _atomic_write(summary_path,_envelope('trajectory_evaluator_summary',dict(
@@ -653,6 +706,7 @@ def execute_trajectory_suite(config,suite_id,store):
                 raise IntegrityError('evaluator summary identity changed')
             summary_refs.append(dict(path=summary_path.name,sha256=hashlib.sha256(summary_path.read_bytes()).hexdigest()))
     rows.sort(key=lambda r:(r['case_id'],r['method_id']))
+    owner.publication()
     store.commit_suite(suite,rows,expected)
     summary_index_ref=_publish_summary_index(store.root,suite,prov,summary_refs)
     from .trajectory_profiles import resource_receipt
@@ -677,7 +731,7 @@ def execute_trajectory_suite(config,suite_id,store):
     final_start=perf_counter_ns()
     log(dict(kind='finalization_start'))
     gate=resource_receipt(config,store.root,evidence['discovery'],
-                          elapsed_ns=prior_stages+prior_suites+prior_elapsed+perf_counter_ns()-began,
+                          elapsed_ns=owner.cumulative_ns,
                           accounting_complete=not lower_bound,
                           prior_storage_bytes=admission.get('prior_retained_artifact_bytes',0),
                           prior_peak_rss_bytes=admission.get('prior_peak_rss_bytes',0))
@@ -712,10 +766,11 @@ def execute_trajectory_suite(config,suite_id,store):
     _atomic_write(receipt_path,raw,immutable=True)
     from .runner import _whole_peak, _storage_bytes
     peak=_whole_peak();storage=_storage_bytes(store.root)+admission.get('prior_retained_artifact_bytes',0)
-    measured_elapsed=prior_stages+prior_suites+prior_elapsed+perf_counter_ns()-began
+    measured_elapsed=owner.cumulative_ns
+    owner.check_boundary('finalization')
     if (peak>gate['memory_admission']['allowance_bytes']
             or storage+65536>config['resources']['storage_budget_bytes']
-            or measured_elapsed+1000000000>config['resources']['runtime_budget_seconds']*1e9):
+            or measured_elapsed+1000000000>owner.runtime_limit_ns):
         _atomic_write(receipt_path.with_suffix('.overrun.json'),_envelope('trajectory_receipt_overrun',
             dict(status='resource_blocked',reason='final publication exceeded time, memory or storage allowance')),immutable=True)
         raise ValueError('final receipt publication exceeded its resource allowance')
@@ -735,6 +790,7 @@ def execute_trajectory_suite(config,suite_id,store):
     seal_raw=_envelope('trajectory_completed_finalization',seal)
     if len(seal_raw)>65536:raise ValueError('finalization seal exceeds declared allowance')
     _atomic_write(store.root/('completed-finalization-'+digest(suite.to_json())+'.json'),seal_raw,immutable=True)
+    execution.closed=True;owner.check_boundary('suite_end')
     return receipt|dict(finalization=seal,finalized_elapsed_ns=seal['measured_suite_elapsed_ns'])
 
 

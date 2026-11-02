@@ -74,18 +74,19 @@ def search_profile(evaluate, tuning):
                 elapsed_seconds=perf_counter()-began)
 
 
-def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline):
+def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline,execution=None):
     """One planned setting; pass BatchView only into the shared optimizer engine."""
     from time import perf_counter_ns
-    from .trajectories import run_training_pair
+    from .trajectories import run_training_pair,_run_training_pair_in_execution
     from .trajectory_evidence import publish_receipt
     start=perf_counter_ns();method=dict(method,rate=2.**exponent);runs=[];products={}
     for index,(identity,batch,rewrites) in enumerate(cases):
         if perf_counter()>=deadline:
             runs.append(dict(identity=identity,status='not_executed_budget',score=None,failed_arms=2,
                              loss_plus_gradient_evaluations=0,rejected_trials=0));continue
-        result=run_training_pair(batch,method,config['numerics'],config['horizon']['gradient_evaluations'],
-                                 config['rewrites']['milestones'],rewrites)
+        args=(batch,method,config['numerics'],config['horizon']['gradient_evaluations'],config['rewrites']['milestones'],rewrites)
+        result=(run_training_pair(*args) if execution is None else
+                _run_training_pair_in_execution(*args,execution=execution))
         for arm,W in result.pop('products').items():products[f'case{index}_{arm}']=W
         runs.append(dict(identity=identity,**result))
     complete=all(r['score'] is not None for r in runs)
@@ -96,6 +97,7 @@ def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline):
         rejected_trials=sum(r['rejected_trials'] for r in runs),
         moments=[method['beta1'],method['beta2']] if method['method_id']=='dense_adam' else [],
         elapsed_ns=perf_counter_ns()-start,planned_pairs=len(cases),complete_pairs=sum(r['score'] is not None for r in runs))
+    if execution is not None:execution.check_boundary('trial_publication')
     ref=publish_receipt(root,'trajectory_trial_v1',dict(schema_version=1,configuration_hash=provenance['configuration_hash'],
         method=method,objective='training_loss_auc',claim_eligible=False,runs=runs,summary=row),products)
     return dict(row,receipt=ref)
@@ -103,6 +105,12 @@ def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline):
 
 def select_trajectory_rates(config,store):
     """Immutable development search store; never mutate its configuration per rate."""
+    from .trajectory_execution_scope import _open_stage_execution
+    with _open_stage_execution(config,purpose="selection",operation_kind="selection",store=store) as execution:
+        return _select_trajectory_rates_in_execution(config,store,execution)
+
+
+def _select_trajectory_rates_in_execution(config,store,execution):
     from pathlib import Path
     from time import perf_counter_ns
     from .artifacts import IntegrityError, _atomic_write
@@ -116,7 +124,8 @@ def select_trajectory_rates(config,store):
     config=validate_trajectory_config(config,expected_stage='development')
     if config['selection_binding']['receipt_path'] is not None:
         raise ValueError('selected development is not a search configuration')
-    config,prov,evidence,admission=admit_execution(config,store,purpose='selection')
+    execution.fresh(config,store)
+    config=execution.config;prov=execution.provenance;evidence=execution.evidence;admission=execution.admission
     pointer=store.root/'selection.json'
     if pointer.exists():
         saved,_=read_stage_receipt(read_json(pointer),'trajectory_selection_v1')
@@ -125,19 +134,21 @@ def select_trajectory_rates(config,store):
     start_marker=store.root/'selection-start.json'
     if start_marker.exists():
         raise GateError('interrupted search has unknown physical work; retain it and start a fresh linked search')
-    began=perf_counter_ns();_atomic_write(start_marker,canonical(dict(configuration_hash=digest(config))),immutable=True)
+    began=execution.started;_atomic_write(start_marker,canonical(dict(configuration_hash=digest(config))),immutable=True)
     cases=[]
     for sid in config['suite_ids']:
         for stratum in config['stratum_ids']:
+            execution.check_boundary('data')
             identity=dict(run_id=config['run_id'],replication_id=config['replication_id'],stage='development',
                           suite_id=sid,stratum_id=stratum,data_repetition_id=0)
             case=generate_regression_case(config,identity);provider=rewrite_provider(config,case.descriptor)
             cases.append((identity,case.task.batch_view(),tuple(provider(i) for i in range(3))))
     results=[];selected=copy.deepcopy(config['method_configs'])
     for profile in profiles(config):
+        execution.fresh(config,store);execution.check_boundary('profile')
         deadline=min(perf_counter()+config['tuning']['max_seconds_per_profile'],
-                     began/1e9+config['resources']['runtime_budget_seconds']-admission.get('prior_scientific_elapsed_ns',0)/1e9)
-        result=search_profile(lambda e:_evaluate_setting(config,cases,profile,e,store.root,prov,deadline),config['tuning'])
+                     perf_counter()+execution.remaining_ns/1e9)
+        result=search_profile(lambda e:_evaluate_setting(config,cases,profile,e,store.root,prov,deadline,execution),config['tuning'])
         results.append(dict(profile={k:v for k,v in profile.items() if k!='rate'},**result))
     statuses={};limits=[]
     for method in selected:
@@ -171,7 +182,7 @@ def select_trajectory_rates(config,store):
     receipt['primary_eligible']=primary and receipt['resource_gate']['status']=='passed'
     prior={k:admission.get(k,0) for k in ('prior_scientific_elapsed_ns','prior_retained_artifact_bytes','prior_peak_rss_bytes')}
     prior['accounting_complete']=True
-    return finalize_stage_receipt(store.root,'trajectory_selection_v1',receipt,pointer,config=config,prior=prior)
+    return finalize_stage_receipt(store.root,'trajectory_selection_v1',receipt,pointer,config=config,prior=prior,execution=execution)
 
 
 def materialize_selected_config(config,selection_ref,*,artifact_root,protocol_path):

@@ -39,6 +39,13 @@ def _worker(request):
     multiplier=1 if sys.platform=='darwin' else 1024
     baseline=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     began=perf_counter_ns();costs=None
+    def boundary():
+        limits=request.get('resource_slice')
+        if limits is not None and (perf_counter_ns()-began>=limits['runtime_ns'] or
+                resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*multiplier>limits['memory_bytes']):
+            from .trajectory_execution_scope import TrajectoryResourceStop
+            raise TrajectoryResourceStop('calibration child resource slice exhausted')
+    boundary()
     if request['method'] is not None:
         method=request['method']
         if method['family']=='direct':
@@ -48,8 +55,9 @@ def _worker(request):
                 costs=dict(status='failure',reason=type(error).__name__+': '+str(error))
         else:
             state=initial_pair(batch,method,request['numerics'])
-            for _ in advance_pair(batch,method,request['numerics'],request['horizon'],
-                                  request['milestones'],rewrites,state):pass
+            for event in advance_pair(batch,method,request['numerics'],request['horizon'],
+                                  request['milestones'],rewrites,state):
+                if event['kind'] in ('work_start','work_end'):boundary()
             costs=state['costs']
     peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return dict(pid=os.getpid(),dimension=batch.X.shape[0],peak_rss_bytes=int(peak*multiplier),
@@ -67,19 +75,31 @@ def _fresh_child(request,timeout):
 
 def collect_trajectory_profiles(config):
     """Dedicated calibration only; never a statistical suite observation."""
-    from .trajectories import admit_execution,rewrite_provider
+    from .trajectory_execution_scope import _open_stage_execution
+    with _open_stage_execution(config,purpose="calibration",operation_kind="calibration") as execution:
+        return _collect_trajectory_profiles_in_execution(config,execution)
+
+
+def _collect_trajectory_profiles_in_execution(config,execution):
+    from .trajectories import rewrite_provider
     from .trajectory_tasks import generate_regression_case
     from .trajectory_config import validate_trajectory_config
     from .trajectory_evidence import begin_producer_attempt
     from .trajectory_protocol import preflight_execution
     config=validate_trajectory_config(config)
     if not config['resources']['profiling']['enabled']:raise ValueError('dedicated calibration only')
-    preflight_execution(config,purpose='calibration',suite_id=10000000)
-    started=perf_counter_ns()
-    attempt=begin_producer_attempt(config,Path(config['artifact_root'])/'calibration.json','trajectory_calibration_v1')
-    config,prov,evidence,admission=admit_execution(config,purpose='calibration',suite_id=10000000)
+    pointer=Path(config['artifact_root'])/'calibration.json'
+    if pointer.exists():
+        from .configuration import read_json
+        from .trajectory_evidence import read_stage_receipt
+        saved,_=read_stage_receipt(read_json(pointer),'trajectory_calibration_v1')
+        if saved['provenance']!=execution.provenance:raise ValueError('cached calibration provenance changed')
+        return saved
+    started=execution.started;attempt=execution.attempt
+    config=execution.config;prov=execution.provenance;evidence=execution.evidence;admission=execution.admission
     records=[];complete=True
     for sid in (0,16):
+        execution.fresh(config);execution.check_boundary("data")
         data=generate_regression_case(config,dict(run_id=config['run_id'],replication_id=config['replication_id'],
             stage='development',suite_id=10000000,stratum_id=sid,data_repetition_id=0))
         provider=rewrite_provider(config,data.descriptor)
@@ -88,7 +108,9 @@ def collect_trajectory_profiles(config):
             rewrites=[provider(i)[0].tolist() for i in range(3)])
         for method in (None,*config['method_configs']):
             request['method']=method
-            remaining=config['resources']['runtime_budget_seconds']-(perf_counter_ns()-started)/1e9
+            execution.check_boundary('child_start')
+            remaining=execution.remaining_ns/1e9
+            request['resource_slice']=dict(runtime_ns=execution.remaining_ns,memory_bytes=execution.memory)
             child_start=perf_counter_ns()
             try:
                 if remaining<=0:raise subprocess.TimeoutExpired('trajectory calibration',0)
@@ -98,7 +120,13 @@ def collect_trajectory_profiles(config):
                 measured=dict(status='failure',failure_reason=type(error).__name__+': '+str(error),
                     pid=None,dimension=data.task.X.shape[0],peak_rss_bytes=None,baseline_rss_bytes=None,
                     elapsed_ns=None,outer_elapsed_ns=perf_counter_ns()-child_start,collector=None,costs=None)
+            if measured.get('peak_rss_bytes') is not None:execution.observe_peak(measured['peak_rss_bytes'])
+            execution.check_boundary('child_end')
+            if not complete:
+                from .trajectory_execution_scope import TrajectoryResourceStop
+                raise TrajectoryResourceStop('calibration child did not complete; cost remains lower bound')
             records.append(dict(method_id=None if method is None else method['method_id'],**measured))
+    execution.publication()
     gate=resource_receipt(config,config['artifact_root'],evidence['discovery'],
         elapsed_ns=admission.get('prior_scientific_elapsed_ns',0)+perf_counter_ns()-started,accounting_complete=complete,
         prior_storage_bytes=admission.get('prior_retained_artifact_bytes',0),

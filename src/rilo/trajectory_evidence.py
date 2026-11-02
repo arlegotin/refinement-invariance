@@ -216,7 +216,7 @@ def suite_endpoints(snapshot,config):
 
 def resource_totals(refs,*,exclude_root=None):
     """Sum nonoverlapping stage receipts once. No mutable registry hash dependency."""
-    seen=set();roots=set();work=set();elapsed=0;peak=0;exact=True
+    seen=set();roots=set();work=set();elapsed=0;peak=0;exact=True;root_elapsed={}
     for ref in refs:
         if ref['sha256'] in seen:raise IntegrityError('duplicate resource receipt would double count work')
         seen.add(ref['sha256']);value,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
@@ -228,9 +228,14 @@ def resource_totals(refs,*,exclude_root=None):
         for field in ('elapsed_ns','peak_rss_bytes'):
             if type(value[field]) is not int or value[field]<0:raise IntegrityError('invalid physical accounting')
         cost=value['elapsed_ns'];observed_peak=value['peak_rss_bytes']
-        roots.add(root);elapsed+=cost;peak=max(peak,observed_peak)
+        roots.add(root);elapsed+=cost;root_elapsed[root]=root_elapsed.get(root,0)+cost;peak=max(peak,observed_peak)
         exact=exact and value['accounting_status']=='exact'
         for item in value.get('evidence',[]):verify_file(item)
+    from .trajectory_execution_scope import _operation_accounting
+    for root in roots:
+        operations=_operation_accounting(root)
+        elapsed+=max(0,operations['known_elapsed_ns']-root_elapsed[root])
+        exact=exact and operations['accounting_complete']
     storage=0;files=set()
     for root in roots:
         for p in Path(root).rglob('*'):
@@ -280,20 +285,28 @@ def begin_producer_attempt(config,pointer,kind):
 
 def collect_trajectory_calibration(config):
     """Task8 safe producer: bracket Task5 collection and finalize its exact costs."""
-    config=validate_trajectory_config(config)
-    if not config['resources']['profiling']['enabled']:
-        raise ValueError('only explicit calibration can collect profiling evidence')
+    from .trajectory_execution_scope import _open_stage_execution
+    with _open_stage_execution(config,purpose="calibration",operation_kind="calibration") as execution:
+        return _collect_calibration_in_execution(config,execution)
+
+
+def _collect_calibration_in_execution(config,execution):
+    config=execution.config
     pointer=Path(config['artifact_root'])/'calibration.json'
     if pointer.exists():
         ref=read_json(pointer);value,_=read_stage_receipt(ref,'trajectory_calibration_v1')
         if value['provenance']['configuration_hash']!=digest(config):raise IntegrityError('calibration config changed')
         return ref
-    from .trajectory_profiles import collect_trajectory_profiles
-    return retain_trajectory_calibration(config,collect_trajectory_profiles(config))
+    from .trajectory_profiles import _collect_trajectory_profiles_in_execution
+    return _retain_calibration(config,_collect_trajectory_profiles_in_execution(config,execution),execution=execution)
 
 
 def retain_trajectory_calibration(config,result):
     """Retain Task5's explicit collector result as cross-stage cost evidence."""
+    return _retain_calibration(config,result)
+
+
+def _retain_calibration(config,result,execution=None):
     config=validate_trajectory_config(config)
     if not config['resources']['profiling']['enabled']:
         raise ValueError('only explicit calibration can publish a profiling cost receipt')
@@ -312,7 +325,7 @@ def retain_trajectory_calibration(config,result):
     pointer=Path(config['artifact_root'])/'calibration.json'
     prior={k:result['admission'][k] for k in ('prior_scientific_elapsed_ns','prior_retained_artifact_bytes','prior_peak_rss_bytes')}
     prior['accounting_complete']=True
-    finalize_stage_receipt(config['artifact_root'],'trajectory_calibration_v1',retained,pointer,config=config,prior=prior)
+    finalize_stage_receipt(config['artifact_root'],'trajectory_calibration_v1',retained,pointer,config=config,prior=prior,execution=execution)
     return read_json(pointer)
 
 
@@ -320,7 +333,7 @@ FINALIZED_KINDS={'trajectory_stage_v1','trajectory_pilot_v1','trajectory_selecti
                  'trajectory_calibration_v1','trajectory_inference_v1','trajectory_eta_controls_v1','trajectory_oracle_v1'}
 
 
-def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=None):
+def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=None,execution=None):
     """Publish large data first, then close its cost journal with a bounded seal.
 
     Returns a historical JOIN. The raw payload is immutable and its original
@@ -334,6 +347,10 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
     if pointer.exists():return read_stage_receipt(read_json(pointer),kind)[0]
     journal=root/(pointer.stem+'-finalization.jsonl')
     if journal.exists():raise GateError('interrupted stage finalization has unknown work; no orphan adoption')
+    if execution is not None:
+        execution.publication()
+        value=dict(value,elapsed_ns=execution.local_prior_ns+execution.elapsed_ns)
+        prior=execution.prior
     started=perf_counter_ns()
     def append(event):
         with journal.open('ab') as stream:
@@ -342,15 +359,17 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
     append(dict(kind='start',configuration_hash=digest(config),receipt_kind=kind,base_elapsed_ns=payload['elapsed_ns']))
     ref=publish_receipt(root,kind,payload,arrays);write_pointer(pointer,ref)
     prior=prior or dict(prior_scientific_elapsed_ns=0,prior_retained_artifact_bytes=0,prior_peak_rss_bytes=0,accounting_complete=True)
-    peak=max(_whole_peak(),prior['prior_peak_rss_bytes']);storage=_storage_bytes(root)+prior['prior_retained_artifact_bytes']
-    memory=config['resources']['memory_budget_bytes']
+    peak=max(_whole_peak(),prior['prior_peak_rss_bytes'],payload.get('peak_rss_bytes',0),
+             execution.observed_peak if execution is not None else 0);storage=_storage_bytes(root)+prior['prior_retained_artifact_bytes']
+    memory=min(config['resources']['memory_budget_bytes'],execution.memory) if execution is not None else config['resources']['memory_budget_bytes']
     if 'memory_allowance_bytes' in payload:memory=min(memory,payload['memory_allowance_bytes'])
     observed=perf_counter_ns()-started
     elapsed=payload['elapsed_ns']+observed+10**9
     passed=(payload.get('resource_passed',payload.get('resource_gate',{}).get('status','passed')=='passed') and
         payload['accounting_status']=='exact' and prior['accounting_complete'] and peak<=memory and
         storage+65536<=config['resources']['storage_budget_bytes'] and
-        elapsed+prior['prior_scientific_elapsed_ns']<=config['resources']['runtime_budget_seconds']*1e9)
+        elapsed+prior['prior_scientific_elapsed_ns']<=(execution.runtime_limit_ns if execution is not None else config['resources']['runtime_budget_seconds']*1e9))
+    if execution is not None:execution.check_boundary('finalization')
     append(dict(kind='end',raw=ref,measured_finalization_ns=observed))
     seal=dict(schema_version=1,raw=ref,journal=file_reference(journal),configuration_hash=digest(config),
         resource_passed=bool(passed),accounting_status=payload['accounting_status'],

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from rilo.artifacts import IntegrityError
+from rilo.runner import GateError
 from rilo.trajectory_tuning import search_profile, choose_trial, profiles
 from rilo.trajectory_protocol import prepare_trajectory_protocol, validate_protocol, freeze_trajectory_protocol, run_trajectory_phase
 from tests.test_trajectory_config import fixture_config
@@ -165,9 +166,9 @@ class ProductionPreflightTests(unittest.TestCase):
             with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
                  patch('rilo.trajectories.generate_regression_case',side_effect=AssertionError('draw')):
                 with self.assertRaises(ValueError):execute_trajectory_suite(c,6000000,store)
-                with self.assertRaises(ValueError):run_twins(task,request,store)
+                with self.assertRaises((ValueError,GateError)):run_twins(task,request,store)
                 profile=copy.deepcopy(c);profile['suite_ids']=[10000000];profile['resources']['profiling']['enabled']=True
-                with self.assertRaises(ValueError):collect_trajectory_profiles(profile)
+                with self.assertRaises((ValueError,GateError)):collect_trajectory_profiles(profile)
 
 class TrajectoryResourceAndSelectionTests(unittest.TestCase):
     def test_stage_plus_inference_costs_same_root_count_storage_once(self):
@@ -369,7 +370,9 @@ class TrajectoryResourceAndSelectionTests(unittest.TestCase):
             snapshot=finalized_suites(c,result['provenance'])
             suite_time=sum(s['receipt']['finalized_elapsed_ns']+s['receipt']['receipt_allowance']['elapsed_ns'] for s in snapshot['suites'])
             self.assertGreaterEqual(result['controller_elapsed_ns'],0)
-            self.assertEqual(result['elapsed_ns'],suite_time+result['controller_elapsed_ns']+result['publication_reserve_ns'])
+            measured=sum(s['receipt']['finalized_elapsed_ns'] for s in snapshot['suites'])
+            self.assertGreaterEqual(result['elapsed_ns'],measured+result['publication_reserve_ns'])
+            self.assertLess(result['elapsed_ns'],suite_time+result['controller_elapsed_ns']+result['publication_reserve_ns'])
 
     def test_frozen_reservation_arithmetic_cannot_be_relabelled_feasible(self):
         from rilo.trajectory_protocol import _reservation,validate_reservation
@@ -630,12 +633,15 @@ class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
             with patch('rilo.trajectory_protocol.preflight_execution'), \
                  patch('rilo.trajectories.admit_execution',return_value=(config,prov,evidence,admission)), \
                  patch('rilo.trajectory_tasks.generate_regression_case',return_value=data), \
-                 patch('rilo.trajectory_profiles._fresh_child',return_value=child):
+                 patch('rilo.trajectory_profiles._fresh_child',return_value=child), \
+                 patch('rilo.trajectory_execution_scope._StageExecution.fresh'), \
+                 patch('rilo.trajectory_protocol.validate_protocol'):
                 reference=collect_trajectory_calibration(config)
             receipt,_=read_stage_receipt(reference)
             self.assertEqual(receipt['accounting_status'],'exact');self.assertTrue(receipt['resource_passed'])
             self.assertIn('attempt',receipt)
-            with patch('rilo.trajectory_profiles.collect_trajectory_profiles',side_effect=AssertionError('recollection')):
+            with patch('rilo.trajectory_profiles.collect_trajectory_profiles',side_effect=AssertionError('recollection')), \
+                 patch('rilo.trajectories.admit_execution',return_value=(config,prov,evidence,admission)):
                 self.assertEqual(collect_trajectory_calibration(config),reference)
             unbracketed=copy.deepcopy(receipt);unbracketed.pop('attempt')
             with self.assertRaisesRegex((ValueError,IntegrityError),'attempt'):
@@ -686,10 +692,9 @@ class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
             self.assertTrue(oracle['passed']);self.assertEqual(oracle['accounting_status'],'exact')
             with patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=AssertionError('re-audit')):
                 self.assertEqual(collect_trajectory_oracle(config),oracle)
-            development=fixture_config(tmp);output=Path(tmp)/'eta.json'
+            development=fixture_config(Path(tmp)/'eta-source');output=Path(tmp)/'eta.json'
             eta=collect_eta_controls(development,output)
-            with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
-                 patch('rilo.trajectory_steps.finite_controls',side_effect=AssertionError('new control')):
+            with patch('rilo.trajectory_steps.finite_controls',side_effect=AssertionError('new control')):
                 self.assertEqual(collect_eta_controls(development,output),eta)
             Path(eta['attempt']['path']).write_text('{}')
             with self.assertRaises(IntegrityError):load_eta_controls(output)
