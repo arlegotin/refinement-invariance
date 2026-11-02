@@ -124,7 +124,7 @@ SuiteStore(root,provenance,*,row_schema='field_v1') gains explicit trajectory_v1
 
 ## Task 7: Linked training report and historical artifact audit
 
-**Files:** Create trajectory_reporting.py,trajectory_figures.py, tests/test_trajectory_reporting.py; extend reporting.py/CLI explicit-kind dispatch; draft reports/trajectories/findings.md and execution summary. Keep original report/renderer/source-ledger bytes untouched.
+**Files:** Create trajectory_reporting.py,trajectory_figures.py,trajectory_report_inputs.py (explicit immutable input schema/builder and transitive evidence closure), tests/test_trajectory_reporting.py; extend reporting.py/CLI explicit-kind dispatch; draft reports/trajectories/findings.md and execution summary. Keep original report/renderer/source-ledger bytes untouched.
 
 **Interfaces:** build_trajectory_report(artifact_roots:list[Path],output:Path)->JsonObject; audit_trajectory_report(report:Path)->JsonObject. Existing build_report/audit_artifacts dispatch by explicit kind; mixed or unknown kinds reject clearly.
 
