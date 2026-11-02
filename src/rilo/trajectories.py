@@ -11,6 +11,7 @@ import numpy as np
 from .artifacts import (SuiteKey, RowKey, IntegrityError, _atomic_write, _envelope,
                         _read, _canonical, _safe_reference, _mkdir_durable)
 from .provenance import build_provenance, digest
+from .execution_policy import require_execution_supported
 from .trajectory_config import validate_trajectory_config
 from .trajectory_tasks import (BatchView, RegressionTask, RegressionCase, SEED_FIELDS,
     generate_regression_case, trajectory_rng, _so, _spectrum, regression_loss,
@@ -32,6 +33,7 @@ def admit_execution(config, store=None, *, purpose='study', suite_id=None):
     Fixture admission does not create a claim-eligible production receipt.
     """
     config = validate_trajectory_config(config)
+    require_execution_supported(config)
     profiling = config['resources']['profiling']['enabled']
     if profiling != (purpose == 'calibration'):
         raise ValueError('profiling is admitted only through dedicated calibration')

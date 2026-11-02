@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "master_seed": 20261031,
+  "suite_starts": {
+    "development": 1000000,
+    "pilot": 2000000,
+    "confirmatory": 3000000,
+    "stress": 4000000,
+    "frontier": 5000000
+  },
+  "development_suites": 2,
+  "h": 0.01,
+  "pilot": {
+    "initial_suites": 14,
+    "max_suites": 56,
+    "relative_half_width": 0.4,
+    "confidence": 0.95,
+    "sd_resamples": 2000,
+    "stream_id": 1
+  },
+  "sd_precision_units": "95% bootstrap SD interval relative half-width; not relative standard error",
+  "sd_precision_justification": "At N\u224814 normal-theory relative SD SE\u22481/sqrt(2*(N-1))\u22480.196, so 95% relative half-width\u22480.384. Target 0.4 is a pilot uncertainty/compute choice; bootstrap upper SD still plans confirmation. Expand 14\u219228\u219256 solely on SD precision. No outcome-dependent relaxation.",
+  "resources": {
+    "memory_policy": {
+      "kind": "measured_memory_v1",
+      "physical_fraction": 0.5,
+      "available_fraction": 0.7
+    },
+    "storage_policy": {
+      "kind": "measured_storage_provision_v1",
+      "free_growth_fraction": 0.7
+    },
+    "admission_policy": "measured_resources_results_first_v1"
+  },
+  "tuning": {
+    "tau_tune": 1e-06,
+    "completion_policy": "two_consecutive_refinements_v1"
+  },
+  "frontier": {
+    "prospective": true,
+    "suites": 2,
+    "methods": "selected candidate, eight fixed locals, three exact contextual controls",
+    "pooled_with_confirmation": false,
+    "retuning": false,
+    "purpose": "matched-case discrepancy/descent/runtime information-access tradeoff"
+  },
+  "bootstrap_budget": {
+    "completion_policy": "endpoint_mc_precision_v1",
+    "batch_resamples": 1000,
+    "min_batches": 4,
+    "max_memory_bytes": 67108864
+  },
+  "production_permission_context": "consistent authorized unsandboxed native CPU discovery/execution; no sandbox hardware-identity mixing",
+  "early_preview": "excluded: isolated N=1 suite900001 is neither selection nor protected data",
+  "execution_policy": {
+    "schema_version": 1,
+    "kind": "results_first_execution_v1",
+    "wall_clock_termination": false,
+    "elapsed_accounting": "observed_nonoverlapping_segments"
+  }
+}

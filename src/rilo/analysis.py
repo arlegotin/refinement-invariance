@@ -23,6 +23,7 @@ from .metrics import aggregate_suite, ROW_KEY_FIELDS
 from .provenance import canonical, digest, file_hash, build_provenance
 from .rules import MethodConfig
 from .tuning import equivalent_rules
+from .execution_policy import validate_execution_policy, field_bootstrap_budget, require_execution_supported
 
 HASH_KEYS={'source_tree_hash','configuration_hash','generator_hash','dependencies_hash','environment_hash'}
 FAILURE_POLICY='retain_all_planned_rows_block_unqualified_comparison_v1'
@@ -100,6 +101,10 @@ def validate_rng_spec(spec):
 
 
 def validate_bootstrap_budget(budget):
+    if isinstance(budget,dict) and 'completion_policy' in budget:
+        from .trajectory_config import _closed
+        _closed(budget,field_bootstrap_budget(),'bootstrap budget')
+        return
     fields(budget,{'batch_resamples','min_batches','max_batches','max_resamples','max_wall_seconds','max_memory_bytes'},'bootstrap budget')
     for name in ('batch_resamples','min_batches','max_batches','max_resamples','max_memory_bytes'):positive(budget[name],name,integer=True)
     positive(budget['max_wall_seconds'],'bootstrap runtime')
@@ -109,6 +114,9 @@ def validate_bootstrap_budget(budget):
 
 def bootstrap_interval(differences:Array,*,rng_spec:JsonObject,h:float,budget:JsonObject,
                        samples_sink=None)->JsonObject:
+    if isinstance(budget,dict) and 'completion_policy' in budget:
+        validate_bootstrap_budget(budget)
+        raise ValueError('results-first bootstrap is closed pending RF7 integration')
     a=_differences(differences);validate_rng_spec(rng_spec);validate_bootstrap_budget(budget);positive(h,'h')
     _,_,degenerate=_moments(a)
     started=perf_counter();means=[];batches=[];mc=[None,None];reason=None
@@ -164,6 +172,9 @@ def validate_forecast(forecast):
 
 def calibrate_pilot(differences:Array,*,h:float,criterion:JsonObject,rng_spec:JsonObject,
                     budget:JsonObject,resource_forecast:JsonObject)->JsonObject:
+    if isinstance(budget,dict) and 'completion_policy' in budget:
+        validate_bootstrap_budget(budget)
+        raise ValueError('results-first pilot calibration is closed pending RF7 integration')
     a=_differences(differences);positive(h,'pilot h');validate_sd_criterion(criterion)
     validate_rng_spec(rng_spec);validate_bootstrap_budget(budget);validate_forecast(resource_forecast)
     if rng_spec['phase']!='pilot':raise ValueError('SD calibration requires disjoint pilot RNG phase')
@@ -307,7 +318,18 @@ def expected_row_keys(config):
 
 
 def _validate_protocol(protocol,*,sealed):
-    fields(protocol,PROTOCOL_FIELDS|({'replication'} if isinstance(protocol,dict) and 'replication' in protocol else set()),'protocol');canonical(protocol)
+    new=isinstance(protocol,dict) and type(protocol.get('schema_version')) is int and protocol['schema_version']==2
+    fields(protocol,PROTOCOL_FIELDS|({'execution_policy'} if new else set())|({'replication'} if isinstance(protocol,dict) and 'replication' in protocol else set()),'protocol');canonical(protocol)
+    if new:
+        policy=validate_execution_policy(protocol['execution_policy'])
+        config=validate_config(protocol['config'],expected_phase='confirmatory')
+        from .execution_policy import policy_for_config
+        if policy_for_config(config)!=policy:raise ValueError('protocol/config policy mismatch')
+        fields(protocol['bootstrap'],{'rng_spec','budget','percentiles','endpoint_mc_target_fraction',
+            'master_seed','namespace','bit_generator','seed_derivation'},'bootstrap policy')
+        from .trajectory_config import _closed
+        _closed(protocol['bootstrap']['budget'],field_bootstrap_budget(),'bootstrap budget')
+        require_execution_supported(config)
     if type(protocol['schema_version']) is not int or protocol['schema_version']!=1:raise ValueError('protocol version')
     if protocol['state'] not in ('draft','sealed') or (sealed and protocol['state']!='sealed'):raise ValueError('sealed protocol required')
     if protocol['state']=='sealed':
@@ -387,6 +409,8 @@ def _validate_protocol(protocol,*,sealed):
             raise ValueError('planned confirmation exceeds measured resource forecast')
     if protocol['missing_failure_policy']!=FAILURE_POLICY or protocol['confidence']!=.95 or protocol['interval_type']!='paired_student_t':raise ValueError('inference policy changed')
     boot=protocol['bootstrap'];fields(boot,{'rng_spec','budget','percentiles','endpoint_mc_target_fraction','master_seed','namespace','bit_generator','seed_derivation'},'bootstrap policy')
+    if isinstance(boot['budget'],dict) and 'completion_policy' in boot['budget']:
+        raise ValueError('legacy protocol requires the original capped bootstrap shape')
     validate_rng_spec(boot['rng_spec']);validate_bootstrap_budget(boot['budget'])
     if boot['rng_spec']['phase']!='confirmatory' or any(boot['rng_spec'][k]!=config[k] for k in ('run_id','replication_id')) or boot['percentiles']!=[.025,.975] or boot['endpoint_mc_target_fraction']!=.1:raise ValueError('bootstrap seed or precision policy changed')
     if type(boot['master_seed']) is not int or boot['master_seed']!=20261031 or boot['namespace']!='bootstrap' or boot['bit_generator']!='PCG64' or boot['seed_derivation']!='SeedSequence_words_v1':raise ValueError('bootstrap seed derivation changed')

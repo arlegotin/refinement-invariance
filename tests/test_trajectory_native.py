@@ -16,7 +16,7 @@ from rilo.trajectory_native import (NativeState, initial_native_state, native_st
                                     least_squares)
 
 
-CONFIG = default_config(Path('.'), 'development')
+CONFIG = default_config(Path('.'), 'development', policy='legacy_capped')
 NUMERICS = CONFIG['numerics']
 
 

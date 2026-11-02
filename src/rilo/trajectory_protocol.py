@@ -15,6 +15,7 @@ from .trajectory_evidence import (publish_receipt,read_receipt,write_pointer,ver
     finalized_suites,suite_endpoints,resource_totals,read_stage_receipt,finalize_stage_receipt,FINALIZED_KINDS,finalization_references,suite_resource_measurements,begin_producer_attempt,verify_producer_attempt)
 from .trajectory_analysis import pilot_sd,infer_endpoints,bootstrap_budget
 from .runner import GateError
+from .execution_policy import require_execution_supported
 
 PROTOCOL_FIELDS={'schema_version','kind','state','seal_hash','claim_eligible','purpose','config','provenance',
     'provenance_evidence','allocation','admission','selection','pilot','prior_stages','reservation','parent','finalization_evidence'}
@@ -114,14 +115,25 @@ def _verify_live_source(manifest):
 
 
 def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admission=None,
-                                prior_stages=None,pilot=None,parent=None,execution_recovery=None):
+                                prior_stages=None,pilot=None,parent=None,execution_recovery=None,
+                                results_first_authorization=None):
     """Prepare owned exact-config authorization; does not allocate or draw.
 
     Production receives immutable allocation/admission receipt refs and a full
     nonoverlapping list of prior scientific stage receipts. Fixture defaults
     deliberately have no production eligibility or synthetic allocation receipt.
     """
-    config=validate_trajectory_config(config);bootstrap_budget(config)
+    config=validate_trajectory_config(config)
+    new=config['schema_version']==2
+    if new:
+        if execution_recovery is not None:raise ValueError('results-first cannot wrap capped recovery')
+        if prior_stages not in (None,[]) or any(v is not None for v in (allocation,admission,pilot,parent)):
+            raise ValueError('results-first operational evidence is closed pending RF7 integration')
+        if config['execution_scope']=='production' or results_first_authorization is not None:
+            require_execution_supported(config)
+    else:
+        if results_first_authorization is not None:raise ValueError('legacy protocol cannot carry results-first authorization')
+        bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown purpose')
     if config['resources']['profiling']['enabled']!=(purpose=='calibration'):
         raise ValueError('profiling is calibration only')
@@ -129,8 +141,10 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
     evidence_ref=file_reference(write_evidence(root,evidence))
     protocol=dict(schema_version=1,kind='trajectory_protocol_v1',state='authorized',seal_hash=None,
         claim_eligible=False,purpose=purpose,config=config,provenance=prov,provenance_evidence=evidence_ref,
-        allocation=allocation,admission=admission,selection=_selection_ref(config),pilot=pilot,
+        allocation=allocation,admission=admission,selection=None if new else _selection_ref(config),pilot=pilot,
         prior_stages=[] if prior_stages is None else copy.deepcopy(prior_stages),reservation=None,parent=parent)
+    if new:
+        protocol.update(schema_version=3,kind='trajectory_protocol_v3',results_first_authorization=None)
     if execution_recovery is not None:
         protocol.update(schema_version=2,kind='trajectory_protocol_v2',execution_recovery=copy.deepcopy(execution_recovery))
     # Fixture config helpers carry placeholder selection hashes; no claim can use them.
@@ -151,14 +165,27 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
     if report_read is not None and live:raise IntegrityError('owned historical validation cannot be live')
     if report_read is not None and (sealed or protocol.get('state')=='sealed' or protocol.get('parent') is not None or protocol.get('pilot') is not None):
         report_read.mark_nonreusable('opaque protected/pilot/completed-suite protocol')
+    new=protocol.get('kind')=='trajectory_protocol_v3'
     recovery=protocol.get('kind')=='trajectory_protocol_v2'
-    fields(protocol,PROTOCOL_FIELDS|({'execution_recovery'} if recovery else set()),'trajectory protocol')
-    if (protocol['schema_version'],protocol['kind']) not in ((1,'trajectory_protocol_v1'),(2,'trajectory_protocol_v2')):
+    fields(protocol,PROTOCOL_FIELDS|({'execution_recovery'} if recovery else set())|
+           ({'results_first_authorization'} if new else set()),'trajectory protocol')
+    if type(protocol['schema_version']) is not int or (protocol['schema_version'],protocol['kind']) not in (
+            (1,'trajectory_protocol_v1'),(2,'trajectory_protocol_v2'),(3,'trajectory_protocol_v3')):
         raise ValueError('unknown trajectory protocol')
     if recovery:
         from .trajectory_recovery import _validate_recovery_binding
         _validate_recovery_binding(protocol,live=live,report_read=report_read)
-    config=validate_trajectory_config(protocol['config']);bootstrap_budget(config);production=config['execution_scope']=='production'
+    config=validate_trajectory_config(protocol['config']);production=config['execution_scope']=='production'
+    if new!=(config['schema_version']==2):raise ValueError('protocol/config version mismatch; capped payload promotion forbidden')
+    if new:
+        if type(protocol['claim_eligible']) is not bool:raise ValueError('claim eligibility must be boolean')
+        if production or live or protocol['results_first_authorization'] is not None:
+            require_execution_supported(config)
+        if protocol['claim_eligible']:raise ValueError('fixture is never claim eligible')
+        if (protocol['prior_stages']!=[] or protocol['finalization_evidence']!=[] or
+                any(protocol[k] is not None for k in ('allocation','admission','selection','pilot','reservation','parent'))):
+            raise ValueError('results-first operational evidence is closed pending RF7 integration')
+    else:bootstrap_budget(config)
     if protocol['state'] not in ('authorized','sealed') or sealed and protocol['state']!='sealed':raise ValueError('fixed-N execution requires sealed protocol')
     if protocol['purpose'] not in ('study','selection','calibration'):raise ValueError('unknown protocol purpose')
     if config['resources']['profiling']['enabled']!=(protocol['purpose']=='calibration'):

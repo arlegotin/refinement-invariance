@@ -1,0 +1,537 @@
+{
+  "schema_version": 2,
+  "kind": "trajectory_config_v2",
+  "phase": "trajectories",
+  "stage": "development",
+  "row_schema": "trajectory_v1",
+  "run_id": null,
+  "replication_id": null,
+  "suite_ids": [
+    10000000
+  ],
+  "method_configs": [
+    {
+      "schema_version": 1,
+      "method_id": "gd_raw",
+      "family": "gd",
+      "normalized": false,
+      "weights": null,
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "left_raw",
+      "family": "left",
+      "normalized": false,
+      "weights": null,
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "right_raw",
+      "family": "right",
+      "normalized": false,
+      "weights": null,
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "symmetric_raw",
+      "family": "symmetric",
+      "normalized": false,
+      "weights": null,
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "gd_normalized",
+      "family": "gd",
+      "normalized": true,
+      "weights": null,
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "left_normalized",
+      "family": "left",
+      "normalized": true,
+      "weights": null,
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "right_normalized",
+      "family": "right",
+      "normalized": true,
+      "weights": null,
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "symmetric_normalized",
+      "family": "symmetric",
+      "normalized": true,
+      "weights": null,
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "dense_flow",
+      "family": "context",
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "one_metric_factor",
+      "family": "context",
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "anchor",
+      "family": "context",
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "collapse",
+      "family": "context",
+      "rate": null,
+      "rate_scale": "inverse_Lx",
+      "mode": "discard_extra_factors"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "trace_exponential",
+      "family": "context",
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "dense_gd",
+      "family": "dense",
+      "rate": null,
+      "rate_scale": "inverse_Lx"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "dense_adam",
+      "family": "native_adam",
+      "rate": null,
+      "rate_scale": "absolute",
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "epsilon": 1e-08,
+      "bias_correction": true,
+      "weight_decay": 0.0,
+      "amsgrad": false,
+      "backtracking": false
+    },
+    {
+      "schema_version": 1,
+      "method_id": "dense_lbfgs",
+      "family": "native_lbfgs",
+      "history_size": 10,
+      "initial_inverse_scale": 1.0,
+      "subsequent_inverse_scale": "sTy_over_yTy",
+      "wolfe_c1": 0.0001,
+      "wolfe_c2": 0.9,
+      "max_search_iterations": 20,
+      "alpha_max": 64.0,
+      "ftol": null,
+      "curvature_threshold": 1e-12,
+      "curvature_policy": "skip_and_record",
+      "fallback": null,
+      "checkpoint_policy": "completed_outer_transactions"
+    },
+    {
+      "schema_version": 1,
+      "method_id": "least_squares_qr",
+      "family": "direct",
+      "driver": "gelsy",
+      "cond": 1e-12
+    },
+    {
+      "schema_version": 1,
+      "method_id": "least_squares_svd",
+      "family": "direct",
+      "driver": "gelsd",
+      "cond": 1e-12
+    }
+  ],
+  "population": {
+    "name": "trajectory_population_v1",
+    "manifest": "data/manifests/trajectory_population.json",
+    "fixture_id": null,
+    "independent_unit": "suite_id",
+    "data_repetitions": 1,
+    "batch_size_multiplier": 4,
+    "weighting": "equal_strata"
+  },
+  "seed_maps": {
+    "schema_version": 1,
+    "name": "trajectory_seed_maps_v1",
+    "master_seed": 20261031,
+    "rng_bit_generator": "PCG64",
+    "namespace_map": {
+      "development": 1,
+      "pilot": 2,
+      "confirmatory": 3,
+      "robustness": 4,
+      "timing_order": 5,
+      "trajectories": 6,
+      "bootstrap": 7
+    },
+    "stage_map": {
+      "development": 1,
+      "pilot": 2,
+      "confirmatory": 3,
+      "frontier": 4
+    },
+    "stage_namespace_aliases": {
+      "frontier": "robustness"
+    },
+    "stream_map": {
+      "task": 0,
+      "batch_order": 1,
+      "rewrite": 2,
+      "timing_order": 20,
+      "primary": 10,
+      "finalrisk": 11,
+      "DID": 12,
+      "pilotSD": 13
+    },
+    "stream_namespaces": {
+      "task": "trajectories",
+      "batch_order": "trajectories",
+      "rewrite": "trajectories",
+      "timing_order": "timing_order",
+      "primary": "bootstrap",
+      "finalrisk": "bootstrap",
+      "DID": "bootstrap",
+      "pilotSD": "bootstrap"
+    },
+    "word_order": [
+      "master_seed",
+      "namespace",
+      "run_id",
+      "replication_id",
+      "stage",
+      "suite_id",
+      "stratum_id",
+      "data_repetition_id",
+      "repetition_id",
+      "mass_slot",
+      "stream_id"
+    ],
+    "mass_slot": 0
+  },
+  "stratum_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "aliases": {
+    "selected_blend": "right_raw"
+  },
+  "initial": {
+    "factor_count": 2,
+    "factors": "identity",
+    "masses": [
+      0.5,
+      0.5
+    ],
+    "dense_product": "identity"
+  },
+  "batch_policy": {
+    "mode": "fixed_full_batch",
+    "column_order": "fixed",
+    "reserved_order_stream": 1
+  },
+  "rewrites": {
+    "milestones": [
+      4,
+      16,
+      48
+    ],
+    "conditions": [
+      2.0,
+      10.0,
+      2.0
+    ],
+    "factor": "rightmost",
+    "split": "B=S;C=solve(S,A)",
+    "mass_policy": "halve_parent",
+    "stream_id": 2,
+    "orientation": "SO(n)",
+    "spectrum": "logspace_geometric_mean_one",
+    "shared_across_methods": true,
+    "dense_policy": "sham_preserve_W_and_state",
+    "boundary": "accepted_outer_boundary_after_gradient_milestone",
+    "old_gradient_policy": "reuse_next_ordinary_gradient",
+    "event_once": true
+  },
+  "horizon": {
+    "gradient_evaluations": 128,
+    "native_gradient_hard_cap": 128,
+    "accepted_model_policy": "last_accepted_at_or_before_budget",
+    "checkpoint_interval": 32,
+    "curve_chunk_points": 64
+  },
+  "numerics": {
+    "backend": "cpu",
+    "dtype": "float64",
+    "fixture_rtol": 1e-11,
+    "fixture_atol": 1e-13,
+    "armijo": {
+      "c1": 0.0001,
+      "contraction": 0.5,
+      "max_trials": 24,
+      "eta_min_multiplier": 9.094947017729282e-13,
+      "eta_scale": "inverse_Lx",
+      "loss_tolerance_eps_multiplier": 32.0
+    },
+    "convergence": {
+      "relative_gradient_tolerance": 1e-10,
+      "scale": "max(1,initial_gradient_norm)",
+      "trace_nonzero_gradient_status": "control_stall"
+    },
+    "factor_endpoint": {
+      "sigma_min": 1e-10,
+      "relative_sigma_min": 1e-07,
+      "record_determinant_signs": true,
+      "record_additive_sign_jumps": true
+    },
+    "context_solve": {
+      "max_condition_times_eps": 1e-08,
+      "max_backward_residual": 1e-11,
+      "check_solved_prefixes_suffixes": true
+    },
+    "rewrite": {
+      "max_scaled_product_error": 1e-08,
+      "backward_multiplier": 64.0,
+      "backward_bound": "64*eps*n*(depth+2)*(1+cond(S))",
+      "backward_denominator": "norm(P)*(norm(A)+norm(B)*norm(C))*norm(Q)",
+      "local_denominator": "norm(A)+norm(B)*norm(C)",
+      "zero_policy": "zero_over_zero_is_zero;nonzero_over_zero_is_failure"
+    },
+    "eta_controls": {
+      "exponents": [
+        -4,
+        -5,
+        -6,
+        -7,
+        -8,
+        -9,
+        -10,
+        -11,
+        -12,
+        -13,
+        -14
+      ],
+      "effective_time_divisors": [
+        1,
+        2,
+        4
+      ]
+    },
+    "invalid_trial_policy": "reject_without_state_mutation",
+    "native_dense_domain": "finite_unrestricted_matrices"
+  },
+  "tuning": {
+    "suite_count": 2,
+    "objective": "training_loss_auc",
+    "arms": "both_equally",
+    "normalization": "max(L(I),0.01*norm(Y)**2/(2*b),1e-12)",
+    "initial_exponents": [
+      -8,
+      -6,
+      -4,
+      -2,
+      0,
+      2,
+      4
+    ],
+    "expansion_step": 2,
+    "exponent_bounds": [
+      -16,
+      8
+    ],
+    "refinement_rounds": 2,
+    "adam_beta1": [
+      0.0,
+      0.9
+    ],
+    "adam_beta2": [
+      0.99,
+      0.999
+    ],
+    "tie_tolerance": 1e-06,
+    "tie_break": [
+      "fewer_failed_runs",
+      "fewer_loss_plus_gradient_evaluations",
+      "fewer_rejected_trials",
+      "lower_rate",
+      "lexicographic_moments"
+    ],
+    "retune_after_development": false,
+    "completion_policy": "complete_prespecified_grammar_v1",
+    "boundary_policy": "diagnostic_finite_domain_comparison_v1"
+  },
+  "statistics": {
+    "confidence": 0.95,
+    "independent_unit": "suite_id",
+    "primary": "A_right_R-A_gd_raw_R",
+    "auc_normalization": "target_signal",
+    "auc_budgets": "1_through_H",
+    "h": 0.02,
+    "materiality": 0.01,
+    "min_n": 8,
+    "fixed_n": null,
+    "primary_interval": "paired_student_t",
+    "sensitivity": "whole_suite_percentile_bootstrap",
+    "secondary_endpoints": [
+      "final_risk",
+      "AUC_difference_in_differences"
+    ],
+    "required_primary_methods": [
+      "right_raw",
+      "gd_raw"
+    ],
+    "pilot": {
+      "initial_suites": 14,
+      "expansion_factor": 2,
+      "suite_range": [
+        7000000,
+        8000000
+      ],
+      "expansion_reason": "SD_precision_only",
+      "sd_confidence": 0.95,
+      "relative_sd_half_width": 0.4,
+      "bootstrap_resamples": 2000
+    },
+    "bootstrap": {
+      "completion_policy": "endpoint_mc_precision_v1",
+      "resamples_per_batch": 2000,
+      "min_batches": 4,
+      "memory_bytes": 67108864,
+      "endpoint_mc_h_fraction": 0.1
+    },
+    "targets": {
+      "risk_signal_fractions": [
+        0.01,
+        0.0001
+      ],
+      "train_fractions": [
+        0.01,
+        0.0001
+      ],
+      "train_floor_multiplier": 1e-12,
+      "train_formula": "L_LS+max(1e-12*max(1,L(I)),fraction*max(0,L(I)-L_LS))",
+      "censor_nonattainment": true
+    },
+    "failure_policy": "complete_planned_denominator;primary_failure_blocks_inference",
+    "positive_policy": "both_primary_upper_bounds_below_zero;resolved_precision;complete_rows",
+    "replication_policy": "independent_seeds_same_N_settings;all_eligible_agree"
+  },
+  "timing": {
+    "order_namespace": "timing_order",
+    "stream_id": 20,
+    "workers": 1,
+    "clock": "perf_counter_ns",
+    "cost_windows": [
+      "data",
+      "gradient",
+      "objective_trial",
+      "context",
+      "rewrite",
+      "io",
+      "evaluator",
+      "report"
+    ]
+  },
+  "resources": {
+    "memory_policy": {
+      "kind": "measured_memory_v1",
+      "physical_fraction": 0.5,
+      "available_fraction": 0.7
+    },
+    "storage_policy": {
+      "kind": "measured_storage_provision_v1",
+      "free_growth_fraction": 0.7
+    },
+    "reserve_suite_cost_multiplier": 1.5,
+    "reserve_equal_n_replication": true,
+    "profiling": {
+      "enabled": true,
+      "stage": "development",
+      "suite_ids": [
+        10000000
+      ]
+    },
+    "admission_policy": "measured_resources_results_first_v1",
+    "accounting": "cumulative_nonoverlapping_scientific_execution"
+  },
+  "selection_binding": {
+    "receipt_path": null,
+    "receipt_sha256": null,
+    "selected_rates_hash": null
+  },
+  "protocol_path": "protocol/results-first/trajectories-calibration.json",
+  "replication": {
+    "is_replication": false,
+    "parent_run_id": null,
+    "parent_replication_id": null,
+    "parent_configuration_hash": null
+  },
+  "registry_path": "data/manifests/registry.json",
+  "artifact_root": "runs/trajectories/results-first/calibration",
+  "execution_scope": "production",
+  "execution_policy": {
+    "schema_version": 1,
+    "kind": "results_first_execution_v1",
+    "wall_clock_termination": false,
+    "elapsed_accounting": "observed_nonoverlapping_segments"
+  }
+}

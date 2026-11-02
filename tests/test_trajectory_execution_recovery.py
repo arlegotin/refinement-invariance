@@ -207,7 +207,7 @@ def recovery_fixture(tmp):
     stages['development']=dict(status='incomplete',reason='stopped',receipts=[],protocols=[file_reference(protocol)],attempts=[unfinished])
     previous=build_trajectory_report_input(tmp/'old-input'/'report-input.json',stages=stages,controls_reason='not run')
     build_trajectory_report([tmp/'old-input'],tmp/'old-report');audit=audit_trajectory_report(tmp/'old-report');audit_path=admin/'audit.json';audit_path.write_bytes(canonical(audit))
-    config=default_config(tmp/'new','development');config.update(run_id=0,replication_id=0,suite_ids=[10000000],artifact_root=str(tmp/'corrected'/'calibration'))
+    config=default_config(tmp/'new','development', policy='legacy_capped');config.update(run_id=0,replication_id=0,suite_ids=[10000000],artifact_root=str(tmp/'corrected'/'calibration'))
     config['protocol_path']=str(tmp/'corrected'/'calibration-protocol.json');config['resources']['profiling']['enabled']=True
     for m in config['method_configs']:
         if 'rate' in m:m['rate']=.01
@@ -942,7 +942,7 @@ class HistoricalAdmissionClosureTests(unittest.TestCase):
             from rilo.trajectory_config import default_config
             from rilo.artifacts import allocate_ids
             from rilo.trajectory_evidence import allocation_snapshot
-            c=default_config(root/'old-run','development');c.update(run_id=0,replication_id=0)
+            c=default_config(root/'old-run','development', policy='legacy_capped');c.update(run_id=0,replication_id=0)
             for method in c['method_configs']:
                 if 'rate' in method:method['rate']=.01
             allocate_ids(Path(c['registry_path']),new_run=True)

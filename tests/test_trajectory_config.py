@@ -9,7 +9,7 @@ from rilo.trajectory_config import default_config, validate_trajectory_config, l
 
 
 def fixture_config(root, stage='development'):
-    config = default_config(Path(root), stage)
+    config = default_config(Path(root), stage, policy='legacy_capped')
     config.update(run_id=11, replication_id=0, suite_ids=[21, 22],
                   execution_scope='fixture', stratum_ids=[0, 3, 16, 31])
     config['population']['name'] = 'trajectory_fixture_v1'
@@ -129,3 +129,29 @@ class TrajectoryConfigTests(unittest.TestCase):
             with self.assertRaises(ValueError): validate_trajectory_config(wrong,allow_draft=True)
             wrong=copy.deepcopy(profile); wrong['resources']['profiling']['enabled']=1
             with self.assertRaises(ValueError): validate_trajectory_config(wrong)
+
+
+class LegacyConstructorCompatibilityTests(unittest.TestCase):
+    def test_literal_historical_defaults_keep_their_exact_configuration_hashes(self):
+        from rilo.provenance import digest
+        expected={
+            'development':'d354c150098086328afaaf5560d073890a664838ad6520f8e52db82e4d9bd35d',
+            'pilot':'62145aeefbe69491620980ce0d35404d1d88ac423f7862bfc0eb0d9db1040a36',
+            'confirmatory':'5809245971bbbbefbbe5818e454bec08212632be856adb9733802009fadda880',
+            'frontier':'d8f519107853b77a61b7c8f86904d6f314977447505aa7d5933bb941cb663943'}
+        for stage,want in expected.items():
+            config=default_config(Path('/tmp/legacy-roundtrip'),stage,policy='legacy_capped')
+            self.assertEqual(digest(config),want)
+            self.assertEqual(validate_trajectory_config(config,allow_draft=True),config)
+
+    def test_new_prospective_templates_load_as_drafts_without_allocation(self):
+        from unittest.mock import patch
+        root=Path(__file__).resolve().parents[1]
+        with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+             patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')):
+            paths=sorted((root/'configs/trajectories/results-first').glob('*.json'))
+            self.assertEqual({p.stem for p in paths},{'development','pilot','confirmatory','frontier','calibration'})
+            for path in paths:
+                config=load_trajectory_config(path,allow_draft=True)
+                self.assertEqual(config['schema_version'],2)
+                self.assertIsNone(config['run_id']);self.assertIsNone(config['replication_id'])

@@ -67,6 +67,8 @@ def _registry_admits(config):
 
 
 def _phase_admits(config):
+    from .execution_policy import require_execution_supported
+    require_execution_supported(config)
     if config['phase'] not in ('development','pilot'):
         raise ValueError('phase is gated until selection, freeze, stress or trajectory implementation')
     _registry_admits(config)

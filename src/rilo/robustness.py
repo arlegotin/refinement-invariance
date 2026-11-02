@@ -201,7 +201,10 @@ def replication_oracle(config):
 
 def run_robustness(config):
     from . import runner as r
-    config=validate_config(config,expected_phase='stress');r._registry_admits(config)
+    config=validate_config(config,expected_phase='stress')
+    from .execution_policy import require_execution_supported
+    require_execution_supported(config)
+    r._registry_admits(config)
     provenance,evidence=build_provenance(config)
     if not evidence['discovery']['capabilities']['passed']:raise r.GateError('required CPU float64 capability checks failed')
     root=Path(config['artifact_root']);started=perf_counter_ns()

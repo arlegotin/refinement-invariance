@@ -7,6 +7,7 @@ from pathlib import Path
 from .circuits import JsonObject
 from .generators import main_strata, population_manifest, _seed_word
 from .rules import MethodConfig
+from .execution_policy import policy_for_config, field_resources, field_bootstrap_budget, require_execution_supported
 
 CONTEXT_METHODS = ('dense_flow', 'one_metric_factor', 'one_metric_gram')
 BOUNDARIES = 'validated_local_or_context_kernel; snapshot_and_diagnostics_separate_v1'
@@ -52,25 +53,34 @@ def method_config(value):
     return MethodConfig.from_json(value)
 
 
-def validate_config(config, *, expected_phase=None):
-    if isinstance(config,dict) and config.get('kind')=='trajectory_config_v1':
+def validate_config(config, *, expected_phase=None, allow_draft=False):
+    if isinstance(config,dict) and 'kind' in config:
+        if config['kind'] not in ('trajectory_config_v1','trajectory_config_v2'):raise ValueError('unknown explicit configuration kind')
         if expected_phase not in (None,'trajectories'):raise ValueError('trajectory config requires trajectories phase')
         from .trajectory_config import validate_trajectory_config
-        return validate_trajectory_config(config)
+        return validate_trajectory_config(config,allow_draft=allow_draft)
     phase=config.get('phase') if isinstance(config,dict) else None
     additions={'selection'} if phase=='development' else {'pilot'} if phase=='pilot' else {'stress'} if phase=='stress' else set()
-    fields(config, COMMON | additions, 'configuration')
+    policy_for_config(config)
+    new=config['schema_version']==2
+    if type(allow_draft) is not bool:raise ValueError('allow_draft must be boolean')
+    fields(config, COMMON | additions | ({'execution_policy'} if new else set()), 'configuration')
     # A JSON round trip owns nested inputs and rejects nonfinite values anywhere.
     config = json.loads(json.dumps(config,allow_nan=False))
-    if type(config['schema_version']) is not int or config['schema_version'] != 1: raise ValueError('unsupported schema_version')
+    if type(config['schema_version']) is not int or config['schema_version'] not in (1,2): raise ValueError('unsupported schema_version')
     if config['phase'] not in ('development','pilot','confirmatory','stress','trajectories'): raise ValueError('unknown phase')
     if expected_phase is not None and config['phase'] != expected_phase: raise ValueError('config phase differs from command phase')
     if config['execution_scope'] not in ('exploratory','production'): raise ValueError('unknown execution scope')
-    for key in ('run_id','replication_id'): _seed_word(config[key],key)
+    for key in ('run_id','replication_id'):
+        if new and allow_draft and config[key] is None:continue
+        _seed_word(config[key],key)
+    unallocated_confirmation=new and allow_draft and phase=='confirmatory'
     suites=config['suite_ids']
-    if not isinstance(suites,list) or not suites or any(_seed_word(s,'suite_id') != s for s in suites) or len(set(suites)) != len(suites): raise ValueError('suite_ids must be unique and nonempty')
+    if not (unallocated_confirmation and suites is None):
+        if not isinstance(suites,list) or not suites or any(_seed_word(s,'suite_id') != s for s in suites) or len(set(suites)) != len(suites): raise ValueError('suite_ids must be unique and nonempty')
     methods=config['method_configs']
-    if not isinstance(methods,list) or not methods: raise ValueError('method_configs must be nonempty')
+    if unallocated_confirmation and methods is None:methods=[]
+    elif not isinstance(methods,list) or not methods: raise ValueError('method_configs must be nonempty')
     for m in methods: method_config(m)
     if len({m['method_id'] for m in methods}) != len(methods): raise ValueError('method IDs must be unique')
     for key in ('artifact_root','registry_path'):
@@ -104,16 +114,28 @@ def validate_config(config, *, expected_phase=None):
     _seed_word(t['stream_id'],'timing stream')
     dims=t['rss_dimensions']; required={main_strata()[i]['n'] for i in ids}
     if not isinstance(dims,list) or any(type(d) is not int or d not in (2,8,32) for d in dims) or len(set(dims)) != len(dims) or not required <= set(dims): raise ValueError('RSS ladder must cover all population dimensions')
-    r=config['resources']; fields(r,{'memory_budget_bytes','storage_budget_bytes','runtime_budget_seconds','admission_policy'},'resources')
-    for key in ('memory_budget_bytes','storage_budget_bytes'): positive(r[key],key,integer=True)
-    positive(r['runtime_budget_seconds'],'runtime_budget_seconds')
-    if r['admission_policy'] != 'measured_representative_peak_with_conservative_allowance_v1': raise ValueError('unknown resource admission policy')
+    r=config['resources']
+    if new:
+        # Reuse the strict fixed-value walker, including numeric/bool distinctions.
+        from .trajectory_config import _closed
+        _closed(r,field_resources(),'resources')
+    else:
+        fields(r,{'memory_budget_bytes','storage_budget_bytes','runtime_budget_seconds','admission_policy'},'resources')
+        for key in ('memory_budget_bytes','storage_budget_bytes'): positive(r[key],key,integer=True)
+        positive(r['runtime_budget_seconds'],'runtime_budget_seconds')
+        if r['admission_policy'] != 'measured_representative_peak_with_conservative_allowance_v1': raise ValueError('unknown resource admission policy')
     if phase=='development':
         selection=config['selection']
-        fields(selection,{'tau_tune','resolution_justification','max_q','max_evaluations','max_wall_seconds'},'selection')
-        for key in ('tau_tune','max_wall_seconds'): positive(selection[key],key)
-        for key in ('max_q','max_evaluations'): positive(selection[key],key,integer=True)
-        if selection['max_q']<8 or selection['max_evaluations']<8: raise ValueError('selection must admit q=8 and all eight fixed scores')
+        if new:
+            fields(selection,{'tau_tune','resolution_justification','completion_policy'},'selection')
+            if type(selection['tau_tune']) not in (int,float) or selection['tau_tune']!=1e-6:
+                raise ValueError('results-first tuning tolerance is frozen')
+            if selection['completion_policy']!='two_consecutive_refinements_v1':raise ValueError('unknown tuning completion policy')
+        else:
+            fields(selection,{'tau_tune','resolution_justification','max_q','max_evaluations','max_wall_seconds'},'selection')
+            for key in ('tau_tune','max_wall_seconds'): positive(selection[key],key)
+            for key in ('max_q','max_evaluations'): positive(selection[key],key,integer=True)
+            if selection['max_q']<8 or selection['max_evaluations']<8: raise ValueError('selection must admit q=8 and all eight fixed scores')
         if not isinstance(selection['resolution_justification'],str) or not selection['resolution_justification'].strip():
             raise ValueError('selection resolution justification is required')
     if phase=='pilot':
@@ -122,16 +144,25 @@ def validate_config(config, *, expected_phase=None):
         fields(pilot,{'h','sd_precision_criterion','bootstrap_calibration_budget','resource_forecast','selection'},'pilot')
         positive(pilot['h'],'pilot h')
         validate_sd_criterion(pilot['sd_precision_criterion'])
-        validate_bootstrap_budget(pilot['bootstrap_calibration_budget'])
+        if new:
+            _closed(pilot['bootstrap_calibration_budget'],field_bootstrap_budget(),'bootstrap budget')
+        else:
+            if isinstance(pilot['bootstrap_calibration_budget'],dict) and 'completion_policy' in pilot['bootstrap_calibration_budget']:
+                raise ValueError('legacy pilot requires the original capped bootstrap shape')
+            validate_bootstrap_budget(pilot['bootstrap_calibration_budget'])
         criterion=pilot['sd_precision_criterion']
         if len(config['suite_ids'])!=criterion['max_suites']:raise ValueError('pilot suite IDs must cover prospective maximum')
         forecast=pilot['resource_forecast'];fields(forecast,{'h_values','confirmation_resources'},'pilot resource forecast')
         if not isinstance(forecast['h_values'],list) or not forecast['h_values']:raise ValueError('precision targets required')
         for target in forecast['h_values']:positive(target,'precision target')
         resources=forecast['confirmation_resources'];fields(resources,set(r),'confirmation resource budget')
-        for name in ('memory_budget_bytes','storage_budget_bytes'):positive(resources[name],name,integer=True)
-        positive(resources['runtime_budget_seconds'],'confirmation runtime')
-        if resources['admission_policy']!=r['admission_policy']:raise ValueError('confirmation admission policy')
+        if new:
+            _closed(resources,field_resources(),'resources')
+        else:
+            for name in ('memory_budget_bytes','storage_budget_bytes'):positive(resources[name],name,integer=True)
+            positive(resources['runtime_budget_seconds'],'confirmation runtime')
+            if resources['admission_policy']!=r['admission_policy']:raise ValueError('confirmation admission policy')
+        if new:require_execution_supported(config)
         selection_binding(pilot['selection'],config['method_configs'])
     if phase=='stress':
         from .robustness import validate_stress
@@ -140,8 +171,8 @@ def validate_config(config, *, expected_phase=None):
     return config
 
 
-def load_config(path: Path, *, expected_phase: str | None = None) -> JsonObject:
-    return validate_config(read_json(path),expected_phase=expected_phase)
+def load_config(path: Path, *, expected_phase: str | None = None, allow_draft=False) -> JsonObject:
+    return validate_config(read_json(path),expected_phase=expected_phase,allow_draft=allow_draft)
 
 
 def strata(config):

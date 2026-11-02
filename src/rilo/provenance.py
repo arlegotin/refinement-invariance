@@ -36,12 +36,18 @@ def stable_environment(record):
 
 
 def build_provenance(config):
+    if config.get('kind')=='trajectory_config_v2':
+        from .trajectory_config import validate_trajectory_config
+        config=validate_trajectory_config(config)
+    elif config.get('schema_version')==2:
+        from .configuration import validate_config
+        config=validate_config(config)
     with tempfile.TemporaryDirectory() as tmp:
         record=discover(Path(tmp)/'environment.json')
     paths=sorted(set(ROOT.glob('src/rilo/**/*.py'))|set(ROOT.glob('tests/**/*.py'))|{ROOT/'bootstrap_smoke.py',ROOT/'pyproject.toml'})
     source={str(p.relative_to(ROOT)):file_hash(p) for p in paths}
     generator_paths=['src/rilo/generators.py','data/manifests/main_population.json','data/manifests/seed_maps.json']
-    if config.get('kind') == 'trajectory_config_v1':
+    if config.get('kind') in ('trajectory_config_v1','trajectory_config_v2'):
         generator_paths += ['src/rilo/trajectory_tasks.py','src/rilo/trajectory_config.py',
                             'data/manifests/trajectory_population.json','data/manifests/trajectory_seed_maps.json']
     generators={name:file_hash(ROOT/name) for name in generator_paths}
@@ -49,7 +55,7 @@ def build_provenance(config):
     stable=stable_environment(record)
     provenance={'schema_version':1,'source_tree_hash':digest(source),'configuration_hash':digest(config),
                 'generator_hash':digest(generators),'dependencies_hash':digest(dependencies),'environment_hash':digest(stable)}
-    if config.get('kind') == 'trajectory_config_v1':
+    if config.get('kind') in ('trajectory_config_v1','trajectory_config_v2'):
         if config.get('row_schema') != 'trajectory_v1':
             raise ValueError('trajectory configuration requires trajectory_v1 row schema')
         provenance['row_schema'] = 'trajectory_v1'

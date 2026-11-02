@@ -155,7 +155,7 @@ class ProductionPreflightTests(unittest.TestCase):
         from rilo.artifacts import SuiteKey
         import numpy as np
         with tempfile.TemporaryDirectory() as tmp:
-            c=default_config(Path(tmp),'development');c.update(run_id=12,replication_id=0)
+            c=default_config(Path(tmp),'development', policy='legacy_capped');c.update(run_id=12,replication_id=0)
             for m in c['method_configs']:
                 if 'rate' in m:m['rate']=.01
             Path(c['protocol_path']).parent.mkdir(parents=True);Path(c['protocol_path']).write_text('{}')
@@ -268,7 +268,7 @@ class TrajectoryResourceAndSelectionTests(unittest.TestCase):
     def test_forecast_reserves_confirmation_replication_and_fixed_allowances(self):
         from rilo.trajectory_protocol import _reservation
         from rilo.trajectory_config import default_config
-        config=default_config(Path('/tmp/no-draw'),'confirmatory');config['statistics']['fixed_n']=8
+        config=default_config(Path('/tmp/no-draw'),'confirmatory', policy='legacy_capped');config['statistics']['fixed_n']=8
         protocol={'config':config,'prior_stages':[],'pilot':{},'provenance':{}}
         totals=dict(prior_scientific_elapsed_ns=100*10**9,prior_retained_artifact_bytes=100,
                     prior_peak_rss_bytes=1000,accounting_complete=True)
@@ -377,7 +377,7 @@ class TrajectoryResourceAndSelectionTests(unittest.TestCase):
     def test_frozen_reservation_arithmetic_cannot_be_relabelled_feasible(self):
         from rilo.trajectory_protocol import _reservation,validate_reservation
         from rilo.trajectory_config import default_config
-        config=default_config(Path('/tmp/no-draw'),'confirmatory');config['statistics']['fixed_n']=8
+        config=default_config(Path('/tmp/no-draw'),'confirmatory', policy='legacy_capped');config['statistics']['fixed_n']=8
         protocol={'config':config,'prior_stages':[],'pilot':{},'provenance':{}}
         totals=dict(prior_scientific_elapsed_ns=100*10**9,prior_retained_artifact_bytes=100,
                     prior_peak_rss_bytes=1000,accounting_complete=True)
@@ -600,7 +600,7 @@ class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
         from rilo.trajectory_config import default_config
         from rilo.runner import GateError
         with tempfile.TemporaryDirectory() as tmp:
-            config=default_config(Path(tmp),'development')
+            config=default_config(Path(tmp),'development', policy='legacy_capped')
             config.update(run_id=12,replication_id=0,suite_ids=[10000000])
             config['resources']['profiling']['enabled']=True
             for method in config['method_configs']:
@@ -620,7 +620,7 @@ class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
         from rilo.provenance import build_provenance
         from tests.test_trajectories import settings,case
         with tempfile.TemporaryDirectory() as tmp:
-            data=case(settings(tmp));config=default_config(Path(tmp),'development')
+            data=case(settings(tmp));config=default_config(Path(tmp),'development', policy='legacy_capped')
             config.update(run_id=12,replication_id=0,suite_ids=[10000000])
             config['resources']['profiling']['enabled']=True
             for method in config['method_configs']:
@@ -708,7 +708,7 @@ class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             eta=collect_eta_controls(fixture_config(tmp),Path(tmp)/'controls.receipt')
             self.assertEqual(load_eta_controls(Path(tmp)/'controls.receipt'),eta)
-            config=default_config(Path(tmp)/'calibration','development')
+            config=default_config(Path(tmp)/'calibration','development', policy='legacy_capped')
             config.update(run_id=12,replication_id=0,suite_ids=[10000000])
             config['resources']['profiling']['enabled']=True
             for method in config['method_configs']:

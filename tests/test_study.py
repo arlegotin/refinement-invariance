@@ -33,3 +33,24 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(settings['sd_precision_units'],'95% bootstrap SD interval relative half-width; not relative standard error')
         self.assertGreater(settings['pilot']['relative_half_width'],.2)
         self.assertTrue(settings['frontier']['prospective']);self.assertFalse(settings['frontier']['pooled_with_confirmation'])
+
+
+    def test_legacy_prospective_settings_keep_original_caps_explicitly(self):
+        settings=study.prospective_settings(policy='legacy_capped')
+        self.assertEqual(settings['schema_version'],1)
+        self.assertEqual(settings['tuning'],dict(tau_tune=1e-6,max_q=32,max_evaluations=10000,max_wall_seconds=1800.))
+        self.assertEqual(settings['bootstrap_budget']['batch_resamples'],1000)
+        self.assertEqual(settings['bootstrap_budget']['max_batches'],40)
+        self.assertNotIn('execution_policy',settings)
+
+
+    def test_new_field_templates_load_only_as_unallocated_drafts(self):
+        from rilo.configuration import load_config
+        root=Path(__file__).resolve().parents[1]/'configs/results-first'
+        for name in ('development','confirmatory'):
+            path=root/f'{name}.json'
+            with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')):
+                config=load_config(path,allow_draft=True)
+                self.assertEqual(config['schema_version'],2)
+                self.assertIsNone(config['run_id']);self.assertIsNone(config['replication_id'])
+                with self.assertRaises(ValueError):load_config(path)

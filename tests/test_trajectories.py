@@ -378,7 +378,7 @@ class RecoveryAndResourcesTests(unittest.TestCase):
         from rilo.trajectories import admit_execution
         from rilo.trajectory_profiles import collect_trajectory_profiles
         with tempfile.TemporaryDirectory() as tmp:
-            c=default_config(Path(tmp),'development');c.update(run_id=12,replication_id=0)
+            c=default_config(Path(tmp),'development', policy='legacy_capped');c.update(run_id=12,replication_id=0)
             for m in c['method_configs']:
                 if 'rate' in m:m['rate']=.01
             with patch('rilo.runner._registry_admits',return_value=None):
@@ -458,7 +458,7 @@ class RecoveryAndResourcesTests(unittest.TestCase):
         from rilo.trajectory_profiles import collect_trajectory_profiles
         with tempfile.TemporaryDirectory() as tmp:
             fixture=settings(tmp);data=case(fixture)
-            c=default_config(Path(tmp),'development');c.update(run_id=12,replication_id=0,suite_ids=[10000000])
+            c=default_config(Path(tmp),'development', policy='legacy_capped');c.update(run_id=12,replication_id=0,suite_ids=[10000000])
             c['resources']['profiling']['enabled']=True
             for m in c['method_configs']:
                 if 'rate' in m:m['rate']=.01

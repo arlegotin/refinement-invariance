@@ -8,6 +8,7 @@ from time import perf_counter_ns
 import numpy as np
 from .analysis import paired_interval, choose_suite_count, bootstrap_interval, validate_bootstrap_budget, _moments, _differences
 from .generators import child_rng
+from .execution_policy import require_execution_supported
 
 ENDPOINT_STREAMS={'primary':10,'final_risk':11,'D':12,'pilotSD':13}
 
@@ -21,6 +22,7 @@ def bootstrap_spec(config, endpoint, *, suite_id=0):
 
 
 def bootstrap_budget(config):
+    require_execution_supported(config)
     b=config['statistics']['bootstrap']
     # Tiny fixtures explicitly permit 2..3: use the existing kernel's minimum3.
     budget=dict(batch_resamples=b['resamples_per_batch'],min_batches=max(3,b['min_batches']),

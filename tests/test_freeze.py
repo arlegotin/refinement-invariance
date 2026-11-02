@@ -305,3 +305,33 @@ class FreezeTests(unittest.TestCase):
                     draft['resource_evidence'][stage]=stage_resource_binding(binding,stage)
                     with patch('rilo.generators.child_rng',side_effect=AssertionError('protected draw')),self.assertRaises(ValueError):
                         freeze_protocol(draft,root/'inconsistent-resource.json')
+
+
+    def test_new_field_protocol_dispatch_stays_closed_before_legacy_readers(self):
+        from rilo.analysis import _validate_protocol
+        from rilo.study import prospective_settings
+        from rilo.configuration import validate_config
+        settings=prospective_settings()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);protocol=protocol_fixture(root)
+            old=copy.deepcopy(protocol)
+            protocol.update(schema_version=2,execution_policy=settings['execution_policy'],state='draft',freeze_hash=None)
+            protocol['config'].update(schema_version=2,execution_policy=settings['execution_policy'],resources=settings['resources'])
+            protocol['bootstrap']['budget']=settings['bootstrap_budget']
+            validate_config(protocol['config'])
+            with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+                 patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')):
+                with self.assertRaisesRegex(ValueError,'results.first.*closed|integration'):_validate_protocol(protocol,sealed=False)
+                # A schema-only wrapper cannot promote capped configuration/evidence.
+                bad=copy.deepcopy(old);bad.update(schema_version=2,execution_policy=settings['execution_policy'])
+                bad['freeze_hash']=None;bad['freeze_hash']=digest(bad)
+                with self.assertRaises(ValueError):_validate_protocol(bad,sealed=True)
+
+    def test_legacy_protocol_rejects_a_results_first_bootstrap_budget(self):
+        from rilo.analysis import _validate_protocol
+        from rilo.study import prospective_settings
+        with tempfile.TemporaryDirectory() as tmp:
+            protocol=protocol_fixture(Path(tmp))
+            protocol['bootstrap']['budget']=prospective_settings()['bootstrap_budget']
+            protocol['freeze_hash']=None;protocol['freeze_hash']=digest(protocol)
+            with self.assertRaises(ValueError):_validate_protocol(protocol,sealed=True)

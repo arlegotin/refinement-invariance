@@ -17,9 +17,10 @@ from .configuration import validate_config
 from .provenance import build_provenance, write_evidence, canonical, digest, file_hash
 from .rules import MethodConfig, direction, refinement_residual, trace_K
 from .tuning import fixed_methods
+from .execution_policy import results_first_policy, field_resources, field_bootstrap_budget, require_execution_supported
 
 
-def prospective_settings():
+def _legacy_prospective_settings():
     return dict(schema_version=1,master_seed=20261031,
         suite_starts=dict(development=1000000,pilot=2000000,confirmatory=3000000,stress=4000000,frontier=5000000),
         development_suites=2,h=.01,
@@ -34,6 +35,16 @@ def prospective_settings():
         bootstrap_budget=dict(batch_resamples=1000,min_batches=4,max_batches=40,max_resamples=40000,max_wall_seconds=120.,max_memory_bytes=64*1024**2),
         production_permission_context='consistent authorized unsandboxed native CPU discovery/execution; no sandbox hardware-identity mixing',
         early_preview='excluded: isolated N=1 suite900001 is neither selection nor protected data')
+
+
+def prospective_settings(*, policy='results_first'):
+    if policy not in ('results_first','legacy_capped'):raise ValueError('unknown execution policy constructor')
+    settings=_legacy_prospective_settings()
+    if policy=='legacy_capped':return settings
+    settings.update(schema_version=2,execution_policy=results_first_policy(),resources=field_resources(),
+                    tuning=dict(tau_tune=1e-6,completion_policy='two_consecutive_refinements_v1'),
+                    bootstrap_budget=field_bootstrap_budget())
+    return settings
 
 
 def _deterministic_tables():
@@ -77,7 +88,7 @@ def frontier_config(base,selection,root,*,suite_ids):
                for m in ('dense_flow','one_metric_factor','one_metric_gram')]
     config=copy.deepcopy(base)
     config.pop('pilot',None);config.pop('stress',None)
-    settings=prospective_settings()
+    settings=prospective_settings(policy='legacy_capped' if base['schema_version']==1 else 'results_first')
     config.update(phase='development',execution_scope='exploratory',artifact_root=str(Path(root).resolve()),suite_ids=list(suite_ids),
         method_configs=list({m['method_id']:m for m in methods}.values()),
         selection=dict(settings['tuning'],resolution_justification='Unused frontier schema field: selection is frozen from development; no frontier search is permitted.'))
@@ -103,7 +114,7 @@ def retained_frontier(config,store):
 
 
 def run_frontier(config,selection):
-    config=validate_config(config,expected_phase='development');selection_binding(selection,config['method_configs'])
+    config=validate_config(config,expected_phase='development');require_execution_supported(config);selection_binding(selection,config['method_configs'])
     if config['execution_scope']!='exploratory':raise ValueError('frontier must remain exploratory')
     started=perf_counter_ns();provenance,evidence=build_provenance(config);runner._phase_admits(config)
     if not evidence['discovery']['capabilities']['passed']:raise runner.GateError('CPU capability failure')

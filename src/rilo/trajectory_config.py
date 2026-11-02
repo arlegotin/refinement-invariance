@@ -11,6 +11,7 @@ import re
 
 from .circuits import JsonObject
 from .configuration import read_json
+from .execution_policy import results_first_policy, policy_for_config, memory_policy, storage_policy
 from .generators import _seed_word
 from .trajectory_tasks import STAGES, trajectory_seed_manifest
 
@@ -51,7 +52,7 @@ def _method(method_id):
     return value
 
 
-def default_config(root: Path, stage: str) -> JsonObject:
+def _legacy_default_config(root: Path, stage: str) -> JsonObject:
     """Full prospective production template; does not allocate IDs or draw."""
     if not isinstance(stage,str) or stage not in STAGES:
         raise ValueError('unknown trajectory stage')
@@ -142,12 +143,42 @@ def default_config(root: Path, stage: str) -> JsonObject:
         artifact_root=str(root/'runs'/'trajectories'/stage),execution_scope='production')
 
 
+def default_config(root: Path, stage: str, *, policy='results_first') -> JsonObject:
+    """Unallocated prospective template, with explicit historical conformance."""
+    if policy not in ('results_first','legacy_capped'):
+        raise ValueError('unknown execution policy constructor')
+    config=_legacy_default_config(root,stage)
+    if policy=='legacy_capped':return config
+    root=Path(root)
+    config.update(schema_version=2,kind='trajectory_config_v2',execution_policy=results_first_policy(),
+                  protocol_path=str(root/'protocol'/'results-first'/f'trajectories-{stage}.json'),
+                  artifact_root=str(root/'runs'/'trajectories'/'results-first'/stage))
+    tuning=config['tuning']
+    for key in ('max_settings_per_profile','max_seconds_per_profile','unresolved_boundary_policy'):del tuning[key]
+    tuning.update(completion_policy='complete_prespecified_grammar_v1',
+                  boundary_policy='diagnostic_finite_domain_comparison_v1')
+    stats=config['statistics'];del stats['max_n']
+    stats['bootstrap']=dict(completion_policy='endpoint_mc_precision_v1',resamples_per_batch=2000,min_batches=4,
+                           memory_bytes=67108864,endpoint_mc_h_fraction=.1)
+    stats['pilot']=dict(initial_suites=14,expansion_factor=2,suite_range=[7000000,8000000],
+                       expansion_reason='SD_precision_only',sd_confidence=.95,relative_sd_half_width=.4,
+                       bootstrap_resamples=2000)
+    # The immutable base config declares the initial prefix; later SD-only
+    # extension receipts authorize further prefixes without changing this hash.
+    if stage=='pilot':config['suite_ids']=list(range(7000000,7000014))
+    config['resources']=dict(memory_policy=memory_policy(),storage_policy=storage_policy(),
+        reserve_suite_cost_multiplier=1.5,reserve_equal_n_replication=True,
+        profiling=config['resources']['profiling'],admission_policy='measured_resources_results_first_v1',
+        accounting='cumulative_nonoverlapping_scientific_execution')
+    return config
+
+
 # Values with runtime allocation or a deliberately bounded fixture miniature.
 VARIABLE_PATHS = {'run_id','replication_id','suite_ids','stratum_ids','execution_scope',
                   'population.name','population.fixture_id',
                   'horizon.gradient_evaluations','horizon.native_gradient_hard_cap',
                   'rewrites.milestones','statistics.fixed_n',
-                  'statistics.pilot.initial_suites','statistics.pilot.max_suites',
+                  'statistics.pilot.initial_suites','statistics.pilot.max_suites','statistics.pilot.suite_range',
                   'statistics.pilot.bootstrap_resamples',
                   'statistics.bootstrap.resamples_per_batch','statistics.bootstrap.min_batches',
                   'statistics.bootstrap.max_batches','statistics.bootstrap.max_resamples',
@@ -230,7 +261,10 @@ def validate_trajectory_config(config: JsonObject, *, expected_stage=None,
         elif value is not None and type(value) not in (str,int,float,bool):
             raise ValueError('configuration must contain only JSON types')
     json_only(config)
-    config = owned; stage = config['stage']; template = default_config(Path('.'),stage)
+    config = owned; stage = config['stage']
+    policy_for_config(config)
+    new=config['schema_version']==2
+    template = default_config(Path('.'),stage,policy='results_first' if new else 'legacy_capped')
     _closed(config,template)
     if expected_stage is not None and stage != expected_stage:
         raise ValueError('trajectory stage differs from command stage')
@@ -262,11 +296,12 @@ def validate_trajectory_config(config: JsonObject, *, expected_stage=None,
         elif stage=='confirmatory':
             count = config['statistics']['fixed_n']
             if count is None and allow_draft: count=0
-            elif type(count) is not int or not 8 <= count <= 32:
-                raise ValueError('protected production requires fixed N in [8,32]')
+            elif type(count) is not int or not 8 <= count <= (1000000 if new else 32):
+                raise ValueError('protected production fixed N exceeds confirmation namespace capacity' if new else
+                                 'protected production requires fixed N in [8,32]')
             expected_suites=list(range(SUITE_STARTS[stage],SUITE_STARTS[stage]+count))
         else:
-            count={'development':2,'pilot':28,'frontier':4}[stage]
+            count={'development':2,'pilot':14 if new else 28,'frontier':4}[stage]
             expected_suites=list(range(SUITE_STARTS[stage],SUITE_STARTS[stage]+count))
         if suites != expected_suites:
             raise ValueError('production suite IDs must use the prespecified reserved range')
@@ -290,29 +325,55 @@ def validate_trajectory_config(config: JsonObject, *, expected_stage=None,
     if rewrites['milestones'] != ([1,3,5] if fixture else [4,16,48]) or any(type(x) is not int for x in rewrites['milestones']):
         raise ValueError('incorrect fixed rewrite milestones')
     pilot=stats['pilot']; boot=stats['bootstrap']
-    if fixture:
-        if (type(stats['fixed_n']) is not int or stats['fixed_n'] != 2
-                or type(pilot['initial_suites']) is not int or pilot['initial_suites'] != 2
-                or type(pilot['max_suites']) is not int or pilot['max_suites'] != 2):
-            raise ValueError('fixture requires fixed N2 and pilot initial/max2')
-        if len(suites) != 2:
-            raise ValueError('fixture requires two suites')
-        for name in ('bootstrap_resamples',): _integer(pilot[name],f'pilot.{name}',2)
-        if pilot['bootstrap_resamples'] > 2000: raise ValueError('fixture SD budget exceeds production')
-        for name in ('resamples_per_batch','min_batches','max_batches','max_resamples'):
-            _integer(boot[name],f'bootstrap.{name}',2)
-        if (boot['min_batches'] > boot['max_batches'] or boot['max_batches'] > 20
-                or boot['resamples_per_batch'] > 2000 or boot['max_resamples'] > 40000
-                or boot['resamples_per_batch']*boot['min_batches'] > boot['max_resamples']):
-            raise ValueError('invalid bounded fixture bootstrap budget')
-    else:
-        for key in ('initial_suites','max_suites','bootstrap_resamples'):
-            if type(pilot[key]) is not int or pilot[key] != template['statistics']['pilot'][key]:
+    if new:
+        if fixture:
+            if (type(stats['fixed_n']) is not int or stats['fixed_n']!=2 or
+                    type(pilot['initial_suites']) is not int or pilot['initial_suites']!=2 or len(suites)!=2):
+                raise ValueError('fixture requires fixed N2 and initial pilot2')
+            interval=pilot['suite_range']
+            if (type(interval) is not list or len(interval)!=2 or
+                    any(type(v) is not int for v in interval) or not 0<=interval[0]<interval[1]<=6000000 or
+                    any(not interval[0]<=v<interval[1] for v in suites)):
+                raise ValueError('fixture pilot suite range must contain its suites wholly below6000000')
+            for value,name in ((pilot['bootstrap_resamples'],'pilot bootstrap'),(boot['resamples_per_batch'],'bootstrap batch')):
+                _integer(value,name)
+                if value>2000:raise ValueError('fixture bootstrap work unit exceeds production')
+        else:
+            if (pilot!=template['statistics']['pilot'] or
+                    type(pilot['initial_suites']) is not int or type(pilot['bootstrap_resamples']) is not int or
+                    any(type(v) is not int for v in pilot['suite_range'])):
                 raise ValueError('production pilot settings are frozen')
-        if boot != template['statistics']['bootstrap'] or any(type(boot[k]) is not int for k in ('resamples_per_batch','min_batches','max_batches','max_resamples')):
-            raise ValueError('production bootstrap settings are frozen')
-        if stage != 'confirmatory' and stats['fixed_n'] is not None:
-            raise ValueError('fixed N applies to protected confirmation only')
+            if boot!=template['statistics']['bootstrap'] or type(boot['resamples_per_batch']) is not int:
+                raise ValueError('production bootstrap settings are frozen')
+            if stage!='confirmatory' and stats['fixed_n'] is not None:
+                raise ValueError('fixed N applies to protected confirmation only')
+        # These paths were variable in historical fixtures; the new minimum is fixed.
+        if type(boot['min_batches']) is not int or boot['min_batches']!=4:
+            raise ValueError('results-first bootstrap requires four initial batches')
+    else:
+        if fixture:
+            if (type(stats['fixed_n']) is not int or stats['fixed_n'] != 2
+                    or type(pilot['initial_suites']) is not int or pilot['initial_suites'] != 2
+                    or type(pilot['max_suites']) is not int or pilot['max_suites'] != 2):
+                raise ValueError('fixture requires fixed N2 and pilot initial/max2')
+            if len(suites) != 2:
+                raise ValueError('fixture requires two suites')
+            for name in ('bootstrap_resamples',): _integer(pilot[name],f'pilot.{name}',2)
+            if pilot['bootstrap_resamples'] > 2000: raise ValueError('fixture SD budget exceeds production')
+            for name in ('resamples_per_batch','min_batches','max_batches','max_resamples'):
+                _integer(boot[name],f'bootstrap.{name}',2)
+            if (boot['min_batches'] > boot['max_batches'] or boot['max_batches'] > 20
+                    or boot['resamples_per_batch'] > 2000 or boot['max_resamples'] > 40000
+                    or boot['resamples_per_batch']*boot['min_batches'] > boot['max_resamples']):
+                raise ValueError('invalid bounded fixture bootstrap budget')
+        else:
+            for key in ('initial_suites','max_suites','bootstrap_resamples'):
+                if type(pilot[key]) is not int or pilot[key] != template['statistics']['pilot'][key]:
+                    raise ValueError('production pilot settings are frozen')
+            if boot != template['statistics']['bootstrap'] or any(type(boot[k]) is not int for k in ('resamples_per_batch','min_batches','max_batches','max_resamples')):
+                raise ValueError('production bootstrap settings are frozen')
+            if stage != 'confirmatory' and stats['fixed_n'] is not None:
+                raise ValueError('fixed N applies to protected confirmation only')
     for key in ('protocol_path','registry_path','artifact_root'):
         _path(config[key],key)
     binding=config['selection_binding']

@@ -54,7 +54,9 @@ def main(argv:list[str]|None=None)->int:
             summary=audit_artifacts(args.report);code=0 if summary['passed'] else 4
         elif args.command=='freeze':
             protocol=read_json(args.protocol)
-            if protocol.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
+            if 'kind' in protocol:
+                if protocol['kind'] not in ('trajectory_protocol_v1','trajectory_protocol_v2','trajectory_protocol_v3'):
+                    raise ValueError('unknown explicit protocol kind')
                 from .trajectory_protocol import freeze_trajectory_protocol
                 summary=freeze_trajectory_protocol(protocol,args.protocol)
             else:summary=freeze_protocol(protocol,args.protocol)
@@ -62,14 +64,18 @@ def main(argv:list[str]|None=None)->int:
         elif args.command=='confirm-replication':
             protocol=read_json(args.protocol)
 
-            if protocol.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
+            if 'kind' in protocol:
+                if protocol['kind'] not in ('trajectory_protocol_v1','trajectory_protocol_v2','trajectory_protocol_v3'):
+                    raise ValueError('unknown explicit protocol kind')
                 from .trajectory_protocol import replicate_trajectories
                 summary=replicate_trajectories(protocol);code=0 if summary['passed'] else 4
             else:
                 summary=runner.confirm_replication(protocol,registry=Path(protocol['config']['registry_path']));code=0 if summary['passed'] else 4
         elif args.command=='analyze':
             protocol=read_json(args.protocol)
-            if protocol.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
+            if 'kind' in protocol:
+                if protocol['kind'] not in ('trajectory_protocol_v1','trajectory_protocol_v2','trajectory_protocol_v3'):
+                    raise ValueError('unknown explicit protocol kind')
                 from .trajectory_protocol import analyze_trajectories
                 if args.phase!='trajectories' and args.phase!=protocol['config']['stage']:raise ValueError('analysis phase differs from trajectory stage')
                 summary=analyze_trajectories(protocol)
@@ -85,7 +91,7 @@ def main(argv:list[str]|None=None)->int:
             if args.command=='run' and args.phase=='trajectories':
                 from .trajectory_protocol import run_trajectory_phase
                 config=read_json(args.config)
-                if config.get('kind')!='trajectory_config_v1':raise ValueError('trajectories requires explicit trajectory_config_v1')
+                if config.get('kind') not in ('trajectory_config_v1','trajectory_config_v2'):raise ValueError('trajectories requires explicit trajectory configuration kind')
                 summary=run_trajectory_phase(config,protocol=read_json(args.protocol) if args.protocol else None)
                 print(json.dumps(summary,allow_nan=False));return 0 if summary['passed'] else 4
             # Unsupported phases are rejected even before environment discovery.

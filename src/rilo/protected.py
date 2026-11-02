@@ -39,6 +39,8 @@ def confirmation_artifact(store,protocol,paired):
 
 def run_confirmation(config,protocol):
     config=validate_config(config,expected_phase='confirmatory')
+    from .execution_policy import require_execution_supported
+    require_execution_supported(config)
     started=r.perf_counter_ns();provenance,evidence=build_provenance(config)
     # Validate source, config, upstream primary/cost/admission bytes before any RNG.
     validate_frozen_run(config,protocol,provenance);r._registry_admits(config)

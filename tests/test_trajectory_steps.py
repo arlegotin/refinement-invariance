@@ -29,7 +29,7 @@ def product(circuit):
 
 class TrajectoryStepsTests(unittest.TestCase):
     def setUp(self):
-        config = default_config(Path('/tmp/trajectory-steps-fixture'), 'development')
+        config = default_config(Path('/tmp/trajectory-steps-fixture'), 'development', policy='legacy_capped')
         self.numerics = config['numerics']
         self.methods = {m['method_id']: dict(m, rate=.1) for m in config['method_configs']}
         self.state = dict(schema_version=1, accepted_updates=0, numerics=copy.deepcopy(self.numerics))
