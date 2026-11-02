@@ -86,8 +86,10 @@ class EvidenceClosure:
     def __init__(self):
         self.references={}
         self.roots=set()
+        self._pending_records={}
+        self._record_contexts={}
 
-    def file(self,ref,root=None):
+    def _retain(self,ref,root=None):
         path=Path(ref['path'])
         if not path.is_absolute():
             if root is None or '..' in path.parts:raise IntegrityError('unanchored relative evidence')
@@ -99,8 +101,13 @@ class EvidenceClosure:
         previous=self.references.get(str(path))
         if previous is not None:
             if previous!=plain:raise IntegrityError('conflicting evidence hashes')
-            return
+            return path,True
         self.references[str(path)]=plain
+        return path,False
+
+    def file(self,ref,root=None):
+        path,seen=self._retain(ref,root)
+        if seen:return
         if path.suffix=='.npy':return
         if path.suffix not in ('.json','.jsonl'):return
         if path.parent.name in NAMESPACES:
@@ -112,8 +119,27 @@ class EvidenceClosure:
         else:value=read_json(path)
         if isinstance(value,dict) and {'payload','kind','sha256'}<=set(value):
             if value['sha256']!=digest(value['payload']):raise IntegrityError('evidence envelope hash mismatch')
+        if isinstance(value,dict) and value.get('kind')=='trajectory_admission_v1':
+            from .trajectory_evidence import _admission_closure
+            contextual,documents=_admission_closure(dict(path=str(path),sha256=ref['sha256'],kind='trajectory_admission_v1'))
+            # Flat frozen reference lists may visit these exact bytes before the
+            # admission that explains them. Bind by path AND hash, never by ID.
+            for record,projected in contextual:
+                key=(record['path'],record['sha256'])
+                if key in self._record_contexts and self._record_contexts[key]!=projected:
+                    raise IntegrityError('conflicting typed admission record resolutions')
+                self._record_contexts[key]=projected
+                self._retain(record);self._pending_records.pop(key,None)
+            for record,projected in contextual:self.walk(projected,Path(record['path']).parent)
+            self.walk(documents,namespace_root)
+            return
         if isinstance(value,dict) and value.get('kind')=='trajectory_terminal_row':
             namespace_root=path.parent
+        if isinstance(value,dict) and isinstance(value.get('decision_id'),str) and value['decision_id'].startswith('TRAJ-'):
+            # Recognition only defers traversal. Without verified typed context,
+            # result() MUST traverse this ordinary JSON and all its dependencies.
+            self._pending_records[(str(path),ref['sha256'])]=(value,namespace_root)
+            return
         self.walk(value,namespace_root)
 
     def walk(self,value,root=None):
@@ -141,6 +167,10 @@ class EvidenceClosure:
             for child in value:self.walk(child,root)
 
     def result(self):
+        while self._pending_records:
+            key,(value,root)=self._pending_records.popitem()
+            verify_file(dict(path=key[0],sha256=key[1]))
+            self.walk(value,root)
         return [self.references[k] for k in sorted(self.references)]
 
 

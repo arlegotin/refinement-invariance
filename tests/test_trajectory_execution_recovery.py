@@ -622,3 +622,159 @@ class ReviewBoundaryRegressions(unittest.TestCase):
                     with self.assertRaises(GateError):
                         if operation=='suite':execute_trajectory_suite(c,6000000,store)
                         else:run_twins(data.task,req,store)
+
+
+def resolved_admission_fixture(tmp,*,resolution='valid'):
+    """Actual-shaped raw/canonical TRAJ001–004 lineage, entirely temporary."""
+    import hashlib
+    from rilo.provenance import canonical,digest
+    from rilo.trajectory_evidence import file_reference,admission_snapshot,ADMISSION_ENCODINGS
+    root=Path(tmp);human=root/'human';saved=root/'admission';human.mkdir();saved.mkdir()
+    originals=[];resolutions=[];current=[]
+    for name in ('design.md','plan.md'):
+        path=human/name;path.write_text('original '+name);original=file_reference(path);originals.append(original)
+        archive=saved/(original['sha256']+'.md');archive.write_bytes(path.read_bytes())
+        resolutions.append(dict(original_document_path=original['path'],original_sha256=original['sha256'],
+            immutable_snapshot=file_reference(archive),git_revision='fixture-original'))
+        prospective=saved/('prospective-'+name);prospective.write_text('prospective '+name)
+        current.append(dict(human_document_path=original['path'],immutable_snapshot=file_reference(prospective)))
+    leaf=root/'external-evidence.txt';leaf.write_text('retained old independent evidence')
+    external=[]
+    for name in ('no-candidate.json','old-report-manifest.json'):
+        path=root/name;path.write_bytes(canonical(dict(evidence=[file_reference(leaf)],description=name)))
+        external.append(file_reference(path))
+    if resolution=='missing':resolutions=[]
+    if resolution=='wrong_hash':resolutions[0]['original_sha256']='0'*64
+    records=[];snapshots=[]
+    for index in range(3):
+        value=dict(schema_version=1,decision_id=f'TRAJ-{index+1:03d}',trajectories_executed=False)
+        if index==0:value['evidence']=originals+external
+        else:
+            value.update(prior_decision_id=f'TRAJ-{index:03d}',
+                prior_record_sha256=hashlib.sha256(records[-1].encode()).hexdigest() if index==1 else digest(json.loads(records[-1])),
+                current_prospective_documents=current)
+        if index==1:value['historical_document_resolution']=resolutions
+        raw=json.dumps(value,indent=2) if index<2 else canonical(value).decode()
+        records.append(raw);path=saved/(hashlib.sha256(raw.encode()).hexdigest()+'.json');path.write_text(raw)
+        snapshots.append(dict(decision_id=value['decision_id'],canonical_record_sha256=digest(value),immutable_snapshot=file_reference(path)))
+    records.append(canonical(dict(schema_version=1,decision_id='TRAJ-004',actual_study_trajectories_executed=False,
+        prior_decision_id='TRAJ-003',prior_record_sha256=digest(json.loads(records[-1])),prior_link_encoding='canonical',
+        historical_prior_link_encodings={'TRAJ-002':'raw','TRAJ-003':'canonical'},future_prior_link_encoding='canonical',
+        prior_link_encoding_definitions=ADMISSION_ENCODINGS,decision_record_snapshots=snapshots,
+        current_prospective_documents=current)).decode())
+    admission=admission_snapshot(records,root/'metadata')
+    for original in originals:Path(original['path']).write_text('present-day replacement')
+    return admission,dict(originals=originals,resolutions=resolutions,external=external,leaf=file_reference(leaf),records=records,snapshots=snapshots)
+
+
+class HistoricalAdmissionClosureTests(unittest.TestCase):
+    def test_resolved_admission_survives_document_changes_through_report_and_audit(self):
+        from rilo.provenance import canonical,digest
+        from rilo.trajectory_evidence import file_reference,verify_admission_snapshot,read_receipt
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,authorize_trajectory_protocol,_hash_protocol
+        from rilo.trajectory_unfinished import snapshot_unfinished_stage
+        from rilo.trajectory_reporting import build_trajectory_report,audit_trajectory_report
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.artifacts import IntegrityError,SuiteKey
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);admission,fixture=resolved_admission_fixture(root)
+            self.assertTrue(verify_admission_snapshot(admission)['passed'])
+            from rilo.trajectory_config import default_config
+            from rilo.artifacts import allocate_ids
+            from rilo.trajectory_evidence import allocation_snapshot
+            c=default_config(root/'old-run','development');c.update(run_id=0,replication_id=0)
+            for method in c['method_configs']:
+                if 'rate' in method:method['rate']=.01
+            allocate_ids(Path(c['registry_path']),new_run=True)
+            allocation=allocation_snapshot(c,root/'metadata')
+            p=prepare_trajectory_protocol(c,purpose='selection',allocation=allocation,admission=admission)
+            evidence=json.loads(Path(p['provenance_evidence']['path']).read_text())
+            evidence['source_manifest']={'old_fixture.py':'0'*64};p['provenance']['source_tree_hash']=digest(evidence['source_manifest'])
+            source=root/'historical-source.json';source.write_bytes(canonical(evidence));p['provenance_evidence']=file_reference(source);p['seal_hash']=_hash_protocol(p)
+            from rilo.trajectory_protocol import validate_protocol
+            validate_protocol(p)  # Historical source, never live execution authorization.
+            protocol_path=Path(c['protocol_path']);protocol_path.parent.mkdir(parents=True,exist_ok=True);protocol_path.write_bytes(canonical(p))
+            artifact=Path(c['artifact_root']);marker=artifact/'stage-start.json';marker.write_bytes(canonical(dict(configuration_hash=digest(c))))
+            journal=artifact/('suite-cost-'+digest(SuiteKey(c['run_id'],0,'trajectories',c['suite_ids'][0]).to_json())+'.jsonl');journal.write_bytes(b'{"kind":"start"}\n')
+            stages={s:dict(status='not_run',reason='not run',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
+            with patch('rilo.provenance.discover',side_effect=AssertionError('historical discovery')),patch('rilo.trajectory_tasks.trajectory_rng',side_effect=AssertionError('historical RNG')),patch('rilo.analysis.bootstrap_interval',side_effect=AssertionError('historical resampling')):
+                unfinished=snapshot_unfinished_stage(root/'input'/'unfinished.json',protocol=file_reference(c['protocol_path']),reason='old interrupted fixture',stage_start=file_reference(marker),suite_journals=[file_reference(journal)],terminal_rows=[])
+                stages['development']=dict(status='incomplete',reason='old stop',receipts=[],protocols=[file_reference(c['protocol_path'])],attempts=[unfinished])
+                build_trajectory_report_input(root/'input'/'report-input.json',stages=stages,controls_reason='not run')
+                first=build_trajectory_report([root/'input'],root/'report-one')
+                self.assertTrue(audit_trajectory_report(root/'report-one')['passed'])
+                for original in fixture['originals']:Path(original['path']).write_text('later unrelated human revision')
+                second=build_trajectory_report([root/'input'],root/'report-two')
+                self.assertTrue(audit_trajectory_report(root/'report-two')['passed'])
+            self.assertEqual(first['outputs'],second['outputs'])
+            paths={r['path'] for r in first['references']}
+            self.assertTrue({r['path'] for r in fixture['originals']}.isdisjoint(paths))
+            self.assertTrue({r['path'] for r in fixture['external']+[fixture['leaf']]}.issubset(paths))
+            value,_=read_receipt(admission,'trajectory_admission_v1')
+            retained=[d['raw_record'] for d in value['decisions']]+[r['immutable_snapshot'] for r in fixture['snapshots']]+value['document_snapshots']
+            self.assertTrue({r['path'] for r in retained}.issubset(paths))
+            self.assertEqual([Path(d['raw_record']['path']).read_text() for d in value['decisions']],fixture['records'])
+            for ref in (fixture['resolutions'][0]['immutable_snapshot'],fixture['leaf'],value['decisions'][0]['raw_record']):
+                path=Path(ref['path']);raw=path.read_bytes();path.write_bytes(raw+b' changed')
+                with self.assertRaises(IntegrityError):EvidenceClosure().walk(admission)
+                path.write_bytes(raw)
+            # A resolution applies to the verified decision context, never to
+            # another document that happens to refer to the same old location.
+            unrelated=root/'outside-admission.json';unrelated.write_bytes(canonical(dict(evidence=fixture['originals'])))
+            scoped=EvidenceClosure();scoped.walk(admission)
+            with self.assertRaises(IntegrityError):scoped.walk(file_reference(unrelated))
+
+    def test_missing_or_inconsistent_document_resolution_rejects(self):
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.artifacts import IntegrityError
+        for resolution in ('missing','wrong_hash'):
+            with self.subTest(resolution=resolution),tempfile.TemporaryDirectory() as tmp:
+                admission,_=resolved_admission_fixture(tmp,resolution=resolution)
+                with self.assertRaises(IntegrityError):EvidenceClosure().walk(admission)
+
+    def test_record_order_is_irrelevant_and_unowned_json_keeps_dependencies(self):
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_evidence import read_receipt,file_reference
+        from rilo.provenance import canonical
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            admission,fixture=resolved_admission_fixture(tmp);value,_=read_receipt(admission)
+            records=[d['raw_record'] for d in value['decisions']]+[r['immutable_snapshot'] for r in fixture['snapshots']]
+            baseline=EvidenceClosure();baseline.walk(admission);expected=baseline.result()
+            for refs in (records+[admission],[admission]+list(reversed(records)),records[::2]+[admission]+records[1::2]):
+                closure=EvidenceClosure();closure.walk(refs);self.assertEqual(closure.result(),expected)
+            bare=EvidenceClosure();bare.walk(records[0])
+            with self.assertRaises(IntegrityError):bare.result()  # No typed owner: ordinary refs must resolve.
+            ordinary=Path(tmp)/'ordinary-record.json'
+            ordinary.write_bytes(canonical(dict(schema_version=1,decision_id='TRAJ-001',evidence=[fixture['leaf']])))
+            closure=EvidenceClosure();closure.walk(admission);closure.walk(file_reference(ordinary))
+            self.assertIn(fixture['leaf'],closure.result())
+            Path(fixture['leaf']['path']).write_text('tampered external dependency')
+            closure=EvidenceClosure();closure.walk(file_reference(ordinary))
+            with self.assertRaises(IntegrityError):closure.result()
+
+    def test_shared_raw_record_rejects_conflicting_verified_resolutions(self):
+        import hashlib
+        from rilo.provenance import canonical,digest
+        from rilo.trajectory_evidence import admission_snapshot,file_reference,verify_admission_snapshot
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);first,fixture=resolved_admission_fixture(root)
+            values=[json.loads(raw) for raw in fixture['records']]
+            old=values[1]['historical_document_resolution'][0]['immutable_snapshot']
+            alternate=root/'alternative-immutable.md';alternate.write_bytes(Path(old['path']).read_bytes())
+            values[1]['historical_document_resolution'][0]['immutable_snapshot']=file_reference(alternate)
+            records=[];snapshots=[]
+            for index,value in enumerate(values):
+                if index:value['prior_record_sha256']=hashlib.sha256(records[-1].encode()).hexdigest() if index==1 else digest(json.loads(records[-1]))
+                if index==3:value['decision_record_snapshots']=snapshots
+                raw=json.dumps(value,indent=2) if index<2 else canonical(value).decode();records.append(raw)
+                if index<3:
+                    path=root/'admission'/(hashlib.sha256(raw.encode()).hexdigest()+'.json');path.write_text(raw)
+                    snapshots.append(dict(decision_id=value['decision_id'],canonical_record_sha256=digest(value),immutable_snapshot=file_reference(path)))
+            second=admission_snapshot(records,root/'metadata')
+            self.assertTrue(verify_admission_snapshot(second)['passed'])
+            for left,right in ((first,second),(second,first)):
+                closure=EvidenceClosure();closure.walk(left)
+                with self.assertRaisesRegex(IntegrityError,'conflicting typed admission'):closure.walk(right)

@@ -150,6 +150,38 @@ def verify_admission_snapshot(ref):
     return dict(passed=True,decision_ids=[d['decision_id'] for d in decisions])
 
 
+def _admission_closure(ref):
+    """Project only verified decision references through their declared history.
+
+    Raw decision files remain exact contextual bytes. External dependencies are
+    returned for ordinary traversal; no resolution policy escapes this boundary.
+    """
+    verify_admission_snapshot(ref)
+    value,_=read_receipt(ref,'trajectory_admission_v1')
+    records=[item['record'] for item in value['decisions']];resolutions={}
+    for record in records:
+        for item in record.get('historical_document_resolution',[]):
+            origin=item.get('original_document_path');sha=item.get('original_sha256');snapshot=item['immutable_snapshot']
+            if not isinstance(origin,str) or not Path(origin).is_absolute() or sha!=snapshot['sha256']:
+                raise IntegrityError('historical document resolution identity changed')
+            key=(origin,sha)
+            if key in resolutions and resolutions[key]!=snapshot:
+                raise IntegrityError('ambiguous historical document resolution')
+            resolutions[key]=snapshot
+    def project(item):
+        if isinstance(item,dict):
+            if {'path','sha256'}<=set(item):
+                replacement=resolutions.get((item['path'],item['sha256']))
+                if replacement is not None:return dict(item,**replacement)
+            return {k:project(v) for k,v in item.items()}
+        if isinstance(item,list):return [project(v) for v in item]
+        return item
+    contextual=[(item['raw_record'],project(item['record'])) for item in value['decisions']]
+    contextual.extend((item['immutable_snapshot'],project(record))
+        for item,record in zip(records[3]['decision_record_snapshots'],records))
+    return contextual,value['document_snapshots']
+
+
 def expected_keys(config,suite_id):
     return {RowKey(config['run_id'],config['replication_id'],'trajectories',suite_id,
                    f'tr-s{s:03d}-d0',m['method_id'],0)
