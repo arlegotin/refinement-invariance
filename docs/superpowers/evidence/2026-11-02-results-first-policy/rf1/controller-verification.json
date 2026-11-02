@@ -1,0 +1,34 @@
+{
+  "actual_new_policy_production_released": false,
+  "covering": {
+    "tests": 148,
+    "unittest_seconds": 154.89
+  },
+  "every_final_test_line_ok": 339,
+  "evidence": {
+    "rf1-cross-version-red.log": "f5a5e73b61814c362a55530a58ae2622fd6c08901275094fb2960624252ecda9",
+    "rf1-extra-red.log": "f32eee7dd61a9975362cd7fc083c5a1a56678df10a41150df001cf6f514986c9",
+    "rf1-fast-green.log": "52bfc0849bd8e15da72c0acbd644cf7f04ef7c7208cfff4fdb90032f613835ea",
+    "rf1-fast-green2.log": "abfb16eab5adbf610c03a6b89bcace88a500c2538206b781c9a0f51b9850d8ff",
+    "rf1-fast.log": "4a238281aa412c9d57816f29d24206f33f0d4dd95e990c7919daa0e2d329c901",
+    "rf1-field-guard-red.log": "723e193ad7c0c7262e0feb2cdabc6a19e81e63723bc14c8f3b831ab1448906c0",
+    "rf1-foundations.log": "987f080aa5b14597bdfb5d43b62f4778eacd4471d8f35b17a3294db6c0006e7d",
+    "rf1-green-covering.log": "f3119a152f885f6e837f1ae267b9dfc3d24189873e1139a500ffc5af4079dd7d",
+    "rf1-green-focused.log": "36343e66808df11a371518d479d5a11bc09c62e24d768e9b423a612e564110a0",
+    "rf1-red-stable.log": "44e5b3269927c4184c37b1f42acb771d4aede1c79d112bf1e066d2868f7e75ca",
+    "rf1-red.log": "78d72411e4ba202a7fb12b2cdd1c7d5f96c03cc88151e95ff713573e1e82ded8",
+    "source-manifest.json": "30f538b4abff98b7a5973a84b6ada5f3cc01c5610b6e39ac26ee7721b1b5d286",
+    "task-8-results-first-1-report.md": "96fcbf803a90940cad18fcf9cb4cd8e32954369ad6a8a6a7c6c0cb736799ac46"
+  },
+  "focused": {
+    "tests": 191,
+    "unittest_seconds": 196.906
+  },
+  "full_discovery_run": false,
+  "kind": "results_first_rf1_controller_verification_v1",
+  "legacy_literal_constructor_hashes_verified": 5,
+  "source_commit": "30b966f932112794f18518781fe54ff0fa29c3b5",
+  "source_files": 80,
+  "source_hash": "30f538b4abff98b7a5973a84b6ada5f3cc01c5610b6e39ac26ee7721b1b5d286",
+  "source_review": "pending"
+}

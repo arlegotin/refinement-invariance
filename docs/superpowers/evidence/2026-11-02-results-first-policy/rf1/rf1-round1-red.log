@@ -1,0 +1,257 @@
+test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) ... 
+  test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='results_first', route='direct') ... FAIL
+  test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='results_first', route='CLI') ... FAIL
+  test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='unknown', route='direct') ... FAIL
+  test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='unknown', route='CLI') ... FAIL
+  test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='boolean', route='direct') ... FAIL
+  test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='boolean', route='CLI') ... FAIL
+test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers (tests.test_freeze.FreezeTests.test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers) ... 
+  test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers (tests.test_freeze.FreezeTests.test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers) (name='protocol1_config2') ... FAIL
+  test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers (tests.test_freeze.FreezeTests.test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers) (name='protocol1_new_budget') ... FAIL
+test_recovery_config2_rejects_before_recovery_reader_or_live_inventory (tests.test_trajectory_protocol.ResultsFirstDispatchOrderingTests.test_recovery_config2_rejects_before_recovery_reader_or_live_inventory) ... 
+  test_recovery_config2_rejects_before_recovery_reader_or_live_inventory (tests.test_trajectory_protocol.ResultsFirstDispatchOrderingTests.test_recovery_config2_rejects_before_recovery_reader_or_live_inventory) (live=False) ... FAIL
+  test_recovery_config2_rejects_before_recovery_reader_or_live_inventory (tests.test_trajectory_protocol.ResultsFirstDispatchOrderingTests.test_recovery_config2_rejects_before_recovery_reader_or_live_inventory) (live=True) ... FAIL
+
+======================================================================
+FAIL: test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='results_first', route='direct')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 251, in test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery
+    confirm_replication(protocol,registry=Path(old['config']['registry_path']))
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/protected.py", line 110, in confirm_replication
+    parent_config=protocol['config'];actual,_=build_provenance(parent_config)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 46, in build_provenance
+    record=discover(Path(tmp)/'environment.json')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: discovery
+
+======================================================================
+FAIL: test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='results_first', route='CLI')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 253, in test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery
+    self.assertEqual(main(['confirm-replication','--protocol',str(path)]),2)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/__main__.py", line 73, in main
+    summary=runner.confirm_replication(protocol,registry=Path(protocol['config']['registry_path']));code=0 if summary['passed'] else 4
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 676, in confirm_replication
+    return execute(protocol,registry=registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/protected.py", line 110, in confirm_replication
+    parent_config=protocol['config'];actual,_=build_provenance(parent_config)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 46, in build_provenance
+    record=discover(Path(tmp)/'environment.json')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: discovery
+
+======================================================================
+FAIL: test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='unknown', route='direct')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 251, in test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery
+    confirm_replication(protocol,registry=Path(old['config']['registry_path']))
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/protected.py", line 110, in confirm_replication
+    parent_config=protocol['config'];actual,_=build_provenance(parent_config)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 46, in build_provenance
+    record=discover(Path(tmp)/'environment.json')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: discovery
+
+======================================================================
+FAIL: test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='unknown', route='CLI')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 253, in test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery
+    self.assertEqual(main(['confirm-replication','--protocol',str(path)]),2)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/__main__.py", line 73, in main
+    summary=runner.confirm_replication(protocol,registry=Path(protocol['config']['registry_path']));code=0 if summary['passed'] else 4
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 676, in confirm_replication
+    return execute(protocol,registry=registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/protected.py", line 110, in confirm_replication
+    parent_config=protocol['config'];actual,_=build_provenance(parent_config)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 46, in build_provenance
+    record=discover(Path(tmp)/'environment.json')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: discovery
+
+======================================================================
+FAIL: test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='boolean', route='direct')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 251, in test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery
+    confirm_replication(protocol,registry=Path(old['config']['registry_path']))
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/protected.py", line 110, in confirm_replication
+    parent_config=protocol['config'];actual,_=build_provenance(parent_config)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 46, in build_provenance
+    record=discover(Path(tmp)/'environment.json')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: discovery
+
+======================================================================
+FAIL: test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) (name='boolean', route='CLI')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 253, in test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery
+    self.assertEqual(main(['confirm-replication','--protocol',str(path)]),2)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/__main__.py", line 73, in main
+    summary=runner.confirm_replication(protocol,registry=Path(protocol['config']['registry_path']));code=0 if summary['passed'] else 4
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 676, in confirm_replication
+    return execute(protocol,registry=registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/protected.py", line 110, in confirm_replication
+    parent_config=protocol['config'];actual,_=build_provenance(parent_config)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 46, in build_provenance
+    record=discover(Path(tmp)/'environment.json')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: discovery
+
+======================================================================
+FAIL: test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers (tests.test_freeze.FreezeTests.test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers) (name='protocol1_config2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_freeze.py", line 366, in test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers
+    _validate_protocol(protocol,sealed=True)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/analysis.py", line 355, in _validate_protocol
+    selection=selection_binding(protocol['selection'],config['method_configs'])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: legacy selection reader
+
+======================================================================
+FAIL: test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers (tests.test_freeze.FreezeTests.test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers) (name='protocol1_new_budget')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_freeze.py", line 366, in test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers
+    _validate_protocol(protocol,sealed=True)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/analysis.py", line 355, in _validate_protocol
+    selection=selection_binding(protocol['selection'],config['method_configs'])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: legacy selection reader
+
+======================================================================
+FAIL: test_recovery_config2_rejects_before_recovery_reader_or_live_inventory (tests.test_trajectory_protocol.ResultsFirstDispatchOrderingTests.test_recovery_config2_rejects_before_recovery_reader_or_live_inventory) (live=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 771, in test_recovery_config2_rejects_before_recovery_reader_or_live_inventory
+    validate_protocol(protocol,live=live)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 160, in validate_protocol
+    return _validate_protocol(protocol,sealed=sealed,live=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 177, in _validate_protocol
+    _validate_recovery_binding(protocol,live=live,report_read=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_recovery.py", line 270, in _validate_recovery_binding
+    value=(read_execution_recovery(protocol['execution_recovery']) if report_read is None else report_read.recovery(protocol['execution_recovery']))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: legacy recovery reader
+
+======================================================================
+FAIL: test_recovery_config2_rejects_before_recovery_reader_or_live_inventory (tests.test_trajectory_protocol.ResultsFirstDispatchOrderingTests.test_recovery_config2_rejects_before_recovery_reader_or_live_inventory) (live=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 771, in test_recovery_config2_rejects_before_recovery_reader_or_live_inventory
+    validate_protocol(protocol,live=live)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 160, in validate_protocol
+    return _validate_protocol(protocol,sealed=sealed,live=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 177, in _validate_protocol
+    _validate_recovery_binding(protocol,live=live,report_read=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_recovery.py", line 270, in _validate_recovery_binding
+    value=(read_execution_recovery(protocol['execution_recovery']) if report_read is None else report_read.recovery(protocol['execution_recovery']))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: legacy recovery reader
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.604s
+
+FAILED (failures=10)

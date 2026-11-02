@@ -1,0 +1,8 @@
+test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery) ... ok
+test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers (tests.test_freeze.FreezeTests.test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers) ... ok
+test_recovery_config2_rejects_before_recovery_reader_or_live_inventory (tests.test_trajectory_protocol.ResultsFirstDispatchOrderingTests.test_recovery_config2_rejects_before_recovery_reader_or_live_inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.508s
+
+OK

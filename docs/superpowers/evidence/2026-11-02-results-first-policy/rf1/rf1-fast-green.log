@@ -1,0 +1,40 @@
+test_cli_rejects_unknown_kinds_and_closed_new_execution_without_discovery (tests.test_execution_policy.ExecutionPolicyTests.test_cli_rejects_unknown_kinds_and_closed_new_execution_without_discovery) ... ok
+test_closed_new_trajectory_nested_contract_and_capacity (tests.test_execution_policy.ExecutionPolicyTests.test_closed_new_trajectory_nested_contract_and_capacity) ... ok
+test_elapsed_is_observed_without_a_new_policy_termination (tests.test_execution_policy.ExecutionPolicyTests.test_elapsed_is_observed_without_a_new_policy_termination) ... ok
+test_new_field_operations_reject_before_discovery_rng_or_registry (tests.test_execution_policy.ExecutionPolicyTests.test_new_field_operations_reject_before_discovery_rng_or_registry) ... ok
+test_new_field_shapes_and_unknown_kind_dispatch (tests.test_execution_policy.ExecutionPolicyTests.test_new_field_shapes_and_unknown_kind_dispatch) ... ok
+test_new_policy_rejects_unknown_and_legacy_promotion (tests.test_execution_policy.ExecutionPolicyTests.test_new_policy_rejects_unknown_and_legacy_promotion) ... ok
+test_new_provenance_keeps_trajectory_row_and_generator_identity (tests.test_execution_policy.ExecutionPolicyTests.test_new_provenance_keeps_trajectory_row_and_generator_identity) ... ok
+test_null_authorized_v3_fixture_is_constructible_but_not_production (tests.test_execution_policy.ExecutionPolicyTests.test_null_authorized_v3_fixture_is_constructible_but_not_production) ... ok
+test_literal_historical_defaults_keep_their_exact_configuration_hashes (tests.test_trajectory_config.LegacyConstructorCompatibilityTests.test_literal_historical_defaults_keep_their_exact_configuration_hashes) ... ok
+test_new_prospective_templates_load_as_drafts_without_allocation (tests.test_trajectory_config.LegacyConstructorCompatibilityTests.test_new_prospective_templates_load_as_drafts_without_allocation) ... ok
+test_fixture_roundtrip_and_owned_inputs (tests.test_trajectory_config.TrajectoryConfigTests.test_fixture_roundtrip_and_owned_inputs) ... ok
+test_full_templates_are_prospective_and_stage_bound (tests.test_trajectory_config.TrajectoryConfigTests.test_full_templates_are_prospective_and_stage_bound) ... ok
+test_invalid_settings_reject_without_drawing (tests.test_trajectory_config.TrajectoryConfigTests.test_invalid_settings_reject_without_drawing) ... ok
+test_profiling_is_explicit_reserved_and_not_a_canonical_study_suite (tests.test_trajectory_config.TrajectoryConfigTests.test_profiling_is_explicit_reserved_and_not_a_canonical_study_suite) ... ok
+test_runtime_production_and_protected_binding (tests.test_trajectory_config.TrajectoryConfigTests.test_runtime_production_and_protected_binding) ... ok
+test_trajectory_provenance_closes_new_generators_and_keeps_legacy_path_set (tests.test_trajectory_config.TrajectoryConfigTests.test_trajectory_provenance_closes_new_generators_and_keeps_legacy_path_set) ... ok
+test_frontier_retains_matched_controls_and_reuses_without_selection (tests.test_study.StudyTests.test_frontier_retains_matched_controls_and_reuses_without_selection) ... ok
+test_legacy_prospective_settings_keep_original_caps_explicitly (tests.test_study.StudyTests.test_legacy_prospective_settings_keep_original_caps_explicitly) ... ok
+test_new_field_templates_load_only_as_unallocated_drafts (tests.test_study.StudyTests.test_new_field_templates_load_only_as_unallocated_drafts) ... ERROR
+test_prospective_settings_keep_high_disjoint_suite_ranges_and_sd_units (tests.test_study.StudyTests.test_prospective_settings_keep_high_disjoint_suite_ranges_and_sd_units) ... ok
+
+======================================================================
+ERROR: test_new_field_templates_load_only_as_unallocated_drafts (tests.test_study.StudyTests.test_new_field_templates_load_only_as_unallocated_drafts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_study.py", line 53, in test_new_field_templates_load_only_as_unallocated_drafts
+    config=load_config(path,allow_draft=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/configuration.py", line 166, in load_config
+    return validate_config(read_json(path),expected_phase=expected_phase,allow_draft=allow_draft)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/configuration.py", line 78, in validate_config
+    if not isinstance(suites,list) or not suites or any(_seed_word(s,'suite_id') != s for s in suites) or len(set(suites)) != len(suites): raise ValueError('suite_ids must be unique and nonempty')
+                                                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: suite_ids must be unique and nonempty
+
+----------------------------------------------------------------------
+Ran 20 tests in 2.003s
+
+FAILED (errors=1)

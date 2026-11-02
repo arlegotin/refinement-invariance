@@ -1,0 +1,23 @@
+- **I1 — Field replication discovers the environment before rejecting results-first execution — ADDRESSED.** `src/rilo/protected.py:110` now invokes the shared closed contract preflight and `:112` rejects the unreleased execution policy before provenance discovery at `:113`. `src/rilo/analysis.py:323` rejects unknown and boolean protocol versions before config validation. Valid legacy inputs retain full provenance/frozen-run validation before registry admission/allocation (`src/rilo/protected.py:114`). Direct and ordinary CLI regressions at `tests/test_execution_policy.py:225` prohibit discovery, both RNG paths, admission and allocation across results-first, unknown-version and boolean-version inputs.
+- **I2 — Field protocol1 accepts new nested contracts far enough to enter legacy artifact readers — ADDRESSED.** `src/rilo/analysis.py:329` requires protocol/config version equality. Version-bound bootstrap fields and budget validation now occur at `:330`–`:342`, within the preflight called at `:347`, before self-hash validation or the first legacy selection reader at `:370`. The legacy budget checks were moved rather than dropped; later RNG/endpoint checks remain. The four rehashed adversarial pair/budget cases at `tests/test_freeze.py:339` forbid selection, stage/resource and artifact readers, discovery and inference RNG. Both config-pairing directions and both budget-pairing directions are covered.
+- **I3 — Recovery protocol2 reads legacy recovery evidence before rejecting config2 — ADDRESSED.** `src/rilo/trajectory_protocol.py:175` validates the config and `:176` rejects incompatible pairing before recovery binding at `:179`. Valid legacy recovery still reaches its original binding validation. Historical and live protocol2/config2 regressions at `tests/test_trajectory_protocol.py:754` forbid the recovery reader, live storage validation, inventory, discovery and RNG.
+
+### New Breakage in the Fix Diff
+
+- **None.** Counts: **0 Critical, 0 Important, 0 Minor** introduced by this fix. The shared field preflight preserves exact top-level fields and legacy budget constraints; full legacy frozen-run/source verification remains required. Results-first execution remains closed, and the trajectory change only moves existing config/pair checks ahead of recovery binding. No operational algorithm or trust override is introduced.
+
+### Out-of-Scope Observations
+
+- **Deferred, non-blocking:** the original Minor machine-specific registry path at `configs/results-first/development.json:426` is unchanged and remains assigned to RF7/final triage. No additional out-of-scope finding was identified.
+
+### Checks and Evidence
+
+- **Checked:** supplied fix package for `30b966f932112794f18518781fe54ff0fa29c3b5..6c91af9e3b87e1652a6baf5e2c05feae8c8356aa`, task brief, verbatim three open Important findings, original review and appended ROUND1 report. The initial combined output truncated part of the package; the missing opening source hunks were recovered in a bounded read. No git diff was derived.
+- **Checked:** current source line evidence for the three ordering changes, their regression tests, and directly relevant config/policy/bootstrap/CLI helpers. The field confirmatory config path does not enter the pilot selection reader; preflight therefore does not introduce artifact traversal before the rejection guards.
+- **Checked retained evidence:** `results-first-1-logs/rf1-round1-green.log` names all three new regression tests and reports `Ran 3 tests in 1.508s`, `OK`. The retained RED identifies ten sentinel failures at the original forbidden boundaries; reverse pairing cases already rejected. The report provides the exact commands and locked interpreter/thread environment.
+- **Checked retained evidence:** `results-first-1-logs/rf1-round1-cover.log` reports `Ran 137 tests in 190.032s`, `OK`; the controller independently verified all 137 individual test lines and pristine final source/test identity. The covering command includes execution policy, freeze, confirmation, CLI, trajectory protocol/recovery and trajectory config modules. The retained hash log matches all five literal legacy constructor/settings hashes. These support legacy compatibility without repeating evidenced suites.
+- **Check scope:** no test or probe was run; code reading raised no concrete unanswered doubt requiring one. No git mutation, subagent, actual discovery/science/report/audit, registry allocation or evidence-store traversal was performed. Only this requested disposable review report was written.
+
+### Verdict
+
+- **Fix round: All findings addressed, no new Critical/Important breakage.** I1, I2 and I3 are closed; **0 open findings within this fix scope**. The previously deferred Minor remains outside this fix loop.

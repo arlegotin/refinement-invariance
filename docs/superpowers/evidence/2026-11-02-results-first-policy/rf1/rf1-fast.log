@@ -1,0 +1,74 @@
+test_closed_new_trajectory_nested_contract_and_capacity (tests.test_execution_policy.ExecutionPolicyTests.test_closed_new_trajectory_nested_contract_and_capacity) ... ok
+test_elapsed_is_observed_without_a_new_policy_termination (tests.test_execution_policy.ExecutionPolicyTests.test_elapsed_is_observed_without_a_new_policy_termination) ... ok
+test_new_field_shapes_and_unknown_kind_dispatch (tests.test_execution_policy.ExecutionPolicyTests.test_new_field_shapes_and_unknown_kind_dispatch) ... ok
+test_new_policy_rejects_unknown_and_legacy_promotion (tests.test_execution_policy.ExecutionPolicyTests.test_new_policy_rejects_unknown_and_legacy_promotion) ... ok
+test_null_authorized_v3_fixture_is_constructible_but_not_production (tests.test_execution_policy.ExecutionPolicyTests.test_null_authorized_v3_fixture_is_constructible_but_not_production) ... ok
+test_literal_historical_defaults_keep_their_exact_configuration_hashes (tests.test_trajectory_config.LegacyConstructorCompatibilityTests.test_literal_historical_defaults_keep_their_exact_configuration_hashes) ... ok
+test_new_prospective_templates_load_as_drafts_without_allocation (tests.test_trajectory_config.LegacyConstructorCompatibilityTests.test_new_prospective_templates_load_as_drafts_without_allocation) ... ok
+test_fixture_roundtrip_and_owned_inputs (tests.test_trajectory_config.TrajectoryConfigTests.test_fixture_roundtrip_and_owned_inputs) ... ERROR
+test_full_templates_are_prospective_and_stage_bound (tests.test_trajectory_config.TrajectoryConfigTests.test_full_templates_are_prospective_and_stage_bound) ... ok
+test_invalid_settings_reject_without_drawing (tests.test_trajectory_config.TrajectoryConfigTests.test_invalid_settings_reject_without_drawing) ... ok
+test_profiling_is_explicit_reserved_and_not_a_canonical_study_suite (tests.test_trajectory_config.TrajectoryConfigTests.test_profiling_is_explicit_reserved_and_not_a_canonical_study_suite) ... ok
+test_runtime_production_and_protected_binding (tests.test_trajectory_config.TrajectoryConfigTests.test_runtime_production_and_protected_binding) ... ERROR
+test_trajectory_provenance_closes_new_generators_and_keeps_legacy_path_set (tests.test_trajectory_config.TrajectoryConfigTests.test_trajectory_provenance_closes_new_generators_and_keeps_legacy_path_set) ... ERROR
+test_frontier_retains_matched_controls_and_reuses_without_selection (tests.test_study.StudyTests.test_frontier_retains_matched_controls_and_reuses_without_selection) ... ok
+test_legacy_prospective_settings_keep_original_caps_explicitly (tests.test_study.StudyTests.test_legacy_prospective_settings_keep_original_caps_explicitly) ... ok
+test_prospective_settings_keep_high_disjoint_suite_ranges_and_sd_units (tests.test_study.StudyTests.test_prospective_settings_keep_high_disjoint_suite_ranges_and_sd_units) ... ok
+
+======================================================================
+ERROR: test_fixture_roundtrip_and_owned_inputs (tests.test_trajectory_config.TrajectoryConfigTests.test_fixture_roundtrip_and_owned_inputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_config.py", line 52, in test_fixture_roundtrip_and_owned_inputs
+    actual = validate_trajectory_config(config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 265, in validate_trajectory_config
+    _closed(config,template)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 197, in _closed
+    _closed(value[key],expected,f'{path}.{key}' if path else key)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 197, in _closed
+    _closed(value[key],expected,f'{path}.{key}' if path else key)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 195, in _closed
+    raise ValueError(f'{path or "configuration"} requires exactly {sorted(template)}')
+ValueError: statistics.pilot requires exactly ['bootstrap_resamples', 'expansion_factor', 'expansion_reason', 'initial_suites', 'relative_sd_half_width', 'sd_confidence', 'suite_range']
+
+======================================================================
+ERROR: test_runtime_production_and_protected_binding (tests.test_trajectory_config.TrajectoryConfigTests.test_runtime_production_and_protected_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_config.py", line 91, in test_runtime_production_and_protected_binding
+    validate_trajectory_config(protected)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 265, in validate_trajectory_config
+    _closed(config,template)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 197, in _closed
+    _closed(value[key],expected,f'{path}.{key}' if path else key)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 197, in _closed
+    _closed(value[key],expected,f'{path}.{key}' if path else key)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 195, in _closed
+    raise ValueError(f'{path or "configuration"} requires exactly {sorted(template)}')
+ValueError: statistics.pilot requires exactly ['bootstrap_resamples', 'expansion_factor', 'expansion_reason', 'initial_suites', 'relative_sd_half_width', 'sd_confidence', 'suite_range']
+
+======================================================================
+ERROR: test_trajectory_provenance_closes_new_generators_and_keeps_legacy_path_set (tests.test_trajectory_config.TrajectoryConfigTests.test_trajectory_provenance_closes_new_generators_and_keeps_legacy_path_set)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_config.py", line 99, in test_trajectory_provenance_closes_new_generators_and_keeps_legacy_path_set
+    _, trajectory = build_provenance(fixture_config(tmp))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 41, in build_provenance
+    config=validate_trajectory_config(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 265, in validate_trajectory_config
+    _closed(config,template)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 197, in _closed
+    _closed(value[key],expected,f'{path}.{key}' if path else key)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 197, in _closed
+    _closed(value[key],expected,f'{path}.{key}' if path else key)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 195, in _closed
+    raise ValueError(f'{path or "configuration"} requires exactly {sorted(template)}')
+ValueError: statistics.pilot requires exactly ['bootstrap_resamples', 'expansion_factor', 'expansion_reason', 'initial_suites', 'relative_sd_half_width', 'sd_confidence', 'suite_range']
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.931s
+
+FAILED (errors=3)

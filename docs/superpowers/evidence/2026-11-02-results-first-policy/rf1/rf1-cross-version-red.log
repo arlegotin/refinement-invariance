@@ -1,0 +1,35 @@
+test_field_pilot_versions_reject_budget_mixing_before_legacy_selection_reads (tests.test_execution_policy.ExecutionPolicyTests.test_field_pilot_versions_reject_budget_mixing_before_legacy_selection_reads) ... FAIL
+test_legacy_protocol_rejects_a_results_first_bootstrap_budget (tests.test_freeze.FreezeTests.test_legacy_protocol_rejects_a_results_first_bootstrap_budget) ... FAIL
+
+======================================================================
+FAIL: test_field_pilot_versions_reject_budget_mixing_before_legacy_selection_reads (tests.test_execution_policy.ExecutionPolicyTests.test_field_pilot_versions_reject_budget_mixing_before_legacy_selection_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 220, in test_field_pilot_versions_reject_budget_mixing_before_legacy_selection_reads
+    with self.assertRaises(ValueError):validate_config(base)
+                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/configuration.py", line 160, in validate_config
+    selection_binding(pilot['selection'],config['method_configs'])
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: legacy selection reader
+
+======================================================================
+FAIL: test_legacy_protocol_rejects_a_results_first_bootstrap_budget (tests.test_freeze.FreezeTests.test_legacy_protocol_rejects_a_results_first_bootstrap_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_freeze.py", line 337, in test_legacy_protocol_rejects_a_results_first_bootstrap_budget
+    with self.assertRaises(ValueError):_validate_protocol(protocol,sealed=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.781s
+
+FAILED (failures=2)

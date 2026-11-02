@@ -1,0 +1,15 @@
+test_new_field_operations_reject_before_discovery_rng_or_registry (tests.test_execution_policy.ExecutionPolicyTests.test_new_field_operations_reject_before_discovery_rng_or_registry) ... FAIL
+
+======================================================================
+FAIL: test_new_field_operations_reject_before_discovery_rng_or_registry (tests.test_execution_policy.ExecutionPolicyTests.test_new_field_operations_reject_before_discovery_rng_or_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 170, in test_new_field_operations_reject_before_discovery_rng_or_registry
+    with self.assertRaisesRegex(ValueError,'results.first.*closed|integration'):operation()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.384s
+
+FAILED (failures=1)

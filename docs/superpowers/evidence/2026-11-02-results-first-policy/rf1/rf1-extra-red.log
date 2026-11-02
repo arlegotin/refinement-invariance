@@ -1,0 +1,25 @@
+test_elapsed_is_observed_without_a_new_policy_termination (tests.test_execution_policy.ExecutionPolicyTests.test_elapsed_is_observed_without_a_new_policy_termination) ... FAIL
+test_new_field_templates_load_only_as_unallocated_drafts (tests.test_study.StudyTests.test_new_field_templates_load_only_as_unallocated_drafts) ... ERROR
+
+======================================================================
+ERROR: test_new_field_templates_load_only_as_unallocated_drafts (tests.test_study.StudyTests.test_new_field_templates_load_only_as_unallocated_drafts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_study.py", line 53, in test_new_field_templates_load_only_as_unallocated_drafts
+    config=load_config(path,allow_draft=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: load_config() got an unexpected keyword argument 'allow_draft'
+
+======================================================================
+FAIL: test_elapsed_is_observed_without_a_new_policy_termination (tests.test_execution_policy.ExecutionPolicyTests.test_elapsed_is_observed_without_a_new_policy_termination)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_execution_policy.py", line 71, in test_elapsed_is_observed_without_a_new_policy_termination
+    with self.assertRaises(ValueError):elapsed_gate(malformed,elapsed_ns=0)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1, errors=1)

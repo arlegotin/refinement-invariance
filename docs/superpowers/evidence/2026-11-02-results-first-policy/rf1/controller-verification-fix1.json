@@ -1,0 +1,13 @@
+{
+  "covering": 137,
+  "every_test_line_ok": true,
+  "history_check": "84live+originalblueprintarchive,oldsummary,input8f,snapshotbf1,registryonlyrun2append",
+  "integrated_release": false,
+  "kind": "results_first_rf1_fix1_controller_verification_v1",
+  "legacy_hashes_verified": 5,
+  "regressions": 3,
+  "source_commit": "6c91af9e3b87e1652a6baf5e2c05feae8c8356aa",
+  "source_files": 80,
+  "source_hash": "7c2d67b7fbc143db82006e33cf28e9e2b5597e26d2b5f04ae2a06f8aaa01a962",
+  "source_review": "all3Importantaddressed;0newCriticalImportantMinor;1originalMinorDeferredRF7"
+}
