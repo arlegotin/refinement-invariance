@@ -272,8 +272,8 @@ def validate_trajectory_config(config: JsonObject, *, expected_stage=None,
     if config['execution_scope'] not in ('production','fixture'):
         raise ValueError('unknown trajectory execution scope')
     profiling=config['resources']['profiling']['enabled']
-    if type(profiling) is not bool or (profiling and (fixture or stage != 'development')):
-        raise ValueError('profiling is an explicit production-development calibration mode')
+    if type(profiling) is not bool or (profiling and ((fixture and not new) or stage != 'development')):
+        raise ValueError('profiling is an explicit development calibration mode; legacy requires production')
     population = config['population']
     expected_name = 'trajectory_fixture_v1' if fixture else 'trajectory_population_v1'
     if population['name'] != expected_name or population['fixture_id'] != ('paired_fixture_v1' if fixture else None):

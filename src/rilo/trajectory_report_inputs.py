@@ -152,6 +152,26 @@ class EvidenceClosure:
             return
         if isinstance(value,dict) and {'payload','kind','sha256'}<=set(value):
             if value['sha256']!=digest(value['payload']):raise IntegrityError('evidence envelope hash mismatch')
+        if isinstance(value,dict) and value.get('kind') in ('trajectory_completed_admission_v2','trajectory_completed_finalization_v2'):
+            from .trajectories import load_completed_admission
+            payload=value['payload']
+            prefix='completed-admission-' if value['kind']=='trajectory_completed_admission_v2' else 'completed-finalization-'
+            if path.name!=prefix+digest(payload['suite_key'])+'.json':
+                raise IntegrityError('new completed receipt closure must own its canonical file')
+            completed=load_completed_admission(path.parent,payload['suite_key'],payload['provenance'])
+            validated=(completed['finalization'] if value['kind']=='trajectory_completed_finalization_v2' else
+                {k:v for k,v in completed.items() if k not in ('finalization','finalized_elapsed_ns')})
+            if payload!=validated:raise IntegrityError('traversed completed receipt differs from validated canonical payload')
+            self._retain(ref,root)  # Recheck these exact traversed bytes after typed validation.
+            if self._report_read is not None:self._report_read.mark_nonreusable('completed results-first suite cold validation')
+            snapshot=finalized_suites(completed['config'],payload['provenance'],suite_ids=[payload['suite_key']['suite_id']])
+            self.walk(snapshot['suites'][0]['evidence'])
+        if isinstance(value,dict) and value.get('kind')=='trajectory_stage_finalization_v2':
+            raw=value['payload']['raw']
+            stage=read_stage_receipt(raw)[0] if self._report_read is None else self._report_read.stage_payload(raw)
+            if path!=Path(raw['path']).parent.parent/stage['finalization_pointer'] or value['payload']!=stage['finalization']:
+                raise IntegrityError('new stage seal closure must own its exact canonical file/payload')
+            self._retain(ref,root)
         if isinstance(value,dict) and value.get('kind')=='trajectory_admission_v1':
             from .trajectory_evidence import _admission_closure
             contextual,documents=_admission_closure(dict(path=str(path),sha256=ref['sha256'],kind='trajectory_admission_v1'),report_read=self._report_read)
@@ -202,11 +222,11 @@ class EvidenceClosure:
                     self.roots.add(str(Path(value['path']).parent.parent.resolve()))
                     for ref in finalizations:self.file(ref)
                 return
-            if value.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
+            if value.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2','trajectory_protocol_v3'):
                 from .trajectory_protocol import validate_protocol
                 validate_protocol(value) if self._report_read is None else self._report_read.protocol(value)
             config=value.get('config',value.get('search_config'))
-            if isinstance(config,dict) and config.get('kind')=='trajectory_config_v1':
+            if isinstance(config,dict) and config.get('kind') in ('trajectory_config_v1','trajectory_config_v2'):
                 self.roots.add(str(Path(config['artifact_root']).resolve() if self._report_read is None else self._report_read.location(config['artifact_root'])))
             for child in value.values():self.walk(child,root)
         elif isinstance(value,list):

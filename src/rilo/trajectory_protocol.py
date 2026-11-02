@@ -65,6 +65,7 @@ def _verify_stage_source(value,provenance):
 
 def verify_pilot_plan(ref,config,provenance,*,require_feasible=True):
     """Read SD draws and exact finalized prefix; verify planning without new RNG."""
+    if config["schema_version"]==2:raise ValueError("results-first pilot verification closed pending RF6 integration")
     planning,_=read_stage_receipt(ref,'trajectory_pilot_v1');pilot=validate_trajectory_config(planning['config'],expected_stage='pilot')
     _verify_stage_source(planning,provenance)
     for key in ('run_id','population','execution_scope','stratum_ids','method_configs','numerics','seed_maps','horizon','rewrites','selection_binding'):
@@ -116,7 +117,7 @@ def _verify_live_source(manifest):
 
 def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admission=None,
                                 prior_stages=None,pilot=None,parent=None,execution_recovery=None,
-                                results_first_authorization=None):
+                                results_first_authorization=None,resource_provision=None):
     """Prepare owned exact-config authorization; does not allocate or draw.
 
     Production receives immutable allocation/admission receipt refs and a full
@@ -132,7 +133,7 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
         if config['execution_scope']=='production' or results_first_authorization is not None:
             require_execution_supported(config)
     else:
-        if results_first_authorization is not None:raise ValueError('legacy protocol cannot carry results-first authorization')
+        if results_first_authorization is not None or resource_provision is not None:raise ValueError('legacy protocol cannot carry results-first authorization/provision')
         bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown purpose')
     if config['resources']['profiling']['enabled']!=(purpose=='calibration'):
@@ -144,7 +145,7 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
         allocation=allocation,admission=admission,selection=None if new else _selection_ref(config),pilot=pilot,
         prior_stages=[] if prior_stages is None else copy.deepcopy(prior_stages),reservation=None,parent=parent)
     if new:
-        protocol.update(schema_version=3,kind='trajectory_protocol_v3',results_first_authorization=None)
+        protocol.update(schema_version=3,kind='trajectory_protocol_v3',results_first_authorization=None,resource_provision=resource_provision)
     if execution_recovery is not None:
         protocol.update(schema_version=2,kind='trajectory_protocol_v2',execution_recovery=copy.deepcopy(execution_recovery))
     # Fixture config helpers carry placeholder selection hashes; no claim can use them.
@@ -168,7 +169,7 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
     new=protocol.get('kind')=='trajectory_protocol_v3'
     recovery=protocol.get('kind')=='trajectory_protocol_v2'
     fields(protocol,PROTOCOL_FIELDS|({'execution_recovery'} if recovery else set())|
-           ({'results_first_authorization'} if new else set()),'trajectory protocol')
+           ({'results_first_authorization','resource_provision'} if new else set()),'trajectory protocol')
     if type(protocol['schema_version']) is not int or (protocol['schema_version'],protocol['kind']) not in (
             (1,'trajectory_protocol_v1'),(2,'trajectory_protocol_v2'),(3,'trajectory_protocol_v3')):
         raise ValueError('unknown trajectory protocol')
@@ -179,9 +180,17 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
         _validate_recovery_binding(protocol,live=live,report_read=report_read)
     if new:
         if type(protocol['claim_eligible']) is not bool:raise ValueError('claim eligibility must be boolean')
-        if production or live or protocol['results_first_authorization'] is not None:
+        if production or protocol['results_first_authorization'] is not None:
             require_execution_supported(config)
         if protocol['claim_eligible']:raise ValueError('fixture is never claim eligible')
+        if protocol['resource_provision'] is None:
+            if live:raise ValueError('results-first operations closed without resource provision; pending integration')
+        else:
+            from .resource_provision import validate_resource_provision
+            provision=validate_resource_provision(protocol['resource_provision'],config=config,live=live)
+            if provision['source_tree_hash']!=protocol['provenance']['source_tree_hash']:
+                raise IntegrityError('protocol/provision source mismatch')
+            if report_read is not None:report_read.mark_nonreusable('results-first physical provision cold validation')
         if (protocol['prior_stages']!=[] or protocol['finalization_evidence']!=[] or
                 any(protocol[k] is not None for k in ('allocation','admission','selection','pilot','reservation','parent'))):
             raise ValueError('results-first operational evidence is closed pending RF7 integration')
@@ -237,6 +246,7 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
 
 
 def _reservation(protocol):
+    if protocol['config']['schema_version']==2:return _reservation_v2(protocol)
     config=protocol['config'];resources=config['resources'];n=config['statistics']['fixed_n']
     totals=resource_totals(protocol['prior_stages']);planning=verify_pilot_plan(protocol['pilot'],config,protocol['provenance'])
     seconds=planning['measured_suite_elapsed_ns']/1e9;size=planning['measured_suite_bytes']
@@ -256,6 +266,8 @@ def _reservation(protocol):
 
 
 def validate_reservation(value,config,pilot):
+    if config['schema_version']==2 or value.get('kind')=='trajectory_reservation_v2':
+        return _validate_reservation_v2(value,config,pilot)
     fields(value,RESERVATION_FIELDS,'trajectory reservation')
     resources=config['resources'];n=config['statistics']['fixed_n']
     batches=1 if config['replication']['is_replication'] else 2
@@ -273,12 +285,70 @@ def validate_reservation(value,config,pilot):
         raise IntegrityError('infeasible reservation labelled feasible')
 
 
+RESERVATION_V2_FIELDS={'schema_version','kind','configuration_hash','source_tree_hash','provenance','execution_policy','resource_provision','pilot',
+    'status','fixed_n','protected_batches','multiplier','equal_n_replication','prior_elapsed_ns','suite_elapsed_ns','suite_bytes',
+    'prior_retained_bytes','peak_rss_bytes','reserved_suite_bytes','accounting_complete'}
+
+
+def _reservation_v2(protocol):
+    config=protocol['config']
+    planning=verify_pilot_plan(protocol['pilot'],config,protocol['provenance'])
+    totals=resource_totals(protocol['prior_stages'])
+    n=config['statistics']['fixed_n'];batches=1 if config['replication']['is_replication'] else 2
+    value=dict(schema_version=2,kind='trajectory_reservation_v2',configuration_hash=digest(config),
+        source_tree_hash=protocol['provenance']['source_tree_hash'],provenance=protocol['provenance'],execution_policy=config['execution_policy'],
+        resource_provision=protocol['resource_provision'],pilot=protocol['pilot'],fixed_n=n,protected_batches=batches,
+        multiplier=1.5,equal_n_replication=True,prior_elapsed_ns=totals['prior_scientific_elapsed_ns'],
+        suite_elapsed_ns=planning['measured_suite_elapsed_ns'],suite_bytes=planning['measured_suite_bytes'],
+        prior_retained_bytes=totals['prior_retained_artifact_bytes'],peak_rss_bytes=totals['prior_peak_rss_bytes'],
+        reserved_suite_bytes=math_ceil(batches*n*1.5*planning['measured_suite_bytes']),accounting_complete=totals['accounting_complete'])
+    value['status']=_reservation_v2_status(value,config,planning)
+    _validate_reservation_v2(value,config,planning)
+    return value
+
+
+def _reservation_v2_status(value,config,pilot):
+    from .resource_provision import validate_resource_provision
+    provision=validate_resource_provision(value['resource_provision'],config=config)
+    plan=provision['planned_bytes'];n=config['statistics']['fixed_n']
+    if plan['stage']!='protected' or plan['fixed_n']!=n:raise IntegrityError('reservation requires complete fixed-N provision')
+    if provision['source_tree_hash']!=value['source_tree_hash']:raise IntegrityError('reservation/provision source mismatch')
+    estimates={e['purpose']:e['bytes'] for e in plan['estimates']}
+    per_batch=math_ceil(n*1.5*value['suite_bytes'])
+    storage=estimates['confirmation']>=per_batch and (value['protected_batches']==1 or estimates['equal_n_replication']>=per_batch)
+    memory=value['peak_rss_bytes']<=min(provision['memory']['allowance_bytes'],pilot['memory_allowance_bytes'])
+    return 'feasible' if value['accounting_complete'] and storage and memory else 'resource_limited'
+
+
+def _validate_reservation_v2(value,config,pilot):
+    from .resource_provision import _integer
+    config=validate_trajectory_config(config)
+    fields(value,RESERVATION_V2_FIELDS,'results-first reservation')
+    if (config['schema_version']!=2 or type(value['schema_version']) is not int or value['schema_version']!=2 or
+        value['kind']!='trajectory_reservation_v2' or value['configuration_hash']!=digest(config) or
+        value['execution_policy']!=config['execution_policy']):raise IntegrityError('reservation cannot promote capped policy/config')
+    if value['pilot'].get('kind')!='trajectory_pilot_v2':raise IntegrityError('reservation requires results-first pilot')
+    # RF6 supplies the actual v2 pilot producer/reader. Until then this exact
+    # scientific dependency remains explicitly unsupported.
+    verified=verify_pilot_plan(value['pilot'],config,value['provenance'])
+    if verified!=pilot:raise IntegrityError('reservation pilot payload differs from immutable evidence')
+    for key in ('fixed_n','protected_batches','prior_elapsed_ns','suite_elapsed_ns','suite_bytes','prior_retained_bytes','peak_rss_bytes','reserved_suite_bytes'):_integer(value[key],key)
+    n=config['statistics']['fixed_n'];batches=1 if config['replication']['is_replication'] else 2
+    if (value['fixed_n']!=n or value['protected_batches']!=batches or value['multiplier']!=1.5 or value['equal_n_replication'] is not True or
+        type(value['accounting_complete']) is not bool or value['suite_elapsed_ns']!=pilot['measured_suite_elapsed_ns'] or
+        value['suite_bytes']!=pilot['measured_suite_bytes'] or value['reserved_suite_bytes']!=math_ceil(batches*n*1.5*value['suite_bytes']) or
+        value['status']!=_reservation_v2_status(value,config,pilot)):
+        raise IntegrityError('reservation exact N/resource arithmetic changed')
+    return value
+
+
 def math_ceil(value):
     import math
     return math.ceil(value)
 
 
 def freeze_trajectory_protocol(protocol,output):
+    if protocol.get('kind')=='trajectory_protocol_v3':raise ValueError('results-first protected freeze closed pending RF6/RF7 integration')
     if protocol.get('kind')=='trajectory_protocol_v2':raise GateError('recovery forbids protected freeze')
     validate_protocol(protocol,live=True);result=copy.deepcopy(protocol);config=result['config']
     actual,_=build_provenance(config)
@@ -330,7 +400,8 @@ def _admit_pilot_expansion(config,provenance,suite_id):
 
 def preflight_execution(config,*,purpose='study',suite_id=None):
     """Static production gate before environment discovery on every driver route."""
-    config=validate_trajectory_config(config);bootstrap_budget(config)
+    config=validate_trajectory_config(config)
+    if config['schema_version']==1:bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown execution purpose')
     path=Path(config['protocol_path'])
     if not path.is_file():raise ValueError('trajectory production protocol verifier requires authorization')
@@ -345,7 +416,8 @@ def preflight_execution(config,*,purpose='study',suite_id=None):
 
 def admit_execution(config,provenance,*,purpose='study',suite_id=None):
     """Exact Task5 production seam; no discovery or draw is performed here."""
-    config=validate_trajectory_config(config);bootstrap_budget(config)
+    config=validate_trajectory_config(config)
+    if config['schema_version']==1:bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown execution purpose')
     protocol=read_json(Path(config['protocol_path']))
     validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
@@ -356,6 +428,13 @@ def admit_execution(config,provenance,*,purpose='study',suite_id=None):
     _registry_admits(config)
     totals=resource_totals(protocol['prior_stages'],exclude_root=config['artifact_root'])
     if not totals.pop('accounting_complete'):raise GateError('prior physical accounting is incomplete')
+    if config['schema_version']==2:
+        # Actual v3 authorization remains closed above until RF7. No elapsed
+        # admission arithmetic belongs to its future integrated route.
+        return dict(schema_version=2,admitted=True,claim_eligible=protocol['claim_eligible'] and purpose=='study',
+            configuration_hash=digest(config),purpose=purpose,suite_id=suite_id,protocol_hash=protocol['seal_hash'],
+            protocol=file_reference(config['protocol_path']),execution_policy=config['execution_policy'],
+            resource_provision=protocol['resource_provision'],allocation=protocol['allocation'],admission=protocol['admission'],**totals)
     runtime_limit_ns=int(config['resources']['runtime_budget_seconds']*1e9);extra={}
     if protocol['kind']=='trajectory_protocol_v2':
         from .trajectory_recovery import validate_recovery_binding,RUNTIME_NS
@@ -384,10 +463,11 @@ def authorize_trajectory_protocol(protocol,output):
 
 
 def _stage_receipt(config,prov,snapshot,*,extra_elapsed_ns=0):
+    from .trajectories import _receipt_elapsed_allowance
     receipts=[s['receipt'] for s in snapshot['suites']]
     evidence=[r for s in snapshot['suites'] for r in s['evidence']]
     peak=max([0]+[r['finalization']['measured_peak_rss_bytes'] for r in receipts])
-    elapsed=sum(r['finalized_elapsed_ns']+r['receipt_allowance']['elapsed_ns'] for r in receipts)+extra_elapsed_ns
+    elapsed=sum(r['finalized_elapsed_ns']+_receipt_elapsed_allowance(r) for r in receipts)+extra_elapsed_ns
     exact=all(r['accounting_status']=='exact' for r in receipts)
     passed=not snapshot['missing_suite_ids'] and all(r['status']=='passed' for r in receipts) and exact
     return dict(schema_version=1,config=config,provenance=prov,stage=config['stage'],
@@ -426,7 +506,10 @@ def run_trajectory_phase(config,*,protocol=None):
 
 def _run_phase_in_execution(config,protocol,execution):
     controller_started=execution.started;executing_ns=0
-    config=validate_trajectory_config(config);bootstrap_budget(config)
+    if config['schema_version']==2 and (config['stage'] in ('pilot','confirmatory') or config['selection_binding']['receipt_path'] is None):
+        raise ValueError('results-first statistical/selection execution closed pending RF5/RF6 integration')
+    config=validate_trajectory_config(config)
+    if config['schema_version']==1:bootstrap_budget(config)
     if config['resources']['profiling']['enabled']:raise ValueError('ordinary run rejects calibration profiling')
     root=Path(config['artifact_root']);stage=config['stage']
     if protocol is None and config['execution_scope']=='production':protocol=read_json(Path(config['protocol_path']))
@@ -491,8 +574,9 @@ def _run_phase_in_execution(config,protocol,execution):
         prior=resource_totals([] if protocol is None else protocol['prior_stages'],exclude_root=root)
         from .runner import _whole_peak,_storage_bytes
         result['peak_rss_bytes']=max(result['peak_rss_bytes'],_whole_peak())
-        memory=min([config['resources']['memory_budget_bytes']]+[suite['receipt']['resource_gate']['memory_admission']['allowance_bytes'] for suite in snapshot['suites']])
-        if (interrupted or not prior['accounting_complete'] or result['elapsed_ns']+prior['prior_scientific_elapsed_ns']>config['resources']['runtime_budget_seconds']*1e9
+        memory=min([execution.memory if execution.results_first else config['resources']['memory_budget_bytes']]+[suite['receipt']['resource_gate']['memory_admission']['allowance_bytes'] for suite in snapshot['suites']])
+        if execution.results_first:execution.check_boundary('phase_completion')
+        if not execution.results_first and (interrupted or not prior['accounting_complete'] or result['elapsed_ns']+prior['prior_scientific_elapsed_ns']>config['resources']['runtime_budget_seconds']*1e9
                 or result['peak_rss_bytes']>memory or _storage_bytes(root)+prior['prior_retained_artifact_bytes']+65536>config['resources']['storage_budget_bytes']):
             result.update(resource_passed=False,passed=False,status='resource_or_completion_unresolved')
             if stage=='pilot':result['planning_status']='resource_limited'

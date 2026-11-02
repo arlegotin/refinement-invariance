@@ -22,7 +22,20 @@ class _StageExecution:
         self.config=validate_trajectory_config(config)
         _cheap_store_identity(self.config,store)
         from .trajectory_analysis import bootstrap_budget
-        bootstrap_budget(self.config)
+        self.results_first=self.config['schema_version']==2
+        if self.results_first:self.started=perf_counter_ns()
+        if not self.results_first:bootstrap_budget(self.config)
+        elif (purpose=='selection' and operation_kind!='eta_controls') or self.config['stage'] in ('pilot','confirmatory'):
+            raise ValueError('results-first statistical/selection execution closed pending RF5/RF6 integration')
+        if self.results_first:
+            from .trajectory_protocol import validate_protocol
+            if self.config['execution_scope']=='production':
+                from .execution_policy import require_execution_supported
+                require_execution_supported(self.config)
+            path=Path(self.config['protocol_path'])
+            if not path.is_file():raise ValueError('results-first execution closed without provisioned protocol; pending integration')
+            prepared=validate_protocol(json.loads(path.read_text()),live=True)
+            if prepared['config']!=self.config or prepared['purpose']!=purpose:raise IntegrityError('execution differs from authorization')
         if purpose not in ('study','selection','calibration'):
             raise ValueError('unknown execution purpose')
         if self.config['resources']['profiling']['enabled']!=(purpose=='calibration'):
@@ -31,7 +44,8 @@ class _StageExecution:
             raise ValueError('selection is development only')
         self.purpose=purpose;self.operation_kind=operation_kind;self.store=store
         self.root=Path(self.config['artifact_root']).resolve();self.closed=False
-        self.configuration_hash=digest(self.config);self.started=perf_counter_ns()
+        self.configuration_hash=digest(self.config)
+        if not self.results_first:self.started=perf_counter_ns()
         self.protocol_path=Path(self.config['protocol_path']);self.protocol_bytes=None
         if self.protocol_path.is_file():
             self.protocol_bytes=self.protocol_path.read_bytes()
@@ -50,18 +64,23 @@ class _StageExecution:
         self.local_prior_ns=0;self.last_duration={};self.boundary_starts={}
         # Only independent public owners journal time; child suites never do.
         for path in self.root.glob('execution-*.jsonl'):
+            if self.results_first:
+                account=_journal_accounting(path.read_bytes(),self.configuration_hash)
+                if not account['accounting_complete']:raise GateError('unfinished operation has unknown work; no automatic resume')
+                self.local_prior_ns+=account['known_elapsed_ns']
+                continue
             events=[json.loads(line) for line in path.read_text().splitlines()]
             outstanding=False
             for event in events:
                 if event['configuration_hash']!=self.configuration_hash:
                     raise IntegrityError('operation configuration changed')
                 if event['kind']=='start':
-                    if outstanding and (self.config['execution_scope']=='production' or operation_kind in ('selection','calibration','eta_controls')):raise GateError('unfinished operation has unknown work')
+                    if outstanding and (self.results_first or self.config['execution_scope']=='production' or operation_kind in ('selection','calibration','eta_controls')):raise GateError('unfinished operation has unknown work')
                     outstanding=True
                 elif event['kind']=='end' and outstanding:
                     outstanding=False;self.local_prior_ns+=event['elapsed_ns']
                 else:raise IntegrityError('invalid operation journal')
-            if outstanding and (self.config['execution_scope']=='production' or operation_kind in ('selection','calibration','eta_controls')):
+            if outstanding and (self.results_first or self.config['execution_scope']=='production' or operation_kind in ('selection','calibration','eta_controls')):
                 raise GateError('unfinished operation has unknown work; no automatic resume')
         self._append(dict(kind='start',configuration_hash=self.configuration_hash))
         # Historical plain starts remain plain; readers explicitly archive them.
@@ -89,7 +108,7 @@ class _StageExecution:
         self.prior['accounting_complete']=True
         # Old sealed suites predate operation journals; only use these when no
         # operation has closed in this root, avoiding overlapping cost sums.
-        if not self.had_operation_journal:
+        if not self.had_operation_journal and not self.results_first:
             from .trajectories import load_completed_admission
             from .artifacts import _read,SuiteKey
             for path in self.root.glob('completed-admission-*.json'):
@@ -97,10 +116,14 @@ class _StageExecution:
                 key=SuiteKey.from_json(_read(path,'trajectory_completed_admission')['suite_key'])
                 saved=load_completed_admission(self.root,key,self.provenance)
                 self.local_prior_ns+=saved['finalized_elapsed_ns']+10**9
-        self.runtime_limit_ns=self.admission.get('runtime_limit_ns',int(self.config['resources']['runtime_budget_seconds']*1e9))
+        if not self.results_first:self.runtime_limit_ns=self.admission.get('runtime_limit_ns',int(self.config['resources']['runtime_budget_seconds']*1e9))
         from .runner import _memory_admission
         self.observed_peak=0
-        self.memory=_memory_admission(self.config,self.evidence['discovery'])['allowance_bytes']
+        if self.results_first:
+            from .resource_provision import validate_resource_provision
+            self.provision=validate_resource_provision(self.admission['resource_provision'],config=self.config,live=True)
+            self.memory=self.provision['memory']['allowance_bytes']
+        else:self.memory=_memory_admission(self.config,self.evidence['discovery'])['allowance_bytes']
         self.check_boundary('admission')
 
     def _append(self,event):
@@ -115,7 +138,9 @@ class _StageExecution:
     def cumulative_ns(self):return self.prior['prior_scientific_elapsed_ns']+self.local_prior_ns+self.elapsed_ns
 
     @property
-    def remaining_ns(self):return self.runtime_limit_ns-self.cumulative_ns-10**9
+    def remaining_ns(self):
+        if self.results_first:raise ValueError('results-first has no remaining time allowance')
+        return self.runtime_limit_ns-self.cumulative_ns-10**9
 
     def fresh(self,config=None,store=None):
         if self.closed:raise IntegrityError('execution owner is closed')
@@ -143,6 +168,17 @@ class _StageExecution:
         if self.closed:raise IntegrityError('execution owner is closed')
         from .runner import _whole_peak,_storage_bytes
         peak=max(_whole_peak(),self.prior['prior_peak_rss_bytes'],self.observed_peak)
+        if self.results_first:
+            if peak>self.memory:raise TrajectoryResourceStop('memory allowance exhausted before '+kind)
+            if kind not in ('work_start','work_end','control'):
+                self.fresh(self.config,self.store)
+                from .resource_provision import observe_resources
+                observation=observe_resources(self.provision)
+                if not observation['memory_satisfied'] or not observation['storage_satisfied']:
+                    raise TrajectoryResourceStop('measured memory/storage shortage before '+kind)
+                from .trajectory_profiles import check_terminal_capacity
+                check_terminal_capacity(self.provision,observation,self.root)
+            return
         forecast=self.last_duration.get(kind,0)*1.5
         if self.remaining_ns<=forecast:raise TrajectoryResourceStop('runtime allowance exhausted before '+kind)
         if peak>self.memory:raise TrajectoryResourceStop('memory allowance exhausted before '+kind)

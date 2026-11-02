@@ -508,6 +508,17 @@ class StageFinalizationTests(unittest.TestCase):
             self.assertFalse(result['replication']['outcomes'][0]['oracle_passed'])
             self.assertIn('independent risk disagreement',result['replication']['outcomes'][0]['oracle_failure_reason'])
 
+    def test_suite_reserve_dispatch_requires_exact_explicit_versions(self):
+        from rilo.trajectory_evidence import suite_resource_measurements
+        base=dict(admission={},finalization=dict(measured_storage_bytes=100),finalized_elapsed_ns=7,
+            receipt_allowance=dict(bytes=65536,elapsed_ns=1),resource_gate=dict(memory_admission=dict(allowance_bytes=6000)))
+        def measure(receipt):return suite_resource_measurements(dict(suites=[dict(suite_id=1,receipt=receipt)]),memory_budget=6000)
+        self.assertEqual(measure(base)['measured_suite_elapsed_ns'],8)
+        for version in (True,False,1.,2.,3,'2',None):
+            with self.subTest(version=version),self.assertRaises(IntegrityError):measure(dict(base,schema_version=version))
+        with self.assertRaises(IntegrityError):measure(dict(base,schema_version=2))
+        with self.assertRaises(IntegrityError):measure(dict(base,schema_version=1,kind='trajectory_completed_admission_v2'))
+
     def test_suite_storage_forecast_uses_unequal_increments_excluding_external_prior(self):
         from rilo.trajectory_evidence import suite_resource_measurements
         def receipt(sid,storage,external,elapsed):

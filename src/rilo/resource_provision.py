@@ -273,10 +273,29 @@ def validate_resource_provision(ref, *, config, live=False):
     return result
 
 
+def _physical_inventory(roots):
+    """Current capacity metadata only; immutable snapshots still hash payloads."""
+    records={};seen=set()
+    for root in roots:
+        _path(root)
+        for path in root.rglob('*'):
+            if path in seen:continue
+            seen.add(path)
+            if path.is_symlink():raise ValueError('symlink in retained inventory')
+            _declared_device(path,roots)
+            if path.is_dir():continue
+            if not path.is_file():raise ValueError('nonregular retained inventory entry')
+            stat=path.stat();key=(stat.st_dev,stat.st_ino)
+            records[key]=stat.st_size
+    occupied={}
+    for (device,inode),size in records.items():occupied[device]=occupied.get(device,0)+size
+    return occupied
+
+
 def observe_resources(provision):
     """Raw current physical observations; callers bind the validated provision."""
-    inventory=_inventory([Path(r) for r in provision['storage_roots']])
-    occupied=_validate_inventory(inventory,provision['storage_roots']);filesystems=[]
+    _retain_paths(_read_reference(provision['inventory']))
+    occupied=_physical_inventory([Path(r) for r in provision['storage_roots']]);filesystems=[]
     devices=[fs['device'] for fs in provision['filesystems']]
     planned=_plan(provision['planned_bytes'],provision['storage_roots'])
     if (len(set(devices))!=len(devices) or set(devices)!={Path(r).stat().st_dev for r in provision['storage_roots']} or

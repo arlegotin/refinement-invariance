@@ -260,6 +260,8 @@ class _ReportReadScope:
         return self._validated(key,lambda:_validate_protocol(load(),sealed=sealed,report_read=self))
 
     def stage_payload(self,ref,*,kind=None):
+        # New physical provisions perform their own cold hash validation. Their
+        # validators mark this read nonreusable until all dependencies are owned.
         from .trajectory_evidence import _read_stage_payload
         return self._validated(self._key(ref,'stage',kind),lambda:_read_stage_payload(ref,kind,report_read=self))
 

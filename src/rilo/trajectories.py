@@ -33,7 +33,14 @@ def admit_execution(config, store=None, *, purpose='study', suite_id=None):
     Fixture admission does not create a claim-eligible production receipt.
     """
     config = validate_trajectory_config(config)
-    require_execution_supported(config)
+    new=config['schema_version']==2
+    if new and config['execution_scope']=='fixture':
+        from .trajectory_protocol import validate_protocol
+        path=Path(config['protocol_path'])
+        if not path.is_file():raise ValueError('results-first operation closed without provisioned protocol; pending integration')
+        protocol=validate_protocol(json.loads(path.read_text()),live=True)
+        if protocol['config']!=config or protocol['purpose']!=purpose:raise IntegrityError('execution differs from exact protocol')
+    else:require_execution_supported(config)
     profiling = config['resources']['profiling']['enabled']
     if profiling != (purpose == 'calibration'):
         raise ValueError('profiling is admitted only through dedicated calibration')
@@ -55,6 +62,11 @@ def admit_execution(config, store=None, *, purpose='study', suite_id=None):
         raise IntegrityError('store source/configuration/environment/root binding changed')
     receipt = dict(schema_version=1, admitted=True, claim_eligible=False,
         configuration_hash=provenance['configuration_hash'], purpose=purpose, suite_id=suite_id)
+    if new:
+        from .trajectory_evidence import file_reference
+        if provenance!=protocol['provenance']:raise IntegrityError('execution/protocol provenance mismatch')
+        receipt.update(schema_version=2,execution_policy=config['execution_policy'],resource_provision=protocol['resource_provision'],
+            protocol_hash=protocol['seal_hash'],protocol=file_reference(config['protocol_path']),prior_scientific_elapsed_ns=0,prior_retained_artifact_bytes=0,prior_peak_rss_bytes=0)
     if config['execution_scope'] == 'production':
         from .runner import _registry_admits
         _registry_admits(config)
@@ -618,6 +630,22 @@ def load_summary_index(root,ref,suite_key,provenance,expected_keys):
     return refs
 
 
+def _receipt_elapsed_allowance(receipt):
+    """Exact version dispatch, preserving the original minimal legacy helper."""
+    version=receipt.get('schema_version',1)
+    if type(version) is not int or version not in (1,2):raise IntegrityError('unknown completed receipt version')
+    expected='trajectory_completed_admission_v2' if version==2 else 'trajectory_completed_admission'
+    if 'kind' in receipt and receipt['kind']!=expected:raise IntegrityError('mixed completed receipt kind/version')
+    allowance=receipt['receipt_allowance'];gate_kind=receipt.get('resource_gate',{}).get('kind')
+    if version==2:
+        from .trajectory_profiles import TERMINAL_EXCLUSION
+        if allowance!=dict(bytes=65536,terminal_exclusion=TERMINAL_EXCLUSION) or gate_kind!='trajectory_resource_receipt_v2':
+            raise IntegrityError('new completed receipt cannot wrap capped allowance/gate')
+        return 0
+    if gate_kind is not None or 'terminal_exclusion' in allowance:raise IntegrityError('legacy completed receipt cannot carry new resource policy')
+    return allowance['elapsed_ns']
+
+
 def load_completed_admission(root,suite_key,provenance):
     """Read-only historical admission: receipt + successful finalization + closure.
 
@@ -633,8 +661,14 @@ def load_completed_admission(root,suite_key,provenance):
         raise IntegrityError('completed finalization has an unresolved publication overrun')
     if not receipt_path.is_file() or not seal_path.is_file():
         raise IntegrityError('completed admission requires durable successful finalization')
-    receipt=_read(receipt_path,'trajectory_completed_admission')
-    seal=_read(seal_path,'trajectory_completed_finalization')
+    new=json.loads(receipt_path.read_text()).get('kind')=='trajectory_completed_admission_v2'
+    receipt=_read(receipt_path,'trajectory_completed_admission_v2' if new else 'trajectory_completed_admission')
+    seal=_read(seal_path,'trajectory_completed_finalization_v2' if new else 'trajectory_completed_finalization')
+    _receipt_elapsed_allowance(receipt)
+    if not new and (type(seal.get('schema_version')) is not int or seal['schema_version']!=1):raise IntegrityError('legacy finalization version mismatch')
+    if new:_validate_completed_v2(receipt,seal,root,provenance)
+    elif receipt.get('schema_version')!=1 or receipt.get('config',{}).get('schema_version')==2:
+        raise IntegrityError('completed admission version mismatch')
     journal=root/('suite-cost-'+token+'.jsonl')
     if (receipt['provenance']!=provenance or receipt['suite_key']!=suite.to_json()
             or seal['provenance']!=provenance or seal['suite_key']!=suite.to_json()
@@ -645,6 +679,14 @@ def load_completed_admission(root,suite_key,provenance):
             or not journal.is_file() or seal['journal_sha256']!=hashlib.sha256(journal.read_bytes()).hexdigest()):
         raise IntegrityError('completed admission/finalization binding mismatch')
     events=[json.loads(line) for line in journal.read_text().splitlines()]
+    if new:
+        from .configuration import fields
+        if len(events)!=3 or [e.get('kind') for e in events]!=['start','finalization_start','end']:
+            raise IntegrityError('unknown or interrupted completed suite work')
+        fields(events[0],{'kind'},'suite start');fields(events[1],{'kind'},'suite finalization start')
+        fields(events[2],{'kind','elapsed_ns','finalization_elapsed_ns'},'suite end')
+        if any(type(events[2][key]) is not int or events[2][key]<0 for key in ('elapsed_ns','finalization_elapsed_ns')):
+            raise IntegrityError('invalid observed suite duration')
     if (not events or events[-1]['kind']!='end'
             or not any(e['kind']=='finalization_start' for e in events)
             or events[-1].get('finalization_elapsed_ns')!=seal['finalization_elapsed_ns']
@@ -663,6 +705,11 @@ def load_completed_admission(root,suite_key,provenance):
     expected={RowKey.from_json(k) for k in payload['expected_keys']}
     if payload['provenance']!=provenance or payload['key']!=suite.to_json():
         raise IntegrityError('historical suite identity changed')
+    if new:
+        from .trajectory_evidence import expected_keys
+        if (expected!=expected_keys(receipt['config'],suite.suite_id) or len(rows)!=receipt['completed_rows'] or
+            sum(r['status']=='failure' for r in rows)!=receipt['failed_rows']):
+            raise IntegrityError('completed suite rows differ from planned denominator/outcomes')
     validate_trajectory_rows(rows,expected,provenance);validate_trajectory_evidence(root,rows,provenance)
     load_summary_index(root,receipt['summary_index_ref'],suite,provenance,expected)
     direct_keys={k for k in expected if k.method_id.startswith('least_squares_')}
@@ -677,6 +724,60 @@ def load_completed_admission(root,suite_key,provenance):
         if accounting['status']!='exact' and receipt['accounting_status']!='lower_bound':
             raise IntegrityError('historical admission concealed direct recovery work')
     return receipt|dict(finalization=seal,finalized_elapsed_ns=seal['measured_suite_elapsed_ns'])
+
+
+def _validate_completed_v2(receipt,seal,root,provenance):
+    from .configuration import fields
+    from .trajectory_profiles import validate_resource_receipt,TERMINAL_EXCLUSION
+    from .resource_provision import _integer
+    fields(receipt,{'schema_version','provenance','suite_key','claim_eligible','status','planned_rows','completed_rows','failed_rows',
+        'resource_gate','elapsed_ns','timing_ns','timing_policy','data_elapsed_ns','evaluator_elapsed_ns','summary_index_ref','direct_work_refs',
+        'known_direct_solver_elapsed_ns','known_replayed_direct_solver_attempts','accounting_status','admission','receipt_allowance',
+        'config','execution_policy','resource_provision'},'completed admission v2')
+    fields(seal,{'schema_version','status','suite_key','provenance','receipt_sha256','journal_sha256','accounting_status','final_checks_passed',
+        'measured_peak_rss_bytes','measured_storage_bytes','measured_cumulative_elapsed_ns','measured_suite_elapsed_ns','finalization_elapsed_ns',
+        'reserved_seal','configuration_hash','execution_policy','resource_provision','resource_gate'},'completed finalization v2')
+    config=validate_trajectory_config(receipt['config'])
+    if (config['schema_version']!=2 or type(receipt['schema_version']) is not int or receipt['schema_version']!=2 or
+        type(seal['schema_version']) is not int or seal['schema_version']!=2 or digest(config)!=provenance['configuration_hash'] or
+        seal['configuration_hash']!=digest(config) or Path(config['artifact_root']).resolve()!=root.resolve()):
+        raise IntegrityError('completed results-first config/source identity changed')
+    for item in (receipt,seal):
+        if item['execution_policy']!=config['execution_policy'] or item['resource_provision']!=receipt['resource_provision']:
+            raise IntegrityError('completed policy/provision mismatch')
+        gate=validate_resource_receipt(item['resource_gate'],config,source_tree_hash=provenance['source_tree_hash'])
+        if gate['resource_provision']!=receipt['resource_provision'] or not gate['accounting_complete'] or gate['status']!='passed':
+            raise IntegrityError('completed observation lacks passing complete physical accounting')
+    expected_allowance=dict(bytes=65536,terminal_exclusion=TERMINAL_EXCLUSION)
+    if (receipt['receipt_allowance']!=expected_allowance or receipt['accounting_status']!='exact' or
+        receipt['status']!='passed' or type(receipt['claim_eligible']) is not bool or receipt['claim_eligible']!=(config['execution_scope']=='production')):
+        raise IntegrityError('completed result status/accounting changed')
+    for key in ('elapsed_ns','planned_rows','completed_rows','failed_rows','data_elapsed_ns','evaluator_elapsed_ns',
+                'known_direct_solver_elapsed_ns','known_replayed_direct_solver_attempts'):_integer(receipt[key],key)
+    for key in ('measured_peak_rss_bytes','measured_storage_bytes','measured_cumulative_elapsed_ns','measured_suite_elapsed_ns','finalization_elapsed_ns'):_integer(seal[key],key)
+    fields(receipt['timing_ns'],{'data','gradient','objective_trial','rewrite','io','evaluator','report','context'},'suite timing windows')
+    for key,val in receipt['timing_ns'].items():_integer(val,key)
+    if (sum(receipt['timing_ns'].values())!=receipt['elapsed_ns'] or
+        receipt['planned_rows']!=len(config['stratum_ids'])*len(config['method_configs']) or
+        receipt['completed_rows']!=receipt['planned_rows'] or receipt['failed_rows']>receipt['completed_rows'] or
+        seal['measured_peak_rss_bytes']!=seal['resource_gate']['peak_rss_bytes'] or
+        seal['measured_storage_bytes']!=seal['resource_gate']['storage_bytes'] or seal['finalization_elapsed_ns']>seal['measured_suite_elapsed_ns']):
+        raise IntegrityError('completed observed costs/denominator changed')
+    admission=receipt['admission']
+    fields(admission,{'schema_version','admitted','claim_eligible','configuration_hash','purpose','suite_id','execution_policy','resource_provision',
+        'protocol_hash','protocol','prior_scientific_elapsed_ns','prior_retained_artifact_bytes','prior_peak_rss_bytes'},'results-first fixture admission')
+    if (admission['schema_version']!=2 or type(admission['schema_version']) is not int or admission['admitted'] is not True or
+        admission['configuration_hash']!=digest(config) or admission['execution_policy']!=config['execution_policy'] or
+        admission['resource_provision']!=receipt['resource_provision'] or admission['suite_id']!=receipt['suite_key']['suite_id']):
+        raise IntegrityError('completed admission binding changed')
+    from .trajectory_protocol import validate_protocol
+    from .trajectory_evidence import verify_file
+    protocol=validate_protocol(json.loads(verify_file(admission['protocol']).read_text()))
+    if (protocol['config']!=config or protocol['provenance']!=provenance or protocol['resource_provision']!=receipt['resource_provision'] or
+        admission['protocol_hash']!=protocol['seal_hash'] or admission['purpose']!=protocol['purpose'] or admission['claim_eligible'] is not False):
+        raise IntegrityError('completed protocol authorization mismatch')
+    for key in ('prior_scientific_elapsed_ns','prior_retained_artifact_bytes','prior_peak_rss_bytes'):
+        if type(admission[key]) is not int or admission[key]!=0:raise IntegrityError('fixture admission prior resources changed')
 
 
 def execute_trajectory_suite(config,suite_id,store):
@@ -714,7 +815,7 @@ def _execute_trajectory_suite_in_execution(config,suite_id,store,owner):
         import os
         with prior_cost_path.open('ab') as stream:
             stream.write(_canonical(value)+b'\n');stream.flush();os.fsync(stream.fileno())
-    if unknown and config['execution_scope']=='production':
+    if unknown and (config['schema_version']==2 or config['execution_scope']=='production'):
         raise IntegrityError('unfinished suite has unknown cost; no automatic resume')
     log(dict(kind='start'))
     rows=[];expected=set();data_ns=0;evaluator_ns=0;summary_refs=[]
@@ -776,12 +877,13 @@ def _execute_trajectory_suite_in_execution(config,suite_id,store,owner):
     prior_suites=0
     for path in store.root.glob('completed-admission-*.json'):
         if path==receipt_path or path.name.endswith('.overrun.json'):continue
-        prior_key=SuiteKey.from_json(_read(path,'trajectory_completed_admission')['suite_key'])
+        prior_key=SuiteKey.from_json(_read(path,'trajectory_completed_admission_v2' if owner.results_first else 'trajectory_completed_admission')['suite_key'])
         prior=load_completed_admission(store.root,prior_key,prov)
-        prior_suites+=prior['finalized_elapsed_ns']+prior['receipt_allowance']['elapsed_ns']
+        prior_suites+=prior['finalized_elapsed_ns']+_receipt_elapsed_allowance(prior)
     final_start=perf_counter_ns()
     log(dict(kind='finalization_start'))
     gate=resource_receipt(config,store.root,evidence['discovery'],
+                          resource_provision=admission.get('resource_provision'),
                           elapsed_ns=owner.cumulative_ns,
                           accounting_complete=not lower_bound,
                           prior_storage_bytes=admission.get('prior_retained_artifact_bytes',0),
@@ -812,14 +914,18 @@ def _execute_trajectory_suite_in_execution(config,suite_id,store,owner):
         accounting_status='lower_bound' if lower_bound else 'exact',
         admission=admission,receipt_allowance=dict(bytes=65536,elapsed_ns=1000000000,
             policy='nonrecursive terminal sealing operations (journal closure, hashing, seal write): reserve 64KiB/1second; not recursively measured'))
-    raw=_envelope('trajectory_completed_admission',receipt)
+    if owner.results_first:
+        from .trajectory_profiles import TERMINAL_EXCLUSION
+        receipt.update(schema_version=2,config=config,execution_policy=config['execution_policy'],resource_provision=admission['resource_provision'],
+            receipt_allowance=dict(bytes=65536,terminal_exclusion=TERMINAL_EXCLUSION))
+    raw=_envelope('trajectory_completed_admission_v2' if owner.results_first else 'trajectory_completed_admission',receipt)
     if len(raw)>65536:raise ValueError('completed receipt exceeds declared publication allowance')
     _atomic_write(receipt_path,raw,immutable=True)
     from .runner import _whole_peak, _storage_bytes
     peak=_whole_peak();storage=_storage_bytes(store.root)+admission.get('prior_retained_artifact_bytes',0)
     measured_elapsed=owner.cumulative_ns
     owner.check_boundary('finalization')
-    if (peak>gate['memory_admission']['allowance_bytes']
+    if not owner.results_first and (peak>gate['memory_admission']['allowance_bytes']
             or storage+65536>config['resources']['storage_budget_bytes']
             or measured_elapsed+1000000000>owner.runtime_limit_ns):
         _atomic_write(receipt_path.with_suffix('.overrun.json'),_envelope('trajectory_receipt_overrun',
@@ -827,6 +933,11 @@ def _execute_trajectory_suite_in_execution(config,suite_id,store,owner):
         raise ValueError('final receipt publication exceeded its resource allowance')
     # Keep the execution/finalization transaction open until the final seal.
     # The journal end is observed work; only a successful seal closes admission.
+    if owner.results_first:
+        final_gate=resource_receipt(config,store.root,evidence['discovery'],resource_provision=admission['resource_provision'],
+            elapsed_ns=owner.cumulative_ns,accounting_complete=not lower_bound,prior_peak_rss_bytes=max(peak,owner.observed_peak))
+        if final_gate['status']!='passed':raise ValueError('final receipt has incomplete physical accounting or resource shortage')
+        peak=final_gate['peak_rss_bytes'];storage=final_gate['storage_bytes']
     finalization_elapsed=perf_counter_ns()-final_start
     observed_elapsed=perf_counter_ns()-began
     log(dict(kind='end',elapsed_ns=observed_elapsed,finalization_elapsed_ns=finalization_elapsed))
@@ -838,7 +949,10 @@ def _execute_trajectory_suite_in_execution(config,suite_id,store,owner):
         measured_cumulative_elapsed_ns=measured_elapsed,measured_suite_elapsed_ns=prior_elapsed+observed_elapsed,
         finalization_elapsed_ns=finalization_elapsed,
         reserved_seal=receipt['receipt_allowance'])
-    seal_raw=_envelope('trajectory_completed_finalization',seal)
+    if owner.results_first:
+        seal.update(schema_version=2,configuration_hash=digest(config),execution_policy=config['execution_policy'],
+            resource_provision=admission['resource_provision'],resource_gate=final_gate)
+    seal_raw=_envelope('trajectory_completed_finalization_v2' if owner.results_first else 'trajectory_completed_finalization',seal)
     if len(seal_raw)>65536:raise ValueError('finalization seal exceeds declared allowance')
     _atomic_write(store.root/('completed-finalization-'+digest(suite.to_json())+'.json'),seal_raw,immutable=True)
     execution.closed=True;owner.check_boundary('suite_end')

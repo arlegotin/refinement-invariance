@@ -11,7 +11,7 @@ from .provenance import digest, file_hash, canonical
 from .configuration import fields, read_json
 from .trajectory_artifacts import _publish, _load
 from .trajectory_config import validate_trajectory_config
-from .trajectories import load_completed_admission, load_summary_index
+from .trajectories import load_completed_admission, load_summary_index, _receipt_elapsed_allowance
 
 
 def file_reference(path):
@@ -260,7 +260,7 @@ def suite_endpoints(snapshot,config):
 
 def resource_totals(refs,*,exclude_root=None):
     """Sum nonoverlapping stage receipts once. No mutable registry hash dependency."""
-    seen=set();roots=set();work=set();elapsed=0;peak=0;exact=True;root_elapsed={};expected_journals=set()
+    seen=set();roots=set();work=set();elapsed=0;peak=0;exact=True;root_elapsed={};expected_journals=set();root_versions={}
     for ref in refs:
         if ref['sha256'] in seen:raise IntegrityError('duplicate resource receipt would double count work')
         seen.add(ref['sha256']);value,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
@@ -274,7 +274,17 @@ def resource_totals(refs,*,exclude_root=None):
         cost=value['elapsed_ns'];observed_peak=value['peak_rss_bytes']
         owner=value.get('execution_owner');operation_root=owner['artifact_root'] if owner else root
         if owner:expected_journals.add(owner['journal_origin'])
-        roots.update((root,operation_root));elapsed+=cost;root_elapsed[operation_root]=root_elapsed.get(operation_root,0)+cost;peak=max(peak,observed_peak)
+        roots.update((root,operation_root));peak=max(peak,observed_peak)
+        version=value.get('finalization',{}).get('schema_version',1)
+        if operation_root in root_versions and root_versions[operation_root]!=version:raise IntegrityError('mixed execution policies in one operation root')
+        root_versions[operation_root]=version
+        previous=root_elapsed.get(operation_root,0)
+        if version==2:
+            # Each new seal observes a cumulative prefix of this root's one
+            # parent journal set. Multiple anchors cannot add that prefix twice.
+            root_elapsed[operation_root]=max(previous,cost);elapsed+=max(0,cost-previous)
+        else:
+            elapsed+=cost;root_elapsed[operation_root]=previous+cost
         exact=exact and value['accounting_status']=='exact'
         for item in value.get('evidence',[]):verify_file(item)
     from .trajectory_execution_scope import _operation_accounting
@@ -361,8 +371,9 @@ def _retain_calibration(config,result,execution=None):
     config=validate_trajectory_config(config)
     if not config['resources']['profiling']['enabled']:
         raise ValueError('only explicit calibration can publish a profiling cost receipt')
+    calibration_suite=config['suite_ids'][0] if config['execution_scope']=='fixture' else 10000000
     if (result.get('kind')!='trajectory_calibration_v1' or result.get('claim_eligible') is not False
-            or result['provenance']['configuration_hash']!=digest(config) or result['suite_id']!=10000000
+            or result['provenance']['configuration_hash']!=digest(config) or result['suite_id']!=calibration_suite
             or len(result['profiles'])!=38):
         raise IntegrityError('calibration identity/coverage differs')
     from .configuration import read_json
@@ -395,6 +406,7 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
     from .runner import _whole_peak,_storage_bytes,GateError
     config=validate_trajectory_config(config);root=Path(root);root.mkdir(parents=True,exist_ok=True);pointer=Path(pointer)
     if pointer.parent.resolve()!=root.resolve() or kind not in FINALIZED_KINDS:raise ValueError('invalid finalized stage destination/kind')
+    if config['schema_version']==2:return _finalize_stage_v2(root,kind,value,pointer,config,execution,arrays)
     if pointer.exists():return read_stage_receipt(read_json(pointer),kind)[0]
     journal=root/(pointer.stem+'-finalization.jsonl')
     if journal.exists():raise GateError('interrupted stage finalization has unknown work; no orphan adoption')
@@ -439,6 +451,134 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
     return read_stage_receipt(ref,kind)[0]
 
 
+def _validate_stage_policy_payload(payload,config,kind):
+    if type(payload.get('schema_version')) is not int or payload['schema_version']!=1:
+        raise IntegrityError('generic stage numerical payload version changed')
+    if payload.get('kind',kind)!=kind:raise IntegrityError('mixed stage payload kind')
+    for key in ('config','search_config'):
+        if key in payload and payload[key]!=config:raise IntegrityError('new stage cannot wrap capped or foreign configuration')
+    if 'claim_eligible' in payload and payload['claim_eligible'] is not False:
+        raise IntegrityError('operational fixture stage cannot promote claim eligibility')
+    if payload['accounting_status'] not in ('exact','lower_bound'):raise IntegrityError('unknown stage accounting status')
+    if 'resource_passed' in payload and type(payload['resource_passed']) is not bool:raise IntegrityError('nonboolean stage resource outcome')
+
+
+def _finalize_stage_v2(root,kind,value,pointer,config,execution,arrays):
+    """Observed parent prefix, immutable journal snapshot, excluded terminal seal."""
+    from .trajectory_profiles import resource_receipt,TERMINAL_EXCLUSION
+    from .trajectory_execution_scope import _journal_accounting
+    from .runner import GateError
+    if execution is None:raise ValueError('results-first finalization requires an admitted operation owner')
+    _validate_stage_policy_payload(value,config,kind)
+    if root.resolve()!=execution.root:raise IntegrityError('new stage publication outside owned root')
+    execution.fresh(config,execution.store);execution.publication()
+    if kind in ('trajectory_pilot_v1','trajectory_selection_v1','trajectory_inference_v1'):
+        raise ValueError('results-first statistical payload closed pending RF5/RF6 integration')
+    if pointer.exists():return read_stage_receipt(read_json(pointer),kind)[0]
+    journal=root/(pointer.stem+'-finalization.jsonl')
+    if journal.exists():raise GateError('interrupted stage finalization has unknown work')
+    base=execution.local_prior_ns+execution.elapsed_ns
+    owner=dict(operation_kind=execution.operation_kind,config=config,artifact_root=str(root.resolve()),
+        journal_origin=str(execution.journal),configuration_hash=digest(config))
+    payload=dict(value,elapsed_ns=base,execution_owner=owner,finalization_pointer=pointer.stem+'-admission.json')
+    _atomic_write(journal,canonical(dict(kind='start',configuration_hash=digest(config),receipt_kind=kind,base_elapsed_ns=base))+b'\n',immutable=True)
+    ref=publish_receipt(root,kind,payload,arrays);write_pointer(pointer,ref)
+    gate=resource_receipt(config,root,execution.evidence['discovery'],elapsed_ns=execution.cumulative_ns,
+        accounting_complete=payload['accounting_status']=='exact' and execution.prior['accounting_complete'],
+        prior_peak_rss_bytes=max(execution.observed_peak,payload.get('peak_rss_bytes',0),execution.prior['prior_peak_rss_bytes']),
+        resource_provision=execution.admission['resource_provision'])
+    execution.check_boundary('finalization')
+    # Everything from this snapshot construction onward is the declared terminal
+    # preparation/write boundary. It is never assigned a fictional duration.
+    current=execution.elapsed_ns;total=execution.local_prior_ns+current
+    segments=dict(prior_operations_ns=execution.local_prior_ns,current_operation_ns=current)
+    snapshots=[]
+    for path in sorted(root.glob('execution-*.jsonl')):
+        raw=path.read_bytes()
+        if path==execution.journal:raw+=canonical(dict(kind='end',configuration_hash=digest(config),elapsed_ns=current))+b'\n'
+        account=_journal_accounting(raw,digest(config))
+        if not account['accounting_complete']:raise GateError('unknown parent operation tail')
+        target=root/'trajectory_evidence'/('execution-'+digest(raw.decode())+'.jsonl')
+        _atomic_write(target,raw,immutable=True);snapshots.append(file_reference(target))
+    observed=total-base
+    import os
+    with journal.open('ab') as stream:
+        stream.write(canonical(dict(kind='end',raw=ref,measured_finalization_ns=observed))+b'\n');stream.flush();os.fsync(stream.fileno())
+    passed=bool(payload.get('resource_passed',True) and gate['status']=='passed')
+    seal=dict(schema_version=2,raw=ref,journal=file_reference(journal),configuration_hash=digest(config),
+        execution_policy=config['execution_policy'],resource_provision=execution.admission['resource_provision'],
+        resource_gate=gate,resource_passed=passed,accounting_status=payload['accounting_status'],
+        protocol=file_reference(execution.protocol_path),operation_journals=snapshots,segments=segments,measured_finalization_ns=observed,finalized_elapsed_ns=total,
+        peak_rss_bytes=gate['peak_rss_bytes'],retained_bytes=gate['storage_bytes'],
+        terminal_reserve_bytes=65536,terminal_exclusion=TERMINAL_EXCLUSION)
+    raw=_envelope('trajectory_stage_finalization_v2',seal)
+    if len(raw)>65536:raise IntegrityError('final stage seal exceeds declared bound')
+    _atomic_write(root/payload['finalization_pointer'],raw,immutable=True)
+    return read_stage_receipt(ref,kind)[0]
+
+
+def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
+    from .trajectory_profiles import validate_resource_receipt,TERMINAL_EXCLUSION
+    from .trajectory_execution_scope import _journal_accounting
+    from .resource_provision import _integer
+    fields(seal,{'schema_version','raw','journal','configuration_hash','execution_policy','resource_provision','resource_gate',
+        'resource_passed','accounting_status','protocol','operation_journals','segments','measured_finalization_ns','finalized_elapsed_ns',
+        'peak_rss_bytes','retained_bytes','terminal_reserve_bytes','terminal_exclusion'},'stage finalization v2')
+    owner=payload.get('execution_owner')
+    if owner is None:raise IntegrityError('results-first stage requires execution owner')
+    config=validate_trajectory_config(owner['config'])
+    _validate_stage_policy_payload(payload,config,ref['kind'])
+    if (config['schema_version']!=2 or type(seal['schema_version']) is not int or seal['schema_version']!=2 or
+        seal['configuration_hash']!=digest(config) or seal['execution_policy']!=config['execution_policy'] or
+        seal['terminal_exclusion']!=TERMINAL_EXCLUSION or type(seal['terminal_reserve_bytes']) is not int or seal['terminal_reserve_bytes']!=65536 or
+        seal['raw']!=ref or seal['accounting_status']!=payload['accounting_status']):raise IntegrityError('stage policy/config/raw binding changed')
+    if ref['kind'] in ('trajectory_pilot_v1','trajectory_selection_v1','trajectory_inference_v1'):
+        raise IntegrityError('new finalization cannot promote capped statistical payload')
+    gate=validate_resource_receipt(seal['resource_gate'],config,source_tree_hash=payload['provenance']['source_tree_hash'])
+    if seal['resource_provision']!=gate['resource_provision']:raise IntegrityError('stage provision mismatch')
+    from .trajectory_protocol import validate_protocol
+    protocol=validate_protocol(read_json(verify_file(seal['protocol']))) if report_read is None else report_read.protocol(seal['protocol'])
+    if (protocol['config']!=config or protocol['provenance']!=payload['provenance'] or protocol['resource_provision']!=seal['resource_provision']):
+        raise IntegrityError('stage protocol authorization mismatch')
+    if 'resource_gate' in payload:validate_resource_receipt(payload['resource_gate'],config,source_tree_hash=payload['provenance']['source_tree_hash'])
+    if ref['kind']=='trajectory_calibration_v1':
+        expected_suite=config['suite_ids'][0] if config['execution_scope']=='fixture' else 10000000
+        methods=[None]+[m['method_id'] for m in config['method_configs']]
+        if (not config['resources']['profiling']['enabled'] or payload['suite_id']!=expected_suite or payload['claim_eligible'] is not False or
+            len(payload['profiles'])!=38 or [p['method_id'] for p in payload['profiles']]!=methods*2 or
+            [p['dimension'] for p in payload['profiles']]!=[2]*19+[8]*19):
+            raise IntegrityError('calibration namespace/coverage changed')
+    for key in ('measured_finalization_ns','finalized_elapsed_ns','peak_rss_bytes','retained_bytes'):_integer(seal[key],key)
+    fields(seal['segments'],{'prior_operations_ns','current_operation_ns'},'observed parent segments')
+    for key,val in seal['segments'].items():_integer(val,key)
+    if not isinstance(seal['operation_journals'],list) or not seal['operation_journals']:raise IntegrityError('missing operation journal snapshots')
+    accounted=0;seen=set()
+    for item in seal['operation_journals']:
+        path=verify_file(item) if report_read is None else report_read.location(item['path'])
+        if path.parent!=root/'trajectory_evidence' or str(path) in seen:raise IntegrityError('foreign/duplicate operation journal')
+        seen.add(str(path));raw=path.read_bytes() if report_read is None else report_read.bytes(item)
+        value=_journal_accounting(raw,digest(config))
+        if not value['accounting_complete']:raise IntegrityError('unknown operation tail cannot be complete')
+        accounted+=value['known_elapsed_ns']
+    journal=verify_file(seal['journal']) if report_read is None else report_read.location(seal['journal']['path'])
+    if journal.parent!=root:raise IntegrityError('foreign finalization journal')
+    raw=journal.read_bytes() if report_read is None else report_read.bytes(seal['journal'])
+    import json
+    events=[json.loads(line) for line in raw.splitlines()]
+    expected=[dict(kind='start',configuration_hash=digest(config),receipt_kind=ref['kind'],base_elapsed_ns=payload['elapsed_ns']),
+        dict(kind='end',raw=ref,measured_finalization_ns=seal['measured_finalization_ns'])]
+    passed=bool(payload.get('resource_passed',True) and gate['status']=='passed')
+    if (events!=expected or seal['finalized_elapsed_ns']!=accounted or accounted!=sum(seal['segments'].values()) or
+        accounted!=payload['elapsed_ns']+seal['measured_finalization_ns'] or
+        seal['peak_rss_bytes']!=gate['peak_rss_bytes'] or seal['retained_bytes']!=gate['storage_bytes'] or
+        type(seal['resource_passed']) is not bool or seal['resource_passed']!=passed or
+        gate['accounting_complete']!=(payload['accounting_status']=='exact')):
+        raise IntegrityError('stage observed accounting/outcome changed')
+    if report_read is not None:report_read.mark_nonreusable('results-first provision cold validation')
+    return seal
+
+
+
 def read_stage_receipt(ref,kind=None):
     return _read_stage_receipt(ref,kind)
 
@@ -478,7 +618,17 @@ def _read_stage_receipt(ref,kind=None,*,report_read=None):
     seal_path=root/name
     if not seal_path.exists() or (root/(name+'.overrun')).exists():raise IntegrityError('stage lacks completed bounded finalization')
     if report_read is not None:report_read.absent(root/(name+'.overrun'))
-    seal=(_read(seal_path,'trajectory_stage_finalization_v1') if report_read is None else report_read.envelope(report_read.pin(seal_path),'trajectory_stage_finalization_v1'))
+    new=payload.get('execution_owner',{}).get('config',{}).get('schema_version')==2
+    seal_kind='trajectory_stage_finalization_v2' if new else 'trajectory_stage_finalization_v1'
+    seal=(_read(seal_path,seal_kind) if report_read is None else report_read.envelope(report_read.pin(seal_path),seal_kind))
+    if new:
+        _read_stage_v2(ref,payload,seal,root,report_read=report_read)
+        joined=dict(payload,finalization=seal,elapsed_ns=seal['finalized_elapsed_ns'],peak_rss_bytes=seal['peak_rss_bytes'],resource_passed=seal['resource_passed'])
+        if 'controller_elapsed_ns' in joined:joined['controller_elapsed_ns']+=seal['measured_finalization_ns']
+        if not seal['resource_passed']:
+            for key in ('passed','primary_eligible','claim_eligible'):
+                if key in joined:joined[key]=False
+        return joined,arrays
     fields(seal,{'schema_version','raw','journal','configuration_hash','resource_passed','accounting_status',
         'measured_finalization_ns','finalized_elapsed_ns','peak_rss_bytes','retained_bytes',
         'terminal_reserve_ns','terminal_reserve_bytes','policy'},'stage finalization seal')
@@ -539,7 +689,7 @@ def suite_resource_measurements(snapshot,*,memory_budget):
         increment=max(0,local-previous);previous=local
         increments.append(dict(suite_id=suite['suite_id'],store_bytes=local,increment_bytes=increment,
                                terminal_seal_allowance_bytes=receipt['receipt_allowance']['bytes']))
-        times.append(receipt['finalized_elapsed_ns']+receipt['receipt_allowance']['elapsed_ns'])
+        times.append(receipt['finalized_elapsed_ns']+_receipt_elapsed_allowance(receipt))
         allowances.append(receipt['resource_gate']['memory_admission']['allowance_bytes'])
     return dict(measured_suite_bytes=max([0]+[r['increment_bytes']+r['terminal_seal_allowance_bytes'] for r in increments]),
                 measured_suite_elapsed_ns=max([0]+times),memory_allowance_bytes=min(allowances),
