@@ -1,0 +1,15 @@
+test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision) ... FAIL
+
+======================================================================
+FAIL: test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 508, in test_slow_field_rows_and_completed_admission_use_measured_provision
+    with patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=1)),self.assertRaises(runner.GateError):
+                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: GateError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 1.099s
+
+FAILED (failures=1)

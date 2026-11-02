@@ -1,0 +1,35 @@
+test_development_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_runner.ResultsFirstFieldOperationsTests.test_development_operational_wrapper_dispatches_and_cold_reuses_v2) ... ERROR
+test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_study.StudyTests.test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2) ... ERROR
+test_stress_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_robustness.RobustnessTests.test_stress_operational_wrapper_dispatches_and_cold_reuses_v2) ... ERROR
+
+======================================================================
+ERROR: test_development_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_runner.ResultsFirstFieldOperationsTests.test_development_operational_wrapper_dispatches_and_cold_reuses_v2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 560, in test_development_operational_wrapper_dispatches_and_cold_reuses_v2
+    result=runner._run_development(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'rilo.runner' has no attribute '_run_development'
+
+======================================================================
+ERROR: test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_study.StudyTests.test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_study.py", line 65, in test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2
+    selected=runner._run_development(base)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'rilo.runner' has no attribute '_run_development'
+
+======================================================================
+ERROR: test_stress_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_robustness.RobustnessTests.test_stress_operational_wrapper_dispatches_and_cold_reuses_v2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_robustness.py", line 115, in test_stress_operational_wrapper_dispatches_and_cold_reuses_v2
+    result=robustness._run_robustness(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'rilo.robustness' has no attribute '_run_robustness'. Did you mean: 'run_robustness'?
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.044s
+
+FAILED (errors=3)

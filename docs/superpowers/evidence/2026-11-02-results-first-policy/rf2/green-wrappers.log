@@ -1,0 +1,11 @@
+test_development_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_runner.ResultsFirstFieldOperationsTests.test_development_operational_wrapper_dispatches_and_cold_reuses_v2) ... ok
+test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) ... ok
+test_profiles_and_hardware_probes_do_not_timeout (tests.test_runner.ResultsFirstFieldOperationsTests.test_profiles_and_hardware_probes_do_not_timeout) ... ok
+test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision) ... ok
+test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_study.StudyTests.test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2) ... ok
+test_stress_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_robustness.RobustnessTests.test_stress_operational_wrapper_dispatches_and_cold_reuses_v2) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.877s
+
+OK

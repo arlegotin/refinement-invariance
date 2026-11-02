@@ -2,9 +2,9 @@
 
 This record preserves every chronological controller ruling in the paired-training ledger, with a readable decision and its cost if wrong. It is coordination provenance, not scientific evidence. The earlier study’s decisions remain in [execution-decisions.md](execution-decisions.md). The [paired-training design](specs/2026-11-01-paired-training-design.md) and [execution recovery design](specs/2026-11-02-paired-training-execution-recovery-design.md) define the scientific contracts.
 
-Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
+Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `e2a508d552af629f6ab106982f0ca0b68b430abf59a011fb71c8421ac689c9ef`. The 54 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `fddf40c478860562566a3447ac9729c0539414523e5eb8ccc1c3660c47a2f8ef`. The 56 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -812,6 +812,36 @@ Complete declared finite-domain selection, computational precision and SD planni
 
 ```text
 - Ruling: adopt the results-first contract as a fixed prospective scientific policy: complete the declared finite trajectory rate grammar and qualify comparisons to that domain; complete field refinement by tau_tune; continue bootstrap by both MC standard errors and pilot by SD precision, then freeze N before protected outcomes. Use measured memory headroom and per-filesystem70%freegrowth/30%headroom with append-only reprovisioning, rather than fixed old4/8 envelopes. Preserve H128/seeds/population/endpoints, legacy readers, full denominators and all linked outcomes. Reason: remove incidental computational exits without inventing global-optimum or positive-result requirements; physical capacity and confidence definitions remain explicit. Cost if wrong: finite-domain conclusions may not describe globally tuned methods, estimates may need more computation/storage, and headroom forecasts can be inaccurate; disclose scope, measure live capacity, retain scientific safeguards and independent checks.
+```
+
+</details>
+
+## 55. Resource inventory is a measured snapshot
+
+Preserve immutable capacity/inventory receipts; remeasure current retained files and mutable progress sizes at live boundaries, while typed readers enforce every immutable scientific/source hash.
+
+**Cost if wrong:** A mistaken mutable-path classification could conceal altered evidence, so complete inventory and typed integrity checks remain mandatory.
+
+<details>
+<summary>Original ruling, ledger line 627</summary>
+
+```text
+- Ruling: interpret a resource provision inventory as an immutable measurement snapshot, not as authority to replace scientific artifact validation. Cold reads verify the receipt, measured inventory and source/config/policy bindings; live boundaries and reprovisioning re-inventory all covered roots, account new files and mutable checkpoint sizes, reject deleted retained paths or symlink redirection, and preserve all prior provision/measurement/inventory receipts. Immutable scientific and historical inputs remain subject to their typed full byte/hash checks. Reason: legitimate mutable progress files must not make normal work impossible, while a physical inventory must not become a global integrity waiver. Cost if wrong: a misclassified mutable path could hide altered evidence; strict typed readers and complete live inventory checks must remain mandatory at their owning execution/publication boundaries.
+```
+
+</details>
+
+## 56. Physical observation cost at trajectory boundaries
+
+Allow RF3 to factor metadata-only current capacity observations while provision snapshots and typed immutable scientific/source dependencies retain full byte validation.
+
+**Cost if wrong:** Separating responsibilities can omit an integrity check if done incorrectly; focused no-payload-read resource tests and typed evidence tamper checks must preserve the owning guards.
+
+<details>
+<summary>Original ruling, ledger line 650</summary>
+
+```text
+- Ruling: authorize RF3 to factor a narrowly scoped metadata-only current physical inventory helper in resource_provision.py if frequent trajectory-owner boundaries require it. Snapshot/provision acquisition still hashes every retained payload; typed immutable artifact/source/config/provision validation remains full and exact, and live per-device capacity, retained-path deletion and symlink/device guards remain. Reason: current RF2 observe_resources hashes the whole retained payload tree (~1.6GB historical) on each observation; repeating this per gradient would be unnecessary physical-accounting overhead, not scientific validation. This is a code-path inference, not a measured timing claim. Cost if wrong: separating capacity from content checking could omit an owning integrity check; RF3 must prove its typed immutable checks remain and test physical observations without payload reads, with no cache/trust bypass or broader framework.
 ```
 
 </details>

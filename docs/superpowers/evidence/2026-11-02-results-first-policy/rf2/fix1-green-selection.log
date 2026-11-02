@@ -1,0 +1,27 @@
+test_all_previous_distinct_optima_remain_starts (tests.test_tuning.TuningTests.test_all_previous_distinct_optima_remain_starts) ... ok
+test_boundary_optimum_all_fixed_scores_and_equivalence (tests.test_tuning.TuningTests.test_boundary_optimum_all_fixed_scores_and_equivalence) ... ok
+test_budget_exhaustion_keeps_best_feasible_solver_evaluation (tests.test_tuning.TuningTests.test_budget_exhaustion_keeps_best_feasible_solver_evaluation) ... ok
+test_cached_objective_matches_direct_raw_and_normalized (tests.test_tuning.TuningTests.test_cached_objective_matches_direct_raw_and_normalized) ... ok
+test_evaluation_budget_exhaustion_and_tie_order (tests.test_tuning.TuningTests.test_evaluation_budget_exhaustion_and_tie_order) ... ok
+test_field_refinements_beyond_q32_reach_tau_resolution (tests.test_tuning.TuningTests.test_field_refinements_beyond_q32_reach_tau_resolution) ... ok
+test_full_seed_identity_and_development_only (tests.test_tuning.TuningTests.test_full_seed_identity_and_development_only) ... ok
+test_method_metadata_records_mathematical_components_and_tie_cost (tests.test_tuning.TuningTests.test_method_metadata_records_mathematical_components_and_tie_cost) ... ok
+test_plateau_connected_representatives (tests.test_tuning.TuningTests.test_plateau_connected_representatives) ... ok
+test_previous_best_points_are_starts_even_when_current_lattice_is_better (tests.test_tuning.TuningTests.test_previous_best_points_are_starts_even_when_current_lattice_is_better) ... ok
+test_reject_unbalanced_case_repetitions_and_mixed_run_identities (tests.test_tuning.TuningTests.test_reject_unbalanced_case_repetitions_and_mixed_run_identities) ... ok
+test_results_first_checks_resources_before_refinement_allocation (tests.test_tuning.TuningTests.test_results_first_checks_resources_before_refinement_allocation) ... ok
+test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) ... ok
+test_results_first_reader_rejects_eleven_evaluation_metadata_only_search (tests.test_tuning.TuningTests.test_results_first_reader_rejects_eleven_evaluation_metadata_only_search) ... ok
+test_runner_publishes_selection_checkpoint_with_exact_binding (tests.test_tuning.TuningTests.test_runner_publishes_selection_checkpoint_with_exact_binding) ... ok
+test_selection_config_required_and_pilot_namespace_template (tests.test_tuning.TuningTests.test_selection_config_required_and_pilot_namespace_template) ... ok
+test_selection_cost_binding_and_incomplete_publication_fail_closed (tests.test_tuning.TuningTests.test_selection_cost_binding_and_incomplete_publication_fail_closed) ... ok
+test_simplex_lattice (tests.test_tuning.TuningTests.test_simplex_lattice) ... ok
+test_solver_exception_is_recorded_and_other_starts_continue (tests.test_tuning.TuningTests.test_solver_exception_is_recorded_and_other_starts_continue) ... ok
+test_solver_failure_and_infeasible_final_are_recorded_without_repair (tests.test_tuning.TuningTests.test_solver_failure_and_infeasible_final_are_recorded_without_repair) ... ok
+test_tau_window_is_anchored_at_global_minimum (tests.test_tuning.TuningTests.test_tau_window_is_anchored_at_global_minimum) ... ok
+test_time_exhaustion_and_feasible_unsuccessful_solver (tests.test_tuning.TuningTests.test_time_exhaustion_and_feasible_unsuccessful_solver) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 4.242s
+
+OK

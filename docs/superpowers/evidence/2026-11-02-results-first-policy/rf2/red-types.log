@@ -1,0 +1,36 @@
+test_rehashed_provision_rejects_boolean_policy_alias (tests.test_resource_provision.ResourceProvisionTests.test_rehashed_provision_rejects_boolean_policy_alias) ... FAIL
+test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) ... 
+  test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) (mutation='policy_alias') ... FAIL
+test_field_refinements_beyond_q32_reach_tau_resolution (tests.test_tuning.TuningTests.test_field_refinements_beyond_q32_reach_tau_resolution) ... FAIL
+
+======================================================================
+FAIL: test_rehashed_provision_rejects_boolean_policy_alias (tests.test_resource_provision.ResourceProvisionTests.test_rehashed_provision_rejects_boolean_policy_alias)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 196, in test_rehashed_provision_rejects_boolean_policy_alias
+    with self.assertRaises(ValueError):m.validate_resource_provision({'path':str(path),'sha256':file_hash(path)},config=config)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) (mutation='policy_alias')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 552, in test_new_admission_reader_rejects_capped_selection_and_journal_tampering
+    with self.assertRaises(ValueError):runner._read_completed_admission_results_first(store,'selection',root/'selection.json',value)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_field_refinements_beyond_q32_reach_tau_resolution (tests.test_tuning.TuningTests.test_field_refinements_beyond_q32_reach_tau_resolution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 277, in test_field_refinements_beyond_q32_reach_tau_resolution
+    with self.assertRaises(ValueError):validate_results_first_selection(invalid,1e-6)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.902s
+
+FAILED (failures=3)

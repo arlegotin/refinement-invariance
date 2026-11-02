@@ -1,0 +1,188 @@
+test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct) ... FAIL
+test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks) ... FAIL
+test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan) ... FAIL
+test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails) ... FAIL
+test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away) ... FAIL
+test_profiles_and_hardware_probes_do_not_timeout (tests.test_runner.ResultsFirstFieldOperationsTests.test_profiles_and_hardware_probes_do_not_timeout) ... ERROR
+test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision) ... ERROR
+test_actual_provenance_hashes_cover_bytes_and_source_manifest (tests.test_runner.RunnerTests.test_actual_provenance_hashes_cover_bytes_and_source_manifest) ... ok
+test_case_resume_matches_uninterrupted_canonical_output_with_controlled_clock (tests.test_runner.RunnerTests.test_case_resume_matches_uninterrupted_canonical_output_with_controlled_clock) ... ok
+test_checkpoint_product_corruption_is_not_trusted (tests.test_runner.RunnerTests.test_checkpoint_product_corruption_is_not_trusted) ... ok
+test_completed_admission_failure_survives_cost_evidence_publication_boundary (tests.test_runner.RunnerTests.test_completed_admission_failure_survives_cost_evidence_publication_boundary) ... ok
+test_completed_admission_is_published_only_after_final_gate_and_reused_immutably (tests.test_runner.RunnerTests.test_completed_admission_is_published_only_after_final_gate_and_reused_immutably) ... ok
+test_completed_publication_storage_overrun_is_retained_and_blocks_success (tests.test_runner.RunnerTests.test_completed_publication_storage_overrun_is_retained_and_blocks_success) ... ok
+test_configuration_is_strict_at_every_level (tests.test_runner.RunnerTests.test_configuration_is_strict_at_every_level) ... ok
+test_context_update_path_matches_diagnostic_routes_and_stays_immutable (tests.test_runner.RunnerTests.test_context_update_path_matches_diagnostic_routes_and_stays_immutable) ... ok
+test_corrupt_provenance_evidence_is_an_integrity_failure (tests.test_runner.RunnerTests.test_corrupt_provenance_evidence_is_an_integrity_failure) ... ok
+test_corrupt_registry_schema_is_an_integrity_failure (tests.test_runner.RunnerTests.test_corrupt_registry_schema_is_an_integrity_failure) ... ok
+test_corrupt_suite_and_calibration_fail_closed (tests.test_runner.RunnerTests.test_corrupt_suite_and_calibration_fail_closed) ... ok
+test_deterministic_validation_commands_detect_expected_failures (tests.test_runner.RunnerTests.test_deterministic_validation_commands_detect_expected_failures) ... ok
+test_direct_suite_final_storage_gate_preserves_published_rows (tests.test_runner.RunnerTests.test_direct_suite_final_storage_gate_preserves_published_rows) ... ok
+test_final_observed_memory_overrun_blocks_success_without_erasing_suite (tests.test_runner.RunnerTests.test_final_observed_memory_overrun_blocks_success_without_erasing_suite) ... ok
+test_global_runtime_admission_includes_discovery_and_all_suites (tests.test_runner.RunnerTests.test_global_runtime_admission_includes_discovery_and_all_suites) ... ok
+test_insufficient_storage_budget_exits_before_generation (tests.test_runner.RunnerTests.test_insufficient_storage_budget_exits_before_generation) ... ok
+test_invalid_nested_boolean_map_does_not_alias_seed_integer (tests.test_runner.RunnerTests.test_invalid_nested_boolean_map_does_not_alias_seed_integer) ... ok
+test_memory_admission_keeps_terminal_rows_and_returns_unresolved (tests.test_runner.RunnerTests.test_memory_admission_keeps_terminal_rows_and_returns_unresolved) ... ok
+test_numerical_failure_is_retained_without_dropping_other_methods (tests.test_runner.RunnerTests.test_numerical_failure_is_retained_without_dropping_other_methods) ... ok
+test_public_suite_rejects_fake_source_provenance (tests.test_runner.RunnerTests.test_public_suite_rejects_fake_source_provenance) ... ok
+test_published_suite_resume_is_byte_identical_and_draws_nothing (tests.test_runner.RunnerTests.test_published_suite_resume_is_byte_identical_and_draws_nothing) ... ok
+test_representative_calibration_has_bounded_total_runtime (tests.test_runner.RunnerTests.test_representative_calibration_has_bounded_total_runtime) ... ok
+test_resume_after_case_reuses_rows_and_rebuilds_snapshot (tests.test_runner.RunnerTests.test_resume_after_case_reuses_rows_and_rebuilds_snapshot) ... ok
+test_resume_rejects_changed_stable_environment_but_accepts_volatile_observations (tests.test_runner.RunnerTests.test_resume_rejects_changed_stable_environment_but_accepts_volatile_observations) ... ok
+test_resume_restores_full_selection_stage_cost_without_double_counting (tests.test_runner.RunnerTests.test_resume_restores_full_selection_stage_cost_without_double_counting) ... ok
+test_selection_peak_survives_resume_in_fresh_process (tests.test_runner.RunnerTests.test_selection_peak_survives_resume_in_fresh_process) ... ok
+test_sequential_fresh_rss_profiles_keep_baseline_units_and_coverage (tests.test_runner.RunnerTests.test_sequential_fresh_rss_profiles_keep_baseline_units_and_coverage) ... ok
+test_singleton_stratum_weight_requires_numeric_type (tests.test_runner.RunnerTests.test_singleton_stratum_weight_requires_numeric_type) ... ok
+test_strict_local_adapter_has_no_snapshot_argument (tests.test_runner.RunnerTests.test_strict_local_adapter_has_no_snapshot_argument) ... ok
+test_suite_records_representative_and_whole_experiment_memory_limits (tests.test_runner.RunnerTests.test_suite_records_representative_and_whole_experiment_memory_limits) ... ok
+test_tiny_suite_retains_all_controls_and_measurements (tests.test_runner.RunnerTests.test_tiny_suite_retains_all_controls_and_measurements) ... ok
+test_unallocated_ids_cannot_draw (tests.test_runner.RunnerTests.test_unallocated_ids_cannot_draw) ... ok
+test_all_previous_distinct_optima_remain_starts (tests.test_tuning.TuningTests.test_all_previous_distinct_optima_remain_starts) ... ok
+test_boundary_optimum_all_fixed_scores_and_equivalence (tests.test_tuning.TuningTests.test_boundary_optimum_all_fixed_scores_and_equivalence) ... ok
+test_budget_exhaustion_keeps_best_feasible_solver_evaluation (tests.test_tuning.TuningTests.test_budget_exhaustion_keeps_best_feasible_solver_evaluation) ... ok
+test_cached_objective_matches_direct_raw_and_normalized (tests.test_tuning.TuningTests.test_cached_objective_matches_direct_raw_and_normalized) ... ok
+test_evaluation_budget_exhaustion_and_tie_order (tests.test_tuning.TuningTests.test_evaluation_budget_exhaustion_and_tie_order) ... ok
+test_field_refinements_beyond_q32_reach_tau_resolution (tests.test_tuning.TuningTests.test_field_refinements_beyond_q32_reach_tau_resolution) ... ERROR
+test_full_seed_identity_and_development_only (tests.test_tuning.TuningTests.test_full_seed_identity_and_development_only) ... ok
+test_method_metadata_records_mathematical_components_and_tie_cost (tests.test_tuning.TuningTests.test_method_metadata_records_mathematical_components_and_tie_cost) ... ok
+test_plateau_connected_representatives (tests.test_tuning.TuningTests.test_plateau_connected_representatives) ... ok
+test_previous_best_points_are_starts_even_when_current_lattice_is_better (tests.test_tuning.TuningTests.test_previous_best_points_are_starts_even_when_current_lattice_is_better) ... ok
+test_reject_unbalanced_case_repetitions_and_mixed_run_identities (tests.test_tuning.TuningTests.test_reject_unbalanced_case_repetitions_and_mixed_run_identities) ... ok
+test_runner_publishes_selection_checkpoint_with_exact_binding (tests.test_tuning.TuningTests.test_runner_publishes_selection_checkpoint_with_exact_binding) ... ok
+test_selection_config_required_and_pilot_namespace_template (tests.test_tuning.TuningTests.test_selection_config_required_and_pilot_namespace_template) ... ok
+test_selection_cost_binding_and_incomplete_publication_fail_closed (tests.test_tuning.TuningTests.test_selection_cost_binding_and_incomplete_publication_fail_closed) ... ok
+test_simplex_lattice (tests.test_tuning.TuningTests.test_simplex_lattice) ... ok
+test_solver_exception_is_recorded_and_other_starts_continue (tests.test_tuning.TuningTests.test_solver_exception_is_recorded_and_other_starts_continue) ... ok
+test_solver_failure_and_infeasible_final_are_recorded_without_repair (tests.test_tuning.TuningTests.test_solver_failure_and_infeasible_final_are_recorded_without_repair) ... ok
+test_tau_window_is_anchored_at_global_minimum (tests.test_tuning.TuningTests.test_tau_window_is_anchored_at_global_minimum) ... ok
+test_time_exhaustion_and_feasible_unsuccessful_solver (tests.test_tuning.TuningTests.test_time_exhaustion_and_feasible_unsuccessful_solver) ... ok
+test_bootstrap_budget_and_degeneracy_remain_explicit (tests.test_analysis.AnalysisTests.test_bootstrap_budget_and_degeneracy_remain_explicit) ... ok
+test_bootstrap_reproduces_whole_pair_reference (tests.test_analysis.AnalysisTests.test_bootstrap_reproduces_whole_pair_reference) ... ok
+test_cli_freezes_and_analyzes_complete_temporary_protocol (tests.test_analysis.AnalysisTests.test_cli_freezes_and_analyzes_complete_temporary_protocol) ... ok
+test_complete_suite_pairing_failure_denominators_and_sensitivity (tests.test_analysis.AnalysisTests.test_complete_suite_pairing_failure_denominators_and_sensitivity) ... ok
+test_paired_interval_uses_suite_count (tests.test_analysis.AnalysisTests.test_paired_interval_uses_suite_count) ... ok
+test_pilot_expansion_obeys_total_calibration_resample_budget (tests.test_analysis.AnalysisTests.test_pilot_expansion_obeys_total_calibration_resample_budget) ... ok
+test_pilot_runner_binds_development_selection_without_retuning_and_resumes (tests.test_analysis.AnalysisTests.test_pilot_runner_binds_development_selection_without_retuning_and_resumes) ... ok
+test_pilot_sd_precision_and_measured_resource_curve (tests.test_analysis.AnalysisTests.test_pilot_sd_precision_and_measured_resource_curve) ... ok
+test_pilot_simulations_report_empirical_precision_without_coverage_claim (tests.test_analysis.AnalysisTests.test_pilot_simulations_report_empirical_precision_without_coverage_claim) ... ok
+test_pilot_stage_runtime_and_peak_survive_resume (tests.test_analysis.AnalysisTests.test_pilot_stage_runtime_and_peak_survive_resume) ... ok
+test_scaled_variance_and_identical_values_are_distinguished (tests.test_analysis.AnalysisTests.test_scaled_variance_and_identical_values_are_distinguished) ... ok
+test_stalled_primary_retains_failure_denominator (tests.test_analysis.AnalysisTests.test_stalled_primary_retains_failure_denominator) ... ok
+test_suite_planning_satisfies_t_width_and_rejects_unbounded_counts (tests.test_analysis.AnalysisTests.test_suite_planning_satisfies_t_width_and_rejects_unbounded_counts) ... ok
+test_cli_confirmation_and_replication (tests.test_confirmation.ConfirmationTests.test_cli_confirmation_and_replication) ... ok
+test_completed_admission_and_oracle_bytes_are_bound_to_analysis (tests.test_confirmation.ConfirmationTests.test_completed_admission_and_oracle_bytes_are_bound_to_analysis) ... ok
+test_completed_pass_survives_high_resource_resume_and_ordinary_resume (tests.test_confirmation.ConfirmationTests.test_completed_pass_survives_high_resource_resume_and_ordinary_resume) ... ok
+test_completed_resource_failure_keeps_both_intervals_and_is_sticky (tests.test_confirmation.ConfirmationTests.test_completed_resource_failure_keeps_both_intervals_and_is_sticky) ... ok
+test_confirmation_retains_planned_count_and_resumes_without_draws (tests.test_confirmation.ConfirmationTests.test_confirmation_retains_planned_count_and_resumes_without_draws) ... ok
+test_failed_generation_checkpoint_is_strict_and_resumes_past_terminal_case (tests.test_confirmation.ConfirmationTests.test_failed_generation_checkpoint_is_strict_and_resumes_past_terminal_case) ... ok
+test_generation_and_setup_failures_retain_full_rows_and_resume_without_redraw (tests.test_confirmation.ConfirmationTests.test_generation_and_setup_failures_retain_full_rows_and_resume_without_redraw) ... ok
+test_invalid_freeze_and_upstream_evidence_reject_before_any_rng (tests.test_confirmation.ConfirmationTests.test_invalid_freeze_and_upstream_evidence_reject_before_any_rng) ... ok
+test_missing_final_admission_remains_unresolved_until_safe_resume (tests.test_confirmation.ConfirmationTests.test_missing_final_admission_remains_unresolved_until_safe_resume) ... ok
+test_negative_comparison_and_favorable_intervals_still_execute_exact_n (tests.test_confirmation.ConfirmationTests.test_negative_comparison_and_favorable_intervals_still_execute_exact_n) ... ok
+test_no_candidate_and_numerical_failures_are_retained (tests.test_confirmation.ConfirmationTests.test_no_candidate_and_numerical_failures_are_retained) ... ok
+test_numeric_generator_errors_are_retained_but_config_and_integrity_errors_escape (tests.test_confirmation.ConfirmationTests.test_numeric_generator_errors_are_retained_but_config_and_integrity_errors_escape) ... ok
+test_replication_gets_linked_child_seal_fresh_identity_and_oracle (tests.test_confirmation.ConfirmationTests.test_replication_gets_linked_child_seal_fresh_identity_and_oracle) ... ok
+test_replication_oracle_failure_remains_blocked_on_standalone_analysis (tests.test_confirmation.ConfirmationTests.test_replication_oracle_failure_remains_blocked_on_standalone_analysis) ... ok
+test_replication_rejects_altered_scientific_settings_and_parent_bytes (tests.test_confirmation.ConfirmationTests.test_replication_rejects_altered_scientific_settings_and_parent_bytes) ... ok
+test_condition_cap_one_cannot_claim_full_gl_and_invalid_config_draws_nothing (tests.test_robustness.RobustnessTests.test_condition_cap_one_cannot_claim_full_gl_and_invalid_config_draws_nothing) ... ok
+test_condition_failures_keep_every_planned_stress_row (tests.test_robustness.RobustnessTests.test_condition_failures_keep_every_planned_stress_row) ... ok
+test_generation_solve_failure_keeps_planned_stress_rows (tests.test_robustness.RobustnessTests.test_generation_solve_failure_keeps_planned_stress_rows) ... ok
+test_oracle_matches_actual_raw_and_normalized_blends (tests.test_robustness.RobustnessTests.test_oracle_matches_actual_raw_and_normalized_blends) ... ok
+test_oracle_mismatch_is_recorded_and_blocks_replication_claim (tests.test_robustness.RobustnessTests.test_oracle_mismatch_is_recorded_and_blocks_replication_claim) ... ok
+test_prescribed_stress_coverage_and_adverse_case (tests.test_robustness.RobustnessTests.test_prescribed_stress_coverage_and_adverse_case) ... ok
+test_stress_adapter_label_preserves_main_maps_and_phase_boundaries (tests.test_robustness.RobustnessTests.test_stress_adapter_label_preserves_main_maps_and_phase_boundaries) ... ok
+test_stress_runtime_does_not_double_count_current_processing (tests.test_robustness.RobustnessTests.test_stress_runtime_does_not_double_count_current_processing) ... ok
+test_transpose_swaps_blend_weights_and_rotations_are_covariant (tests.test_robustness.RobustnessTests.test_transpose_swaps_blend_weights_and_rotations_are_covariant) ... ok
+
+======================================================================
+ERROR: test_profiles_and_hardware_probes_do_not_timeout (tests.test_runner.ResultsFirstFieldOperationsTests.test_profiles_and_hardware_probes_do_not_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 480, in test_profiles_and_hardware_probes_do_not_timeout
+    result=collect_profiles(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/profiling.py", line 55, in collect_profiles
+    timeout=config['resources']['runtime_budget_seconds']
+            ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'runtime_budget_seconds'
+
+======================================================================
+ERROR: test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 490, in test_slow_field_rows_and_completed_admission_use_measured_provision
+    from rilo import resource_provision
+ImportError: cannot import name 'resource_provision' from 'rilo' (/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/__init__.py)
+
+======================================================================
+ERROR: test_field_refinements_beyond_q32_reach_tau_resolution (tests.test_tuning.TuningTests.test_field_refinements_beyond_q32_reach_tau_resolution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 267, in test_field_refinements_beyond_q32_reach_tau_resolution
+    result=select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/tuning.py", line 139, in select_local_rules
+    fields(budget,{'max_q','max_evaluations','max_wall_seconds'},'selection budget')
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/configuration.py", line 34, in fields
+    raise ValueError(f'{name} requires exactly {sorted(expected)}')
+ValueError: selection budget requires exactly ['max_evaluations', 'max_q', 'max_wall_seconds']
+
+======================================================================
+FAIL: test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 116, in test_forecast_before_n_and_protected_forecast_are_distinct
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 41, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_provision'), 'measured resource provision implementation required')
+AssertionError: unexpectedly None : measured resource provision implementation required
+
+======================================================================
+FAIL: test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in test_inventory_deduplicates_overlapping_roots_and_hardlinks
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 41, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_provision'), 'measured resource provision implementation required')
+AssertionError: unexpectedly None : measured resource provision implementation required
+
+======================================================================
+FAIL: test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 54, in test_measured_capacity_and_reprovision_preserve_plan
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 41, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_provision'), 'measured resource provision implementation required')
+AssertionError: unexpectedly None : measured resource provision implementation required
+
+======================================================================
+FAIL: test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 107, in test_missing_available_memory_is_explicit_and_missing_physical_fails
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 41, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_provision'), 'measured resource provision implementation required')
+AssertionError: unexpectedly None : measured resource provision implementation required
+
+======================================================================
+FAIL: test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 94, in test_shortage_and_source_drift_cannot_be_reprovisioned_away
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 41, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_provision'), 'measured resource provision implementation required')
+AssertionError: unexpectedly None : measured resource provision implementation required
+
+----------------------------------------------------------------------
+Ran 95 tests in 70.253s
+
+FAILED (failures=5, errors=3)

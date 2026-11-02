@@ -1,0 +1,22 @@
+test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct) ... ok
+test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks) ... ok
+test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan) ... ok
+test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails) ... ok
+test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away) ... ok
+test_profiles_and_hardware_probes_do_not_timeout (tests.test_runner.ResultsFirstFieldOperationsTests.test_profiles_and_hardware_probes_do_not_timeout) ... ok
+test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision) ... FAIL
+test_field_refinements_beyond_q32_reach_tau_resolution (tests.test_tuning.TuningTests.test_field_refinements_beyond_q32_reach_tau_resolution) ... ok
+
+======================================================================
+FAIL: test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 504, in test_slow_field_rows_and_completed_admission_use_measured_provision
+    self.assertTrue(gate['memory_satisfied']);self.assertTrue(gate['storage_satisfied'])
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.654s
+
+FAILED (failures=1)

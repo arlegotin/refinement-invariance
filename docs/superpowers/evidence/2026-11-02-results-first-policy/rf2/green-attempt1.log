@@ -1,0 +1,99 @@
+test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct) ... ERROR
+test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks) ... ERROR
+test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan) ... ERROR
+test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails) ... ok
+test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away) ... ERROR
+test_profiles_and_hardware_probes_do_not_timeout (tests.test_runner.ResultsFirstFieldOperationsTests.test_profiles_and_hardware_probes_do_not_timeout) ... ok
+test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision) ... ERROR
+test_field_refinements_beyond_q32_reach_tau_resolution (tests.test_tuning.TuningTests.test_field_refinements_beyond_q32_reach_tau_resolution) ... ok
+
+======================================================================
+ERROR: test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 119, in test_forecast_before_n_and_protected_forecast_are_distinct
+    config=new_config(Path(tmp));first=self.prepare(m,config)
+                                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 50, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 161, in prepare_resource_provision
+    config=_config(config);output=_path(output)
+                                  ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 37, in _path
+    if any(p.is_symlink() for p in (path,*path.parents)):raise ValueError('symlink storage/evidence path')
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: symlink storage/evidence path
+
+======================================================================
+ERROR: test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 80, in test_inventory_deduplicates_overlapping_roots_and_hardlinks
+    ref=m.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root,child,root],planned_bytes=forecast(root),output=Path(tmp)/'provision.json')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 161, in prepare_resource_provision
+    config=_config(config);output=_path(output)
+                                  ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 37, in _path
+    if any(p.is_symlink() for p in (path,*path.parents)):raise ValueError('symlink storage/evidence path')
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: symlink storage/evidence path
+
+======================================================================
+ERROR: test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 58, in test_measured_capacity_and_reprovision_preserve_plan
+    first=self.prepare(m,config);original=Path(first['path']).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 50, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 161, in prepare_resource_provision
+    config=_config(config);output=_path(output)
+                                  ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 37, in _path
+    if any(p.is_symlink() for p in (path,*path.parents)):raise ValueError('symlink storage/evidence path')
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: symlink storage/evidence path
+
+======================================================================
+ERROR: test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 96, in test_shortage_and_source_drift_cannot_be_reprovisioned_away
+    config=new_config(Path(tmp));first=self.prepare(m,config)
+                                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 50, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 161, in prepare_resource_provision
+    config=_config(config);output=_path(output)
+                                  ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 37, in _path
+    if any(p.is_symlink() for p in (path,*path.parents)):raise ValueError('symlink storage/evidence path')
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: symlink storage/evidence path
+
+======================================================================
+ERROR: test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 494, in test_slow_field_rows_and_completed_admission_use_measured_provision
+    ResourceProvisionTests().prepare(resource_provision,config)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 50, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 161, in prepare_resource_provision
+    config=_config(config);output=_path(output)
+                                  ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 37, in _path
+    if any(p.is_symlink() for p in (path,*path.parents)):raise ValueError('symlink storage/evidence path')
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: symlink storage/evidence path
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.074s
+
+FAILED (errors=5)

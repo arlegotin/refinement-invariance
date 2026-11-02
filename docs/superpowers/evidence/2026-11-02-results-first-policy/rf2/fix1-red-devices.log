@@ -1,0 +1,46 @@
+test_explicit_nested_device_is_inventoried_planned_and_checked_live (tests.test_resource_provision.ResourceProvisionTests.test_explicit_nested_device_is_inventoried_planned_and_checked_live) ... FAIL
+test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live) ... 
+  test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live) (destination=PosixPath('/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp8fryihsw/run')) ... FAIL
+test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live) ... FAIL
+
+======================================================================
+FAIL: test_explicit_nested_device_is_inventoried_planned_and_checked_live (tests.test_resource_provision.ResourceProvisionTests.test_explicit_nested_device_is_inventoried_planned_and_checked_live)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 214, in test_explicit_nested_device_is_inventoried_planned_and_checked_live
+    self.assertEqual(value['storage_roots'],[str(root),str(mounted)])
+AssertionError: Lists differ: ['/pr[65 chars]/run'] != ['/pr[65 chars]/run', '/private/var/folders/q3/tm7kkng56417wg[39 chars]ted']
+
+Second list contains 1 additional elements.
+First extra element 1:
+'/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpj4g7obn0/run/mounted'
+
+- ['/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpj4g7obn0/run']
+?                                                                            ^
+
++ ['/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpj4g7obn0/run',
+?                                                                            ^
+
++  '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpj4g7obn0/run/mounted']
+
+======================================================================
+FAIL: test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live) (destination=PosixPath('/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp8fryihsw/run'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 246, in test_undisclosed_nested_device_rejects_before_publication_and_live
+    with self.subTest(destination=destination),self.assertRaises(ValueError):
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 248, in test_undisclosed_nested_device_rejects_before_publication_and_live
+    self.assertFalse((root/'unrepresented.json').exists())
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.057s
+
+FAILED (failures=3)

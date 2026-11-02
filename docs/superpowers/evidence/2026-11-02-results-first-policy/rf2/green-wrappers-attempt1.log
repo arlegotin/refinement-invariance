@@ -1,0 +1,25 @@
+test_development_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_runner.ResultsFirstFieldOperationsTests.test_development_operational_wrapper_dispatches_and_cold_reuses_v2) ... ok
+test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) ... ok
+test_profiles_and_hardware_probes_do_not_timeout (tests.test_runner.ResultsFirstFieldOperationsTests.test_profiles_and_hardware_probes_do_not_timeout) ... ok
+test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision) ... ok
+test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_study.StudyTests.test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2) ... ERROR
+test_stress_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_robustness.RobustnessTests.test_stress_operational_wrapper_dispatches_and_cold_reuses_v2) ... ok
+
+======================================================================
+ERROR: test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2 (tests.test_study.StudyTests.test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_study.py", line 67, in test_frontier_operational_wrapper_dispatches_and_cold_reuses_v2
+    config=study.frontier_config(base,binding,root/'frontier',suite_ids=[21])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/study.py", line 85, in frontier_config
+    selected=selection_binding(selection,base['method_configs'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/analysis.py", line 294, in selection_binding
+    raise ValueError('methods differ from explicitly bound development selection')
+ValueError: methods differ from explicitly bound development selection
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.426s
+
+FAILED (errors=1)

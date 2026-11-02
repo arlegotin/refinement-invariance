@@ -1,0 +1,66 @@
+test_results_first_reader_rejects_eleven_evaluation_metadata_only_search (tests.test_tuning.TuningTests.test_results_first_reader_rejects_eleven_evaluation_metadata_only_search) ... FAIL
+test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) ... 
+  test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='fixed_identity') ... FAIL
+  test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='missing_fixed_start') ... FAIL
+  test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='duplicate_start') ... FAIL
+  test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='start_sources') ... FAIL
+  test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='plateau') ... FAIL
+
+======================================================================
+FAIL: test_results_first_reader_rejects_eleven_evaluation_metadata_only_search (tests.test_tuning.TuningTests.test_results_first_reader_rejects_eleven_evaluation_metadata_only_search)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 299, in test_results_first_reader_rejects_eleven_evaluation_metadata_only_search
+    with self.assertRaises(ValueError):validate_results_first_selection(forged,1e-6)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='fixed_identity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 317, in test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(value,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='missing_fixed_start')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 317, in test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(value,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='duplicate_start')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 317, in test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(value,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='start_sources')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 317, in test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(value,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage (tests.test_tuning.TuningTests.test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage) (mutation='plateau')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 317, in test_results_first_reader_reconstructs_fixed_lattice_and_unique_start_coverage
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(value,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.055s
+
+FAILED (failures=6)

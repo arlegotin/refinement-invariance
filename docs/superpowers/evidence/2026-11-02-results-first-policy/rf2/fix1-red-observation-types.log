@@ -1,0 +1,66 @@
+test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) ... 
+  test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='minimum') ... FAIL
+  test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='candidate_score') ... FAIL
+  test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='best_score') ... FAIL
+  test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='best_weights') ... FAIL
+  test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='candidate_method') ... FAIL
+  test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='comparator_method') ... FAIL
+
+======================================================================
+FAIL: test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='minimum')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 371, in test_results_first_retained_score_and_method_fields_reject_boolean_aliases
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(bad,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='candidate_score')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 371, in test_results_first_retained_score_and_method_fields_reject_boolean_aliases
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(bad,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='best_score')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 371, in test_results_first_retained_score_and_method_fields_reject_boolean_aliases
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(bad,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='best_weights')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 371, in test_results_first_retained_score_and_method_fields_reject_boolean_aliases
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(bad,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='candidate_method')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 371, in test_results_first_retained_score_and_method_fields_reject_boolean_aliases
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(bad,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_results_first_retained_score_and_method_fields_reject_boolean_aliases (tests.test_tuning.TuningTests.test_results_first_retained_score_and_method_fields_reject_boolean_aliases) (mutation='comparator_method')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 371, in test_results_first_retained_score_and_method_fields_reject_boolean_aliases
+    with self.subTest(mutation=mutation),self.assertRaises(ValueError):validate_results_first_selection(bad,1e-6)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.300s
+
+FAILED (failures=6)

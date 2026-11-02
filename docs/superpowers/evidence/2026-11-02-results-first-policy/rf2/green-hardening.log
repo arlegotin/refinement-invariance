@@ -1,0 +1,18 @@
+test_filesystem_capacity_cannot_be_borrowed_from_another_device (tests.test_resource_provision.ResourceProvisionTests.test_filesystem_capacity_cannot_be_borrowed_from_another_device) ... ok
+test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct) ... ok
+test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks) ... ok
+test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan) ... ok
+test_measurement_publication_destination_must_be_inventoried (tests.test_resource_provision.ResourceProvisionTests.test_measurement_publication_destination_must_be_inventoried) ... ok
+test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails) ... ok
+test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes (tests.test_resource_provision.ResourceProvisionTests.test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes) ... ok
+test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away) ... ok
+test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) ... ok
+test_profiles_and_hardware_probes_do_not_timeout (tests.test_runner.ResultsFirstFieldOperationsTests.test_profiles_and_hardware_probes_do_not_timeout) ... ok
+test_slow_field_rows_and_completed_admission_use_measured_provision (tests.test_runner.ResultsFirstFieldOperationsTests.test_slow_field_rows_and_completed_admission_use_measured_provision) ... ok
+test_field_refinements_beyond_q32_reach_tau_resolution (tests.test_tuning.TuningTests.test_field_refinements_beyond_q32_reach_tau_resolution) ... ok
+test_results_first_checks_resources_before_refinement_allocation (tests.test_tuning.TuningTests.test_results_first_checks_resources_before_refinement_allocation) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.444s
+
+OK

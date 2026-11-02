@@ -1,0 +1,13 @@
+{
+  "kind": "results_first_rf2_fix1_controller_verification_v1",
+  "source_commit": "eb43839ae59350ece1158965bdd7cc29ae4f14d5",
+  "source_files": 82,
+  "source_hash": "a74f811d1e5f161f8b37f02fe58d30a2becbf1443b3608503648ced4bb5ce5ca",
+  "final_affected_tests": 66,
+  "unittest_seconds": 14.101,
+  "every_individual_line_ok": true,
+  "pristine": true,
+  "source_history_check": "task-8-results-first-2-fix1-controller-source-history-check.json",
+  "full_integrated_release": false,
+  "scoped_review": "bothImportantaddressed;0newCriticalImportantMinor"
+}

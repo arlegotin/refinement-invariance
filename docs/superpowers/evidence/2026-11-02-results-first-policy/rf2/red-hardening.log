@@ -1,0 +1,35 @@
+test_measurement_publication_destination_must_be_inventoried (tests.test_resource_provision.ResourceProvisionTests.test_measurement_publication_destination_must_be_inventoried) ... FAIL
+test_results_first_checks_resources_before_refinement_allocation (tests.test_tuning.TuningTests.test_results_first_checks_resources_before_refinement_allocation) ... ERROR
+test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) ... 
+  test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) (mutation='capped_selection') ... FAIL
+
+======================================================================
+ERROR: test_results_first_checks_resources_before_refinement_allocation (tests.test_tuning.TuningTests.test_results_first_checks_resources_before_refinement_allocation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_tuning.py", line 283, in test_results_first_checks_resources_before_refinement_allocation
+    select_local_rules(cases()[:1],tau_tune=1e-6,budget={'completion_policy':'two_consecutive_refinements_v1'},boundary=boundary)
+TypeError: select_local_rules() got an unexpected keyword argument 'boundary'
+
+======================================================================
+FAIL: test_measurement_publication_destination_must_be_inventoried (tests.test_resource_provision.ResourceProvisionTests.test_measurement_publication_destination_must_be_inventoried)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 152, in test_measurement_publication_destination_must_be_inventoried
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_new_admission_reader_rejects_capped_selection_and_journal_tampering (tests.test_runner.ResultsFirstFieldOperationsTests.test_new_admission_reader_rejects_capped_selection_and_journal_tampering) (mutation='capped_selection')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 548, in test_new_admission_reader_rejects_capped_selection_and_journal_tampering
+    with self.assertRaises(ValueError):runner._read_completed_admission_results_first(store,'selection',root/'selection.json',value)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.516s
+
+FAILED (failures=2, errors=1)

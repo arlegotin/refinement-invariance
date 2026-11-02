@@ -1,0 +1,25 @@
+test_protected_provision_cannot_contradict_configured_n (tests.test_resource_provision.ResourceProvisionTests.test_protected_provision_cannot_contradict_configured_n) ... FAIL
+test_prospective_forecast_rechecks_live_headroom (tests.test_resource_provision.ResourceProvisionTests.test_prospective_forecast_rechecks_live_headroom) ... FAIL
+
+======================================================================
+FAIL: test_protected_provision_cannot_contradict_configured_n (tests.test_resource_provision.ResourceProvisionTests.test_protected_provision_cannot_contradict_configured_n)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 176, in test_protected_provision_cannot_contradict_configured_n
+    with self.assertRaisesRegex(ValueError,'fixed N'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_prospective_forecast_rechecks_live_headroom (tests.test_resource_provision.ResourceProvisionTests.test_prospective_forecast_rechecks_live_headroom)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 186, in test_prospective_forecast_rechecks_live_headroom
+    with patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=1)),self.assertRaisesRegex(ValueError,'shortage'):
+                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.275s
+
+FAILED (failures=2)
