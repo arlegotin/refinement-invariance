@@ -1,0 +1,8 @@
+test_oracle_operation_records_fresh_and_cached_scope_without_changing_science (tests.test_trajectory_reporting.TrajectoryReportingTests.test_oracle_operation_records_fresh_and_cached_scope_without_changing_science) ... ok
+test_operation_policy_and_mixed_versions_reject (tests.test_trajectory_reporting.TrajectoryReportingTests.test_operation_policy_and_mixed_versions_reject) ... ok
+test_shared_historical_prefix_does_not_repeat_semantics (tests.test_trajectory_report_read.ReportReadScopeTests.test_shared_historical_prefix_does_not_repeat_semantics) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.475s
+
+OK

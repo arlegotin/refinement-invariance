@@ -1,0 +1,14 @@
+test_new_science_report_input_and_cost_labels_have_no_operation_allowance (tests.test_trajectory_reporting.TrajectoryReportingTests.test_new_science_report_input_and_cost_labels_have_no_operation_allowance) ... FAIL
+
+======================================================================
+FAIL: test_new_science_report_input_and_cost_labels_have_no_operation_allowance (tests.test_trajectory_reporting.TrajectoryReportingTests.test_new_science_report_input_and_cost_labels_have_no_operation_allowance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_reporting.py", line 210, in test_new_science_report_input_and_cost_labels_have_no_operation_allowance
+    self.assertNotIn('report_and_audit_allowance_seconds_each',resources)
+AssertionError: 'report_and_audit_allowance_seconds_each' unexpectedly found in {'accounting_complete': False, 'cost_windows': ['data', 'gradient', 'objective_trial', 'context', 'rewrite', 'io', 'evaluator', 'report'], 'elapsed_scope': 'lower_bound', 'execution_recovery_history': [], 'peak_rss_bytes': 0, 'receipts': [], 'report_and_audit_allowance_seconds_each': 600, 'report_cost_policy': 'fresh report/audit work is measured separately in operation receipts, never added to scientific tables', 'resource_ceiling_certified': False, 'retained_closure_bytes': 45005, 'scientific_elapsed_ns': 0, 'sealed_storage_by_root': {}, 'storage_policy': 'closure bytes count immutable evidence once; per-root sealed storage is an as-of measurement, not a live inventory', 'unfinished_stages': [], 'unresolved_attempts': [], 'unresolved_stage_accounting': ['development']}
+
+----------------------------------------------------------------------
+Ran 1 test in 1.960s
+
+FAILED (failures=1)

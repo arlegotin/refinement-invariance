@@ -1,0 +1,24 @@
+test_oracle_operation_records_fresh_and_cached_scope_without_changing_science (tests.test_trajectory_reporting.TrajectoryReportingTests.test_oracle_operation_records_fresh_and_cached_scope_without_changing_science) ... ERROR
+test_operation_policy_and_mixed_versions_reject (tests.test_trajectory_reporting.TrajectoryReportingTests.test_operation_policy_and_mixed_versions_reject) ... ok
+test_shared_historical_prefix_does_not_repeat_semantics (tests.test_trajectory_report_read.ReportReadScopeTests.test_shared_historical_prefix_does_not_repeat_semantics) ... ok
+
+======================================================================
+ERROR: test_oracle_operation_records_fresh_and_cached_scope_without_changing_science (tests.test_trajectory_reporting.TrajectoryReportingTests.test_oracle_operation_records_fresh_and_cached_scope_without_changing_science)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_reporting.py", line 142, in test_oracle_operation_records_fresh_and_cached_scope_without_changing_science
+    operation=read_oracle_operation(operation_ref)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_oracle_operations.py", line 44, in read_oracle_operation
+    value=(read_json(verify_file(ref)) if report_read is None else report_read.json(dict(path=ref['path'],sha256=ref['sha256']),retain=True))
+                     ^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 24, in verify_file
+    fields(ref,{'path','sha256'},'immutable reference')
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/configuration.py", line 34, in fields
+    raise ValueError(f'{name} requires exactly {sorted(expected)}')
+ValueError: immutable reference requires exactly ['path', 'sha256']
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.654s
+
+FAILED (errors=1)

@@ -1,0 +1,6 @@
+test_oracle_operation_implementation_identity_is_static_and_historical (tests.test_trajectory_reporting.TrajectoryReportingTests.test_oracle_operation_implementation_identity_is_static_and_historical) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.071s
+
+OK

@@ -79,15 +79,18 @@
 
 ### Task 4: Uncapped historical report and oracle operations
 
-**Files:** Modify `src/rilo/trajectory_reporting.py`, `src/rilo/reporting.py`, report CLI dispatch in `src/rilo/__main__.py`, independent-oracle operation admission in `src/rilo/trajectory_protocol.py`; integrate operation references in `src/rilo/trajectory_report_inputs.py`/`src/rilo/trajectory_report_read.py`. Extend `tests/test_trajectory_reporting.py`, `tests/test_trajectory_report_read.py`, `tests/test_reporting.py`, `tests/test_cli.py`.
+**Files:** Modify pure operation-policy normalization in `src/rilo/execution_policy.py` and `src/rilo/trajectory_reporting.py`, `src/rilo/reporting.py`, report CLI dispatch in `src/rilo/__main__.py`, independent-oracle operation admission in `src/rilo/trajectory_protocol.py`; integrate operation references in `src/rilo/trajectory_report_inputs.py`/`src/rilo/trajectory_report_read.py`. Migrate the legacy recovery fixture report/audit calls in `tests/test_trajectory_execution_recovery.py` to explicit legacy compatibility, leaving its parser unchanged. Extend `tests/test_trajectory_reporting.py`, `tests/test_trajectory_report_read.py`, `tests/test_reporting.py`, `tests/test_cli.py`.
 
 **Interfaces:** Extend `build_trajectory_report(artifact_roots,output,*,operation_policy=None)` and `audit_trajectory_report(report,*,operation_policy=None)` with results-first default, thread through generic report helpers. New operation kinds v2 bind policy/elapsed/publication boundary independently of historical science. Preserve old report-input/scalar science semantics and v1/v2recovery audit interpretation.
 
-- [ ] Write `test_new_operation_over_600_seconds_preserves_old_science`: SAME frozen synthetic old input builds/audits/regenerates to NEW directories past600s, old capped scientific outcomes/bytes remain. Old explicit operation fixture retains600s behavior. Independent scientific oracle does not fail solely due to elapsed time.
-- [ ] Run `.venv/bin/python -m unittest tests.test_trajectory_reporting tests.test_trajectory_report_read tests.test_reporting tests.test_cli -v` for RED.
-- [ ] Implement operation policy/receipts and strict dispatch, retaining no-science/no-RNG historical reads, exact closure barriers and output alias guards. Do not alter actual input8f or call the actual report in this source task.
-- [ ] Run the same focused command to GREEN, including tamper/rehashed omission/symlink/hardlink tests and scalar/figure regeneration fixture equality.
-- [ ] Self-review/commit (`feat: publish historical reports with measured elapsed costs`); obtain scoped review.
+- [x] Write `test_new_operation_over_600_seconds_preserves_old_science`: SAME frozen synthetic old input builds/audits/regenerates to NEW directories past600s, old capped scientific outcomes/bytes remain. Old explicit operation fixture retains600s behavior. Independent scientific oracle does not fail solely due to elapsed time.
+- [x] Run `.venv/bin/python -m unittest tests.test_trajectory_reporting tests.test_trajectory_report_read tests.test_reporting tests.test_cli -v` for RED.
+- [x] Implement operation policy/receipts and strict dispatch, retaining no-science/no-RNG historical reads, exact closure barriers and output alias guards. Do not alter actual input8f or call the actual report in this source task.
+- [x] Run the same focused command to GREEN, including tamper/rehashed omission/symlink/hardlink tests and scalar/figure regeneration fixture equality.
+- [x] Self-review/commit (`feat: publish historical reports with measured elapsed costs`); obtain scoped review.
+
+
+Rulings59/60: persist the oracle operation separately and bind it through explicit report-input-v2 `operation_references`; retain old input/qualification/recovery contracts. The exact interface handoff is recorded in the spec and controller decisions. New protected/all-linked operation qualification is RF6/RF7 integration, not an RF4 completion claim.
 
 ### Task 5: Precision completion with bounded bootstrap evidence
 

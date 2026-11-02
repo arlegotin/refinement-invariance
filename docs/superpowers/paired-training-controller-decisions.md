@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `05a0b89ec108a8f56e5de20cbfab249e3221df28646fa83f0df9e959fe590ca7`. The 58 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `16808537aa4b47401f2e3e9cc29087dd663c19e24258711f9860995b023194ad`. The 61 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -872,6 +872,51 @@ Accept RF3 new-policy cases in the new operational test module and protocol test
 
 ```text
 - Ruling: accept RF3 new-policy operational regressions in the coherent new test_results_first_execution module plus extended protocol tests, with existing recovery/trajectories assertions unchanged and run in the required combined gate. Update the plan/brief test-location contract instead of duplicating equivalent tests solely to create hunks. Reason: the spec requires the behaviors and legacy conformance, not duplicated placement; the complete123-case combined gate and focused final tests provide those checks. Cost if wrong: a distinct recovery/trajectory behavior may lack a regression; retain M2 for final triage and require any actual missing behavior to receive targeted coverage.
+```
+
+</details>
+
+## 59. Independent oracle operation lineage
+
+Persist oracle operation v2 separately from numerical results and freeze exact refs in report-input v2, preserving old qualification/input schemas.
+
+**Cost if wrong:** Additional version integration is required; reject hidden/mismatched refs and mutable-head adoption before actual qualification.
+
+<details>
+<summary>Original ruling, ledger line 704</summary>
+
+```text
+- Ruling: persist independent trajectory_oracle_operation_v2 bound to the finalized numerical receipt/config/source/policy/elapsed/publication boundary, distinguishing execution from cached readback without relabeling cached scientific outcomes. Bind these refs through new trajectory_report_input_v2/schema2 required operation_references and matching builder keyword, not eta controls/attempts/qualification_snapshot_v1; v3-protocol inputs or explicit operations choose v2, old inputs remain exactv1. RF6/7 owns versioned protected/all-linked qualification binding before actual release. Reason: operation policy must be auditable without changing historical numerical evidence or sneaking new required fields into old schemas. Cost if wrong: more strict version integration is needed; hidden/mismatched operations, mutable-head adoption and legacy promotion must be rejected by producer/readers/closure tests.
+```
+
+</details>
+
+## 60. Preserve historical recovery admission
+
+Keep TRAJ007 v1 audit/manifest/600-second proof unchanged and make its fixtures request explicit legacy operation compatibility.
+
+**Cost if wrong:** New uncapped operation lineage must use the new results-first authorization, rather than the historical capped recovery API.
+
+<details>
+<summary>Original ruling, ledger line 705</summary>
+
+```text
+- Ruling: keep legacy trajectory_recovery._amendment/TRAJ007 unchanged, including its exact v1-manifest/v1-audit/600s proof. Migrate legacy recovery fixture build/audit calls to explicit legacy operation compatibility after defaults change, retaining all assertions. Reason: accepting new uncapped operation records through that old capped amendment would change its historical admission contract; new results-first authorization belongs RF7. Cost if wrong: a genuinely needed new operation lineage cannot use the old recovery API and must use the new versioned path, which is intentional; test legacy closure and new publication independently.
+```
+
+</details>
+
+## 61. Oracle checker implementation identity
+
+Record the independent operation implementation manifest/digest separately from its historical scientific source binding, without discovery or RNG.
+
+**Cost if wrong:** The two source roles can be confused or form hash cycles; keep them explicit and immutable, and validate historical records without comparing them to live code.
+
+<details>
+<summary>Original ruling, ledger line 715</summary>
+
+```text
+- Ruling: record the oracle operation implementation source manifest and digest separately from the scientific source hash bound to its numerical receipt/config/protocol. Capture static code identity without discovery/RNG before the final elapsed sample; cold validation checks the recorded manifest, not equality to mutable current source. Reason: a new independent checker or cache readback must not be attributed solely to an older scientific implementation; actual fresh production binds the reviewed implementation at RF7. Cost if wrong: extra version metadata can confuse historical/scientific identity or create hash cycles; keep the two roles explicit, immutable, fully hash-bound and tested without changing numerical outcomes.
 ```
 
 </details>
