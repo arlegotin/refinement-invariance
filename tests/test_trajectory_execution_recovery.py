@@ -624,7 +624,67 @@ class ReviewBoundaryRegressions(unittest.TestCase):
                         else:run_twins(data.task,req,store)
 
 
-def resolved_admission_fixture(tmp,*,resolution='valid'):
+def retained_field_report_fixture(root):
+    """Frozen FIELD graph: contextual citations, schema-owned arrays and outputs."""
+    import numpy as np
+    from rilo.artifacts import _envelope,_publish_arrays,_checkpoint_directory,SuiteKey,_suite_name
+    from rilo.provenance import canonical,digest
+    from rilo.trajectory_evidence import file_reference
+    from tests.test_runner import tiny_config
+    root=root.resolve();root.mkdir();bundle=root/'bundle';bundle.mkdir();report=root/'published';report.mkdir()
+    c=tiny_config(root);run=Path(c['artifact_root']);run.mkdir()
+    upstream=root/'upstream';upstream.mkdir()
+    refs=[]
+    def save(path,value,envelope=None):
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes(_envelope(envelope,value) if envelope else canonical(value))
+        ref=file_reference(path);refs.append(ref);return ref
+    config=save(root/'config.json',c)
+    provenance=dict(schema_version=1,**{k:'1'*64 for k in ('source_tree_hash','generator_hash','dependencies_hash','environment_hash')},configuration_hash=digest(c))
+    durability=dict(directory_fsync='supported',limitations=[])
+    (run/'arrays').mkdir()
+    arrays=_publish_arrays(run,{'retained':np.array([1.,2.])},'arrays')
+    refs.extend(file_reference(run/a['path']) for a in arrays.values())
+    key=SuiteKey(c['run_id'],0,'development',0)
+    suite=save(run/'suites'/_suite_name(key),dict(schema_version=1,key=key.to_json(),provenance=provenance,
+        expected_keys=[],rows=[],arrays=arrays,durability=durability),'suite')
+    save(run/'manifest.json',dict(schema_version=1,run_id=c['run_id'],completed_suites=1,
+        provenance=provenance,durability=durability,suites=[dict(key=key.to_json(),path='suites/'+Path(suite['path']).name,
+        sha256=suite['sha256'],row_count=0,provenance_hash=digest(provenance))]),'manifest')
+    checkpoints=[]
+    for parent in (run,upstream):
+        path=parent/'working-0.json';directory=_checkpoint_directory(path);(parent/directory).mkdir()
+        arrays=_publish_arrays(parent,{'state':np.array([3.])},directory)
+        refs.extend(file_reference(parent/a['path']) for a in arrays.values())
+        state=dict(schema_version=1,provenance=provenance)
+        for name in ('working-0.json','working-0.json.previous'):
+            checkpoints.append(save(parent/name,dict(schema_version=1,state=state,arrays=arrays,durability=durability),'checkpoint'))
+    ledger=root/'sources.jsonl';ledger.write_text(json.dumps(dict(schema_version=1,evidence_class='project_input',
+        path='docs/blueprint.md',sha256='2'*64,limitations='Inherited contextual input, not retrieved.'))+'\n')
+    ledger_ref=file_reference(ledger);refs.append(ledger_ref)
+    theory=root/'theory.md';theory.write_text('Retained theory.');theory_ref=file_reference(theory);refs.append(theory_ref)
+    evidence=save(root/'provenance'/'historical.json',dict(schema_version=1,source_manifest={'old.py':'3'*64},
+        generator_manifest={},dependencies={},stable_environment={},discovery={},git_revision='historical'))
+    diagnostic=save(root/'diagnostics.json',dict(schema_version=1,config_hash=digest(c),provenance=provenance,
+        evidence=evidence,gates=[],tables={}))
+    inputs=[dict(ref,role=role,kind=kind) for role,kind,ref in
+        [('run','run',config),('sources','source_ledger',ledger_ref),('theory','theory',theory_ref),('checks','diagnostics',diagnostic)]]
+    index=save(bundle/'report-input.json',dict(schema_version=1,references=inputs))
+    outputs={}
+    figures=['shear.png','cycles.png','condition.png','tradeoff.png']
+    for name in ['tables/scalars.json','findings.md']+['figures/'+f for f in figures]:
+        path=report/name;path.parent.mkdir(exist_ok=True)
+        path.write_bytes(canonical(dict(source_limitations=[json.loads(ledger.read_text())])) if name.endswith('.json') else name.encode())
+        outputs[name]=file_reference(path)['sha256']
+    manifest=dict(schema_version=1,artifact_roots=[str(bundle)],references=sorted(refs,key=lambda r:r['path']),
+        outputs=outputs,figures=figures,figures_source_sha256=outputs['tables/scalars.json'],reporting_elapsed_ns=1,
+        reporting_cost_boundary='retained historical report')
+    path=report/'manifest.json';path.write_bytes(canonical(manifest))
+    return file_reference(path),dict(manifest=manifest,ledger=ledger_ref,index=index,suite=suite,checkpoints=checkpoints,
+        roots=[str(run),str(upstream)],outputs=[dict(path=str(report/n),sha256=s) for n,s in outputs.items()])
+
+
+def resolved_admission_fixture(tmp,*,resolution='valid',foreign_report=False):
     """Actual-shaped raw/canonical TRAJ001–004 lineage, entirely temporary."""
     import hashlib
     from rilo.provenance import canonical,digest
@@ -643,6 +703,8 @@ def resolved_admission_fixture(tmp,*,resolution='valid'):
     for name in ('no-candidate.json','old-report-manifest.json'):
         path=root/name;path.write_bytes(canonical(dict(evidence=[file_reference(leaf)],description=name)))
         external.append(file_reference(path))
+    field=None
+    if foreign_report:external[-1],field=retained_field_report_fixture(root/'field')
     if resolution=='missing':resolutions=[]
     if resolution=='wrong_hash':resolutions[0]['original_sha256']='0'*64
     records=[];snapshots=[]
@@ -664,10 +726,116 @@ def resolved_admission_fixture(tmp,*,resolution='valid'):
         current_prospective_documents=current)).decode())
     admission=admission_snapshot(records,root/'metadata')
     for original in originals:Path(original['path']).write_text('present-day replacement')
-    return admission,dict(originals=originals,resolutions=resolutions,external=external,leaf=file_reference(leaf),records=records,snapshots=snapshots)
+    return admission,dict(originals=originals,resolutions=resolutions,external=external,leaf=file_reference(leaf),records=records,snapshots=snapshots,field=field)
 
 
 class HistoricalAdmissionClosureTests(unittest.TestCase):
+    def test_field_declared_graph_is_pure_order_independent_and_protects_outputs(self):
+        from contextlib import ExitStack
+        from rilo.trajectory_report_inputs import EvidenceClosure,protect_output
+        from rilo.trajectory_evidence import file_reference
+        from rilo.artifacts import IntegrityError
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();manifest,field=retained_field_report_fixture(root/'field')
+            members=field['manifest']['references']+field['outputs']
+            with ExitStack() as guards:
+                for target in ('pathlib.Path.glob','pathlib.Path.rglob','rilo.reporting._assemble',
+                        'rilo.reporting._inventory','rilo.reporting.audit_artifacts','rilo.report_figures.export_figures',
+                        'rilo.provenance.discover','rilo.trajectory_tasks.trajectory_rng','rilo.analysis.bootstrap_interval'):
+                    guards.enter_context(patch(target,side_effect=AssertionError('impure FIELD projection: '+target)))
+                expected=None
+                for refs in ([manifest]+members,members+[manifest],list(reversed(members))+[manifest],members[::2]+[manifest]+members[1::2]):
+                    closure=EvidenceClosure();closure.walk(refs);actual=closure.result()
+                    if expected is None:expected=actual
+                    self.assertEqual(actual,expected)
+                    self.assertTrue(set(field['roots']).issubset(closure.roots))
+            self.assertEqual({(r['path'],r['sha256']) for r in expected},
+                {(r['path'],r['sha256']) for r in members+[manifest]})
+            protect_output(Path(manifest['path']).parent/'trajectory',expected,closure.roots,['findings.md'])
+            for directory in field['roots']:
+                with self.assertRaises(ValueError):protect_output(Path(directory)/'new-report',expected,closure.roots,['findings.md'])
+            alias=root/'alias';alias.mkdir()
+            for ref in [field['ledger'],manifest,field['outputs'][0]]:
+                os.link(ref['path'],alias/'findings.md')
+                with self.assertRaises(IntegrityError):protect_output(alias,expected,closure.roots,['findings.md'])
+                (alias/'findings.md').unlink()
+            linked=root/'root-alias';linked.symlink_to(field['roots'][0],target_is_directory=True)
+            with self.assertRaises(ValueError):protect_output(linked/'report',expected,closure.roots,['findings.md'])
+            ordinary=root/'ordinary.jsonl'
+            ordinary.write_text(json.dumps(dict(path=field['ledger']['path'],sha256=field['ledger']['sha256']))+'\n')
+            unowned=EvidenceClosure();unowned.walk(file_reference(ordinary))
+            # The ordinary JSONL keeps its child; the child's contextual citation
+            # cannot inherit authority merely from its shape or from a basename.
+            with self.assertRaises(IntegrityError):unowned.result()
+            owned=EvidenceClosure();owned.walk(manifest);owned.walk(file_reference(ordinary))
+            self.assertIn(file_reference(ordinary),owned.result())
+
+    def test_field_manifest_hashes_every_declared_member_and_output(self):
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest,field=retained_field_report_fixture(Path(tmp)/'field')
+            for ref in [manifest]+field['manifest']['references']+field['outputs']:
+                with self.subTest(path=ref['path']):
+                    path=Path(ref['path']);raw=path.read_bytes();path.write_bytes(raw+b' changed')
+                    try:
+                        with self.assertRaises(IntegrityError):
+                            closure=EvidenceClosure();closure.walk(manifest);closure.result()
+                    finally:path.write_bytes(raw)
+
+    def test_field_missing_edges_and_unsafe_namespaces_reject_even_when_rehashed(self):
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_evidence import file_reference
+        from rilo.provenance import canonical
+        from rilo.artifacts import IntegrityError,_envelope
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest,field=retained_field_report_fixture(Path(tmp)/'field');path=Path(manifest['path'])
+            original=path.read_bytes()
+            for member in [field['index'],field['suite']]+[r for r in field['manifest']['references'] if r['path'].endswith(('.npy','/manifest.json','/historical.json'))]:
+                with self.subTest(omitted=member['path']):
+                    value=copy.deepcopy(field['manifest']);value['references'].remove(member);path.write_bytes(canonical(value))
+                    with self.assertRaises(IntegrityError):EvidenceClosure().walk(file_reference(path))
+            path.write_bytes(original)
+            value=copy.deepcopy(field['manifest']);value['kind']='unknown_report';path.write_bytes(canonical(value))
+            with self.assertRaises(ValueError):EvidenceClosure().walk(file_reference(path))
+            path.write_bytes(original)
+            checkpoint=Path(field['checkpoints'][1]['path']);raw=checkpoint.read_bytes();envelope=json.loads(raw)
+            for bad in ('arrays/'+next(iter(envelope['payload']['arrays'].values()))['sha256']+'.npy','../outside.npy'):
+                with self.subTest(namespace=bad):
+                    payload=copy.deepcopy(envelope['payload']);payload['arrays']['state']['path']=bad
+                    checkpoint.write_bytes(_envelope('checkpoint',payload));value=copy.deepcopy(field['manifest'])
+                    value['references']=[file_reference(checkpoint) if r['path']==str(checkpoint) else r for r in value['references']]
+                    path.write_bytes(canonical(value))
+                    with self.assertRaises(IntegrityError):EvidenceClosure().walk(file_reference(path))
+            checkpoint.write_bytes(raw);path.write_bytes(original)
+            value=copy.deepcopy(field['manifest']);sha=value['outputs'].pop('findings.md');value['outputs']['../findings.md']=sha
+            path.write_bytes(canonical(value))
+            with self.assertRaises(IntegrityError):EvidenceClosure().walk(file_reference(path))
+            path.write_bytes(original)
+            target=Path(field['ledger']['path']);saved=target.with_suffix('.saved');target.rename(saved);target.symlink_to(saved)
+            with self.assertRaises(IntegrityError):EvidenceClosure().walk(manifest)
+
+    def test_field_conflicting_exact_member_roles_reject_in_either_order(self):
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_evidence import file_reference
+        from rilo.provenance import canonical
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();first,field=retained_field_report_fixture(root/'field')
+            index=json.loads(Path(field['index']['path']).read_text());new_root=root/'other-input';new_root.mkdir()
+            ledger=root/'other-sources.jsonl';ledger.write_bytes(Path(field['ledger']['path']).read_bytes())
+            for ref in index['references']:
+                if ref['kind']=='source_ledger':ref['kind']='theory'
+            index['references'].append(dict(file_reference(ledger),role='other-sources',kind='source_ledger'))
+            index_path=new_root/'report-input.json';index_path.write_bytes(canonical(index))
+            value=copy.deepcopy(field['manifest']);value['artifact_roots']=[str(new_root)]
+            value['references']=[r for r in value['references'] if r!=field['index']]+[file_reference(index_path),file_reference(ledger)]
+            other=Path(first['path']).with_name('another-manifest.json');other.write_bytes(canonical(value));second=file_reference(other)
+            for left,right in ((first,second),(second,first)):
+                closure=EvidenceClosure();closure.walk(left);closure.result()
+                with self.assertRaisesRegex(IntegrityError,'conflicting typed FIELD'):closure.walk(right)
+
     def test_resolved_admission_survives_document_changes_through_report_and_audit(self):
         from rilo.provenance import canonical,digest
         from rilo.trajectory_evidence import file_reference,verify_admission_snapshot,read_receipt
@@ -677,7 +845,7 @@ class HistoricalAdmissionClosureTests(unittest.TestCase):
         from rilo.trajectory_report_inputs import EvidenceClosure
         from rilo.artifacts import IntegrityError,SuiteKey
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);admission,fixture=resolved_admission_fixture(root)
+            root=Path(tmp);admission,fixture=resolved_admission_fixture(root,foreign_report=True)
             self.assertTrue(verify_admission_snapshot(admission)['passed'])
             from rilo.trajectory_config import default_config
             from rilo.artifacts import allocate_ids
@@ -708,6 +876,12 @@ class HistoricalAdmissionClosureTests(unittest.TestCase):
                 self.assertTrue(audit_trajectory_report(root/'report-two')['passed'])
             self.assertEqual(first['outputs'],second['outputs'])
             paths={r['path'] for r in first['references']}
+            field=fixture['field']
+            self.assertTrue({r['path'] for r in field['manifest']['references']+field['outputs']}.issubset(paths))
+            closure=EvidenceClosure();closure.walk(admission);closure.result()
+            self.assertTrue(set(field['roots']).issubset(closure.roots))
+            linked=EvidenceClosure();linked.walk(file_reference(root/'report-one'/'manifest.json'));linked.result()
+            self.assertTrue(set(field['roots']).issubset(linked.roots))
             self.assertTrue({r['path'] for r in fixture['originals']}.isdisjoint(paths))
             self.assertTrue({r['path'] for r in fixture['external']+[fixture['leaf']]}.issubset(paths))
             value,_=read_receipt(admission,'trajectory_admission_v1')

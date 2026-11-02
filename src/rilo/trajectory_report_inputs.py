@@ -88,6 +88,8 @@ class EvidenceClosure:
         self.roots=set()
         self._pending_records={}
         self._record_contexts={}
+        self._pending_field={}
+        self._field_contexts={}
 
     def _retain(self,ref,root=None):
         path=Path(ref['path'])
@@ -109,7 +111,7 @@ class EvidenceClosure:
         path,seen=self._retain(ref,root)
         if seen:return
         if path.suffix=='.npy':return
-        if path.suffix not in ('.json','.jsonl'):return
+        if path.suffix not in ('.json','.jsonl') and not path.name.endswith('.json.previous'):return
         if path.parent.name in NAMESPACES:
             namespace_root=path.parent.parent
         else:namespace_root=Path(root) if root is not None else path.parent
@@ -117,6 +119,19 @@ class EvidenceClosure:
             import json
             value=[json.loads(line) for line in path.read_text().splitlines()]
         else:value=read_json(path)
+        if isinstance(value,dict) and {'artifact_roots','references','outputs','figures_source_sha256',
+                                     'reporting_elapsed_ns','reporting_cost_boundary'}<=set(value):
+            from .reporting import _retained_report_closure
+            contextual,roots=_retained_report_closure(path,value)
+            for member,context in contextual:
+                key=(member['path'],member['sha256'])
+                if (key in self._record_contexts or
+                        key in self._field_contexts and self._field_contexts[key]!=context):
+                    raise IntegrityError('conflicting typed FIELD report contexts')
+                self._field_contexts[key]=context;self._retain(member)
+                self._pending_field.pop(key,None)
+            self.roots.update(roots)
+            return
         if isinstance(value,dict) and {'payload','kind','sha256'}<=set(value):
             if value['sha256']!=digest(value['payload']):raise IntegrityError('evidence envelope hash mismatch')
         if isinstance(value,dict) and value.get('kind')=='trajectory_admission_v1':
@@ -126,7 +141,7 @@ class EvidenceClosure:
             # admission that explains them. Bind by path AND hash, never by ID.
             for record,projected in contextual:
                 key=(record['path'],record['sha256'])
-                if key in self._record_contexts and self._record_contexts[key]!=projected:
+                if key in self._field_contexts or key in self._record_contexts and self._record_contexts[key]!=projected:
                     raise IntegrityError('conflicting typed admission record resolutions')
                 self._record_contexts[key]=projected
                 self._retain(record);self._pending_records.pop(key,None)
@@ -139,6 +154,16 @@ class EvidenceClosure:
             # Recognition only defers traversal. Without verified typed context,
             # result() MUST traverse this ordinary JSON and all its dependencies.
             self._pending_records[(str(path),ref['sha256'])]=(value,namespace_root)
+            return
+        # Flat frozen lists can visit FIELD members before the manifest that
+        # owns their interpretation. Recognition only defers: unowned files
+        # still undergo ordinary traversal when result() finalizes the closure.
+        field_candidate=(path.suffix=='.jsonl' or isinstance(value,dict) and (
+            set(value)=={'schema_version','references'} or 'source_limitations' in value or
+            value.get('kind') in ('manifest','suite','checkpoint') and
+            value.get('payload',{}).get('row_schema') is None))
+        if field_candidate:
+            self._pending_field[(str(path),ref['sha256'])]=(value,namespace_root)
             return
         self.walk(value,namespace_root)
 
@@ -167,8 +192,9 @@ class EvidenceClosure:
             for child in value:self.walk(child,root)
 
     def result(self):
-        while self._pending_records:
-            key,(value,root)=self._pending_records.popitem()
+        while self._pending_records or self._pending_field:
+            pending=self._pending_records if self._pending_records else self._pending_field
+            key,(value,root)=pending.popitem()
             verify_file(dict(path=key[0],sha256=key[1]))
             self.walk(value,root)
         return [self.references[k] for k in sorted(self.references)]

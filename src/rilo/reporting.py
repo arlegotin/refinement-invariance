@@ -25,6 +25,148 @@ JsonObject=dict[str,object]
 STAGES=('verify-theory','validate-harness','baseline-checks','development','pilot',
         'confirmatory','frontier','stress','replication','trajectories')
 KINDS={'run','protocol','diagnostics','source_ledger','theory'}
+FIELD_MANIFEST_FIELDS={'schema_version','artifact_roots','references','outputs','figures','figures_source_sha256',
+                       'reporting_elapsed_ns','reporting_cost_boundary'}
+
+
+def _retained_report_closure(path,manifest):
+    """Project an immutable FIELD report's declared graph, without reanalysis.
+
+    Source-ledger citations and provenance are contextual bytes. Only the exact
+    input roles and validated artifact namespaces confer that interpretation.
+    This never inventories a directory or reconstructs scalar/figure claims;
+    the explicit standalone audit remains responsible for those computations.
+    """
+    from .artifacts import _safe_reference,_checkpoint_directory,_suite_name
+    fields(manifest,FIELD_MANIFEST_FIELDS,'report manifest');canonical(manifest)
+    if type(manifest['schema_version']) is not int or manifest['schema_version']!=1:
+        raise ValueError('report version')
+    def absolute(value):
+        p=Path(value)
+        if not p.is_absolute() or '..' in p.parts or p!=p.resolve() or any(q.is_symlink() for q in (p,*p.parents)):
+            raise IntegrityError('unsafe retained FIELD path')
+        return p
+    path=absolute(path);declared={};contexts={};roots=set()
+    if not isinstance(manifest['references'],list):raise ValueError('report references')
+    for ref in manifest['references']:
+        fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref)
+        if str(p) in declared:raise IntegrityError('duplicate FIELD reference')
+        declared[str(p)]=ref
+    def edge(ref):
+        p=absolute(ref['path'])
+        if declared.get(str(p))!=dict(path=str(p),sha256=ref['sha256']):
+            raise IntegrityError('FIELD child missing from declared report closure')
+        return p
+    def context(p,role,root=None):
+        key=str(p);value=(role,str(root) if root is not None else None)
+        if key in contexts and contexts[key]!=value:raise IntegrityError('conflicting FIELD report roles')
+        contexts[key]=value
+    if not isinstance(manifest['artifact_roots'],list) or not manifest['artifact_roots']:
+        raise ValueError('explicit FIELD report input roots required')
+    inputs=[];roles=set()
+    for directory in manifest['artifact_roots']:
+        index=absolute(directory)/'report-input.json'
+        if str(index) not in declared:raise IntegrityError('FIELD input index omitted')
+        context(index,'input');value=read_json(index)
+        fields(value,{'schema_version','references'},'report input')
+        if type(value['schema_version']) is not int or value['schema_version']!=1:raise ValueError('report input version')
+        for ref in value['references']:
+            fields(ref,{'role','kind','path','sha256'},'input reference')
+            if ref['kind'] not in KINDS or not isinstance(ref['role'],str) or not ref['role'] or ref['role'] in roles:
+                raise ValueError('reference kind/role')
+            roles.add(ref['role']);p=edge(ref);context(p,ref['kind']);inputs.append(ref)
+    if not {'source_ledger','theory','diagnostics'}<={r['kind'] for r in inputs}:
+        raise ValueError('theory, diagnostics and source limitations required')
+    source_count=0
+    if sum(r['kind']=='diagnostics' for r in inputs)!=1:raise ValueError('one deterministic record required')
+    for ref in inputs:
+        p=Path(ref['path']);kind=ref['kind']
+        if kind=='source_ledger':
+            for line in p.read_text().splitlines():
+                value=json.loads(line,parse_constant=lambda v:(_ for _ in ()).throw(ValueError('nonfinite source')))
+                if not isinstance(value.get('limitations'),str) or not value['limitations'].strip():
+                    raise ValueError('absent source limitation')
+                source_count+=1
+        elif kind in ('run','protocol'):
+            value=read_json(p)
+            if kind=='protocol':
+                from .analysis import PROTOCOL_FIELDS
+                fields(value,PROTOCOL_FIELDS|({'replication'} if 'replication' in value else set()),'protocol')
+                unsigned=dict(value,freeze_hash=None)
+                if value['state']!='sealed' or value['freeze_hash']!=digest(unsigned):raise IntegrityError('FIELD protocol seal changed')
+                value=value['config']
+            config=validate_config(value)
+            if 'kind' in config:raise ValueError('FIELD report requires FIELD configurations')
+            root=absolute(config['artifact_root']);roots.add(str(root))
+            if kind=='run' and str(root/'manifest.json') not in declared:raise IntegrityError('FIELD run manifest omitted')
+    if not source_count:raise ValueError('nonempty source ledger required')
+
+    def children(value,root=None,directory=None):
+        if isinstance(value,dict):
+            if {'path','sha256'}<=set(value):
+                target=value['path']
+                if root is not None and not Path(target).is_absolute():target=str(_safe_reference(root,target,directory))
+                edge(dict(path=target,sha256=value['sha256']));return
+            if {'artifact','sha256'}<=set(value):edge(dict(path=value['artifact'],sha256=value['sha256']))
+            if {'parent_artifact','parent_sha256'}<=set(value):edge(dict(path=value['parent_artifact'],sha256=value['parent_sha256']))
+            for child in value.values():children(child,root,directory)
+        elif isinstance(value,list):
+            for child in value:children(child,root,directory)
+
+    for name,ref in declared.items():
+        p=Path(name);role=contexts.get(name,(None,None))[0]
+        if role in ('source_ledger','theory','input'):continue
+        if p.suffix not in ('.json','.jsonl') and not p.name.endswith('.json.previous'):
+            context(p,'bytes');continue
+        value=read_json(p) if p.suffix!='.jsonl' else [json.loads(line) for line in p.read_text().splitlines()]
+        if isinstance(value,dict) and value.get('kind') in ('manifest','suite','checkpoint'):
+            kind=value['kind'];payload=_read(p,kind)
+            if kind=='manifest':
+                fields(payload,{'schema_version','run_id','completed_suites','provenance','durability','suites'},'FIELD manifest')
+                root=p.parent
+                for entry in payload['suites']:
+                    fields(entry,{'key','path','sha256','row_count','provenance_hash'},'FIELD suite reference')
+                    if entry['path']!='suites/'+_suite_name(SuiteKey.from_json(entry['key'])):raise IntegrityError('FIELD suite namespace')
+                children(payload['suites'],root,'suites')
+            else:
+                expected=({'schema_version','key','provenance','expected_keys','rows','arrays','durability'} if kind=='suite'
+                          else {'schema_version','state','arrays','durability'})
+                fields(payload,expected,'FIELD '+kind)
+                if kind=='suite':
+                    if p.parent.name!='suites' or p.name!=_suite_name(SuiteKey.from_json(payload['key'])):raise IntegrityError('FIELD suite namespace')
+                    root=p.parent.parent;directory='arrays'
+                else:root=p.parent;directory=_checkpoint_directory(p)
+                if not isinstance(payload['arrays'],dict):raise IntegrityError('FIELD array index')
+                for info in payload['arrays'].values():
+                    fields(info,{'path','sha256','dtype','shape'},'FIELD array')
+                    if (info['path']!=f"{directory}/{info['sha256']}.npy" or info['dtype']!='<f8'
+                            or not isinstance(info['shape'],list) or any(type(n) is not int or n<0 for n in info['shape'])):
+                        raise IntegrityError('FIELD array namespace/metadata')
+                children(payload['arrays'],root,directory)
+                children({k:v for k,v in payload.items() if k!='arrays'})
+            if type(payload['schema_version']) is not int or payload['schema_version']!=1:raise ValueError('FIELD artifact version')
+            root=absolute(root);roots.add(str(root));context(p,kind,root)
+        elif isinstance(value,dict) and set(value)=={'schema_version','source_manifest','generator_manifest','dependencies','stable_environment','discovery','git_revision'}:
+            if type(value['schema_version']) is not int or value['schema_version']!=1:raise ValueError('FIELD provenance version')
+            for collection in ('source_manifest','generator_manifest'):
+                if not isinstance(value[collection],dict) or any(not isinstance(sha,str) or not re.fullmatch('[0-9a-f]{64}',sha) for sha in value[collection].values()):
+                    raise IntegrityError('invalid FIELD provenance hash metadata')
+            context(p,'provenance')
+        else:
+            if role=='diagnostics':fields(value,{'schema_version','config_hash','provenance','evidence','gates','tables'},'diagnostic evidence')
+            children(value)
+            if role is None:context(p,'dependency')
+    if not isinstance(manifest['outputs'],dict) or not isinstance(manifest['figures'],list):raise ValueError('FIELD outputs')
+    expected={'findings.md','tables/scalars.json'}|{'figures/'+name for name in manifest['figures']}
+    if set(manifest['outputs'])!=expected or manifest['figures_source_sha256']!=manifest['outputs']['tables/scalars.json']:
+        raise IntegrityError('FIELD report output/source membership changed')
+    outputs=[]
+    for relative,sha in manifest['outputs'].items():
+        if Path(relative).is_absolute() or '..' in Path(relative).parts:raise IntegrityError('unsafe output path')
+        p=absolute(path.parent/relative);ref=dict(path=str(p),sha256=sha);_verify_reference(ref)
+        if str(p) in declared:raise IntegrityError('FIELD output aliases a declared input')
+        context(p,'output');outputs.append(ref)
+    return [(ref,contexts[ref['path']]) for ref in list(declared.values())+outputs],roots
 
 
 def _reference(path,**extra):
@@ -413,8 +555,7 @@ def audit_artifacts(report:Path)->JsonObject:
         from .trajectory_reporting import audit_trajectory_report
         return audit_trajectory_report(report)
     if 'kind' in manifest:raise ValueError('unknown report manifest kind')
-    fields(manifest,{'schema_version','artifact_roots','references','outputs','figures','figures_source_sha256',
-                     'reporting_elapsed_ns','reporting_cost_boundary'},'report manifest')
+    fields(manifest,FIELD_MANIFEST_FIELDS,'report manifest')
     canonical(manifest)
     if type(manifest['schema_version']) is not int or manifest['schema_version']!=1:raise ValueError('report version')
     for ref in manifest['references']:_verify_reference(ref)
