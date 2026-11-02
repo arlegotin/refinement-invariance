@@ -134,12 +134,12 @@ def snapshot_unfinished_stage(output, *, protocol, reason, stage_start,
     return dict(file_reference(output),kind=KIND)
 
 
-def _validate(value):
+def _validate(value,*,report_read=None):
     from .trajectory_protocol import validate_protocol
-    from .trajectory_artifacts import validate_trajectory_rows,validate_trajectory_evidence
+    from .trajectory_artifacts import validate_trajectory_rows,_validate_trajectory_evidence
     fields(value,FIELDS,'unfinished stage')
     if value['schema_version']!=1 or value['kind']!=KIND:raise IntegrityError('unknown unfinished stage schema')
-    p=validate_protocol(read_json(verify_file(value['protocol'])));c=p['config'];root=Path(c['artifact_root']).resolve()
+    p=(validate_protocol(read_json(verify_file(value['protocol']))) if report_read is None else report_read.protocol(value['protocol']));c=p['config'];root=Path(c['artifact_root']).resolve()
     if (value['config']!=c or value['provenance']!=p['provenance'] or value['artifact_root']!=str(root)
             or value['stage']!=c['stage'] or value['planned_suite_ids']!=c['suite_ids']):
         raise IntegrityError('unfinished stage identity changed')
@@ -148,7 +148,7 @@ def _validate(value):
     keys=set().union(*(expected_keys(c,sid) for sid in c['suite_ids']))
     if value['planned_keys']!=[k.to_json() for k in sorted(keys)]:raise IntegrityError('unfinished planned membership changed')
     marker=value['stage_start'];fields(marker,{'origin_location','origin_sha256','archive','label'},'archived marker')
-    if marker['origin_location']!=str(root/'stage-start.json') or marker['archive']['sha256']!=marker['origin_sha256'] or read_json(verify_file(marker['archive']))!={'configuration_hash':digest(c)}:
+    if marker['origin_location']!=str(root/'stage-start.json') or marker['archive']['sha256']!=marker['origin_sha256'] or (read_json(verify_file(marker['archive'])) if report_read is None else report_read.json(marker['archive']))!={'configuration_hash':digest(c)}:
         raise IntegrityError('archived stage marker changed')
     known=0;unknown=['stage_controller_unclosed'];seen=set()
     for item in value['suite_journals']:
@@ -156,15 +156,15 @@ def _validate(value):
         sid=item['suite_id'];token=digest(SuiteKey(c['run_id'],c['replication_id'],'trajectories',sid).to_json())
         if sid not in c['suite_ids'] or sid in seen or item['origin_location']!=str(root/('suite-cost-'+token+'.jsonl')) or item['archive']['sha256']!=item['origin_sha256']:
             raise IntegrityError('archived suite identity changed')
-        seen.add(sid);elapsed,unmatched=_journal(verify_file(item['archive']).read_bytes());known+=elapsed
+        seen.add(sid);elapsed,unmatched=_journal((verify_file(item['archive']).read_bytes() if report_read is None else report_read.bytes(item['archive'])));known+=elapsed
         if unmatched:unknown.append('suite_'+str(sid)+'_unmatched_start')
     if known!=value['known_elapsed_ns'] or unknown!=value['unknown_boundaries']:raise IntegrityError('unfinished cost arithmetic changed')
     seen=set()
     for ref in value['terminal_rows']:
-        path=verify_file(ref);row=_read(path,'trajectory_terminal_row');key=RowKey.from_json(row['key'])
+        path=verify_file(ref);row=(_read(path,'trajectory_terminal_row') if report_read is None else report_read.envelope(ref,'trajectory_terminal_row'));key=RowKey.from_json(row['key'])
         if key not in keys or key in seen or path.resolve()!=root/('terminal-row-'+digest(key.to_json())+'.json') or row['provenance']!=p['provenance']:
             raise IntegrityError('unfinished terminal row identity changed')
-        seen.add(key);validate_trajectory_rows([row['row']],{key},p['provenance']);validate_trajectory_evidence(root,[row['row']],p['provenance'])
+        seen.add(key);validate_trajectory_rows([row['row']],{key},p['provenance']);_validate_trajectory_evidence(root,[row['row']],p['provenance'],report_read=report_read)
     if (not isinstance(value['completed_suite_ids'],list) or len(set(value['completed_suite_ids']))!=len(value['completed_suite_ids'])
             or any(sid not in c['suite_ids'] for sid in value['completed_suite_ids'])):
         raise IntegrityError('unfinished completed-suite membership changed')
@@ -177,21 +177,26 @@ def _validate(value):
                 Path(observation['archive']['path']).suffix!='.bin'):
             raise IntegrityError('operator observation must remain opaque non-scientific evidence')
         marker=value['stage_start']
-        _validate_operator_observation(verify_file(observation['archive']).read_bytes(),c,
+        _validate_operator_observation((verify_file(observation['archive']).read_bytes() if report_read is None else report_read.bytes(observation['archive'])),c,
             dict(path=marker['origin_location'],sha256=marker['origin_sha256']),
             [dict(path=j['origin_location'],sha256=j['origin_sha256']) for j in value['suite_journals']],value['terminal_rows'])
     from .trajectory_report_inputs import EvidenceClosure
-    frozen=EvidenceClosure();frozen.walk(value['protocol']);frozen.walk(value['stage_start']);frozen.walk(value['suite_journals'])
+    frozen=EvidenceClosure(_report_read=report_read);frozen.walk(value['protocol']);frozen.walk(value['stage_start']);frozen.walk(value['suite_journals'])
     if value['observation'] is not None:frozen.walk(value['observation'])
     for ref in value['terminal_rows']:frozen.file(ref,root)
     if value['closure']!=frozen.result():raise IntegrityError('unfinished transitive closure changed')
-    return value
+    return value if report_read is None else (value,frozen._validated_view())
 
 
 def read_unfinished_stage(ref):
+    return _read_unfinished_stage(ref)
+
+
+def _read_unfinished_stage(ref,*,report_read=None):
     fields(ref,{'path','sha256'}|({'kind'} if 'kind' in ref else set()),'unfinished reference')
     if 'kind' in ref and ref['kind']!=KIND:raise IntegrityError('unfinished reference kind changed')
-    return _validate(_read(verify_file({k:ref[k] for k in ('path','sha256')}),KIND))
+    value=(_read(verify_file({k:ref[k] for k in ('path','sha256')}),KIND) if report_read is None else report_read.envelope(ref,KIND))
+    return _validate(value,report_read=report_read)
 
 OPERATION_KIND='trajectory_operation_accounting_v1'
 OPERATION_FIELDS={'schema_version','kind','artifact_root','config','configuration_hash','provenance',
@@ -200,13 +205,17 @@ OPERATION_FIELDS={'schema_version','kind','artifact_root','config','configuratio
 
 
 def read_operation_accounting(ref):
+    return _read_operation_accounting(ref)
+
+
+def _read_operation_accounting(ref,*,report_read=None):
     """Frozen outer-owner accounting only; never follows journal origins."""
     from .trajectory_protocol import validate_protocol
     from .trajectory_evidence import read_stage_receipt
     from .trajectory_execution_scope import _journal_accounting
     fields(ref,{'path','sha256'}|({'kind'} if 'kind' in ref else set()),'operation snapshot reference')
     if ref.get('kind',OPERATION_KIND)!=OPERATION_KIND:raise IntegrityError('wrong operation snapshot kind')
-    value=_read(verify_file({k:ref[k] for k in ('path','sha256')}),OPERATION_KIND);fields(value,OPERATION_FIELDS,'operation accounting snapshot')
+    value=(_read(verify_file({k:ref[k] for k in ('path','sha256')}),OPERATION_KIND) if report_read is None else report_read.envelope(ref,OPERATION_KIND));fields(value,OPERATION_FIELDS,'operation accounting snapshot')
     if (value['schema_version']!=1 or value['kind']!=OPERATION_KIND or value['claim_eligible'] is not False or
             value['observation_eligible'] is not False or type(value['accounting_complete']) is not bool):
         raise IntegrityError('invalid operation accounting snapshot')
@@ -219,13 +228,13 @@ def read_operation_accounting(ref):
     if not value['protocols'] and (config['execution_scope']!='fixture' or not value['receipts']):
         raise IntegrityError('production operation snapshot requires protocol')
     for protocol_ref in value['protocols']:
-        p=validate_protocol(read_json(verify_file(protocol_ref)))
+        p=(validate_protocol(read_json(verify_file(protocol_ref))) if report_read is None else report_read.protocol(protocol_ref))
         if (p['config']!=config or str(Path(p['config']['artifact_root']).resolve())!=str(root) or p['provenance']!=value['provenance'] or
                 digest(p['config'])!=value['configuration_hash']):
             raise IntegrityError('operation snapshot protocol/config/source ownership changed')
     expected=set()
     for receipt in value['receipts']:
-        v,_=read_stage_receipt(receipt)
+        v=(read_stage_receipt(receipt)[0] if report_read is None else report_read.stage_payload(receipt))
         owner_root=v.get('execution_owner',{}).get('artifact_root',str(Path(receipt['path']).parent.parent.resolve()))
         if owner_root!=str(root) or v['provenance']!=value['provenance']:
             raise IntegrityError('operation snapshot result ownership changed')
@@ -236,7 +245,7 @@ def read_operation_accounting(ref):
             if v.get('execution_owner',{}).get('config')!=config or 'source_evidence' not in v:
                 raise IntegrityError('protocol-free fixture lacks frozen owner/source evidence')
             from .trajectory_protocol import _verify_provenance
-            _verify_provenance(dict(provenance_evidence=v['source_evidence'],provenance=v['provenance']))
+            _verify_provenance(dict(provenance_evidence=v['source_evidence'],provenance=v['provenance']),report_read=report_read)
     origins=set();known=0;complete=True
     for journal in value['journals']:
         fields(journal,{'origin_location','origin_sha256','archive'},'archived operation journal')
@@ -244,7 +253,7 @@ def read_operation_accounting(ref):
         if (origin.parent!=root or not origin.name.startswith('execution-') or origin.suffix!='.jsonl' or
                 str(origin) in origins or journal['origin_sha256']!=journal['archive']['sha256']):
             raise IntegrityError('invalid operation journal ownership')
-        origins.add(str(origin));cost=_journal_accounting(verify_file(journal['archive']).read_bytes(),value['configuration_hash'])
+        origins.add(str(origin));cost=_journal_accounting((verify_file(journal['archive']).read_bytes() if report_read is None else report_read.bytes(journal['archive'])),value['configuration_hash'])
         known+=cost['known_elapsed_ns'];complete=complete and cost['accounting_complete']
     missing=sorted(expected-origins)
     if (value['missing_journals']!=missing or value['known_elapsed_ns']!=known or

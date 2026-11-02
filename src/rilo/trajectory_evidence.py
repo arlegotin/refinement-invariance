@@ -36,12 +36,20 @@ def publish_receipt(root,kind,payload,arrays=None):
 
 
 def read_receipt(ref,kind=None):
+    return _read_receipt(ref,kind)
+
+
+def _read_receipt_payload(ref,kind=None,*,report_read=None):
+    return _read_receipt(ref,kind,report_read=report_read)[0]
+
+
+def _read_receipt(ref,kind=None,*,report_read=None):
     fields(ref,{'path','sha256','kind'},'receipt reference')
     if kind is not None and ref['kind']!=kind:raise IntegrityError('receipt kind mismatch')
     path=verify_file({k:ref[k] for k in ('path','sha256')})
     if path.parent.name!='trajectory_evidence':raise IntegrityError('receipt outside immutable evidence directory')
     payload,arrays=_load(path.parent.parent,dict(path='trajectory_evidence/'+path.name,sha256=ref['sha256']),
-                         'trajectory_evidence',ref['kind'])
+                         'trajectory_evidence',ref['kind'],report_read=report_read)
     payload={k:v for k,v in payload.items() if k not in ('arrays','durability')}
     for array in arrays.values():array.setflags(write=False)
     return payload,arrays
@@ -73,7 +81,7 @@ ADMISSION_POLICY_FIELDS={'prior_link_encoding','historical_prior_link_encodings'
                          'future_prior_link_encoding','prior_link_encoding_definitions'}
 
 
-def _admission_records(records):
+def _admission_records(records,*,report_read=None):
     """Pure explicit TRAJ-004 policy validation; never try alternative hashes."""
     import json,hashlib
     if not isinstance(records,list) or len(records)<4:
@@ -104,7 +112,7 @@ def _admission_records(records):
         decisions.append(dict(decision_id=identifier,record=record,raw_sha256=raw_hash,
                               canonical_sha256=digest(record),prior_link_encoding=encoding))
         for item in record.get('current_prospective_documents',[])+record.get('historical_document_resolution',[]):
-            ref=item['immutable_snapshot'];verify_file(ref)
+            ref=item['immutable_snapshot'];verify_file(ref) if report_read is None else report_read.bytes(ref)
             if ref not in documents:documents.append(ref)
     snapshots=declaration.get('decision_record_snapshots')
     if not isinstance(snapshots,list) or len(snapshots)!=3:
@@ -112,7 +120,7 @@ def _admission_records(records):
     for item,prior,raw in zip(snapshots,decisions,records):
         fields(item,{'decision_id','canonical_record_sha256','immutable_snapshot'},'historical record snapshot')
         if (item['decision_id']!=prior['decision_id'] or item['canonical_record_sha256']!=prior['canonical_sha256']
-                or verify_file(item['immutable_snapshot']).read_bytes()!=raw.encode('utf-8')):
+                or (verify_file(item['immutable_snapshot']).read_bytes() if report_read is None else report_read.bytes(item['immutable_snapshot']))!=raw.encode('utf-8')):
             raise IntegrityError('TRAJ-004 historical record snapshot changed')
     if not documents:raise ValueError('admission lacks immutable prospective document snapshots')
     return decisions,documents,policy
@@ -134,15 +142,19 @@ def admission_snapshot(records,root):
 
 
 def verify_admission_snapshot(ref):
-    value,_=read_receipt(ref,'trajectory_admission_v1')
+    return _verify_admission_snapshot(ref)
+
+
+def _verify_admission_snapshot(ref,*,report_read=None):
+    value=(read_receipt(ref,'trajectory_admission_v1')[0] if report_read is None else report_read.receipt_payload(ref,kind='trajectory_admission_v1'))
     fields(value,{'schema_version','decisions','document_snapshots','encoding_policy'},'admission snapshot')
     if value['schema_version']!=1 or not isinstance(value['decisions'],list):
         raise IntegrityError('incomplete admission history')
     records=[]
     for item in value['decisions']:
         fields(item,{'decision_id','record','raw_sha256','canonical_sha256','raw_record','prior_link_encoding'},'decision snapshot')
-        records.append(verify_file(item['raw_record']).read_bytes().decode('utf-8'))
-    try:decisions,documents,policy=_admission_records(records)
+        records.append((verify_file(item['raw_record']).read_bytes() if report_read is None else report_read.bytes(item['raw_record'])).decode('utf-8'))
+    try:decisions,documents,policy=_admission_records(records,report_read=report_read)
     except ValueError as exc:raise IntegrityError('invalid explicit admission history') from exc
     actual=[{k:v for k,v in item.items() if k!='raw_record'} for item in value['decisions']]
     if actual!=decisions or value['document_snapshots']!=documents or value['encoding_policy']!=policy:
@@ -150,14 +162,14 @@ def verify_admission_snapshot(ref):
     return dict(passed=True,decision_ids=[d['decision_id'] for d in decisions])
 
 
-def _admission_closure(ref):
+def _admission_closure(ref,*,report_read=None):
     """Project only verified decision references through their declared history.
 
     Raw decision files remain exact contextual bytes. External dependencies are
     returned for ordinary traversal; no resolution policy escapes this boundary.
     """
-    verify_admission_snapshot(ref)
-    value,_=read_receipt(ref,'trajectory_admission_v1')
+    _verify_admission_snapshot(ref,report_read=report_read)
+    value=(read_receipt(ref,'trajectory_admission_v1')[0] if report_read is None else report_read.receipt_payload(ref,kind='trajectory_admission_v1'))
     records=[item['record'] for item in value['decisions']];resolutions={}
     for record in records:
         for item in record.get('historical_document_resolution',[]):
@@ -285,9 +297,13 @@ ATTEMPT_KINDS={'trajectory_eta_controls_v1','trajectory_oracle_v1','trajectory_c
 
 
 def verify_producer_attempt(ref,configuration_hash,kind,pointer):
+    return _verify_producer_attempt(ref,configuration_hash,kind,pointer)
+
+
+def _verify_producer_attempt(ref,configuration_hash,kind,pointer,*,report_read=None):
     """Pure validation of the immutable pre-work boundary, closed by final seal."""
     path=verify_file(ref);pointer=Path(pointer).resolve()
-    value=_read(path,'trajectory_producer_attempt_v1')
+    value=(_read(path,'trajectory_producer_attempt_v1') if report_read is None else report_read.envelope(ref,'trajectory_producer_attempt_v1'))
     expected=dict(schema_version=1,configuration_hash=configuration_hash,receipt_kind=kind,
                   pointer=str(pointer),accounting_status='lower_bound_until_final_seal')
     if (value!=expected or kind not in ATTEMPT_KINDS or
@@ -424,9 +440,17 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
 
 
 def read_stage_receipt(ref,kind=None):
+    return _read_stage_receipt(ref,kind)
+
+
+def _read_stage_payload(ref,kind=None,*,report_read=None):
+    return _read_stage_receipt(ref,kind,report_read=report_read)[0]
+
+
+def _read_stage_receipt(ref,kind=None,*,report_read=None):
     """Pure raw+array+seal+journal closure, with measured final costs joined in."""
     import json
-    payload,arrays=read_receipt(ref,kind)
+    payload,arrays=_read_receipt(ref,kind,report_read=report_read)
     if ref['kind'] not in FINALIZED_KINDS:raise IntegrityError('not a finalized scientific stage receipt')
     root=Path(ref['path']).parent.parent;name=payload.get('finalization_pointer')
     if 'execution_owner' in payload:
@@ -446,14 +470,15 @@ def read_stage_receipt(ref,kind=None):
     if ref['kind'] in ATTEMPT_KINDS:
         if 'attempt' not in payload:raise IntegrityError('scientific producer lacks pre-work attempt')
         config_hash=payload.get('configuration_hash',payload.get('provenance',{}).get('configuration_hash'))
-        attempt=_read(verify_file(payload['attempt']),'trajectory_producer_attempt_v1')
+        attempt=(_read(verify_file(payload['attempt']),'trajectory_producer_attempt_v1') if report_read is None else report_read.envelope(payload['attempt'],'trajectory_producer_attempt_v1'))
         pointer=Path(attempt['pointer'])
         if pointer.parent!=root or pointer.stem+'-admission.json'!=name:
             raise IntegrityError('attempt points outside finalized receipt')
-        verify_producer_attempt(payload['attempt'],config_hash,ref['kind'],pointer)
+        _verify_producer_attempt(payload['attempt'],config_hash,ref['kind'],pointer,report_read=report_read)
     seal_path=root/name
     if not seal_path.exists() or (root/(name+'.overrun')).exists():raise IntegrityError('stage lacks completed bounded finalization')
-    seal=_read(seal_path,'trajectory_stage_finalization_v1')
+    if report_read is not None:report_read.absent(root/(name+'.overrun'))
+    seal=(_read(seal_path,'trajectory_stage_finalization_v1') if report_read is None else report_read.envelope(report_read.pin(seal_path),'trajectory_stage_finalization_v1'))
     fields(seal,{'schema_version','raw','journal','configuration_hash','resource_passed','accounting_status',
         'measured_finalization_ns','finalized_elapsed_ns','peak_rss_bytes','retained_bytes',
         'terminal_reserve_ns','terminal_reserve_bytes','policy'},'stage finalization seal')
@@ -463,7 +488,7 @@ def read_stage_receipt(ref,kind=None):
     if seal['raw']!=ref:raise IntegrityError('final stage seal refers to different raw data')
     journal=verify_file(seal['journal'])
     if journal.parent.resolve()!=root.resolve():raise IntegrityError('stage finalization journal outside root')
-    events=[json.loads(line) for line in journal.read_text().splitlines()]
+    events=[json.loads(line) for line in (journal.read_text() if report_read is None else report_read.bytes(seal['journal']).decode()).splitlines()]
     if len(events)==2:
         fields(events[0],{'kind','configuration_hash','receipt_kind','base_elapsed_ns'},'finalization start')
         fields(events[1],{'kind','raw','measured_finalization_ns'},'finalization end')
@@ -489,13 +514,17 @@ def read_stage_receipt(ref,kind=None):
 
 
 def finalization_references(refs):
+    return _finalization_references(refs)
+
+
+def _finalization_references(refs,*,report_read=None):
     """Freeze final seals/journals separately from their immutable raw receipts."""
     result=[];seen=set()
     for ref in refs:
         if ref is None or ref['sha256'] in seen or ref['kind'] not in FINALIZED_KINDS:continue
-        seen.add(ref['sha256']);value,_=read_stage_receipt(ref)
+        seen.add(ref['sha256']);value=read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref)
         root=Path(ref['path']).parent.parent
-        for item in (file_reference(root/value['finalization_pointer']),value['finalization']['journal']):
+        for item in ((file_reference(root/value['finalization_pointer']) if report_read is None else report_read.pin(root/value['finalization_pointer'])),value['finalization']['journal']):
             if item not in result:result.append(item)
     return result
 

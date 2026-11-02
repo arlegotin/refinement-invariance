@@ -36,8 +36,8 @@ def check_recovery_purpose(config,purpose):
         raise IntegrityError('recovery calibration requires dedicated profiling config')
 
 
-def _amendment(ref,original,previous,actual):
-    value=read_json(verify_file(ref));fields(value,AMENDMENT_FIELDS,'recovery amendment')
+def _amendment(ref,original,previous,actual,*,report_read=None):
+    value=(read_json(verify_file(ref)) if report_read is None else report_read.json(ref,retain=True));fields(value,AMENDMENT_FIELDS,'recovery amendment')
     fixed=dict(schema_version=1,kind='trajectory_execution_recovery_amendment_v1',decision_id='TRAJ-007',
         prior_decision_id='TRAJ-006',prior_record_sha256=digest(actual[-1]),prior_link_encoding='canonical',
         previous_attempt_executed=True,corrected_execution_started=False,corrected_attempts=1,
@@ -45,7 +45,7 @@ def _amendment(ref,original,previous,actual):
         original_admission=original,previous_report_input=previous)
     if any(type(value[k]) is not type(v) or value[k]!=v for k,v in fixed.items()):
         raise IntegrityError('recovery amendment must prospectively authorize exactly one bounded descriptive attempt')
-    audit=read_json(verify_file(value['previous_report_audit']))
+    audit=(read_json(verify_file(value['previous_report_audit'])) if report_read is None else report_read.json(value['previous_report_audit'],retain=True))
     fields(audit,{'schema_version','passed','references','historical_evidence_only','resampling_repeated',
         'operation_receipt','report_input','report_manifest'},'bound prior report audit')
     operation=audit['operation_receipt']
@@ -56,10 +56,10 @@ def _amendment(ref,original,previous,actual):
     if (audit.get('passed') is not True or audit.get('historical_evidence_only') is not True or
             audit.get('report_input')!=previous or audit.get('resampling_repeated') is not False):
         raise IntegrityError('recovery requires a passed audit bound to the exact old report input')
-    manifest=read_json(verify_file(audit['report_manifest']))
+    manifest=(read_json(verify_file(audit['report_manifest'])) if report_read is None else report_read.json(audit['report_manifest'],retain=True))
     if manifest.get('kind')!='trajectory_report_manifest_v1' or previous not in manifest['references']:
         raise IntegrityError('old audit report manifest does not bind old input')
-    if digest(read_json(verify_file(value['repaired_source_manifest'])))!=value['repaired_source_tree_hash']:
+    if digest((read_json(verify_file(value['repaired_source_manifest'])) if report_read is None else report_read.json(value['repaired_source_manifest'],retain=True)))!=value['repaired_source_tree_hash']:
         raise IntegrityError('amendment repaired source manifest changed')
     return value
 
@@ -175,20 +175,25 @@ def prepare_execution_recovery(config, *, original_admission, previous_report_in
 
 
 def read_execution_recovery(ref):
-    value,_=read_receipt(ref,KIND);fields(value,FIELDS,'execution recovery')
+    return _read_execution_recovery(ref)
+
+
+def _read_execution_recovery(ref,*,report_read=None):
+    value=(read_receipt(ref,KIND)[0] if report_read is None else report_read.receipt_payload(ref,kind=KIND));fields(value,FIELDS,'execution recovery')
     if value['schema_version']!=1 or value['kind']!=KIND or value['additional_runtime_ns']!=RUNTIME_NS or value['shared_storage_budget_bytes']!=STORAGE_BYTES or value['aggregate_original_ceiling_certified'] is not False or value['claim_eligible'] is not False:
         raise IntegrityError('recovery resource/claim contract changed')
-    verify_admission_snapshot(value['original_admission'])
-    raw=[verify_file(r).read_text() for r in value['actual_decision_records']];actual=_actual_records(raw)
-    change=_amendment(value['amendment'],value['original_admission'],value['previous_report_input'],actual)
-    previous=read_json(verify_file(value['previous_report_input']))
+    from .trajectory_evidence import _verify_admission_snapshot
+    _verify_admission_snapshot(value['original_admission'],report_read=report_read)
+    raw=[(verify_file(r).read_text() if report_read is None else report_read.bytes(r).decode()) for r in value['actual_decision_records']];actual=_actual_records(raw)
+    change=_amendment(value['amendment'],value['original_admission'],value['previous_report_input'],actual,report_read=report_read)
+    previous=(read_json(verify_file(value['previous_report_input'])) if report_read is None else report_read.json(value['previous_report_input'],retain=True))
     if previous.get('kind')!='trajectory_report_input_v1':raise IntegrityError('recovery previous report input changed')
-    allocated,_=read_receipt(value['allocation'],'trajectory_allocation_v1')
+    allocated=(read_receipt(value['allocation'],'trajectory_allocation_v1')[0] if report_read is None else report_read.receipt_payload(value['allocation'],kind='trajectory_allocation_v1'))
     if (value['previous_run_id']!=actual[0]['run_id'] or value['previous_replication_id']!=actual[0]['replication_id'] or
             value['run_id']==value['previous_run_id'] or value['run_id']!=allocated['run_id'] or value['replication_id']!=0 or
             allocated['replication_id']!=0 or allocated['allocated_replication_ids']!=[0]):
         raise IntegrityError('recovery fresh allocation/actual identity changed')
-    source=read_json(verify_file(value['provenance_evidence']))
+    source=(read_json(verify_file(value['provenance_evidence'])) if report_read is None else report_read.json(value['provenance_evidence'],retain=True))
     if (digest(source['source_manifest'])!=value['provenance']['source_tree_hash'] or
             digest(source['generator_manifest'])!=value['provenance']['generator_hash'] or
             value['provenance']['source_tree_hash']!=change['repaired_source_tree_hash'] or
@@ -199,7 +204,7 @@ def read_execution_recovery(ref):
     corrected=_declared_paths([value['corrected_root']])[0]
     if any(p.is_relative_to(corrected) or any(p.is_relative_to(r) for r in roots) for p in standalone):
         raise IntegrityError('standalone storage would double count a declared root')
-    binding=read_json(verify_file(value['allocation_binding']))
+    binding=(read_json(verify_file(value['allocation_binding'])) if report_read is None else report_read.json(value['allocation_binding'],retain=True))
     if binding!=dict(schema_version=1,amendment=value['amendment'],allocation=value['allocation'],run_id=value['run_id'],
             replication_id=0,corrected_root=str(corrected),source_tree_hash=value['provenance']['source_tree_hash']):
         raise IntegrityError('recovery allocation binding changed')
@@ -256,8 +261,13 @@ def _validate_live_storage(value):
 
 
 def validate_recovery_binding(protocol,*,live=False):
+    return _validate_recovery_binding(protocol,live=live)
+
+
+def _validate_recovery_binding(protocol,*,live=False,report_read=None):
     c=protocol['config'];check_recovery_purpose(c,protocol['purpose'])
-    value=read_execution_recovery(protocol['execution_recovery'])
+    if report_read is not None and live:raise IntegrityError('owned recovery cannot read live inventory')
+    value=(read_execution_recovery(protocol['execution_recovery']) if report_read is None else report_read.recovery(protocol['execution_recovery']))
     if live:_validate_live_storage(value)
     if (protocol['allocation']!=value['allocation'] or protocol['admission']!=value['original_admission'] or
             c['run_id']!=value['run_id'] or c['replication_id']!=value['replication_id'] or
@@ -280,7 +290,7 @@ def validate_recovery_binding(protocol,*,live=False):
            'selection':'trajectory_selection_v1','development':'trajectory_stage_v1'}
     actual=[]
     for ref in protocol['prior_stages']:
-        prior,_=read_stage_receipt(ref)
+        prior=(read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref))
         prior_root=Path(prior['artifact_root']).resolve();name=prior_root.name
         if name not in required or str(prior_root)!=value['stage_roots'][name] or ref['kind']!=kinds[name]:
             raise IntegrityError('recovery prior stage root/kind outside prescribed prefix')

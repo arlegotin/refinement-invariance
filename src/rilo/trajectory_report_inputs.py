@@ -39,18 +39,22 @@ def _absolute_reference(ref,root=None):
     return dict(path=str(path.absolute()),sha256=ref['sha256'])
 
 
-def _evidence_value(path,root=None):
+def _evidence_value(path,root=None,*,report_read=None,ref=None):
     if path.suffix not in ('.json','.jsonl') and not path.name.endswith('.json.previous'):return None,root
     namespace_root=path.parent.parent if path.parent.name in NAMESPACES else Path(root) if root is not None else path.parent
     if path.suffix=='.jsonl':
         import json
-        value=[json.loads(line) for line in path.read_text().splitlines()]
-    else:value=read_json(path)
+        value=[json.loads(line) for line in (path.read_text() if report_read is None else report_read.bytes(ref).decode()).splitlines()]
+    else:value=read_json(path) if report_read is None else report_read.json(ref)
     if isinstance(value,dict) and value.get('kind')=='trajectory_terminal_row':namespace_root=path.parent
     return value,namespace_root
 
 
 def validate_stages(stages):
+    return _validate_stages(stages)
+
+
+def _validate_stages(stages,*,report_read=None):
     from .trajectory_unfinished import read_operation_accounting
     fields(stages, set(REPORT_STAGES), 'report stages')
     for stage, entry in stages.items():
@@ -62,23 +66,23 @@ def validate_stages(stages):
         if not isinstance(entry['attempts'],list):raise ValueError('explicit attempt references required')
         for ref in entry['attempts']:
             from .artifacts import _read
-            from .trajectory_evidence import verify_producer_attempt
+            from .trajectory_evidence import _verify_producer_attempt
             if ref.get('kind')=='trajectory_operation_accounting_v1':
-                owned=read_operation_accounting(ref)
+                owned=read_operation_accounting(ref) if report_read is None else report_read.operation(ref)
                 if not (any(p in entry['protocols'] for p in owned['protocols']) or
                         any(r in entry['receipts'] for r in owned['receipts'])):
                     raise IntegrityError('operation snapshot lacks explicit owning protocol')
                 continue
             if ref.get('kind')=='trajectory_unfinished_stage_v1':
                 from .trajectory_unfinished import read_unfinished_stage
-                unfinished=read_unfinished_stage(ref)
+                unfinished=read_unfinished_stage(ref) if report_read is None else report_read.unfinished(ref).payload_copy()
                 if unfinished['stage']!=stage or unfinished['protocol'] not in entry['protocols']:
                     raise IntegrityError('unfinished stage requires matching stage and explicit protocol')
                 if entry['status']!='incomplete':raise IntegrityError('unfinished stage cannot certify completion')
                 continue
-            attempt=_read(verify_file(ref),'trajectory_producer_attempt_v1')
+            attempt=(_read(verify_file(ref),'trajectory_producer_attempt_v1') if report_read is None else report_read.envelope(ref,'trajectory_producer_attempt_v1'))
             if attempt['receipt_kind'] not in STAGE_KINDS[stage]:raise IntegrityError('attempt kind differs from stage')
-            verify_producer_attempt(ref,attempt['configuration_hash'],attempt['receipt_kind'],attempt['pointer'])
+            _verify_producer_attempt(ref,attempt['configuration_hash'],attempt['receipt_kind'],attempt['pointer'],report_read=report_read)
         if entry['status'] == 'not_run' and (entry['receipts'] or entry['protocols'] or entry['attempts']):
             raise ValueError('not-run stage cannot carry executed evidence')
         if entry['status'] == 'completed':
@@ -91,7 +95,7 @@ def validate_stages(stages):
         for ref in entry['receipts']:
             if ref.get('kind') not in STAGE_KINDS[stage]:
                 raise ValueError('receipt kind differs from report stage')
-            value,_=read_stage_receipt(ref)
+            value=read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref)
             config=value.get('config',value.get('search_config'))
             if config and stage in ('development','pilot','confirmatory','frontier','replication'):
                 expected='confirmatory' if stage=='replication' else stage
@@ -99,12 +103,17 @@ def validate_stages(stages):
                     raise IntegrityError('stage configuration/replication identity mismatch')
         for ref in entry['protocols']:
             from .trajectory_protocol import validate_protocol
-            validate_protocol(read_json(verify_file(ref)))
+            validate_protocol(read_json(verify_file(ref))) if report_read is None else report_read.protocol(ref)
 
 
 class EvidenceClosure:
     """Follow explicit file references only; never glob or adopt mutable state."""
-    def __init__(self):
+    def __init__(self,*,_report_read=None):
+        if _report_read is not None:
+            from .trajectory_report_read import _ReportReadScope
+            if type(_report_read) is not _ReportReadScope:raise TypeError("invalid report read owner")
+            _report_read._check()
+        self._report_read=_report_read
         self.references={}
         self.roots=set()
         self._pending_records={}
@@ -114,7 +123,8 @@ class EvidenceClosure:
 
     def _retain(self,ref,root=None):
         plain=_absolute_reference(ref,root)
-        path=verify_file(plain)
+        path=verify_file(plain) if self._report_read is None else Path(plain["path"])
+        if self._report_read is not None:self._report_read.bytes(plain)
         if path.is_symlink():
             raise IntegrityError('symlink in evidence path')
         previous=self.references.get(str(path))
@@ -127,10 +137,10 @@ class EvidenceClosure:
     def file(self,ref,root=None):
         path,seen=self._retain(ref,root)
         if seen:return
-        value,namespace_root=_evidence_value(path,root)
+        value,namespace_root=_evidence_value(path,root,report_read=self._report_read,ref=_absolute_reference(ref,root))
         if isinstance(value,dict) and FIELD_REPORT_SIGNATURE<=set(value):
             from .reporting import _retained_report_closure
-            contextual,roots=_retained_report_closure(path,value)
+            contextual,roots=_retained_report_closure(path,value,report_read=self._report_read)
             for member,context in contextual:
                 key=(member['path'],member['sha256'])
                 if (key in self._record_contexts or
@@ -144,7 +154,7 @@ class EvidenceClosure:
             if value['sha256']!=digest(value['payload']):raise IntegrityError('evidence envelope hash mismatch')
         if isinstance(value,dict) and value.get('kind')=='trajectory_admission_v1':
             from .trajectory_evidence import _admission_closure
-            contextual,documents=_admission_closure(dict(path=str(path),sha256=ref['sha256'],kind='trajectory_admission_v1'))
+            contextual,documents=_admission_closure(dict(path=str(path),sha256=ref['sha256'],kind='trajectory_admission_v1'),report_read=self._report_read)
             # Flat frozen reference lists may visit these exact bytes before the
             # admission that explains them. Bind by path AND hash, never by ID.
             for record,projected in contextual:
@@ -176,12 +186,17 @@ class EvidenceClosure:
     def walk(self,value,root=None):
         if isinstance(value,dict):
             if {'path','sha256'}<=set(value):
+                if self._report_read is not None and value.get('kind')=='trajectory_unfinished_stage_v1':
+                    result=self._report_read.unfinished(value)
+                    self._retain(value,root);self._merge_unfinished(result)
+                    return
                 self.file(value,root)
                 if value.get('kind')=='trajectory_unfinished_stage_v1':
                     from .trajectory_unfinished import read_unfinished_stage
                     self.roots.add(read_unfinished_stage(value)['artifact_root'])
                 if value.get('kind') in FINALIZED_KINDS:
-                    finalizations=finalization_references([value])
+                    from .trajectory_evidence import _finalization_references
+                    finalizations=_finalization_references([value],report_read=self._report_read)
                     # The validated receipt namespace owns this storage root;
                     # arbitrary payload artifact_root fields do not define it.
                     self.roots.add(str(Path(value['path']).parent.parent.resolve()))
@@ -189,7 +204,7 @@ class EvidenceClosure:
                 return
             if value.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
                 from .trajectory_protocol import validate_protocol
-                validate_protocol(value)
+                validate_protocol(value) if self._report_read is None else self._report_read.protocol(value)
             config=value.get('config',value.get('search_config'))
             if isinstance(config,dict) and config.get('kind')=='trajectory_config_v1':
                 self.roots.add(str(Path(config['artifact_root']).resolve()))
@@ -216,7 +231,7 @@ class EvidenceClosure:
             if plain['path'] in self.references and key not in pending:return
             try:
                 path=verify_file(plain)
-                value,namespace_root=pending[key] if key in pending else _evidence_value(path,root)
+                value,namespace_root=pending[key] if key in pending else _evidence_value(path,root,report_read=self._report_read,ref=plain)
             except (OSError,ValueError):
                 # A prospective edge may be contextual. If it remains a real
                 # dependency, normal traversal below must verify it and fail.
@@ -242,9 +257,34 @@ class EvidenceClosure:
                 pending=self._pending_records if key in self._pending_records else self._pending_field
                 if key not in pending:continue
                 value,root=pending.pop(key)
-                verify_file(dict(path=key[0],sha256=key[1]))
+                ref=dict(path=key[0],sha256=key[1])
+                verify_file(ref) if self._report_read is None else self._report_read.bytes(ref)
                 self.walk(value,root)
         return [self.references[k] for k in sorted(self.references)]
+
+
+    def _validated_view(self):
+        from .trajectory_report_read import _ClosureView
+        refs=self.result()
+        return _ClosureView(tuple((r['path'],r['sha256']) for r in refs),tuple(sorted(self.roots)),
+            tuple((key,canonical(value)) for key,value in sorted(self._record_contexts.items())),
+            tuple(sorted(self._field_contexts.items())))
+
+    def _merge_unfinished(self,result):
+        import json
+        view=result.closure_view()
+        if result.proof is not None:self._report_read.recheck(result.proof)
+        for key,raw in view.record_contexts:
+            projected=json.loads(raw)
+            if key in self._field_contexts or key in self._record_contexts and self._record_contexts[key]!=projected:
+                raise IntegrityError('conflicting typed admission record resolutions')
+            self._record_contexts[key]=projected;self._pending_records.pop(key,None)
+        for key,context in view.field_contexts:
+            if key in self._record_contexts or key in self._field_contexts and self._field_contexts[key]!=context:
+                raise IntegrityError('conflicting typed FIELD report contexts')
+            self._field_contexts[key]=context;self._pending_field.pop(key,None)
+        for path,sha in view.references:self._retain(dict(path=path,sha256=sha))
+        self.roots.update(view.roots)
 
 
 def stage_snapshot(value):
@@ -259,13 +299,18 @@ def stage_snapshot(value):
 
 
 def collect_closure(index):
-    validate_stages(index['stages'])
-    closure=EvidenceClosure()
+    return _collect_closure(index)
+
+
+def _collect_closure(index,*,report_read=None):
+    _validate_stages(index['stages'],report_read=report_read)
+    closure=EvidenceClosure(_report_read=report_read)
     for entry in index['stages'].values():
         closure.walk(entry)
         for ref in entry['receipts']:
-            value,_=read_stage_receipt(ref)
+            value=read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref)
             if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1'):
+                if report_read is not None:report_read.mark_nonreusable('opaque completed stage snapshot')
                 for suite in stage_snapshot(value)['suites']:
                     closure.walk(suite['evidence'])
                     closure.walk(suite['rows'],Path(value['config']['artifact_root']))
@@ -276,7 +321,7 @@ def collect_closure(index):
     return closure.result(),sorted(closure.roots)
 
 
-def _validate_index(index):
+def _validate_index(index,*,report_read=None):
     fields(index,INPUT_FIELDS,'trajectory report input')
     if index['schema_version']!=1 or index['kind']!=INPUT_KIND:
         raise ValueError('unknown trajectory report input kind/version')
@@ -288,15 +333,16 @@ def _validate_index(index):
     elif not isinstance(index['controls_reason'],str) or not index['controls_reason'].strip():
         raise ValueError('missing controls need an explicit reason')
     for ref in index['controls']:
-        receipt,_=read_stage_receipt(ref,'trajectory_eta_controls_v1')
+        receipt=(read_stage_receipt(ref,'trajectory_eta_controls_v1')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_eta_controls_v1'))
         if receipt['fixture_hash']!=digest(receipt['fixture']):raise IntegrityError('eta fixture changed')
     if index['protected_protocol'] is None:
         if index['qualification_snapshot'] is not None:raise ValueError('qualification requires protected protocol')
     elif index['qualification_snapshot'] is not None:
+        if report_read is not None:report_read.mark_nonreusable('opaque protected qualification')
         from .trajectory_protocol import load_trajectory_inference
-        protocol=read_json(verify_file(index['protected_protocol']))
+        protocol=(read_json(verify_file(index['protected_protocol'])) if report_read is None else report_read.json(index['protected_protocol'],retain=True))
         load_trajectory_inference(protocol,qualification_snapshot=index['qualification_snapshot'])
-    validate_stages(index['stages'])
+    _validate_stages(index['stages'],report_read=report_read)
     all_refs=[r for e in index['stages'].values() for r in e['receipts']]
     if len({r['path'] for r in all_refs})!=len(all_refs):
         raise IntegrityError('duplicate stage receipt would duplicate observations or costs')
@@ -304,14 +350,14 @@ def _validate_index(index):
     if inferences and (index['protected_protocol'] is None or index['qualification_snapshot'] is None):
         raise IntegrityError('completed inference requires an explicit protected qualification snapshot')
     for ref in inferences:
-        inferred,_=read_stage_receipt(ref,'trajectory_inference_v1')
+        inferred=(read_stage_receipt(ref,'trajectory_inference_v1')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_inference_v1'))
         stage='replication' if inferred['config']['replication']['is_replication'] else 'confirmatory'
-        executions=[read_stage_receipt(r)[0] for r in index['stages'][stage]['receipts']]
+        executions=[(read_stage_receipt(r)[0] if report_read is None else report_read.stage_payload(r)) for r in index['stages'][stage]['receipts']]
         if not any(v['config']==inferred['config'] and v['provenance']==inferred['provenance'] for v in executions):
             raise IntegrityError('completed inference lacks matching execution-stage cost evidence')
     protocol_refs=[r for e in index['stages'].values() for r in e['protocols']]
     if index['protected_protocol'] is not None:protocol_refs.append(index['protected_protocol'])
-    protocols=[read_json(verify_file(r)) for r in protocol_refs]
+    protocols=[(read_json(verify_file(r)) if report_read is None else report_read.json(r,retain=True)) for r in protocol_refs]
     for protocol in protocols:
         for ref in protocol['prior_stages']+[protocol['selection'],protocol['pilot']]:
             if ref is not None and ref not in all_refs:
@@ -326,29 +372,30 @@ def _validate_index(index):
         if qualification['children'] and index['stages']['replication']['status']=='not_run':
             raise IntegrityError('linked replication stage cannot be labeled not_run')
     for ref in all_refs:
-        value,_=read_stage_receipt(ref)
+        value=(read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref))
         config=value.get('config',value.get('search_config'))
         if config is not None and not any(p['config']==config and p['provenance']==value['provenance'] for p in protocols):
             raise IntegrityError('stage lacks explicit matching protocol/provenance evidence')
     from .trajectory_unfinished import read_operation_accounting
     for entry in index['stages'].values():
-        owned=[read_operation_accounting(r) for r in entry['attempts'] if r.get('kind')=='trajectory_operation_accounting_v1']
+        owned=[(read_operation_accounting(r) if report_read is None else report_read.operation(r)) for r in entry['attempts'] if r.get('kind')=='trajectory_operation_accounting_v1']
         for snapshot in owned:
             if any(r not in all_refs for r in snapshot['receipts']) or any(p not in protocol_refs for p in snapshot['protocols']):
                 raise IntegrityError('operation snapshot hides undeclared result/protocol ownership')
         for ref in entry['receipts']:
-            value,_=read_stage_receipt(ref)
+            value=(read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref))
             if 'execution_owner' in value and not any(ref in v['receipts'] for v in owned):
                 raise IntegrityError('outer operation accounting omitted from report')
     if index['qualification_snapshot'] is not None:
         parent=index['qualification_snapshot']['parent_inference']
         if parent not in index['stages']['inference']['receipts']:
             raise IntegrityError('protected inference stage is hidden')
-        protocol=read_json(verify_file(index['protected_protocol']))
-        executed=[read_stage_receipt(r)[0] for r in index['stages']['confirmatory']['receipts']]
+        protocol=(read_json(verify_file(index['protected_protocol'])) if report_read is None else report_read.json(index['protected_protocol'],retain=True))
+        executed=[(read_stage_receipt(r)[0] if report_read is None else report_read.stage_payload(r)) for r in index['stages']['confirmatory']['receipts']]
         if not any(v['config']==protocol['config'] for v in executed):
             raise IntegrityError('protected execution stage is hidden')
-    if index['finalizations']!=sorted(finalization_references(all_refs),key=lambda r:r['path']):
+    from .trajectory_evidence import _finalization_references
+    if index['finalizations']!=sorted(_finalization_references(all_refs,report_read=report_read),key=lambda r:r['path']):
         raise IntegrityError('report stage finalization closure changed')
     canonical(index)
 
@@ -401,16 +448,29 @@ def build_trajectory_report_input(output,*,stages,protected_protocol=None,contro
 
 
 def load_trajectory_report_inputs(roots):
+    from .trajectory_report_read import _ReportReadScope
+    with _ReportReadScope() as report_read:
+        result=_load_trajectory_report_inputs(roots,report_read=report_read)
+        report_read.barrier(result[1])
+        return result
+
+
+def _load_trajectory_report_inputs(roots,*,report_read=None):
+    if report_read is not None:
+        from .trajectory_report_read import _ReportReadScope
+        if type(report_read) is not _ReportReadScope:raise TypeError('invalid report read owner')
+        report_read._check()
     if len(roots)!=1:raise ValueError('one complete trajectory report index required; link all stages in it')
     path=Path(roots[0])/'report-input.json'
-    index=read_json(path)
+    index=read_json(path) if report_read is None else report_read.read_input(path)
     # Check frozen hashes before historical loaders read any transitive data.
-    for ref in index.get('references',[]):verify_file(ref)
-    _validate_index(index)
-    refs,canonical_roots=collect_closure(index)
+    for ref in index.get('references',[]):
+        verify_file(ref) if report_read is None else report_read.bytes(ref)
+    _validate_index(index,report_read=report_read)
+    refs,canonical_roots=_collect_closure(index,report_read=report_read)
     if refs!=index['references'] or canonical_roots!=index['canonical_roots']:
         raise IntegrityError('immutable report input closure changed')
-    return index,sorted(refs+[file_reference(path)],key=lambda r:r['path']),canonical_roots
+    return index,sorted(refs+[(file_reference(path) if report_read is None else report_read.pin(path))],key=lambda r:r['path']),canonical_roots
 
 
 def protect_output(output,references,roots,relative_paths):

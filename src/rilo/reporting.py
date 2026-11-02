@@ -29,7 +29,7 @@ FIELD_MANIFEST_FIELDS={'schema_version','artifact_roots','references','outputs',
                        'reporting_elapsed_ns','reporting_cost_boundary'}
 
 
-def _retained_report_closure(path,manifest):
+def _retained_report_closure(path,manifest,*,report_read=None):
     """Project an immutable FIELD report's declared graph, without reanalysis.
 
     Source-ledger citations and provenance are contextual bytes. Only the exact
@@ -49,7 +49,7 @@ def _retained_report_closure(path,manifest):
     path=absolute(path);declared={};contexts={};roots=set()
     if not isinstance(manifest['references'],list):raise ValueError('report references')
     for ref in manifest['references']:
-        fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref)
+        fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
         if str(p) in declared:raise IntegrityError('duplicate FIELD reference')
         declared[str(p)]=ref
     def edge(ref):
@@ -67,7 +67,7 @@ def _retained_report_closure(path,manifest):
     for directory in manifest['artifact_roots']:
         index=absolute(directory)/'report-input.json'
         if str(index) not in declared:raise IntegrityError('FIELD input index omitted')
-        context(index,'input');value=read_json(index)
+        context(index,'input');value=read_json(index) if report_read is None else report_read.json(declared[str(index)])
         fields(value,{'schema_version','references'},'report input')
         if type(value['schema_version']) is not int or value['schema_version']!=1:raise ValueError('report input version')
         for ref in value['references']:
@@ -82,13 +82,13 @@ def _retained_report_closure(path,manifest):
     for ref in inputs:
         p=Path(ref['path']);kind=ref['kind']
         if kind=='source_ledger':
-            for line in p.read_text().splitlines():
+            for line in (p.read_text() if report_read is None else report_read.bytes(declared[str(p)]).decode()).splitlines():
                 value=json.loads(line,parse_constant=lambda v:(_ for _ in ()).throw(ValueError('nonfinite source')))
                 if not isinstance(value.get('limitations'),str) or not value['limitations'].strip():
                     raise ValueError('absent source limitation')
                 source_count+=1
         elif kind in ('run','protocol'):
-            value=read_json(p)
+            value=(read_json(p) if report_read is None else report_read.json(declared[str(p)]))
             if kind=='protocol':
                 from .analysis import PROTOCOL_FIELDS
                 fields(value,PROTOCOL_FIELDS|({'replication'} if 'replication' in value else set()),'protocol')
@@ -118,9 +118,9 @@ def _retained_report_closure(path,manifest):
         if role in ('source_ledger','theory','input'):continue
         if p.suffix not in ('.json','.jsonl') and not p.name.endswith('.json.previous'):
             context(p,'bytes');continue
-        value=read_json(p) if p.suffix!='.jsonl' else [json.loads(line) for line in p.read_text().splitlines()]
+        value=(read_json(p) if report_read is None else report_read.json(declared[str(p)])) if p.suffix!='.jsonl' else [json.loads(line) for line in (p.read_text() if report_read is None else report_read.bytes(declared[str(p)]).decode()).splitlines()]
         if isinstance(value,dict) and value.get('kind') in ('manifest','suite','checkpoint'):
-            kind=value['kind'];payload=_read(p,kind)
+            kind=value['kind'];payload=_read(p,kind) if report_read is None else report_read.envelope(declared[str(p)],kind)
             if kind=='manifest':
                 fields(payload,{'schema_version','run_id','completed_suites','provenance','durability','suites'},'FIELD manifest')
                 root=p.parent
@@ -163,7 +163,7 @@ def _retained_report_closure(path,manifest):
     outputs=[]
     for relative,sha in manifest['outputs'].items():
         if Path(relative).is_absolute() or '..' in Path(relative).parts:raise IntegrityError('unsafe output path')
-        p=absolute(path.parent/relative);ref=dict(path=str(p),sha256=sha);_verify_reference(ref)
+        p=absolute(path.parent/relative);ref=dict(path=str(p),sha256=sha);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
         if str(p) in declared:raise IntegrityError('FIELD output aliases a declared input')
         context(p,'output');outputs.append(ref)
     return [(ref,contexts[ref['path']]) for ref in list(declared.values())+outputs],roots

@@ -132,7 +132,14 @@ def _unique_object(pairs):
 
 def _read(path, kind):
     try:
-        raw = path.read_bytes()
+        return _read_from_bytes(path.read_bytes(), kind, path=path)
+    except OSError as error:
+        raise IntegrityError(f'invalid {kind} at {path}: {error}') from error
+
+
+def _read_from_bytes(raw, kind, *, path=None):
+    """The same canonical envelope parser for cold and owned reads."""
+    try:
         record = json.loads(raw, object_pairs_hook=_unique_object,
                             parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))
         _schema(record, {'schema_version', 'kind', 'payload', 'sha256'})

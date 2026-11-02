@@ -33,9 +33,9 @@ def _hash_protocol(protocol):
     return digest({k:v for k,v in protocol.items() if k!='seal_hash'})
 
 
-def _verify_selection(config,ref):
+def _verify_selection(config,ref,*,report_read=None):
     if ref is None:raise ValueError('selected-stage execution requires immutable training selection')
-    receipt,_=read_stage_receipt(ref,'trajectory_selection_v1');source=receipt['search_config']
+    receipt=(read_stage_receipt(ref,'trajectory_selection_v1')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_selection_v1'));source=receipt['search_config']
     validate_trajectory_config(source,expected_stage='development')
     if config['run_id']!=source['run_id'] or (not config['replication']['is_replication'] and config['replication_id']!=source['replication_id']):
         raise IntegrityError('selection belongs to a different study identity')
@@ -49,7 +49,7 @@ def _verify_selection(config,ref):
         raise IntegrityError('selected population/numerics/search grammar changed')
     for profile in receipt['profiles']:
         for trial in profile['trials']:
-            saved,_=read_receipt(trial['receipt'],'trajectory_trial_v1')
+            saved=(read_receipt(trial['receipt'],'trajectory_trial_v1')[0] if report_read is None else report_read.receipt_payload(trial['receipt'],kind='trajectory_trial_v1'))
             if saved['summary']!={k:v for k,v in trial.items() if k!='receipt'}:
                 raise IntegrityError('selection trial summary changed')
     return receipt
@@ -95,8 +95,9 @@ def verify_pilot_plan(ref,config,provenance,*,require_feasible=True):
     return planning
 
 
-def _verify_provenance(protocol,*,live=False):
-    evidence=read_json(verify_file(protocol['provenance_evidence']));prov=protocol['provenance']
+def _verify_provenance(protocol,*,live=False,report_read=None):
+    if report_read is not None and live:raise IntegrityError('owned historical validation cannot read live source')
+    evidence=(read_json(verify_file(protocol['provenance_evidence'])) if report_read is None else report_read.json(protocol['provenance_evidence'],retain=True));prov=protocol['provenance']
     if digest(evidence['source_manifest'])!=prov['source_tree_hash'] or digest(evidence['generator_manifest'])!=prov['generator_hash']:
         raise IntegrityError('source/generator provenance evidence changed')
     if digest(evidence['dependencies'])!=prov['dependencies_hash'] or digest(evidence['stable_environment'])!=prov['environment_hash']:
@@ -142,14 +143,21 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
 
 
 def validate_protocol(protocol,*,sealed=False,live=False):
+    return _validate_protocol(protocol,sealed=sealed,live=live)
+
+
+def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
     """Closed shapes first, hash and historical closure next, live source last."""
+    if report_read is not None and live:raise IntegrityError('owned historical validation cannot be live')
+    if report_read is not None and (sealed or protocol.get('state')=='sealed' or protocol.get('parent') is not None or protocol.get('pilot') is not None):
+        report_read.mark_nonreusable('opaque protected/pilot/completed-suite protocol')
     recovery=protocol.get('kind')=='trajectory_protocol_v2'
     fields(protocol,PROTOCOL_FIELDS|({'execution_recovery'} if recovery else set()),'trajectory protocol')
     if (protocol['schema_version'],protocol['kind']) not in ((1,'trajectory_protocol_v1'),(2,'trajectory_protocol_v2')):
         raise ValueError('unknown trajectory protocol')
     if recovery:
-        from .trajectory_recovery import validate_recovery_binding
-        validate_recovery_binding(protocol,live=live)
+        from .trajectory_recovery import _validate_recovery_binding
+        _validate_recovery_binding(protocol,live=live,report_read=report_read)
     config=validate_trajectory_config(protocol['config']);bootstrap_budget(config);production=config['execution_scope']=='production'
     if protocol['state'] not in ('authorized','sealed') or sealed and protocol['state']!='sealed':raise ValueError('fixed-N execution requires sealed protocol')
     if protocol['purpose'] not in ('study','selection','calibration'):raise ValueError('unknown protocol purpose')
@@ -164,16 +172,18 @@ def validate_protocol(protocol,*,sealed=False,live=False):
     if protocol['claim_eligible']!=(production and protocol['state']=='sealed'):
         raise IntegrityError('protocol claim eligibility changed')
     if not isinstance(protocol['prior_stages'],list):raise ValueError('prior stages require ordered references')
-    for ref in protocol['finalization_evidence']:verify_file(ref)
-    if protocol['finalization_evidence']!=finalization_references(protocol['prior_stages']+[protocol['selection'],protocol['pilot']]):
+    for ref in protocol['finalization_evidence']:
+        verify_file(ref) if report_read is None else report_read.bytes(ref)
+    from .trajectory_evidence import _finalization_references
+    if protocol['finalization_evidence']!=_finalization_references(protocol['prior_stages']+[protocol['selection'],protocol['pilot']],report_read=report_read):
         raise IntegrityError('frozen stage finalization closure changed')
-    selection=_verify_selection(config,protocol['selection']) if protocol['selection'] is not None else None
+    selection=_verify_selection(config,protocol['selection'],report_read=report_read) if protocol['selection'] is not None else None
     if production:
-        allocation,_=read_receipt(protocol['allocation'],'trajectory_allocation_v1')
+        allocation=(read_receipt(protocol['allocation'],'trajectory_allocation_v1')[0] if report_read is None else report_read.receipt_payload(protocol['allocation'],kind='trajectory_allocation_v1'))
         if allocation['run_id']!=config['run_id'] or allocation['replication_id']!=config['replication_id'] or config['replication_id'] not in allocation['allocated_replication_ids']:
             raise IntegrityError('immutable allocation does not admit this identity')
-        from .trajectory_evidence import verify_admission_snapshot
-        verify_admission_snapshot(protocol['admission'])
+        from .trajectory_evidence import _verify_admission_snapshot
+        _verify_admission_snapshot(protocol['admission'],report_read=report_read)
         if protocol['purpose']=='study':
             if selection is None:raise ValueError('study requires selection')
             _verify_stage_source(selection,protocol['provenance'])
@@ -187,13 +197,15 @@ def validate_protocol(protocol,*,sealed=False,live=False):
     elif protocol['allocation'] is not None or protocol['admission'] is not None:
         raise ValueError('fixtures cannot carry production allocation/admission')
     for ref in protocol['prior_stages']:
-        prior,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
+        prior=((read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))[0] if report_read is None else
+               report_read.stage_payload(ref) if ref['kind'] in FINALIZED_KINDS else report_read.receipt_payload(ref))
         if production:_verify_stage_source(prior,protocol['provenance'])
-        for evidence in prior.get('evidence',[]):verify_file(evidence)
+        for evidence in prior.get('evidence',[]):
+            verify_file(evidence) if report_read is None else report_read.bytes(evidence)
     if protocol['parent'] is not None:
-        parent=read_json(verify_file(protocol['parent']));validate_protocol(parent,sealed=True)
+        parent=(validate_protocol(read_json(verify_file(protocol['parent'])),sealed=True) if report_read is None else report_read.protocol(protocol['parent'],sealed=True))
         _validate_replication_config(config,parent['config'])
-    _verify_provenance(protocol,live=live)
+    _verify_provenance(protocol,live=live,report_read=report_read)
     return protocol
 
 

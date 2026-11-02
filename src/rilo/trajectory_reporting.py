@@ -141,22 +141,22 @@ def _run_tables(stage,value):
         suite_costs=[dict(suite_id=s['suite_id'],receipt=s['receipt']) for s in snapshot['suites']])
 
 
-def _resource_tables(references,stages=None):
+def _resource_tables(references,stages=None,*,report_read=None):
     receipts=[];seen=set();root_storage={};attempts=[];completed_attempts=set();unfinished=[];unfinished_seen=set();recovery_history=[];operation_snapshots={}
     for ref in references:
         path=Path(ref['path'])
         if path.suffix!='.json':continue
-        envelope=read_json(path)
+        envelope=read_json(path) if report_read is None else report_read.json(ref)
         if not isinstance(envelope,dict):continue
         if envelope.get('kind')=='trajectory_operation_accounting_v1':
             from .trajectory_unfinished import read_operation_accounting
-            value=read_operation_accounting(ref);root=value['artifact_root']
+            value=read_operation_accounting(ref) if report_read is None else report_read.operation(ref);root=value['artifact_root']
             if root in operation_snapshots and operation_snapshots[root]!=value:
                 raise IntegrityError('conflicting frozen operation accounting for one root')
             operation_snapshots[root]=value
         if envelope.get('kind')=='trajectory_execution_recovery_v1':
             from .trajectory_recovery import read_execution_recovery
-            value=read_execution_recovery(dict(ref,kind='trajectory_execution_recovery_v1'))
+            value=(read_execution_recovery(dict(ref,kind='trajectory_execution_recovery_v1')) if report_read is None else report_read.recovery(dict(ref,kind='trajectory_execution_recovery_v1')))
             recovery_history.append(dict(reference=dict(ref,kind='trajectory_execution_recovery_v1'),
                 previous_report_input=value['previous_report_input'],amendment=value['amendment'],
                 previous_run_id=value['previous_run_id'],corrected_run_id=value['run_id'],
@@ -164,7 +164,7 @@ def _resource_tables(references,stages=None):
                 aggregate_original_ceiling_certified=False,claim_eligible=False))
         if envelope.get('kind')=='trajectory_unfinished_stage_v1':
             from .trajectory_unfinished import read_unfinished_stage
-            value=read_unfinished_stage(ref)
+            value=read_unfinished_stage(ref) if report_read is None else report_read.unfinished(ref).payload_copy()
             identity=(value['artifact_root'],value['stage'])
             if identity not in unfinished_seen:
                 unfinished_seen.add(identity);unfinished.append(dict(reference=dict(ref,kind='trajectory_unfinished_stage_v1'),
@@ -173,7 +173,7 @@ def _resource_tables(references,stages=None):
                     terminal_rows=value['terminal_rows'],completed_suite_ids=value['completed_suite_ids']))
         if envelope.get('kind')=='trajectory_producer_attempt_v1':attempts.append(ref)
         if envelope.get('kind') not in FINALIZED_KINDS or 'payload' not in envelope:continue
-        kind=envelope['kind'];typed=dict(ref,kind=kind);value,_=read_stage_receipt(typed)
+        kind=envelope['kind'];typed=dict(ref,kind=kind);value=read_stage_receipt(typed)[0] if report_read is None else report_read.stage_payload(typed)
         if 'attempt' in value:completed_attempts.add(value['attempt']['sha256'])
         root=value['artifact_root'];category='execution' if kind in ('trajectory_stage_v1','trajectory_pilot_v1') else kind
         if (root,category) in seen:raise IntegrityError('overlapping scientific cost receipts')
@@ -208,16 +208,26 @@ def _resource_tables(references,stages=None):
 
 
 def assemble_trajectory_report(roots):
+    from .trajectory_report_read import _ReportReadScope
+    with _ReportReadScope() as report_read:
+        result=_assemble_trajectory_report(roots,report_read=report_read)
+        report_read.barrier(result[1])
+        return result
+
+
+def _assemble_trajectory_report(roots,*,report_read=None):
     """Reconstruct deterministic scientific tables; no producer or current source calls."""
-    index,references,canonical_roots=load_trajectory_report_inputs(roots)
+    from .trajectory_report_inputs import _load_trajectory_report_inputs
+    index,references,canonical_roots=_load_trajectory_report_inputs(roots,report_read=report_read)
     stages={};runs=[];selection=[];controls=[]
     for stage,entry in index['stages'].items():
         statuses=[]
         for ref in entry['receipts']:
-            value,_=read_stage_receipt(ref)
+            value=read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref)
             statuses.append(dict(kind=ref['kind'],resource_passed=value['resource_passed'],
                 accounting_status=value['accounting_status'],outcome=value.get('claim_status',value.get('planning_status',value.get('status')))))
             if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1'):
+                if report_read is not None:report_read.mark_nonreusable('opaque completed suite table')
                 runs.append(_run_tables(stage,value))
             if ref['kind']=='trajectory_selection_v1':selection.append(value)
             if ref['kind']=='trajectory_pilot_v1':
@@ -225,13 +235,14 @@ def assemble_trajectory_report(roots):
                 verify_pilot_plan(ref,value['config'],value['provenance'],require_feasible=False)
         stages[stage]=dict(status=entry['status'],reason=entry['reason'],receipts=entry['receipts'],attempts=entry['attempts'],outcomes=statuses)
     for ref in index['controls']:
-        value,_=read_stage_receipt(ref,'trajectory_eta_controls_v1');controls.append(value)
+        value=read_stage_receipt(ref,'trajectory_eta_controls_v1')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_eta_controls_v1');controls.append(value)
     primary=dict(label='C = A_right,rewritten - A_gd_raw,rewritten',independent_unit='whole suite',
         planned_n=None,planned_strata_per_suite=None,claim_eligible=False,publication_status='not_run',inference=None,
         qualification_snapshot=index['qualification_snapshot'])
     secondary=dict(final_risk=dict(label='normalized right-minus-GD final total risk; guardrail',inference=None),
                    D=dict(label='D = (A_right,R - A_right,U) - (A_GD,R - A_GD,U); secondary',inference=None))
     if index['qualification_snapshot'] is not None:
+        if report_read is not None:report_read.mark_nonreusable('opaque protected qualification')
         from .trajectory_protocol import load_trajectory_inference
         protocol=read_json(verify_file(index['protected_protocol']))
         result=load_trajectory_inference(protocol,qualification_snapshot=index['qualification_snapshot'])
@@ -258,7 +269,7 @@ def assemble_trajectory_report(roots):
             rewrite_role='one-shot reference' if method.startswith('least_squares_') else 'sham event' if method in ('dense_gd','dense_adam','dense_lbfgs') else 'factor split'))
     tables=dict(schema_version=1,kind='trajectory_report_tables_v1',primary=primary,secondary=secondary,
         stages=stages,runs=runs,methods=methods,alias={'selected_blend':'right_raw'},selection=selection,
-        eta_controls=controls,controls_reason=index['controls_reason'],resources=_resource_tables(references,index["stages"]),
+        eta_controls=controls,controls_reason=index['controls_reason'],resources=_resource_tables(references,index["stages"],report_read=report_read),
         claim_limits=list(LIMITS),descriptive_frontier=dict(prespecified_suite_count=4,protected=False),
         failures=[dict(stage=r['stage'],suite_id=row['suite_id'],case_id=row['case_id'],method_id=row['method_id'],terminal=row['terminal']) for r in runs for row in r['rows'] if row['status']=='failure'])
     return tables,references,canonical_roots
@@ -308,54 +319,64 @@ def _operation(kind,started):
 
 def build_trajectory_report(artifact_roots:list[Path],output:Path)->dict:
     started=perf_counter_ns();output=Path(output)
-    tables,refs,roots=assemble_trajectory_report(artifact_roots)
-    protect_output(output,refs,roots,WRITE_PATHS)
-    output.mkdir(parents=True,exist_ok=True);(output/'tables').mkdir(exist_ok=True);(output/'figures').mkdir(exist_ok=True)
-    table=output/'tables/scalars.json';table.write_bytes(canonical(tables))
-    from .trajectory_figures import export_trajectory_figures
-    figures=export_trajectory_figures(table,output/'figures')
-    (output/'findings.md').write_text(_findings(tables))
-    (output/'execution-summary.md').write_text(_execution_summary(tables))
-    renderer={name:file_hash(Path(__file__).with_name(name)) for name in ('trajectory_reporting.py','trajectory_report_inputs.py','trajectory_figures.py')}
-    manifest=dict(schema_version=1,kind='trajectory_report_manifest_v1',artifact_roots=[str(Path(p).resolve()) for p in artifact_roots],
-        references=refs,outputs={name:file_hash(output/name) for name in SCIENCE_PATHS},figures=list(figures),
-        figures_source_sha256=file_hash(table),renderer_identity=renderer,
-        historical_source_policy='run provenance is retained in scalar tables; current renderer identity is separate')
-    (output/'manifest.json').write_bytes(canonical(manifest))
-    operation=_operation('trajectory_report_operation_v1',started)
-    (output/'report-operation.json').write_bytes(canonical(operation))
-    if not operation['within_allowance']:
-        from .runner import GateError
-        raise GateError('trajectory report exceeded its separate 600-second allowance; receipt retained')
-    return manifest
+    from .trajectory_report_read import _ReportReadScope
+    with _ReportReadScope() as report_read:
+        tables,refs,roots=_assemble_trajectory_report(artifact_roots,report_read=report_read)
+        report_read.barrier(refs)
+        protect_output(output,refs,roots,WRITE_PATHS)
+        output.mkdir(parents=True,exist_ok=True);(output/'tables').mkdir(exist_ok=True);(output/'figures').mkdir(exist_ok=True)
+        table=output/'tables/scalars.json';table.write_bytes(canonical(tables))
+        from .trajectory_figures import export_trajectory_figures
+        figures=export_trajectory_figures(table,output/'figures')
+        (output/'findings.md').write_text(_findings(tables))
+        (output/'execution-summary.md').write_text(_execution_summary(tables))
+        renderer={name:file_hash(Path(__file__).with_name(name)) for name in ('trajectory_reporting.py','trajectory_report_inputs.py','trajectory_figures.py')}
+        manifest=dict(schema_version=1,kind='trajectory_report_manifest_v1',artifact_roots=[str(Path(p).resolve()) for p in artifact_roots],
+            references=refs,outputs={name:file_hash(output/name) for name in SCIENCE_PATHS},figures=list(figures),
+            figures_source_sha256=file_hash(table),renderer_identity=renderer,
+            historical_source_policy='run provenance is retained in scalar tables; current renderer identity is separate')
+        report_read.barrier(refs)
+        protect_output(output,refs,roots,WRITE_PATHS)
+        (output/'manifest.json').write_bytes(canonical(manifest))
+        operation=_operation('trajectory_report_operation_v1',started)
+        (output/'report-operation.json').write_bytes(canonical(operation))
+        if not operation['within_allowance']:
+            from .runner import GateError
+            raise GateError('trajectory report exceeded its separate 600-second allowance; receipt retained')
+        return manifest
 
 
 def audit_trajectory_report(report:Path)->dict:
     started=perf_counter_ns();report=Path(report)
-    if report.is_symlink() or not report.exists() or not report.is_dir() and report.name!='findings.md':
-        raise ValueError('audit requires report directory or findings.md')
-    output=report if report.is_dir() else report.parent;manifest=read_json(output/'manifest.json')
-    fields(manifest,{'schema_version','kind','artifact_roots','references','outputs','figures','figures_source_sha256','renderer_identity','historical_source_policy'},'trajectory report manifest')
-    if manifest['kind']!='trajectory_report_manifest_v1' or manifest['schema_version']!=1:raise ValueError('unknown report manifest')
-    if set(manifest['outputs'])!=set(SCIENCE_PATHS) or manifest['figures']!=list(FIGURES):raise IntegrityError('scientific output set changed')
-    for ref in manifest['references']:verify_file(ref)
-    tables,refs,roots=assemble_trajectory_report([Path(p) for p in manifest['artifact_roots']])
-    protect_output(output,refs,roots,WRITE_PATHS)
-    if refs!=manifest['references']:raise IntegrityError('report transitive closure changed')
-    for relative,sha in manifest['outputs'].items():verify_file(dict(path=str((output/relative).absolute()),sha256=sha))
-    if canonical(tables)!=(output/'tables/scalars.json').read_bytes():raise IntegrityError('scalar table differs from retained evidence')
-    if _findings(tables)!=(output/'findings.md').read_text() or _execution_summary(tables)!=(output/'execution-summary.md').read_text():
-        raise IntegrityError('findings or execution status differs from retained evidence')
-    if file_hash(output/'tables/scalars.json')!=manifest['figures_source_sha256']:raise IntegrityError('figure source changed')
-    from .trajectory_figures import export_trajectory_figures
-    with tempfile.TemporaryDirectory() as tmp:
-        names=export_trajectory_figures(output/'tables/scalars.json',Path(tmp))
-        if list(names)!=manifest['figures']:raise IntegrityError('figure families changed')
-        for name in names:
-            if file_hash(Path(tmp)/name)!=file_hash(output/'figures'/name):raise IntegrityError('figure differs from scalar-derived rendering')
-    operation=_operation('trajectory_audit_operation_v1',started)
-    from .trajectory_evidence import file_reference
-    return dict(schema_version=1,passed=operation['within_allowance'],references=len(refs),historical_evidence_only=True,
-        report_input=file_reference(Path(manifest['artifact_roots'][0])/'report-input.json'),
-        report_manifest=file_reference(output/'manifest.json'),
-        resampling_repeated=False,operation_receipt=operation)
+    from .trajectory_report_read import _ReportReadScope
+    with _ReportReadScope() as report_read:
+        if report.is_symlink() or not report.exists() or not report.is_dir() and report.name!='findings.md':
+            raise ValueError('audit requires report directory or findings.md')
+        output=report if report.is_dir() else report.parent;manifest=report_read.read_input(output/'manifest.json')
+        fields(manifest,{'schema_version','kind','artifact_roots','references','outputs','figures','figures_source_sha256','renderer_identity','historical_source_policy'},'trajectory report manifest')
+        if manifest['kind']!='trajectory_report_manifest_v1' or manifest['schema_version']!=1:raise ValueError('unknown report manifest')
+        if set(manifest['outputs'])!=set(SCIENCE_PATHS) or manifest['figures']!=list(FIGURES):raise IntegrityError('scientific output set changed')
+        for ref in manifest['references']:report_read.bytes(ref)
+        tables,refs,roots=_assemble_trajectory_report([Path(p) for p in manifest['artifact_roots']],report_read=report_read)
+        report_read.barrier(refs)
+        protect_output(output,refs,roots,WRITE_PATHS)
+        if refs!=manifest['references']:raise IntegrityError('report transitive closure changed')
+        for relative,sha in manifest['outputs'].items():report_read.bytes(dict(path=str((output/relative).resolve()),sha256=sha))
+        if canonical(tables)!=(output/'tables/scalars.json').read_bytes():raise IntegrityError('scalar table differs from retained evidence')
+        if _findings(tables)!=(output/'findings.md').read_text() or _execution_summary(tables)!=(output/'execution-summary.md').read_text():
+            raise IntegrityError('findings or execution status differs from retained evidence')
+        if file_hash(output/'tables/scalars.json')!=manifest['figures_source_sha256']:raise IntegrityError('figure source changed')
+        from .trajectory_figures import export_trajectory_figures
+        with tempfile.TemporaryDirectory() as tmp:
+            names=export_trajectory_figures(output/'tables/scalars.json',Path(tmp))
+            if list(names)!=manifest['figures']:raise IntegrityError('figure families changed')
+            for name in names:
+                if file_hash(Path(tmp)/name)!=file_hash(output/'figures'/name):raise IntegrityError('figure differs from scalar-derived rendering')
+        input_ref=report_read.pin(Path(manifest['artifact_roots'][0])/'report-input.json')
+        manifest_ref=report_read.pin(output/'manifest.json')
+        report_read.barrier(refs)
+        operation=_operation('trajectory_audit_operation_v1',started)
+        return dict(schema_version=1,passed=operation['within_allowance'],references=len(refs),historical_evidence_only=True,
+            report_input=input_ref,
+            report_manifest=manifest_ref,
+            resampling_repeated=False,operation_receipt=operation)
