@@ -317,26 +317,41 @@ def expected_row_keys(config):
             for method in config['method_configs'] for mass in config['population']['mass_map']]
 
 
-def _validate_protocol(protocol,*,sealed):
-    new=isinstance(protocol,dict) and type(protocol.get('schema_version')) is int and protocol['schema_version']==2
-    fields(protocol,PROTOCOL_FIELDS|({'execution_policy'} if new else set())|({'replication'} if isinstance(protocol,dict) and 'replication' in protocol else set()),'protocol');canonical(protocol)
+def _validate_protocol_contract(protocol):
+    """Closed version/config/budget dispatch before discovery or artifact readers."""
+    version=protocol.get('schema_version') if isinstance(protocol,dict) else None
+    if type(version) is not int or version not in (1,2):raise ValueError('protocol version')
+    new=version==2
+    fields(protocol,PROTOCOL_FIELDS|({'execution_policy'} if new else set())|
+           ({'replication'} if 'replication' in protocol else set()),'protocol')
+    canonical(protocol)
+    config=validate_config(protocol['config'],expected_phase='confirmatory')
+    if config['schema_version']!=version:raise ValueError('protocol/config version mismatch')
+    boot=protocol['bootstrap']
+    fields(boot,{'rng_spec','budget','percentiles','endpoint_mc_target_fraction',
+        'master_seed','namespace','bit_generator','seed_derivation'},'bootstrap policy')
     if new:
         policy=validate_execution_policy(protocol['execution_policy'])
-        config=validate_config(protocol['config'],expected_phase='confirmatory')
         from .execution_policy import policy_for_config
         if policy_for_config(config)!=policy:raise ValueError('protocol/config policy mismatch')
-        fields(protocol['bootstrap'],{'rng_spec','budget','percentiles','endpoint_mc_target_fraction',
-            'master_seed','namespace','bit_generator','seed_derivation'},'bootstrap policy')
         from .trajectory_config import _closed
-        _closed(protocol['bootstrap']['budget'],field_bootstrap_budget(),'bootstrap budget')
-        require_execution_supported(config)
-    if type(protocol['schema_version']) is not int or protocol['schema_version']!=1:raise ValueError('protocol version')
+        _closed(boot['budget'],field_bootstrap_budget(),'bootstrap budget')
+    else:
+        if isinstance(boot['budget'],dict) and 'completion_policy' in boot['budget']:
+            raise ValueError('legacy protocol requires the original capped bootstrap shape')
+        validate_bootstrap_budget(boot['budget'])
+    return config
+
+
+def _validate_protocol(protocol,*,sealed):
+    config=_validate_protocol_contract(protocol)
+    require_execution_supported(config)
     if protocol['state'] not in ('draft','sealed') or (sealed and protocol['state']!='sealed'):raise ValueError('sealed protocol required')
     if protocol['state']=='sealed':
         unsigned=copy.deepcopy(protocol);unsigned['freeze_hash']=None
         if protocol['freeze_hash']!=digest(unsigned):raise ValueError('freeze self-hash mismatch')
     elif protocol['freeze_hash'] is not None:raise ValueError('draft cannot carry a seal')
-    config=validate_config(protocol['config'],expected_phase='confirmatory');_provenance(protocol['provenance'])
+    _provenance(protocol['provenance'])
     if protocol['protocol_scope']=='production_main':
         if config['execution_scope']!='production' or config['population']['name']!='main_v1' or len(strata(config))!=270:
             raise ValueError('production freeze requires production scope and the full 270-stratum/810-cell main population')
@@ -408,10 +423,7 @@ def _validate_protocol(protocol,*,sealed):
             max(forecast['measured_peak_rss_bytes'],pilot_cost['whole_run_peak_rss_bytes'])>resources['memory_budget_bytes']):
             raise ValueError('planned confirmation exceeds measured resource forecast')
     if protocol['missing_failure_policy']!=FAILURE_POLICY or protocol['confidence']!=.95 or protocol['interval_type']!='paired_student_t':raise ValueError('inference policy changed')
-    boot=protocol['bootstrap'];fields(boot,{'rng_spec','budget','percentiles','endpoint_mc_target_fraction','master_seed','namespace','bit_generator','seed_derivation'},'bootstrap policy')
-    if isinstance(boot['budget'],dict) and 'completion_policy' in boot['budget']:
-        raise ValueError('legacy protocol requires the original capped bootstrap shape')
-    validate_rng_spec(boot['rng_spec']);validate_bootstrap_budget(boot['budget'])
+    boot=protocol['bootstrap'];validate_rng_spec(boot['rng_spec'])
     if boot['rng_spec']['phase']!='confirmatory' or any(boot['rng_spec'][k]!=config[k] for k in ('run_id','replication_id')) or boot['percentiles']!=[.025,.975] or boot['endpoint_mc_target_fraction']!=.1:raise ValueError('bootstrap seed or precision policy changed')
     if type(boot['master_seed']) is not int or boot['master_seed']!=20261031 or boot['namespace']!='bootstrap' or boot['bit_generator']!='PCG64' or boot['seed_derivation']!='SeedSequence_words_v1':raise ValueError('bootstrap seed derivation changed')
     expected=expected_row_keys(config)

@@ -172,11 +172,11 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
     if type(protocol['schema_version']) is not int or (protocol['schema_version'],protocol['kind']) not in (
             (1,'trajectory_protocol_v1'),(2,'trajectory_protocol_v2'),(3,'trajectory_protocol_v3')):
         raise ValueError('unknown trajectory protocol')
+    config=validate_trajectory_config(protocol['config']);production=config['execution_scope']=='production'
+    if new!=(config['schema_version']==2):raise ValueError('protocol/config version mismatch; capped payload promotion forbidden')
     if recovery:
         from .trajectory_recovery import _validate_recovery_binding
         _validate_recovery_binding(protocol,live=live,report_read=report_read)
-    config=validate_trajectory_config(protocol['config']);production=config['execution_scope']=='production'
-    if new!=(config['schema_version']==2):raise ValueError('protocol/config version mismatch; capped payload promotion forbidden')
     if new:
         if type(protocol['claim_eligible']) is not bool:raise ValueError('claim eligibility must be boolean')
         if production or live or protocol['results_first_authorization'] is not None:

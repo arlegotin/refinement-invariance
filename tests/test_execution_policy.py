@@ -221,3 +221,33 @@ class ExecutionPolicyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'results.first.*closed|integration'):validate_config(new)
             new['pilot']['bootstrap_calibration_budget']=prospective_settings(policy='legacy_capped')['bootstrap_budget']
             with self.assertRaises(ValueError):validate_config(new)
+
+    def test_field_replication_dispatch_rejects_new_and_unknown_versions_before_discovery(self):
+        import io
+        import json
+        from contextlib import redirect_stderr,redirect_stdout
+        from rilo.__main__ import main
+        from rilo.protected import confirm_replication
+        from rilo.study import prospective_settings
+        from tests.test_freeze import protocol_fixture
+        settings=prospective_settings()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);old=protocol_fixture(root)
+            new=copy.deepcopy(old)
+            new.update(schema_version=2,execution_policy=settings['execution_policy'])
+            new['config'].update(schema_version=2,execution_policy=settings['execution_policy'],resources=settings['resources'])
+            new['bootstrap']['budget']=settings['bootstrap_budget']
+            new['provenance']['configuration_hash']=digest(new['config'])
+            cases=[('results_first',new),('unknown',dict(old,schema_version=9)),('boolean',dict(old,schema_version=True))]
+            for name,protocol in cases:
+                protocol['freeze_hash']=None;protocol['freeze_hash']=digest(protocol)
+                path=root/f'{name}.json';path.write_text(json.dumps(protocol))
+                with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+                     patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')), \
+                     patch('rilo.analysis.child_rng',side_effect=AssertionError('inference RNG')), \
+                     patch('rilo.protected.allocate_ids',side_effect=AssertionError('registry allocation')), \
+                     patch('rilo.runner._registry_admits',side_effect=AssertionError('registry admission')):
+                    with self.subTest(name=name,route='direct'),self.assertRaises(ValueError):
+                        confirm_replication(protocol,registry=Path(old['config']['registry_path']))
+                    with self.subTest(name=name,route='CLI'),redirect_stderr(io.StringIO()),redirect_stdout(io.StringIO()):
+                        self.assertEqual(main(['confirm-replication','--protocol',str(path)]),2)

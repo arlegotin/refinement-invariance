@@ -4,7 +4,7 @@ from pathlib import Path
 
 from . import runner as r
 from .analysis import (validate_frozen_run, summarize_pairs, analyze_suites,
-                       expected_row_keys, freeze_protocol)
+                       expected_row_keys, freeze_protocol, _validate_protocol_contract)
 from .artifacts import SuiteStore, IntegrityError, load_checkpoint, save_checkpoint, allocate_ids, _atomic_write
 from .configuration import validate_config, fields
 from .provenance import build_provenance, write_evidence, digest, canonical, file_hash
@@ -107,7 +107,10 @@ def run_confirmation(config,protocol):
 
 
 def confirm_replication(protocol,*,registry):
-    parent_config=protocol['config'];actual,_=build_provenance(parent_config)
+    parent_config=_validate_protocol_contract(protocol)
+    from .execution_policy import require_execution_supported
+    require_execution_supported(parent_config)
+    actual,_=build_provenance(parent_config)
     validate_frozen_run(parent_config,protocol,actual)
     if Path(registry).resolve()!=Path(parent_config['registry_path']).resolve():raise ValueError('replication must use parent allocated-ID registry')
     r._registry_admits(parent_config)

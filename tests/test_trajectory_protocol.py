@@ -748,3 +748,24 @@ class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
             with patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=AssertionError('new oracle')), \
                  patch('rilo.provenance.discover',side_effect=AssertionError('discovery')):
                 self.assertEqual(load_trajectory_inference(protocol,qualification_snapshot=snapshot),result)
+
+
+class ResultsFirstDispatchOrderingTests(unittest.TestCase):
+    def test_recovery_config2_rejects_before_recovery_reader_or_live_inventory(self):
+        from rilo.trajectory_protocol import PROTOCOL_FIELDS,_hash_protocol
+        from tests.test_execution_policy import results_first_fixture,fixture_provenance
+        with tempfile.TemporaryDirectory() as tmp:
+            config=results_first_fixture(tmp)
+            protocol={key:None for key in PROTOCOL_FIELDS}
+            protocol.update(schema_version=2,kind='trajectory_protocol_v2',state='authorized',purpose='study',
+                claim_eligible=False,config=config,provenance=fixture_provenance(config)[0],
+                prior_stages=[],finalization_evidence=[],execution_recovery=dict(path=str(Path(tmp)/'capped.json'),sha256='a'*64))
+            protocol['seal_hash']=_hash_protocol(protocol)
+            for live in (False,True):
+                with self.subTest(live=live), \
+                     patch('rilo.trajectory_recovery.read_execution_recovery',side_effect=AssertionError('legacy recovery reader')), \
+                     patch('rilo.trajectory_recovery._validate_live_storage',side_effect=AssertionError('live storage validation')), \
+                     patch('rilo.trajectory_recovery._inventory_files',side_effect=AssertionError('live inventory')), \
+                     patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+                     patch('rilo.trajectory_tasks.trajectory_rng',side_effect=AssertionError('RNG')),self.assertRaises(ValueError):
+                    validate_protocol(protocol,live=live)

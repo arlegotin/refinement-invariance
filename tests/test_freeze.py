@@ -335,3 +335,32 @@ class FreezeTests(unittest.TestCase):
             protocol['bootstrap']['budget']=prospective_settings()['bootstrap_budget']
             protocol['freeze_hash']=None;protocol['freeze_hash']=digest(protocol)
             with self.assertRaises(ValueError):_validate_protocol(protocol,sealed=True)
+
+    def test_protocol_config_and_bootstrap_versions_reject_before_legacy_readers(self):
+        from rilo.analysis import _validate_protocol
+        from rilo.study import prospective_settings
+        settings=prospective_settings()
+        with tempfile.TemporaryDirectory() as tmp:
+            old=protocol_fixture(Path(tmp));new_config=copy.deepcopy(old['config'])
+            new_config.update(schema_version=2,execution_policy=settings['execution_policy'],resources=settings['resources'])
+            cases=[]
+            legacy_new_config=copy.deepcopy(old);legacy_new_config['config']=new_config
+            cases.append(('protocol1_config2',legacy_new_config))
+            new_old_config=copy.deepcopy(old);new_old_config.update(schema_version=2,execution_policy=settings['execution_policy'])
+            new_old_config['bootstrap']['budget']=settings['bootstrap_budget']
+            cases.append(('protocol2_config1',new_old_config))
+            legacy_new_budget=copy.deepcopy(old);legacy_new_budget['bootstrap']['budget']=settings['bootstrap_budget']
+            cases.append(('protocol1_new_budget',legacy_new_budget))
+            new_old_budget=copy.deepcopy(old);new_old_budget.update(schema_version=2,execution_policy=settings['execution_policy'])
+            new_old_budget['config']=new_config
+            cases.append(('protocol2_old_budget',new_old_budget))
+            for name,protocol in cases:
+                protocol['provenance']['configuration_hash']=digest(protocol['config'])
+                protocol['freeze_hash']=None;protocol['freeze_hash']=digest(protocol)
+                with self.subTest(name=name), \
+                     patch('rilo.analysis.selection_binding',side_effect=AssertionError('legacy selection reader')), \
+                     patch('rilo.analysis._bound_stage',side_effect=AssertionError('legacy stage/resource reader')), \
+                     patch('rilo.analysis._bound_artifact',side_effect=AssertionError('legacy artifact reader')), \
+                     patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+                     patch('rilo.analysis.child_rng',side_effect=AssertionError('RNG')),self.assertRaises(ValueError):
+                    _validate_protocol(protocol,sealed=True)
