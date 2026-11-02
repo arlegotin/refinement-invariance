@@ -1,0 +1,27 @@
+{
+  "kind": "results_first_scoped_source_history_check_v1",
+  "passed": true,
+  "source_commit": "5f5e1bb1188cd72a846f4a3f8ab4a2517b89ee94",
+  "source_manifest": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-5-source-manifest.json",
+  "source_files": 87,
+  "source_hash": "8c122e66d029a79562ca61f527933645ed3a6463565d2e53677d8611adcb7d3d",
+  "old_preservation_count": 85,
+  "preservation_mode": "84live+originalblueprintarchive",
+  "current_blueprint_revision_preserved": true,
+  "old_summary": true,
+  "frozen_input": true,
+  "frozen_snapshot": true,
+  "registry_only_old_run2_append": true,
+  "unchanged_math_and_seed_paths": [
+    "src/rilo/trajectory_engine.py",
+    "src/rilo/trajectory_steps.py",
+    "src/rilo/trajectory_native.py",
+    "src/rilo/trajectory_state.py",
+    "src/rilo/trajectory_tasks.py",
+    "data/manifests/seed_maps.json",
+    "data/manifests/trajectory_seed_maps.json"
+  ],
+  "full_old_inventory_recheck": false,
+  "full_inventory_gate": "RF7 integrated freeze and RF8 actual publication",
+  "elapsed_seconds": 0.9508122080005705
+}

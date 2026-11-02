@@ -1,0 +1,46 @@
+test_store_budget_includes_sort_and_audit_scratch_before_begin (tests.test_bootstrap_samples.BootstrapSamplesTests.test_store_budget_includes_sort_and_audit_scratch_before_begin) ... FAIL
+test_new_receipt_summary_flags_must_match_numeric_payload (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload) ... 
+  test_new_receipt_summary_flags_must_match_numeric_payload (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload) (key='passed') ... FAIL
+  test_new_receipt_summary_flags_must_match_numeric_payload (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload) (key='claim_status') ... FAIL
+  test_new_receipt_summary_flags_must_match_numeric_payload (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload) (key='resource_passed') ... FAIL
+
+======================================================================
+FAIL: test_store_budget_includes_sort_and_audit_scratch_before_begin (tests.test_bootstrap_samples.BootstrapSamplesTests.test_store_budget_includes_sort_and_audit_scratch_before_begin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_bootstrap_samples.py", line 217, in test_store_budget_includes_sort_and_audit_scratch_before_begin
+    with self.assertRaises(MemoryError):samples.begin_batch(identity(),0,count=3000)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: MemoryError not raised
+
+======================================================================
+FAIL: test_new_receipt_summary_flags_must_match_numeric_payload (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload) (key='passed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 837, in test_new_receipt_summary_flags_must_match_numeric_payload
+    with self.subTest(key=key),self.assertRaises((ValueError,IntegrityError)):_validate_inference_v2_payload(bad,arrays)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_new_receipt_summary_flags_must_match_numeric_payload (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload) (key='claim_status')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 837, in test_new_receipt_summary_flags_must_match_numeric_payload
+    with self.subTest(key=key),self.assertRaises((ValueError,IntegrityError)):_validate_inference_v2_payload(bad,arrays)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_new_receipt_summary_flags_must_match_numeric_payload (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload) (key='resource_passed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 837, in test_new_receipt_summary_flags_must_match_numeric_payload
+    with self.subTest(key=key),self.assertRaises((ValueError,IntegrityError)):_validate_inference_v2_payload(bad,arrays)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.112s
+
+FAILED (failures=4)

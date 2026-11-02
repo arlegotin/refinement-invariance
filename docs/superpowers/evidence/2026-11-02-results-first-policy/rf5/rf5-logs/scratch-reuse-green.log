@@ -1,0 +1,6 @@
+test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion (tests.test_bootstrap_samples.BootstrapSamplesTests.test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+OK

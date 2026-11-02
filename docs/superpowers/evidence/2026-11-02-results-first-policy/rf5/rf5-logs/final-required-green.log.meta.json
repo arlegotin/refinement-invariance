@@ -1,0 +1,15 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_bootstrap_samples",
+    "tests.test_analysis",
+    "tests.test_trajectory_analysis",
+    "tests.test_trajectory_protocol",
+    "-v"
+  ],
+  "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/final-required-green.log",
+  "exit": 0,
+  "elapsed": 72.16338920895942
+}

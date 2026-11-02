@@ -1,0 +1,32 @@
+test_retained_writer_rejects_foreign_protocol_before_rng (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_retained_writer_rejects_foreign_protocol_before_rng) ... FAIL
+
+======================================================================
+FAIL: test_retained_writer_rejects_foreign_protocol_before_rng (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_retained_writer_rejects_foreign_protocol_before_rng)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 848, in test_retained_writer_rejects_foreign_protocol_before_rng
+    with self.assertRaises(IntegrityError):retain_results_first_inference(bad,values=values,details=[],execution=owner)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 870, in retain_results_first_inference
+    inference,arrays=infer_endpoints(values,config,samples_root=root/'bootstrap-samples',
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_analysis.py", line 113, in infer_endpoints
+    boot=bootstrap_interval_results_first(np.array(vector,dtype=np.float64),rng_spec=bootstrap_spec(config,name),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/analysis.py", line 208, in bootstrap_interval_results_first
+    rng,_=child_rng('bootstrap',**rng_spec,repetition_id=start+offset)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: RNG before protocol binding
+
+----------------------------------------------------------------------
+Ran 1 test in 0.215s
+
+FAILED (failures=1)

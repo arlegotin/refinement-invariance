@@ -1,0 +1,9 @@
+test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) ... ok
+test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) ... ok
+test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) ... ok
+test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.648s
+
+OK

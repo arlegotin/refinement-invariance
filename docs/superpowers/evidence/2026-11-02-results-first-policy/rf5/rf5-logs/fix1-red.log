@@ -1,0 +1,234 @@
+test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) ... 
+  test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='confidence') ... FAIL
+  test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='confidence', values=None) ... FAIL
+  test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='denominator') ... FAIL
+  test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='denominator', values=None) ... FAIL
+  test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='extra_values') ... FAIL
+  test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='missing_values') ... ERROR
+test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) ... 
+  test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='short') ... FAIL
+  test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='long') ... FAIL
+  test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='finite_missing') ... FAIL
+  test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='extra') ... FAIL
+  test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='absent') ... FAIL
+test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) ... 
+  test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='confidence') ... FAIL
+  test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='denominator') ... FAIL
+  test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='extra_values') ... FAIL
+  test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='missing_values') ... ERROR
+  test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='extra_endpoint') ... ERROR
+test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) ... 
+  test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) (vector=[None]) ... FAIL
+  test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) (vector=[None, -0.03, -0.029]) ... FAIL
+  test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) (vector=[-0.031, -0.029]) ... FAIL
+
+======================================================================
+ERROR: test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='missing_values')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 162, in test_schema2_audit_binds_student_t_confidence_and_saved_denominator
+    audit_resamples(bad,arrays,vectors)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_oracle.py", line 91, in audit_resamples
+    if inference.get('schema_version')==2:return _audit_results_first_resamples(inference,arrays,values)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_oracle.py", line 315, in _audit_results_first_resamples
+    expected=paired_interval(np.asarray(values[name],dtype=np.float64),entry['student_t']['confidence'])
+                                        ~~~~~~^^^^^^
+KeyError: 'D'
+
+======================================================================
+ERROR: test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='missing_values')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 879, in test_typed_reader_rejects_rehashed_confidence_and_denominator_changes
+    with self.assertRaises((ValueError,IntegrityError)):read_receipt(ref,'trajectory_inference_v2')
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 55, in _read_receipt
+    if ref['kind']=='trajectory_inference_v2':_validate_inference_v2_payload(payload,arrays,report_read=report_read)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 788, in _validate_inference_v2_payload
+    validate_inference_samples(payload,arrays,report_read=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 772, in validate_inference_samples
+    audit_resamples(inference,arrays,payload['values'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_oracle.py", line 91, in audit_resamples
+    if inference.get('schema_version')==2:return _audit_results_first_resamples(inference,arrays,values)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_oracle.py", line 315, in _audit_results_first_resamples
+    expected=paired_interval(np.asarray(values[name],dtype=np.float64),entry['student_t']['confidence'])
+                                        ~~~~~~^^^^^^
+KeyError: 'D'
+
+======================================================================
+ERROR: test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='extra_endpoint')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 879, in test_typed_reader_rejects_rehashed_confidence_and_denominator_changes
+    with self.assertRaises((ValueError,IntegrityError)):read_receipt(ref,'trajectory_inference_v2')
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 55, in _read_receipt
+    if ref['kind']=='trajectory_inference_v2':_validate_inference_v2_payload(payload,arrays,report_read=report_read)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 788, in _validate_inference_v2_payload
+    validate_inference_samples(payload,arrays,report_read=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 768, in validate_inference_samples
+    protocol_hash=payload['protocol_hash'],endpoint=name,rng_spec=bootstrap_spec(config,name))
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_analysis.py", line 23, in bootstrap_spec
+    stream_id=ENDPOINT_STREAMS[endpoint])
+              ~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'undeclared'
+
+======================================================================
+FAIL: test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='confidence')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 161, in test_schema2_audit_binds_student_t_confidence_and_saved_denominator
+    with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='confidence', values=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 164, in test_schema2_audit_binds_student_t_confidence_and_saved_denominator
+    with self.subTest(mutation=mutation,values=None),self.assertRaises((ValueError,IntegrityError)):
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='denominator')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 161, in test_schema2_audit_binds_student_t_confidence_and_saved_denominator
+    with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='denominator', values=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 164, in test_schema2_audit_binds_student_t_confidence_and_saved_denominator
+    with self.subTest(mutation=mutation,values=None),self.assertRaises((ValueError,IntegrityError)):
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_binds_student_t_confidence_and_saved_denominator (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator) (mutation='extra_values')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 161, in test_schema2_audit_binds_student_t_confidence_and_saved_denominator
+    with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 185, in test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n
+    with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='long')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 185, in test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n
+    with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='finite_missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 185, in test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n
+    with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='extra')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 185, in test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n
+    with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n) (mutation='absent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 185, in test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n
+    with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='confidence')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 879, in test_typed_reader_rejects_rehashed_confidence_and_denominator_changes
+    with self.assertRaises((ValueError,IntegrityError)):read_receipt(ref,'trajectory_inference_v2')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='denominator')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 879, in test_typed_reader_rejects_rehashed_confidence_and_denominator_changes
+    with self.assertRaises((ValueError,IntegrityError)):read_receipt(ref,'trajectory_inference_v2')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) (mutation='extra_values')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 879, in test_typed_reader_rejects_rehashed_confidence_and_denominator_changes
+    with self.assertRaises((ValueError,IntegrityError)):read_receipt(ref,'trajectory_inference_v2')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) (vector=[None])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 895, in test_typed_reader_binds_missing_endpoint_vectors
+    with self.subTest(vector=vector),self.assertRaises((ValueError,IntegrityError)):
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) (vector=[None, -0.03, -0.029])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 895, in test_typed_reader_binds_missing_endpoint_vectors
+    with self.subTest(vector=vector),self.assertRaises((ValueError,IntegrityError)):
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) (vector=[-0.031, -0.029])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 895, in test_typed_reader_binds_missing_endpoint_vectors
+    with self.subTest(vector=vector),self.assertRaises((ValueError,IntegrityError)):
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.982s
+
+FAILED (failures=16, errors=3)

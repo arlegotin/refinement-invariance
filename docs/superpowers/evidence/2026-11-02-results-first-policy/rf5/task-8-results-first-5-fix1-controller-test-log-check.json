@@ -1,0 +1,24 @@
+{
+  "kind": "rf5_fix1_controller_log_check_v1",
+  "passed": true,
+  "checks": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/fix1-focused-green.log",
+      "passed_test_lines": 4,
+      "unittest_seconds": "2.648",
+      "pristine": true,
+      "log_sha256": "1ab91d287776a2a4ad4be7bbfba62a5aa36e5d57ad4bede774cab7bc2e1eb476",
+      "source_tests_stable": true
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/fix1-covering-green.log",
+      "passed_test_lines": 60,
+      "unittest_seconds": "49.356",
+      "pristine": true,
+      "log_sha256": "5efd507aa35577d7a91ca4a8154eb3f4804f2b9af607f2f9f91ea38722f32d91",
+      "source_tests_stable": true
+    }
+  ],
+  "source_manifest": "task-8-results-first-5-fix1-source-manifest.json",
+  "no_suites_repeated": true
+}

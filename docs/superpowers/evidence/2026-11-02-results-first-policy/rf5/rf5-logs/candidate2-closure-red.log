@@ -1,0 +1,74 @@
+test_chunked_pooled_percentiles_and_audit_are_bounded (tests.test_bootstrap_samples.BootstrapSamplesTests.test_chunked_pooled_percentiles_and_audit_are_bounded) ... FAIL
+test_journal_identity_count_capacity_and_unknown_work_reject (tests.test_bootstrap_samples.BootstrapSamplesTests.test_journal_identity_count_capacity_and_unknown_work_reject) ... ok
+test_more_than_twenty_batches_complete_on_mc_only (tests.test_bootstrap_samples.BootstrapSamplesTests.test_more_than_twenty_batches_complete_on_mc_only) ... ok
+test_saved_chunk_tampering_and_reordering_reject (tests.test_bootstrap_samples.BootstrapSamplesTests.test_saved_chunk_tampering_and_reordering_reject) ... ok
+test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases (tests.test_bootstrap_samples.BootstrapSamplesTests.test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases) ... 
+  test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases (tests.test_bootstrap_samples.BootstrapSamplesTests.test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases) (owned=False) ... FAIL
+  test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases (tests.test_bootstrap_samples.BootstrapSamplesTests.test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases) (owned=True) ... FAIL
+test_field_bootstrap_completes_after_120_seconds (tests.test_analysis.ResultsFirstBootstrapTests.test_field_bootstrap_completes_after_120_seconds) ... ok
+test_results_first_endpoints_have_typed_samples_and_independent_audit (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_results_first_endpoints_have_typed_samples_and_independent_audit) ... ok
+test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap) ... ERROR
+
+======================================================================
+ERROR: test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 787, in test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap
+    from rilo.trajectory_evidence import validate_inference_samples
+ImportError: cannot import name 'validate_inference_samples' from 'rilo.trajectory_evidence' (/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py)
+
+======================================================================
+FAIL: test_chunked_pooled_percentiles_and_audit_are_bounded (tests.test_bootstrap_samples.BootstrapSamplesTests.test_chunked_pooled_percentiles_and_audit_are_bounded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_bootstrap_samples.py", line 61, in test_chunked_pooled_percentiles_and_audit_are_bounded
+    audit=audit_bootstrap_samples(ref,memory_bytes=65536)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_oracle.py", line 212, in audit_bootstrap_samples
+    endpoints=np.quantile(values,[.025,.975])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py", line 4556, in quantile
+    return _quantile_unchecked(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py", line 4569, in _quantile_unchecked
+    return _ureduce(a,
+           ^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py", line 3914, in _ureduce
+    r = func(a, **kwargs)
+        ^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py", line 4744, in _quantile_ureduce_func
+    result = _quantile(arr,
+             ^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py", line 4860, in _quantile
+    np.unique(np.concatenate(([0, -1],
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: unbounded concatenation
+
+======================================================================
+FAIL: test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases (tests.test_bootstrap_samples.BootstrapSamplesTests.test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases) (owned=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_bootstrap_samples.py", line 122, in test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases
+    self.assertEqual(len(refs),1)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases (tests.test_bootstrap_samples.BootstrapSamplesTests.test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases) (owned=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_bootstrap_samples.py", line 122, in test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases
+    self.assertEqual(len(refs),1)
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.975s
+
+FAILED (failures=3, errors=1)

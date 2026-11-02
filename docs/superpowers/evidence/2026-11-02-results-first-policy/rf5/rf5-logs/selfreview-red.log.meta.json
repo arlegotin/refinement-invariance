@@ -1,0 +1,13 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_bootstrap_samples.BootstrapSamplesTests.test_store_budget_includes_sort_and_audit_scratch_before_begin",
+    "tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload",
+    "-v"
+  ],
+  "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/selfreview-red.log",
+  "exit": 1,
+  "elapsed": 2.7665233339648694
+}

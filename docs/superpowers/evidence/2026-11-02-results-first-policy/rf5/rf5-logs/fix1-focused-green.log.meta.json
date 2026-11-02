@@ -1,0 +1,18 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_binds_student_t_confidence_and_saved_denominator",
+    "tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n",
+    "tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes",
+    "tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors",
+    "-v"
+  ],
+  "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/fix1-focused-green.log",
+  "exit": 0,
+  "elapsed": 3.1972961249994114,
+  "source_files_unchanged": true,
+  "source_digest": "6af930821de16c43e98c854777f2975862e0c16deadb2d781202a03e8655a7c8",
+  "source_files": 87
+}

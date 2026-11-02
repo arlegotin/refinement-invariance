@@ -1,0 +1,12 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_retained_writer_rejects_foreign_protocol_before_rng",
+    "-v"
+  ],
+  "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/protocol-owner-red.log",
+  "exit": 1,
+  "elapsed": 0.8355408749775961
+}

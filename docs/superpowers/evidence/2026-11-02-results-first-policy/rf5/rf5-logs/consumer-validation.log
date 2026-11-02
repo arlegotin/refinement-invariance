@@ -1,0 +1,45 @@
+test_new_saved_schema_rejects_unknown_and_changed_claims (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_new_saved_schema_rejects_unknown_and_changed_claims) ... ok
+test_results_first_endpoints_have_typed_samples_and_independent_audit (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_results_first_endpoints_have_typed_samples_and_independent_audit) ... ERROR
+test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap) ... ERROR
+test_owned_new_receipt_finalizes_and_reads_without_rng (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_owned_new_receipt_finalizes_and_reads_without_rng) ... ok
+
+======================================================================
+ERROR: test_results_first_endpoints_have_typed_samples_and_independent_audit (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_results_first_endpoints_have_typed_samples_and_independent_audit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 112, in test_results_first_endpoints_have_typed_samples_and_independent_audit
+    result,arrays=infer_endpoints(values,c,samples_root=Path(tmp).resolve()/'samples',
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_analysis.py", line 95, in infer_endpoints
+    budget=bootstrap_budget(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_analysis.py", line 30, in bootstrap_budget
+    validate_trajectory_config(config)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 381, in validate_trajectory_config
+    _path(binding['receipt_path'],'selection receipt',optional)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 240, in _path
+    raise ValueError(f'{name} must name a path')
+ValueError: selection receipt must name a path
+
+======================================================================
+ERROR: test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 796, in test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap
+    inference,arrays=infer_endpoints(values,config,samples_root=Path(config['artifact_root'])/'samples',source_tree_hash='2'*64,protocol_hash='3'*64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_analysis.py", line 95, in infer_endpoints
+    budget=bootstrap_budget(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_analysis.py", line 30, in bootstrap_budget
+    validate_trajectory_config(config)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 381, in validate_trajectory_config
+    _path(binding['receipt_path'],'selection receipt',optional)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 240, in _path
+    raise ValueError(f'{name} must name a path')
+ValueError: selection receipt must name a path
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.322s
+
+FAILED (errors=2)

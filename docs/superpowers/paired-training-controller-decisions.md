@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `16808537aa4b47401f2e3e9cc29087dd663c19e24258711f9860995b023194ad`. The 61 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `dd79b36704e254e5c2c9701c2b76a1bca879f9ca13fd55442fef444b6734d3b0`. The 64 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -917,6 +917,51 @@ Record the independent operation implementation manifest/digest separately from 
 
 ```text
 - Ruling: record the oracle operation implementation source manifest and digest separately from the scientific source hash bound to its numerical receipt/config/protocol. Capture static code identity without discovery/RNG before the final elapsed sample; cold validation checks the recorded manifest, not equality to mutable current source. Reason: a new independent checker or cache readback must not be attributed solely to an older scientific implementation; actual fresh production binds the reviewed implementation at RF7. Cost if wrong: extra version metadata can confuse historical/scientific identity or create hash cycles; keep the two roles explicit, immutable, fully hash-bound and tested without changing numerical outcomes.
+```
+
+</details>
+
+## 62. Retain measured bootstrap sort scratch
+
+Allow retained verified scratch under the existing inventory rule, account its disk cost, and reuse sorted runs/incremental merges.
+
+**Cost if wrong:** Extra retained disk can limit the computation; forecast it explicitly and avoid quadratic whole-pool duplication.
+
+<details>
+<summary>Original ruling, ledger line 727</summary>
+
+```text
+- Ruling: permit RF5 to retain external-sort scratch, with measured storage/forecasting and reused sorted runs or incremental bounded merges, instead of deleting paths recorded in immutable resource inventories. No retention waiver or arbitrary batch/history/time cap is added. Reason: the spec permits retained scratch and existing inventory guards correctly prohibit deleting retained paths. Cost if wrong: extra disk can become the limiting resource; account it explicitly and avoid quadratic duplicate whole-pool scratch creation.
+```
+
+</details>
+
+## 63. Stream typed sample dependencies at barriers
+
+Use a bootstrap-specific bounded streaming closure with root refs, complete hash/count checks at final barriers, propagated obligations and prewrite inode alias checks.
+
+**Cost if wrong:** A missing transitive guard could admit mutation; dedicated cold/owned/barrier/alias tests and conservative nonreusability must preserve integrity.
+
+<details>
+<summary>Original ruling, ledger line 728</summary>
+
+```text
+- Ruling: allow a strictly typed streamed bootstrap-manifest closure instead of placing every sample chunk/journal byte/ref in growing generic maps. Small root refs/protected roots remain; cold finalization and every owned publication/audit barrier stream-revalidate all backing hashes/identity/count/order with bounded state, and obligations propagate through nested/merged views. Prewrite streamed child-inode checks prevent hardlink overwrite; symlink/root/source/unknown-tail guards and old flat closures stay exact. Reason: generic per-child retention violates bounded audit memory. Cost if wrong: an omitted transitive guard could admit mutation after numerical validation; explicit barrier/alias/nested-view tests and conservative nonreusability are mandatory, with no generic trust flag or hash waiver.
+```
+
+</details>
+
+## 64. Bound the upstream resource inventory before release
+
+Keep RF5 statistical boundedness precise, retain current physical checks, and complete a dedicated common-inventory follow-up before actual release.
+
+**Cost if wrong:** An extra source phase/spill mechanism can delay results; constrain it and verify the complete owner path rather than skipping inventory or overstating the bound.
+
+<details>
+<summary>Original ruling, ledger line 732</summary>
+
+```text
+- Ruling: keep RF5 boundedness claims precise to statistical storage/saved-sample audit/typed closure while leaving existing common physical checks active, and add a dedicated load-bearing shared resource-inventory boundedness follow-up before actual RF7 release. The common _inventory/_physical_inventory still allocate per-file maps/lists, including samples; this is not accepted as a final end-to-end limitation. A read-only architecture audit identifies the smallest fix while RF5 remains the sole writer; implementation/review will be serial in the same branch/parent ledger. Reason: silently skipping sample inventory or claiming whole-owner boundedness would violate integrity/memory requirements; folding a general inventory rewrite into RF5 would obscure the statistical deliverable. Cost if wrong: an extra source phase or spill complexity delays results; constrain the follow-up, preserve old schemas/guards and verify the complete owner path before source freeze.
 ```
 
 </details>

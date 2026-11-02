@@ -1,0 +1,22 @@
+test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion (tests.test_bootstrap_samples.BootstrapSamplesTests.test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion) ... FAIL
+
+======================================================================
+FAIL: test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion (tests.test_bootstrap_samples.BootstrapSamplesTests.test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_bootstrap_samples.py", line 209, in test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion
+    self.assertEqual(samples.percentiles((.025,.975)),expected)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/bootstrap_samples.py", line 208, in percentiles
+    self._merge(left,right,scratch/f'{level+1}-{index:010d}.f64')
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/bootstrap_samples.py", line 235, in _merge
+    with temporary.open('xb',buffering=8192) as output:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_bootstrap_samples.py", line 206, in readonly
+    raise AssertionError('retained sort scratch rewritten')
+AssertionError: retained sort scratch rewritten
+
+----------------------------------------------------------------------
+Ran 1 test in 0.025s
+
+FAILED (failures=1)

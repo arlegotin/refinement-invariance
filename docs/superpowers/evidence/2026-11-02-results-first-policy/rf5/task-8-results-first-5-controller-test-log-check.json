@@ -1,0 +1,41 @@
+{
+  "kind": "rf5_controller_test_log_check_v1",
+  "passed": true,
+  "checks": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/green-candidate1.log",
+      "sha256": "8484c1d58328740e6e2b1b3a949189ad248e247b2d17b92329477e435eefa5f5",
+      "passed_test_lines": 76,
+      "unittest_seconds": 67.705,
+      "exit": "author report",
+      "pristine_except_declared_memory_measurement": true
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/final-required-green.log",
+      "sha256": "5e7469207ab998164c7b4128fcb88c12ea84f8c9b543e60482ba2eddafb32f56",
+      "passed_test_lines": 79,
+      "unittest_seconds": 71.507,
+      "exit": 0,
+      "pristine_except_declared_memory_measurement": true
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/final-affected-green.log",
+      "sha256": "558de501152a1b21d9f3eb9e93f7d96477e2c76db68e033401f1af3f90cf6cb8",
+      "passed_test_lines": 85,
+      "unittest_seconds": 96.831,
+      "exit": 0,
+      "pristine_except_declared_memory_measurement": true
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/rf5-logs/protocol-owner-final-green.log",
+      "sha256": "54910df475caab62a03b6abd950992fc1fc033d656e99056bfce11fbd39b268f",
+      "passed_test_lines": 119,
+      "unittest_seconds": 102.457,
+      "exit": 0,
+      "pristine_except_declared_memory_measurement": true
+    }
+  ],
+  "gate_scope": "79 before final authority checks;119 final source;85 earlier affected; no suites rerun",
+  "source_stability": "author reports frozen source/tests throughout; complete current source/git manifest independently verified",
+  "checker_note": "first scratch regex omitted one ok printed after declared RF5_MEMORY line; corrected parser, no test failure or repeat"
+}

@@ -1,0 +1,69 @@
+test_audit_memory_growth_is_bounded_across_many_batches (tests.test_bootstrap_samples.BootstrapSamplesTests.test_audit_memory_growth_is_bounded_across_many_batches) ... RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 34390, 'baseline_peak_rss_bytes': 108249088, 'peak_rss_bytes': 108363776, 'rss_growth_bytes': 114688}
+ok
+test_chunked_pooled_percentiles_and_audit_are_bounded (tests.test_bootstrap_samples.BootstrapSamplesTests.test_chunked_pooled_percentiles_and_audit_are_bounded) ... ok
+test_journal_identity_count_capacity_and_unknown_work_reject (tests.test_bootstrap_samples.BootstrapSamplesTests.test_journal_identity_count_capacity_and_unknown_work_reject) ... ok
+test_more_than_twenty_batches_complete_on_mc_only (tests.test_bootstrap_samples.BootstrapSamplesTests.test_more_than_twenty_batches_complete_on_mc_only) ... ok
+test_nested_closure_views_keep_streamed_barrier_obligations (tests.test_bootstrap_samples.BootstrapSamplesTests.test_nested_closure_views_keep_streamed_barrier_obligations) ... ERROR
+test_resource_boundaries_preserve_unknown_work_and_preflight_input_memory (tests.test_bootstrap_samples.BootstrapSamplesTests.test_resource_boundaries_preserve_unknown_work_and_preflight_input_memory) ... ok
+test_saved_chunk_tampering_and_reordering_reject (tests.test_bootstrap_samples.BootstrapSamplesTests.test_saved_chunk_tampering_and_reordering_reject) ... ok
+test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases (tests.test_bootstrap_samples.BootstrapSamplesTests.test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases) ... ok
+test_new_saved_schema_rejects_unknown_and_changed_claims (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_new_saved_schema_rejects_unknown_and_changed_claims) ... 
+  test_new_saved_schema_rejects_unknown_and_changed_claims (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_new_saved_schema_rejects_unknown_and_changed_claims) (mutate='flag') ... FAIL
+  test_new_saved_schema_rejects_unknown_and_changed_claims (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_new_saved_schema_rejects_unknown_and_changed_claims) (mutate='missing') ... FAIL
+  test_new_saved_schema_rejects_unknown_and_changed_claims (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_new_saved_schema_rejects_unknown_and_changed_claims) (mutate='wrong_dtype') ... FAIL
+test_results_first_endpoints_have_typed_samples_and_independent_audit (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_results_first_endpoints_have_typed_samples_and_independent_audit) ... ok
+
+======================================================================
+ERROR: test_nested_closure_views_keep_streamed_barrier_obligations (tests.test_bootstrap_samples.BootstrapSamplesTests.test_nested_closure_views_keep_streamed_barrier_obligations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_bootstrap_samples.py", line 151, in test_nested_closure_views_keep_streamed_barrier_obligations
+    with self.assertRaises(IntegrityError):reader.barrier(parent.result())
+                                                          ^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 302, in result
+    for ref in self._bootstrap_roots.values():read_bootstrap_samples(ref,memory_bytes=67108864)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/bootstrap_samples.py", line 278, in read_bootstrap_samples
+    for _ in result.iter_batches():pass
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/bootstrap_samples.py", line 165, in iter_batches
+    for receipt in self.read_committed_batches(self.identity):
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/bootstrap_samples.py", line 157, in read_committed_batches
+    receipt=_json(commit);fields(receipt,COMMIT_FIELDS,'bootstrap commit')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/configuration.py", line 34, in fields
+    raise ValueError(f'{name} requires exactly {sorted(expected)}')
+ValueError: bootstrap commit requires exactly ['begin', 'chunk', 'schema_version']
+
+======================================================================
+FAIL: test_new_saved_schema_rejects_unknown_and_changed_claims (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_new_saved_schema_rejects_unknown_and_changed_claims) (mutate='flag')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 136, in test_new_saved_schema_rejects_unknown_and_changed_claims
+    with self.subTest(mutate=mutate),self.assertRaises((ValueError,IntegrityError)):audit_resamples(bad,arrays,values)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_new_saved_schema_rejects_unknown_and_changed_claims (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_new_saved_schema_rejects_unknown_and_changed_claims) (mutate='missing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 136, in test_new_saved_schema_rejects_unknown_and_changed_claims
+    with self.subTest(mutate=mutate),self.assertRaises((ValueError,IntegrityError)):audit_resamples(bad,arrays,values)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_new_saved_schema_rejects_unknown_and_changed_claims (tests.test_trajectory_analysis.ResultsFirstTrajectoryAnalysisTests.test_new_saved_schema_rejects_unknown_and_changed_claims) (mutate='wrong_dtype')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_analysis.py", line 136, in test_new_saved_schema_rejects_unknown_and_changed_claims
+    with self.subTest(mutate=mutate),self.assertRaises((ValueError,IntegrityError)):audit_resamples(bad,arrays,values)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 7.868s
+
+FAILED (failures=3, errors=1)
