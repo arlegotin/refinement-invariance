@@ -1,0 +1,101 @@
+{
+  "passed": true,
+  "documents": {
+    "docs/superpowers/specs/2026-11-02-results-first-resource-update-contracts.md": "8ab0c20ffa7498b3890ed937ddc8cdc8c9b09632e43fe9d3021453c94801ee0c",
+    "docs/superpowers/specs/2026-11-02-results-first-authority-field-contracts.md": "4776d2da0947f5d27b222700505fc57768a1842d6268202eb884ebcbf2f584c6",
+    "docs/superpowers/specs/2026-11-02-results-first-execution-design.md": "8f62518f10ab847901f8658271efe367b06e03ae560125501d7d3670fbe0011f",
+    "docs/superpowers/specs/2026-11-02-results-first-planning-contracts.md": "521535de815b08d0b499b3d591e1ae831a9f9e5fbe1fef2e6fca6c1f8b9393ce",
+    "docs/superpowers/plans/2026-11-02-results-first-execution.md": "e87234b3dd7872d0dc055435be8fd6a4750779f93513e1230f0b06147cf7de0a"
+  },
+  "local_links": [
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-resource-update-contracts.md",
+      "target": "2026-11-02-bounded-resource-inventory-design.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-authority-field-contracts.md",
+      "target": "2026-11-02-results-first-execution-design.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-authority-field-contracts.md",
+      "target": "2026-11-02-results-first-planning-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-authority-field-contracts.md",
+      "target": "2026-11-02-results-first-resource-update-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-execution-design.md",
+      "target": "2026-11-01-paired-training-design.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-execution-design.md",
+      "target": "../plans/2026-11-01-paired-training.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-execution-design.md",
+      "target": "2026-11-02-results-first-resource-update-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-execution-design.md",
+      "target": "2026-11-02-bounded-resource-inventory-design.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-execution-design.md",
+      "target": "2026-11-02-results-first-planning-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-execution-design.md",
+      "target": "2026-11-02-results-first-authority-field-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-execution-design.md",
+      "target": "2026-11-02-results-first-resource-update-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-execution-design.md",
+      "target": "../plans/2026-11-02-results-first-execution.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-planning-contracts.md",
+      "target": "2026-11-02-results-first-execution-design.md"
+    },
+    {
+      "document": "docs/superpowers/specs/2026-11-02-results-first-planning-contracts.md",
+      "target": "2026-11-02-results-first-resource-update-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/plans/2026-11-02-results-first-execution.md",
+      "target": "../specs/2026-11-02-results-first-execution-design.md"
+    },
+    {
+      "document": "docs/superpowers/plans/2026-11-02-results-first-execution.md",
+      "target": "../specs/2026-11-01-paired-training-design.md"
+    },
+    {
+      "document": "docs/superpowers/plans/2026-11-02-results-first-execution.md",
+      "target": "2026-11-01-paired-training.md"
+    },
+    {
+      "document": "docs/superpowers/plans/2026-11-02-results-first-execution.md",
+      "target": "2026-11-02-bounded-resource-inventory.md"
+    },
+    {
+      "document": "docs/superpowers/plans/2026-11-02-results-first-execution.md",
+      "target": "../specs/2026-11-02-results-first-planning-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/plans/2026-11-02-results-first-execution.md",
+      "target": "../specs/2026-11-02-results-first-planning-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/plans/2026-11-02-results-first-execution.md",
+      "target": "../specs/2026-11-02-results-first-authority-field-contracts.md"
+    },
+    {
+      "document": "docs/superpowers/plans/2026-11-02-results-first-execution.md",
+      "target": "../specs/2026-11-02-results-first-resource-update-contracts.md"
+    }
+  ],
+  "trailing_whitespace": false
+}

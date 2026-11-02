@@ -1,0 +1,42 @@
+{
+  "rf7-authority-field-builder-check.md": {
+    "bytes": 10540,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/rf7-authority-field-builder-check.md",
+    "sha256": "9a05bbc4abe1b1f7652c102e8cfdbd1cdd3c7ff83fc7149e5a88fec84b202c81"
+  },
+  "rf7-contract-doc-check.json": {
+    "bytes": 4531,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/rf7-contract-doc-check.json",
+    "sha256": "76be57ad434891781596822e64c265ef64bc2149aa650bec15775b844d5440cf"
+  },
+  "rf7-contract-plan-preflight.md": {
+    "bytes": 4731,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/rf7-contract-plan-preflight.md",
+    "sha256": "7a6ff37183f440d2625f3633e681084e72164a072874fc65be4433c061c905e6"
+  },
+  "rf7-core-contract-audit.md": {
+    "bytes": 27221,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/rf7-core-contract-audit.md",
+    "sha256": "d24fd4f7f532be7cbf5abb9ba6e295802acf0a79d39693d4139a424e25af0ae3"
+  },
+  "rf7-core-contract-controller-self-review.md": {
+    "bytes": 3764,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/rf7-core-contract-controller-self-review.md",
+    "sha256": "e82fc2ed34bbf6806c9e070f9b4cbbd6aecb914be01e96dd311efb5f055fcf15"
+  },
+  "rf7-provision-adoption-audit.md": {
+    "bytes": 27340,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/rf7-provision-adoption-audit.md",
+    "sha256": "b291790b3742744dc9f2fc3e708b44ca7de426f1c274eaab72ac81d5edb5f517"
+  },
+  "rf7-resource-contract-controller-self-review.md": {
+    "bytes": 2851,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/rf7-resource-contract-controller-self-review.md",
+    "sha256": "8183c94a9da623446a4accd9d0e2bbf0e48cbf597750dfd13e38006b83ebdd48"
+  },
+  "rf7-resource-contracts-builder-check.md": {
+    "bytes": 13134,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/rf7-resource-contracts-builder-check.md",
+    "sha256": "ac1fb2ff39ad6481171c04c4eca7c5263f0f094071b35a5e8cac9a0d5870c757"
+  }
+}

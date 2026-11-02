@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `e84a141ad03775830fd0e31af055a82285c6b4a843e3b8c608796ff1d64b7bb0`. The 70 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `73de4b8c594081bfc51586bd2391f77e975f4c6ad90e14d4f395e0cd10548846`. The 73 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -1052,6 +1052,51 @@ Accept forecast/live-caller sentinels in resource-provision tests and saved-admi
 
 ```text
 - Ruling: accept BI2 forecast/new-live caller sentinel assertions consolidated in test_resource_provision.py, with the genuine completed-admission cold-shortage regression in test_runner.py and existing test_analysis.py unchanged but included in required covering commands. Update the Task2 file-location contract instead of creating redundant analysis-test hunks. Reason: the initial fresh review found no missing independently specified assertion and the source-level caller tests exercise the actual field/forecast routes; placement alone does not improve coverage. Cost if wrong: a distinct analysis behavior could be missed; retain the explicit review note and require targeted tests for any concrete missing behavior in final triage.
+```
+
+</details>
+
+## 71. Stream the whole typed provision chain
+
+Keep only explicit provision/current-descriptor roots and bounded child-identity aggregate, stream-revalidate the full predecessor graph at cold/owned barriers and protect every child inode before writes.
+
+**Cost if wrong:** Additional typed plumbing can omit transitive guards or pollute ownership; chain-length, mutation, alias and failed-prebinding tests plus independent review remain required.
+
+<details>
+<summary>Original ruling, ledger line 818</summary>
+
+```text
+- Ruling: add the narrow BI3 typed provision-chain root adapter alongside standalone inventory hooks. Keep root provision/current descriptor flat, stream-verify all predecessor provision/measurement/descriptor/backing children with bounded workspace and constant aggregate over reference plus full immutable file identity; commit proof state only after successful validation, propagate through nested/merged views and recheck every cold/owned barrier/prewrite inode scan. Exact private resource_provision methods and root-only maps/view tuple are specified in the canonical design/plan; no generic trust flag or per-ancestor byte/ref/identity graph. Reason: descriptor-only registration leaves generic previous traversal growing with history and undoes the bounded common-reader contract. Cost if wrong: more typed plumbing can miss a transitive child or pollute scope ownership; require chain-length/mutation/alias/failed-prebinding regressions and independent scoped review before actual release.
+```
+
+</details>
+
+## 72. Exact resource renewal and owner completion
+
+Adopt the explicit resource-only callback, append-only owner ledger, prospective memory checkpoint and new versioned terminal evidence; publish owned oracle-operation3 before the last observation and preserve exact historical/cache paths.
+
+**Cost if wrong:** New lifecycle versions can miss recursive, partial-close or alias/resource checks; bounded replay, genuine authority fixtures, failure-order tests and independent source review remain required.
+
+<details>
+<summary>Original ruling, ledger line 822</summary>
+
+```text
+- Ruling: adopt the exact RF7 resource-update companion after controller self-review and fresh focused builder plus scoped lifecycle recheck. New rule-authorized owners use the append-only unified ledger, explicit finalization3/index2/inference3, prospective immutable memory admission, and owned oracle-operation3 published before the last owner observation; index2 binds exact operation evidence, profiles finalize under the same owner, caches precede new starts and direct standalone suite/twins reject before owner creation. Keep old/null-authority versions and operation2 exact; apply the builder's exact corrected operation3 boundary literal. Reason: current initial-only bindings cannot implement authorized capacity enlargement, and hidden post-seal publication/unclosable ingress would undercount work or break durable handoff. Cost if wrong: the new lifecycle/versions can create recursive validation or missed partial-close/alias/resource guards; require bounded replay, genuine authority fixtures, failure-order/cold-closure tests and independent source review before RF7 release.
+```
+
+</details>
+
+## 73. Fresh authority, cold lineage and field completion
+
+Adopt cycle-free initial-provision authority, exact role/decision bindings, original-field frozen-cap/confirmation2 and producer-only legacy rejection; construct historical test lineage cold and preserve recorded facts while testing new live rejection.
+
+**Cost if wrong:** Genuine lineage and production-shaped freeze or field integration can expose additional dependencies; real temporary owners/readers and independent review are required, without fabricated completed success or trust flags.
+
+<details>
+<summary>Original ruling, ledger line 824</summary>
+
+```text
+- Ruling: adopt the exact fresh-authority/role/amendment and original-field integration companion after full audit/self-review/fresh builder plus scoped correction. Bind a config-specific initial provision before amendment/authority, strict immutable decision/context bytes and stage projections, genuine allocated nonclaimable fixture authority, field protocol2 frozen provision/cap with later pre-allocation approval and confirmation2 saved-sample readback, and producer-only rejection of new legacy production. Construct test historical recovery lineage cold from once-published source-distinct synthetic archives using unchanged readers; preserve recorded cap/schema/lineage assertions while migrating former successful fresh legacy production calls to guard-rejection tests. Reason: authority hash cycles, unsupported field versions and a live-production fixture exception would undermine prospective results-first admission; cold construction resolves the fixture collision without weakening production guards. Cost if wrong: genuine lineage/production-shaped freeze and field integration may need substantial test construction or expose missing cold dependencies; require full temporary owner/reader evidence and separate production N33 freeze coverage before release, with no fabricated completed success or trust flag.
 ```
 
 </details>
