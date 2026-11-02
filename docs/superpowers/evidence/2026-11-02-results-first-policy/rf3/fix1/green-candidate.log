@@ -1,0 +1,9 @@
+test_cold_stage_reader_checks_combined_terminal_bytes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_cold_stage_reader_checks_combined_terminal_bytes) ... ok
+test_long_closed_history_is_measured_before_bounded_terminal_writes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_long_closed_history_is_measured_before_bounded_terminal_writes) ... ok
+test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) ... ok
+test_snapshot_growth_shortage_cannot_publish_a_passing_seal (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_snapshot_growth_shortage_cannot_publish_a_passing_seal) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.594s
+
+OK

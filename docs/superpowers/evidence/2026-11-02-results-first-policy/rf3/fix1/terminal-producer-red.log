@@ -1,0 +1,26 @@
+test_terminal_combined_bound_is_checked_before_either_write (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_terminal_combined_bound_is_checked_before_either_write) ... FAIL
+
+======================================================================
+FAIL: test_terminal_combined_bound_is_checked_before_either_write (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_terminal_combined_bound_is_checked_before_either_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/artifacts.py", line 149, in _read_from_bytes
+    raise ValueError('record is not canonical JSON')
+ValueError: record is not canonical JSON
+
+The above exception was the direct cause of the following exception:
+
+rilo.artifacts.IntegrityError: invalid trajectory_stage_finalization_v2 at /private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpw1k01v3q/runs/trajectories/results-first/development/run-result-admission.json: record is not canonical JSON
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 457, in test_terminal_combined_bound_is_checked_before_either_write
+    with self.assertRaisesRegex(IntegrityError,'bound'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "bound" does not match "invalid trajectory_stage_finalization_v2 at /private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpw1k01v3q/runs/trajectories/results-first/development/run-result-admission.json: record is not canonical JSON"
+
+----------------------------------------------------------------------
+Ran 1 test in 0.527s
+
+FAILED (failures=1)

@@ -1,0 +1,25 @@
+test_cold_admission_time_is_in_parent_observation (tests.test_results_first_execution.ResultsFirstExecutionTests.test_cold_admission_time_is_in_parent_observation) ... FAIL
+test_rehashed_suite_journal_with_unknown_event_cannot_complete (tests.test_results_first_execution.ResultsFirstExecutionTests.test_rehashed_suite_journal_with_unknown_event_cannot_complete) ... FAIL
+test_null_provision_and_unfinished_statistics_remain_closed (tests.test_results_first_execution.ResultsFirstExecutionTests.test_null_provision_and_unfinished_statistics_remain_closed) ... ok
+
+======================================================================
+FAIL: test_cold_admission_time_is_in_parent_observation (tests.test_results_first_execution.ResultsFirstExecutionTests.test_cold_admission_time_is_in_parent_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 151, in test_cold_admission_time_is_in_parent_observation
+    self.assertEqual(owner.elapsed_ns,clock[0])
+AssertionError: 40000000000000 != 60000000000000
+
+======================================================================
+FAIL: test_rehashed_suite_journal_with_unknown_event_cannot_complete (tests.test_results_first_execution.ResultsFirstExecutionTests.test_rehashed_suite_journal_with_unknown_event_cannot_complete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 166, in test_rehashed_suite_journal_with_unknown_event_cannot_complete
+    with self.assertRaises(IntegrityError):load_completed_admission(root,key,protocol['provenance'])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.733s
+
+FAILED (failures=2)

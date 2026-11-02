@@ -1,0 +1,14 @@
+test_terminal_combined_bound_is_checked_before_either_write (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_terminal_combined_bound_is_checked_before_either_write) ... FAIL
+
+======================================================================
+FAIL: test_terminal_combined_bound_is_checked_before_either_write (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_terminal_combined_bound_is_checked_before_either_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 460, in test_terminal_combined_bound_is_checked_before_either_write
+    self.assertEqual(len((root/'run-result-finalization.jsonl').read_bytes().splitlines()),1)
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.550s
+
+FAILED (failures=1)

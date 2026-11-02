@@ -1,0 +1,7 @@
+test_malformed_parent_journal_rejects_before_discovery (tests.test_results_first_execution.ResultsFirstExecutionTests.test_malformed_parent_journal_rejects_before_discovery) ... ok
+test_completed_failure_count_is_derived_from_retained_rows (tests.test_results_first_execution.ResultsFirstExecutionTests.test_completed_failure_count_is_derived_from_retained_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.827s
+
+OK

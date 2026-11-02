@@ -1,0 +1,17 @@
+test_calibration_child_has_memory_limit_but_no_elapsed_slice (tests.test_results_first_execution.ResultsFirstExecutionTests.test_calibration_child_has_memory_limit_but_no_elapsed_slice) ... ok
+test_cold_admission_time_is_in_parent_observation (tests.test_results_first_execution.ResultsFirstExecutionTests.test_cold_admission_time_is_in_parent_observation) ... ok
+test_completed_failure_count_is_derived_from_retained_rows (tests.test_results_first_execution.ResultsFirstExecutionTests.test_completed_failure_count_is_derived_from_retained_rows) ... ok
+test_fixture_calibration_cannot_promote_identity_or_relax_legacy (tests.test_results_first_execution.ResultsFirstExecutionTests.test_fixture_calibration_cannot_promote_identity_or_relax_legacy) ... ok
+test_live_capacity_never_rehashes_retained_payloads (tests.test_results_first_execution.ResultsFirstExecutionTests.test_live_capacity_never_rehashes_retained_payloads) ... ok
+test_long_work_and_terminal_publication_are_observations (tests.test_results_first_execution.ResultsFirstExecutionTests.test_long_work_and_terminal_publication_are_observations) ... ok
+test_malformed_parent_journal_rejects_before_discovery (tests.test_results_first_execution.ResultsFirstExecutionTests.test_malformed_parent_journal_rejects_before_discovery) ... ok
+test_memory_storage_and_unknown_tail_still_block (tests.test_results_first_execution.ResultsFirstExecutionTests.test_memory_storage_and_unknown_tail_still_block) ... ok
+test_null_provision_and_unfinished_statistics_remain_closed (tests.test_results_first_execution.ResultsFirstExecutionTests.test_null_provision_and_unfinished_statistics_remain_closed) ... ok
+test_rehashed_suite_journal_with_unknown_event_cannot_complete (tests.test_results_first_execution.ResultsFirstExecutionTests.test_rehashed_suite_journal_with_unknown_event_cannot_complete) ... ok
+test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational (tests.test_results_first_execution.ResultsFirstExecutionTests.test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational) ... ok
+test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal (tests.test_results_first_execution.ResultsFirstExecutionTests.test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 33.563s
+
+OK

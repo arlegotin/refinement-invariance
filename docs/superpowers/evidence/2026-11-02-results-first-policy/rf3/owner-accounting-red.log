@@ -1,0 +1,14 @@
+test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational (tests.test_results_first_execution.ResultsFirstExecutionTests.test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational) ... FAIL
+
+======================================================================
+FAIL: test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational (tests.test_results_first_execution.ResultsFirstExecutionTests.test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 209, in test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational
+    self.assertEqual(resource_totals(refs)['prior_scientific_elapsed_ns'],_operation_accounting(root)['known_elapsed_ns'])
+AssertionError: 40005262676500 != 20002690786167
+
+----------------------------------------------------------------------
+Ran 1 test in 3.104s
+
+FAILED (failures=1)

@@ -1,0 +1,26 @@
+test_gradient_and_control_boundaries_remain_memory_only (tests.test_results_first_execution.ResultsFirstExecutionTests.test_gradient_and_control_boundaries_remain_memory_only) ... FAIL
+
+======================================================================
+FAIL: test_gradient_and_control_boundaries_remain_memory_only (tests.test_results_first_execution.ResultsFirstExecutionTests.test_gradient_and_control_boundaries_remain_memory_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 256, in test_gradient_and_control_boundaries_remain_memory_only
+    owner.check_boundary(kind)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 172, in check_boundary
+    self.fresh(self.config,self.store)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 158, in fresh
+    _verify_live_source(self.evidence['source_manifest'])
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: expensive source traversal
+
+----------------------------------------------------------------------
+Ran 1 test in 0.487s
+
+FAILED (failures=1)

@@ -1,0 +1,6 @@
+test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational (tests.test_results_first_execution.ResultsFirstExecutionTests.test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.167s
+
+OK

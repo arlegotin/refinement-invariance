@@ -1,0 +1,15 @@
+test_cold_stage_reader_checks_combined_terminal_bytes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_cold_stage_reader_checks_combined_terminal_bytes) ... FAIL
+
+======================================================================
+FAIL: test_cold_stage_reader_checks_combined_terminal_bytes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_cold_stage_reader_checks_combined_terminal_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 442, in test_cold_stage_reader_checks_combined_terminal_bytes
+    with self.assertRaises(IntegrityError):read_stage_receipt(ref)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.506s
+
+FAILED (failures=1)

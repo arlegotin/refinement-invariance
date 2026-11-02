@@ -1,0 +1,105 @@
+test_long_closed_history_is_measured_before_bounded_terminal_writes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_long_closed_history_is_measured_before_bounded_terminal_writes) ... FAIL
+test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) ... 
+  test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='direct', mutation='relocated_graph') ... FAIL
+  test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='cold_closure', mutation='relocated_graph') ... FAIL
+  test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='owned_read', mutation='relocated_graph') ... FAIL
+  test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='owned_closure', mutation='relocated_graph') ... FAIL
+  test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='direct', mutation='foreign_top_level_root') ... FAIL
+  test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='cold_closure', mutation='foreign_top_level_root') ... FAIL
+  test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='owned_read', mutation='foreign_top_level_root') ... FAIL
+  test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='owned_closure', mutation='foreign_top_level_root') ... FAIL
+test_snapshot_growth_shortage_cannot_publish_a_passing_seal (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_snapshot_growth_shortage_cannot_publish_a_passing_seal) ... FAIL
+
+======================================================================
+FAIL: test_long_closed_history_is_measured_before_bounded_terminal_writes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_long_closed_history_is_measured_before_bounded_terminal_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 353, in test_long_closed_history_is_measured_before_bounded_terminal_writes
+    self.assertLessEqual(terminal_bytes,65536)
+AssertionError: 93380 not less than or equal to 65536
+
+======================================================================
+FAIL: test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='direct', mutation='relocated_graph')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 419, in test_relocated_whole_stage_graph_cannot_borrow_original_provision
+    with self.subTest(reader='direct'),self.assertRaises(IntegrityError):read_stage_receipt(forged)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='cold_closure', mutation='relocated_graph')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 420, in test_relocated_whole_stage_graph_cannot_borrow_original_provision
+    with self.subTest(reader='cold_closure'),self.assertRaises(IntegrityError):
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='owned_read', mutation='relocated_graph')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 423, in test_relocated_whole_stage_graph_cannot_borrow_original_provision
+    with self.subTest(reader='owned_read'),self.assertRaises(IntegrityError):reader.stage_payload(forged)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='owned_closure', mutation='relocated_graph')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 425, in test_relocated_whole_stage_graph_cannot_borrow_original_provision
+    with self.subTest(reader='owned_closure'),self.assertRaises(IntegrityError):
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='direct', mutation='foreign_top_level_root')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 419, in test_relocated_whole_stage_graph_cannot_borrow_original_provision
+    with self.subTest(reader='direct'),self.assertRaises(IntegrityError):read_stage_receipt(forged)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='cold_closure', mutation='foreign_top_level_root')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 420, in test_relocated_whole_stage_graph_cannot_borrow_original_provision
+    with self.subTest(reader='cold_closure'),self.assertRaises(IntegrityError):
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='owned_read', mutation='foreign_top_level_root')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 423, in test_relocated_whole_stage_graph_cannot_borrow_original_provision
+    with self.subTest(reader='owned_read'),self.assertRaises(IntegrityError):reader.stage_payload(forged)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) (reader='owned_closure', mutation='foreign_top_level_root')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 425, in test_relocated_whole_stage_graph_cannot_borrow_original_provision
+    with self.subTest(reader='owned_closure'),self.assertRaises(IntegrityError):
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_snapshot_growth_shortage_cannot_publish_a_passing_seal (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_snapshot_growth_shortage_cannot_publish_a_passing_seal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 373, in test_snapshot_growth_shortage_cannot_publish_a_passing_seal
+    with self.assertRaises((GateError,ValueError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'rilo.runner.GateError'>, <class 'ValueError'>) not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.459s
+
+FAILED (failures=10)

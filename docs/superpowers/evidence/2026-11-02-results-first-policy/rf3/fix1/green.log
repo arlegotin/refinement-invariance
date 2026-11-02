@@ -1,0 +1,12 @@
+test_cold_stage_reader_checks_combined_terminal_bytes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_cold_stage_reader_checks_combined_terminal_bytes) ... ok
+test_exact_open_prefix_and_index_are_retained_by_cold_and_owned_closure (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_exact_open_prefix_and_index_are_retained_by_cold_and_owned_closure) ... ok
+test_long_closed_history_is_measured_before_bounded_terminal_writes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_long_closed_history_is_measured_before_bounded_terminal_writes) ... ok
+test_rehashed_prefix_index_cannot_hide_unknown_or_foreign_operation_tails (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_rehashed_prefix_index_cannot_hide_unknown_or_foreign_operation_tails) ... ok
+test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) ... ok
+test_snapshot_growth_shortage_cannot_publish_a_passing_seal (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_snapshot_growth_shortage_cannot_publish_a_passing_seal) ... ok
+test_terminal_combined_bound_is_checked_before_either_write (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_terminal_combined_bound_is_checked_before_either_write) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.017s
+
+OK

@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `fddf40c478860562566a3447ac9729c0539414523e5eb8ccc1c3660c47a2f8ef`. The 56 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `05a0b89ec108a8f56e5de20cbfab249e3221df28646fa83f0df9e959fe590ca7`. The 58 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -842,6 +842,36 @@ Allow RF3 to factor metadata-only current capacity observations while provision 
 
 ```text
 - Ruling: authorize RF3 to factor a narrowly scoped metadata-only current physical inventory helper in resource_provision.py if frequent trajectory-owner boundaries require it. Snapshot/provision acquisition still hashes every retained payload; typed immutable artifact/source/config/provision validation remains full and exact, and live per-device capacity, retained-path deletion and symlink/device guards remain. Reason: current RF2 observe_resources hashes the whole retained payload tree (~1.6GB historical) on each observation; repeating this per gradient would be unnecessary physical-accounting overhead, not scientific validation. This is a code-path inference, not a measured timing claim. Cost if wrong: separating capacity from content checking could omit an owning integrity check; RF3 must prove its typed immutable checks remain and test physical observations without payload reads, with no cache/trust bypass or broader framework.
+```
+
+</details>
+
+## 57. Admitted fixture calibration
+
+Allow only schema2 nonclaimable development fixtures to profile under real source/provision checks, using declared low fixture suites and strata; preserve production calibration and legacy restrictions.
+
+**Cost if wrong:** A fixture could otherwise leak into actual seeds or eligibility; explicit namespace, nonclaimability and production-guard regressions must prevent promotion.
+
+<details>
+<summary>Original ruling, ledger line 666</summary>
+
+```text
+- Ruling: allow profiling.enabled only for new schema2 nonclaimable fixture development calibration in addition to the unchanged production mode, with genuine validated source/provision/operational protocol, H8/milestones[1,3,5], declared profiling strata[0,16] and fixture suite IDs wholly below6000000. Fixture calibration collector uses its first declared low suite; production keeps dedicated10000000 and all legacy production-only validation exact. Authorize the narrow trajectory_config.py validator seam and collector/strictreader dispatch, with rejected legacy/promoted/other-stage tests; do not change the mathematical generator or seed maps. Reason: RF1 inherited production-only profiling makes real calibrated fixture owners unreachable while RF7 correctly keeps actual production closed; patching guards would be invalid. Cost if wrong: fixture calibration could leak into actual scientific seeds or eligibility; explicit low-namespace, fixture identity/nonclaimability/provision and production-guard regressions must prevent promotion.
+```
+
+</details>
+
+## 58. Keep operational regressions coherent
+
+Accept RF3 new-policy cases in the new operational test module and protocol tests while retaining and running existing recovery/trajectory assertions.
+
+**Cost if wrong:** A distinct behavior could still lack coverage; retain the placement finding for final triage and add targeted tests for real gaps rather than duplicating tests.
+
+<details>
+<summary>Original ruling, ledger line 684</summary>
+
+```text
+- Ruling: accept RF3 new-policy operational regressions in the coherent new test_results_first_execution module plus extended protocol tests, with existing recovery/trajectories assertions unchanged and run in the required combined gate. Update the plan/brief test-location contract instead of duplicating equivalent tests solely to create hunks. Reason: the spec requires the behaviors and legacy conformance, not duplicated placement; the complete123-case combined gate and focused final tests provide those checks. Cost if wrong: a distinct recovery/trajectory behavior may lack a regression; retain M2 for final triage and require any actual missing behavior to receive targeted coverage.
 ```
 
 </details>

@@ -1,0 +1,20 @@
+test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational (tests.test_results_first_execution.ResultsFirstExecutionTests.test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational) ... ERROR
+
+======================================================================
+ERROR: test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational (tests.test_results_first_execution.ResultsFirstExecutionTests.test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 202, in test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational
+    with _open_stage_execution(config,purpose='selection',operation_kind='eta_controls') as owner:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 235, in _open_stage_execution
+    return _StageExecution(config,purpose=purpose,operation_kind=operation_kind,store=store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 29, in __init__
+    raise ValueError('results-first statistical/selection execution closed pending RF5/RF6 integration')
+ValueError: results-first statistical/selection execution closed pending RF5/RF6 integration
+
+----------------------------------------------------------------------
+Ran 1 test in 0.439s
+
+FAILED (errors=1)
