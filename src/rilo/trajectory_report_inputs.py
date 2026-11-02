@@ -105,7 +105,11 @@ class EvidenceClosure:
             if {'path','sha256'}<=set(value):
                 self.file(value,root)
                 if value.get('kind') in FINALIZED_KINDS:
-                    for ref in finalization_references([value]):self.file(ref)
+                    finalizations=finalization_references([value])
+                    # The validated receipt namespace owns this storage root;
+                    # arbitrary payload artifact_root fields do not define it.
+                    self.roots.add(str(Path(value['path']).parent.parent.resolve()))
+                    for ref in finalizations:self.file(ref)
                 return
             if value.get('kind')=='trajectory_protocol_v1':
                 from .trajectory_protocol import validate_protocol

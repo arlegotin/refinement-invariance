@@ -381,3 +381,40 @@ class AdditionalTrajectoryReportTests(unittest.TestCase):
             self.assertTrue(table['runs'][0]['curves'])
             self.assertTrue(all(r['excess_risk'] is None for r in table['runs'][0]['curves']))
             self.assertEqual(len(table['failures']),4)
+
+    def test_standalone_controls_protect_validated_receipt_root_and_evidence(self):
+        from rilo.trajectory_oracle import collect_eta_controls
+        from rilo.trajectory_report_inputs import (build_trajectory_report_input,
+            load_trajectory_report_inputs,EvidenceClosure)
+        from rilo.trajectory_reporting import build_trajectory_report
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);controls_root=root/'standalone-controls'
+            config=fixture_config(root/'config');pointer=controls_root/'eta.json'
+            collect_eta_controls(config,pointer)
+            ref=read_json(pointer);entries=self.entries()
+            entries['eta_controls']=dict(status='completed',reason=None,receipts=[ref],protocols=[])
+            build_trajectory_report_input(root/'input/report-input.json',stages=entries,controls=[ref])
+            _,refs,roots=load_trajectory_report_inputs([root/'input'])
+            nested=controls_root/'nested-report'
+            with self.assertRaisesRegex((IntegrityError,ValueError),'canonical evidence roots'):
+                build_trajectory_report([root/'input'],nested)
+            self.assertFalse(nested.exists())
+            self.assertEqual(roots,[str(controls_root.resolve())])
+            # An arbitrary dictionary cannot broaden the boundary to the project parent.
+            closure=EvidenceClosure()
+            closure.walk(dict(kind='trajectory_eta_controls_v1',artifact_root=str(root)))
+            self.assertEqual(closure.roots,set())
+            with self.assertRaises(IntegrityError):closure.walk(dict(ref,sha256='f'*64))
+            self.assertEqual(closure.roots,set())
+            # Whole-root protection supplements the consumed-file inode/path checks.
+            evidence=Path(next(r['path'] for r in refs if Path(r['path']).parent.name=='trajectory_evidence'))
+            original=evidence.read_bytes()
+            for hard in (False,True):
+                output=root/('alias-'+str(hard));(output/'figures').mkdir(parents=True)
+                target=output/'figures/risk_budget.png'
+                if hard:os.link(evidence,target)
+                else:target.symlink_to(evidence)
+                with self.assertRaises((IntegrityError,ValueError)):
+                    build_trajectory_report([root/'input'],output)
+                self.assertFalse((output/'tables').exists())
+                self.assertEqual(evidence.read_bytes(),original)
