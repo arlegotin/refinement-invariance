@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `b962eca79e2a2e427e6f5a0321aaec77abb1769829f9c2bcd26bb9a5714060d6`. The 46 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `1f4e9c4e88d72b82842cb2e240d93d4c4f1208669e321d6c5f69b48a7bb129a8`. The 47 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -692,6 +692,21 @@ Resolve exact hash-bound raw decision records through verified typed admissions;
 
 ```text
 - Ruling: permit small per-EvidenceClosure deferred traversal for exact raw decision/record-snapshot files, keyed by full path+hash and interpreted only through verified typed admission; immediate byte/hash retention, no global/path/ID waiver or inherited external mapping. Before result/protection/publication every unowned deferred record must traverse normally; conflicting resolutions and genuine dependency tampering reject. Reason: frozen reference ordering must not change declared historical evidence semantics; cost if wrong: extra closure state/finalization complexity, permutation/unowned-record/end-to-end audit and independent scoped review required. No persisted schema, history, numerical or execution-policy change.
+```
+
+</details>
+
+## 47. Foreign report evidence graph
+
+Read the earlier report through its declared, schema-validated files, outputs and relative artifact edges; keep bibliography metadata contextual.
+
+**Cost if wrong:** Another pure validator and ordering context require tamper, alias, actual-protocol and independent review checks.
+
+<details>
+<summary>Original ruling, ledger line 379</summary>
+
+```text
+- Ruling: consume the exact existing legacy FIELD report manifest through a pure schema-validated declared-graph projection, checking known input roles, nested suite/checkpoint array edges, all explicit references/outputs and precise scientific/output roots; full legacy scalar/figure recomputation remains explicit audit_artifacts only. Retain contextual source-ledger/provenance bytes without inventing live dependencies, exact path+hash roles and order-independent unowned fallback; no broad skip/cwd waiver/live glob. Permit one focused pure helper module if needed, no general type framework or persisted schema change. Reason: faithful historical foreign-report semantics without rerunning old science per trajectory read; cost if wrong: extra pure validation/import surface and context complexity, actual-shaped foreign-report fixtures, genuine-edge tamper/alias checks, exact real protocol read, stable gates and independent review required.
 ```
 
 </details>
