@@ -624,7 +624,7 @@ class ReviewBoundaryRegressions(unittest.TestCase):
                         else:run_twins(data.task,req,store)
 
 
-def retained_field_report_fixture(root):
+def retained_field_report_fixture(root,*,citation=None):
     """Frozen FIELD graph: contextual citations, schema-owned arrays and outputs."""
     import numpy as np
     from rilo.artifacts import _envelope,_publish_arrays,_checkpoint_directory,SuiteKey,_suite_name
@@ -660,7 +660,8 @@ def retained_field_report_fixture(root):
         for name in ('working-0.json','working-0.json.previous'):
             checkpoints.append(save(parent/name,dict(schema_version=1,state=state,arrays=arrays,durability=durability),'checkpoint'))
     ledger=root/'sources.jsonl';ledger.write_text(json.dumps(dict(schema_version=1,evidence_class='project_input',
-        path='docs/blueprint.md',sha256='2'*64,limitations='Inherited contextual input, not retrieved.'))+'\n')
+        **(citation or dict(path='docs/blueprint.md',sha256='2'*64)),
+        limitations='Inherited contextual input, not retrieved.'))+'\n')
     ledger_ref=file_reference(ledger);refs.append(ledger_ref)
     theory=root/'theory.md';theory.write_text('Retained theory.');theory_ref=file_reference(theory);refs.append(theory_ref)
     evidence=save(root/'provenance'/'historical.json',dict(schema_version=1,source_manifest={'old.py':'3'*64},
@@ -730,6 +731,87 @@ def resolved_admission_fixture(tmp,*,resolution='valid',foreign_report=False):
 
 
 class HistoricalAdmissionClosureTests(unittest.TestCase):
+    def test_field_owner_reached_through_jsonl_precedes_ledger_in_both_orders(self):
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_evidence import file_reference
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();manifest,field=retained_field_report_fixture(root/'field')
+            wrapper=root/'wrapper.jsonl';wrapper.write_text(json.dumps(manifest)+'\n');ref=file_reference(wrapper)
+            expected=sorted([ref,manifest]+field['manifest']['references']+field['outputs'],key=lambda r:r['path'])
+            for refs in ([ref,field['ledger']],[field['ledger'],ref]):
+                with self.subTest(refs=refs):
+                    closure=EvidenceClosure();closure.walk(refs)
+                    self.assertEqual(closure.result(),expected)
+                    self.assertEqual(closure.roots,set(field['roots']))
+
+    def test_nested_deferred_wrappers_retain_complete_graph_and_real_dependencies(self):
+        from itertools import permutations
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_evidence import file_reference
+        from rilo.provenance import canonical
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();manifest,field=retained_field_report_fixture(root/'field')
+            leaf=root/'leaf.txt';leaf.write_text('ordinary dependency');leaf_ref=file_reference(leaf)
+            child=root/'child.json';child.write_bytes(canonical(dict(evidence=[leaf_ref])));child_ref=file_reference(child)
+            inner=root/'inner.jsonl';inner.write_text(json.dumps(manifest)+'\n');inner_ref=file_reference(inner)
+            middle=root/'middle.json';middle.write_bytes(canonical(dict(schema_version=1,references=[child_ref,inner_ref])))
+            middle_ref=file_reference(middle)
+            outer=root/'outer.jsonl';outer.write_text(json.dumps(middle_ref)+'\n');outer_ref=file_reference(outer)
+            expected=sorted([manifest,leaf_ref,child_ref,inner_ref,middle_ref,outer_ref]+
+                field['manifest']['references']+field['outputs'],key=lambda r:r['path'])
+            for refs in permutations([outer_ref,field['ledger'],field['outputs'][0]]):
+                with self.subTest(refs=refs):
+                    closure=EvidenceClosure();closure.walk(list(refs))
+                    self.assertEqual(closure.result(),expected)
+                    self.assertEqual(closure.roots,set(field['roots']))
+            leaf.write_text('changed ordinary dependency')
+            for refs in ([outer_ref,field['ledger']],[field['ledger'],outer_ref]):
+                with self.subTest(tampered_refs=refs):
+                    closure=EvidenceClosure();closure.walk(refs)
+                    with self.assertRaises(IntegrityError):closure.result()
+
+    def test_contextual_citation_cannot_supply_an_otherwise_unreachable_owner(self):
+        from itertools import permutations
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_evidence import file_reference
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();cited,unowned=retained_field_report_fixture(root/'cited')
+            manifest,field=retained_field_report_fixture(root/'field',citation=cited)
+            wrapper=root/'wrapper.jsonl';wrapper.write_text(json.dumps(manifest)+'\n');ref=file_reference(wrapper)
+            expected=sorted([ref,manifest]+field['manifest']['references']+field['outputs'],key=lambda r:r['path'])
+            for refs in ([ref,field['ledger']],[field['ledger'],ref]):
+                with self.subTest(refs=refs):
+                    closure=EvidenceClosure();closure.walk(refs)
+                    self.assertEqual(closure.result(),expected)
+                    self.assertEqual(closure.roots,set(field['roots']))
+            for refs in permutations([ref,field['ledger'],unowned['ledger']]):
+                with self.subTest(unowned_refs=refs):
+                    closure=EvidenceClosure();closure.walk(list(refs))
+                    with self.assertRaises(IntegrityError):closure.result()
+                    self.assertNotIn(cited['path'],closure.references)
+                    self.assertFalse(set(unowned['roots'])&closure.roots)
+
+    def test_deferred_order_keeps_the_already_retained_relative_namespace(self):
+        from itertools import permutations
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_evidence import file_reference
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();manifest,field=retained_field_report_fixture(root/'field')
+            direct=root/'relative.jsonl'
+            direct.write_text(json.dumps(dict(path='field/published/manifest.json',sha256=manifest['sha256']))+'\n')
+            direct_ref=file_reference(direct)
+            other=root/'other';other.mkdir();wrapper=other/'wrapper.jsonl'
+            wrapper.write_text(json.dumps(direct_ref)+'\n');wrapper_ref=file_reference(wrapper)
+            expected=sorted([manifest,direct_ref,wrapper_ref]+field['manifest']['references']+field['outputs'],
+                key=lambda r:r['path'])
+            for refs in permutations([direct_ref,wrapper_ref,field['ledger']]):
+                with self.subTest(refs=refs):
+                    closure=EvidenceClosure();closure.walk(list(refs))
+                    self.assertEqual(closure.result(),expected)
+                    self.assertEqual(closure.roots,set(field['roots']))
+
     def test_field_declared_graph_is_pure_order_independent_and_protects_outputs(self):
         from contextlib import ExitStack
         from rilo.trajectory_report_inputs import EvidenceClosure,protect_output
@@ -835,6 +917,16 @@ class HistoricalAdmissionClosureTests(unittest.TestCase):
             for left,right in ((first,second),(second,first)):
                 closure=EvidenceClosure();closure.walk(left);closure.result()
                 with self.assertRaisesRegex(IntegrityError,'conflicting typed FIELD'):closure.walk(right)
+            wrappers=[]
+            for index,ref in enumerate((first,second)):
+                inner=root/f'inner-{index}.jsonl';inner.write_text(json.dumps(ref)+'\n')
+                outer=root/f'outer-{index}.jsonl';outer.write_text(json.dumps(file_reference(inner))+'\n')
+                wrappers.append(file_reference(outer))
+            from itertools import permutations
+            for refs in permutations(wrappers+[field['ledger']]):
+                with self.subTest(wrapped_refs=refs):
+                    closure=EvidenceClosure();closure.walk(list(refs))
+                    with self.assertRaisesRegex(IntegrityError,'conflicting typed FIELD'):closure.result()
 
     def test_resolved_admission_survives_document_changes_through_report_and_audit(self):
         from rilo.provenance import canonical,digest
@@ -917,6 +1009,10 @@ class HistoricalAdmissionClosureTests(unittest.TestCase):
             baseline=EvidenceClosure();baseline.walk(admission);expected=baseline.result()
             for refs in (records+[admission],[admission]+list(reversed(records)),records[::2]+[admission]+records[1::2]):
                 closure=EvidenceClosure();closure.walk(refs);self.assertEqual(closure.result(),expected)
+            wrapper=Path(tmp)/'admission-wrapper.jsonl';wrapper.write_text(json.dumps(admission)+'\n')
+            wrapped=file_reference(wrapper);wrapped_expected=sorted(expected+[wrapped],key=lambda r:r['path'])
+            for refs in (records+[wrapped],[wrapped]+list(reversed(records))):
+                closure=EvidenceClosure();closure.walk(refs);self.assertEqual(closure.result(),wrapped_expected)
             bare=EvidenceClosure();bare.walk(records[0])
             with self.assertRaises(IntegrityError):bare.result()  # No typed owner: ordinary refs must resolve.
             ordinary=Path(tmp)/'ordinary-record.json'

@@ -27,6 +27,27 @@ NAMESPACES = {'trajectory_evidence','trajectory_tasks','trajectory_terminals',
               'admission_decisions','replications'}
 INPUT_FIELDS = {'schema_version','kind','stages','protected_protocol','qualification_snapshot',
                 'controls','controls_reason','references','canonical_roots','finalizations'}
+FIELD_REPORT_SIGNATURE = {'artifact_roots','references','outputs','figures_source_sha256',
+                          'reporting_elapsed_ns','reporting_cost_boundary'}
+
+
+def _absolute_reference(ref,root=None):
+    path=Path(ref['path'])
+    if not path.is_absolute():
+        if root is None or '..' in path.parts:raise IntegrityError('unanchored relative evidence')
+        path=Path(root).resolve()/path
+    return dict(path=str(path.absolute()),sha256=ref['sha256'])
+
+
+def _evidence_value(path,root=None):
+    if path.suffix not in ('.json','.jsonl') and not path.name.endswith('.json.previous'):return None,root
+    namespace_root=path.parent.parent if path.parent.name in NAMESPACES else Path(root) if root is not None else path.parent
+    if path.suffix=='.jsonl':
+        import json
+        value=[json.loads(line) for line in path.read_text().splitlines()]
+    else:value=read_json(path)
+    if isinstance(value,dict) and value.get('kind')=='trajectory_terminal_row':namespace_root=path.parent
+    return value,namespace_root
 
 
 def validate_stages(stages):
@@ -92,11 +113,7 @@ class EvidenceClosure:
         self._field_contexts={}
 
     def _retain(self,ref,root=None):
-        path=Path(ref['path'])
-        if not path.is_absolute():
-            if root is None or '..' in path.parts:raise IntegrityError('unanchored relative evidence')
-            path=Path(root).resolve()/path
-        plain=dict(path=str(path.absolute()),sha256=ref['sha256'])
+        plain=_absolute_reference(ref,root)
         path=verify_file(plain)
         if path.is_symlink():
             raise IntegrityError('symlink in evidence path')
@@ -110,17 +127,8 @@ class EvidenceClosure:
     def file(self,ref,root=None):
         path,seen=self._retain(ref,root)
         if seen:return
-        if path.suffix=='.npy':return
-        if path.suffix not in ('.json','.jsonl') and not path.name.endswith('.json.previous'):return
-        if path.parent.name in NAMESPACES:
-            namespace_root=path.parent.parent
-        else:namespace_root=Path(root) if root is not None else path.parent
-        if path.suffix=='.jsonl':
-            import json
-            value=[json.loads(line) for line in path.read_text().splitlines()]
-        else:value=read_json(path)
-        if isinstance(value,dict) and {'artifact_roots','references','outputs','figures_source_sha256',
-                                     'reporting_elapsed_ns','reporting_cost_boundary'}<=set(value):
+        value,namespace_root=_evidence_value(path,root)
+        if isinstance(value,dict) and FIELD_REPORT_SIGNATURE<=set(value):
             from .reporting import _retained_report_closure
             contextual,roots=_retained_report_closure(path,value)
             for member,context in contextual:
@@ -148,8 +156,6 @@ class EvidenceClosure:
             for record,projected in contextual:self.walk(projected,Path(record['path']).parent)
             self.walk(documents,namespace_root)
             return
-        if isinstance(value,dict) and value.get('kind')=='trajectory_terminal_row':
-            namespace_root=path.parent
         if isinstance(value,dict) and isinstance(value.get('decision_id'),str) and value['decision_id'].startswith('TRAJ-'):
             # Recognition only defers traversal. Without verified typed context,
             # result() MUST traverse this ordinary JSON and all its dependencies.
@@ -191,12 +197,53 @@ class EvidenceClosure:
         elif isinstance(value,list):
             for child in value:self.walk(child,root)
 
+    def _deferred_order(self):
+        """Tentatively order parents before children, without granting authority.
+
+        An owner's declared edges put it before its contextual members even
+        when ordinary deferred wrappers lead to that owner. Only result()'s
+        authoritative walk can make a planned descendant pending or install a
+        context; citations suppressed by a verified owner never become work.
+        """
+        pending={**self._pending_records,**self._pending_field};seen=set();order=[]
+        def visit(ref,root):
+            try:plain=_absolute_reference(ref,root)
+            except (TypeError,ValueError):return
+            if not isinstance(plain['sha256'],str):return
+            key=(plain['path'],plain['sha256'])
+            if key in seen:return
+            seen.add(key)
+            if plain['path'] in self.references and key not in pending:return
+            try:
+                path=verify_file(plain)
+                value,namespace_root=pending[key] if key in pending else _evidence_value(path,root)
+            except (OSError,ValueError):
+                # A prospective edge may be contextual. If it remains a real
+                # dependency, normal traversal below must verify it and fail.
+                order.append(key);return
+            scan(value,namespace_root)
+            if isinstance(value,dict) and FIELD_REPORT_SIGNATURE<=set(value) and isinstance(value['outputs'],dict):
+                for relative,sha in value['outputs'].items():
+                    visit(dict(path=str(path.parent/relative),sha256=sha),None)
+            order.append(key)
+        def scan(value,root):
+            if isinstance(value,dict):
+                if {'path','sha256'}<=set(value):visit(value,root)
+                else:
+                    for child in value.values():scan(child,root)
+            elif isinstance(value,list):
+                for child in value:scan(child,root)
+        for key,(_,root) in pending.items():visit(dict(path=key[0],sha256=key[1]),root)
+        return reversed(order)
+
     def result(self):
         while self._pending_records or self._pending_field:
-            pending=self._pending_records if self._pending_records else self._pending_field
-            key,(value,root)=pending.popitem()
-            verify_file(dict(path=key[0],sha256=key[1]))
-            self.walk(value,root)
+            for key in self._deferred_order():
+                pending=self._pending_records if key in self._pending_records else self._pending_field
+                if key not in pending:continue
+                value,root=pending.pop(key)
+                verify_file(dict(path=key[0],sha256=key[1]))
+                self.walk(value,root)
         return [self.references[k] for k in sorted(self.references)]
 
 
