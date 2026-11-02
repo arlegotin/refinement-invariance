@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `5068c2a8f548393731342fc0fe4576f1734bf6a929932dd034eb0f8fcc229a1f`. The 52 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `99f2bc17fb70276f5eb27411c37bb9b814f23565b3499b79330993c215aedded`. The 53 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -782,6 +782,21 @@ Add only private exact-byte adapters in three additional reader files; preserve 
 
 ```text
 - Ruling: prospectively expand report-only private reader scope to artifacts.py shared from-bytes envelope parsing, trajectory_artifacts.py owner-threaded task/terminal/curve/evidence readers, and reporting.py retained-FIELD closure; preserve public/cold behavior and all numerical checks. Keep opaque completed-suite, sealed/pilot/parent/protected paths cold and nonreusable, propagate to every ancestor and unfinished result with proof=None; performance acceptance is the actual descriptive/null-protected input. Reason: builder proved the original allowlist cannot bind every consumed byte or implicit guard; exact-byte adapters cover the needed path without producer edits. Cost if wrong: broader read plumbing can regress legacy parsing or leak authority, so explicit parser-mode/dependency/guard tests, nonreusable-ancestor regression and fresh source review are mandatory. TRAJ-RPT-002 records expansion before code; record003 later binds reviewed renderer.
+```
+
+</details>
+
+## 53. User-directed results-first execution
+
+Remove prospective wall-clock admission and termination gates; complete the declared science under versioned policy, preserve old evidence and archive the original blueprint before its authorized revision.
+
+**Cost if wrong:** This requires more compute, storage and implementation without guaranteeing a positive result; physical safeguards, independent review and honest negative or imprecise outcomes remain required.
+
+<details>
+<summary>Original ruling, ledger line 556</summary>
+
+```text
+- Ruling: follow the user’s explicit results-first instruction: remove artificial elapsed-time admission/termination conditions from active blueprint/specs/plans and future executable scientific/reporting paths; continue the declared learning experiment rather than ending at a capped partial attempt. Keep clocks/costs, scientific workload/precision/failure rules, physical headroom/integrity checks and all historical capped evidence truthful. Use strict new policy/schema/source admission and a fresh scientific identity, never pool old attempts or seek favorable retries. Preserve the user-authorized revised blueprint separately from its exact archived mathematical source; old85 preservation is now84live plus originalblueprintarchive. Reason: the user prioritizes completed scientific evidence and explicitly supersedes earlier controller time-budget choices. Cost if wrong: substantially more compute/storage and implementation work, with no guaranteed positive result; measured progress, physical safeguards, independent review and transparent negative/imprecise results remain mandatory.
 ```
 
 </details>
