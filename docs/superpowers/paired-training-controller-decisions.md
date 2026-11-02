@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `34cc9cbadcc6434d8235c15b20f786d6499424505d9adcbc9e2f7fe54fa706ae`. The 51 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `5068c2a8f548393731342fc0fe4576f1734bf6a929932dd034eb0f8fcc229a1f`. The 52 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -767,6 +767,21 @@ Authorize one scoped historical report-reader repair with operation-owned typed 
 
 ```text
 - Ruling: authorize a distinct report-only reader repair after the demonstrated605.723s build lower bound; preserve scientific source82 and frozen input8f, add independent prospective TRAJ-RPT administrative records, private per-operation completed typed-proof reuse with full dependency/guard rechecks, fresh builder/source gates and same-operator historical-only R2 under unchanged600s/4GiB/8GiB. Existing execute/proceed supplies authority; no new science, capture, allocation or sixth parked-H1 loop. Reason: repeated full evidence semantics blocks necessary publication after science has closed. Cost if wrong: added reader complexity may still miss the allowance or introduce integrity bugs; adversarial tests/fresh review/final barriers and preserved failed evidence hold release.
+```
+
+</details>
+
+## 52. Bind bytes on reusable reader paths
+
+Add only private exact-byte adapters in three additional reader files; preserve opaque suite/protected paths as cold and transitively nonreusable.
+
+**Cost if wrong:** Broader read plumbing can regress parsing or leak proof authority; parser, mutation, nonreusability and independent review gates are required.
+
+<details>
+<summary>Original ruling, ledger line 512</summary>
+
+```text
+- Ruling: prospectively expand report-only private reader scope to artifacts.py shared from-bytes envelope parsing, trajectory_artifacts.py owner-threaded task/terminal/curve/evidence readers, and reporting.py retained-FIELD closure; preserve public/cold behavior and all numerical checks. Keep opaque completed-suite, sealed/pilot/parent/protected paths cold and nonreusable, propagate to every ancestor and unfinished result with proof=None; performance acceptance is the actual descriptive/null-protected input. Reason: builder proved the original allowlist cannot bind every consumed byte or implicit guard; exact-byte adapters cover the needed path without producer edits. Cost if wrong: broader read plumbing can regress legacy parsing or leak authority, so explicit parser-mode/dependency/guard tests, nonreusable-ancestor regression and fresh source review are mandatory. TRAJ-RPT-002 records expansion before code; record003 later binds reviewed renderer.
 ```
 
 </details>
