@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `2f45657692255aa2bb2cbb692c2dfa0101154564aa1106de94f182d0fedfc546`. The 68 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `e84a141ad03775830fd0e31af055a82285c6b4a843e3b8c608796ff1d64b7bb0`. The 70 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -1022,6 +1022,36 @@ Pin immutable selection/pilot/extension/qualification contracts; RF6 validates p
 
 ```text
 - Ruling: adopt the exact results-first planning companion contracts and RF6/RF7 task boundary after full read-only feasibility audit, controller self-review and fresh focused builder. RF6 supplies selection2/check2/extension1/pilot2, immutable SD-only prefix authority, production-shaped pure N33 planning plus genuine fixture N2 sealing, and link-set/qualification2 capture/readback with honest incomplete fixture outcomes. RF7 owns completed protected inference2/oracle1+operation2/all-linked/report integration and production authorization. Explicitly permit only operational membership/phase seams in trajectory_execution_scope.py and trajectories.py, with no mathematical/engine/generator edits. Production N uses minimum8; fixtures keep existing minimum2 and feasible derived fixedN2; retain2000 production SD resamples and exact legacy schemas. Reason: unspecified wire graphs and unavailable protected owners would otherwise force contradictory tests or trust bypasses; the immutable temporal graph and genuine fixture boundary are feasible without those. Cost if wrong: additional version/reader integration or missing completed coverage could delay release; pin all fields/references, run focused owner/closure tests, and require the full genuine protected/qualification path in RF7 before actual science.
+```
+
+</details>
+
+## 69. Bind trajectory provision updates before release
+
+Keep BI2 focused on bounded v2 resources and preserve initial owner bindings; RF7 must implement the explicit in-flight adoption ledger and exact initial-to-effective finalization chain before production.
+
+**Cost if wrong:** An old envelope could stop valid work or an unbound update could borrow capacity; test append-only enlargement, unchanged seals, foreign/held rejection and cold reconstruction before source freeze.
+
+<details>
+<summary>Original ruling, ledger line 790</summary>
+
+```text
+- Ruling: keep the bounded-inventory BI2 deliverable scoped to v2 acquisition/cold/live/history/field-adoption and new owner version integration; require RF7 to implement the remaining in-flight trajectory provision-adoption ledger and initial-to-effective chain/finalization binding before production release. Do not loosen the current exact protocol/admission/seal/gate equality opportunistically. Reason: a focused source check found trajectory check_boundary still observes its initial self.provision and finalization requires the same initial reference; homogeneous provision creation alone does not implement the spec’s live-update rule. Cost if wrong: production could stop at an obsolete capacity envelope or borrow unauthorized capacity; RF7 must test genuine append-only enlargement under one open owner, sealed-protocol immutability, hold/foreign-chain rejection and cold reconstruction before source freeze.
+```
+
+</details>
+
+## 70. Keep BI2 caller coverage coherent
+
+Accept forecast/live-caller sentinels in resource-provision tests and saved-admission shortage tests in runner tests, while retaining and running existing analysis tests unchanged.
+
+**Cost if wrong:** A distinct analysis behavior could be missed; retain the review allocation note and add a targeted test if a concrete gap is found, rather than duplicate cases for file placement.
+
+<details>
+<summary>Original ruling, ledger line 808</summary>
+
+```text
+- Ruling: accept BI2 forecast/new-live caller sentinel assertions consolidated in test_resource_provision.py, with the genuine completed-admission cold-shortage regression in test_runner.py and existing test_analysis.py unchanged but included in required covering commands. Update the Task2 file-location contract instead of creating redundant analysis-test hunks. Reason: the initial fresh review found no missing independently specified assertion and the source-level caller tests exercise the actual field/forecast routes; placement alone does not improve coverage. Cost if wrong: a distinct analysis behavior could be missed; retain the explicit review note and require targeted tests for any concrete missing behavior in final triage.
 ```
 
 </details>

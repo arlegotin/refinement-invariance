@@ -1,0 +1,41 @@
+test_live_protocol_rejects_source_matching_v1_before_inventory (tests.test_trajectory_protocol.ProvisionV2AdmissionTests.test_live_protocol_rejects_source_matching_v1_before_inventory) ... FAIL
+
+======================================================================
+FAIL: test_live_protocol_rejects_source_matching_v1_before_inventory (tests.test_trajectory_protocol.ProvisionV2AdmissionTests.test_live_protocol_rejects_source_matching_v1_before_inventory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 919, in test_live_protocol_rejects_source_matching_v1_before_inventory
+    _reservation_v2(protocol)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 305, in _reservation_v2
+    value['status']=_reservation_v2_status(value,config,planning)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 312, in _reservation_v2_status
+    provision=validate_resource_provision(value['resource_provision'],config=config)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 411, in validate_resource_provision
+    return _read_resource_provision(ref,config=config,live=live,require_v2=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 394, in _read_resource_provision
+    return _validate_resource_provision_v1(ref,config=config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 206, in _validate_resource_provision_v1
+    inventory=_read_reference(value['inventory']);occupied=_validate_inventory(inventory,roots)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 912, in read
+    if reference==value['inventory']:raise AssertionError('v1 inventory opened by live protocol')
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: v1 inventory opened by live protocol
+
+----------------------------------------------------------------------
+Ran 1 test in 0.103s
+
+FAILED (failures=1)

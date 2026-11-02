@@ -1,0 +1,376 @@
+test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) ... 
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='public_live', shortage='reserve') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2', shortage='reserve') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2_live', shortage='reserve') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='active_adoption', shortage='reserve') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='field_memory', shortage='reserve') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='public_live', shortage='memory') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2', shortage='memory') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2_live', shortage='memory') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='active_adoption', shortage='memory') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='field_memory', shortage='memory') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='public_live', shortage='envelope') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2', shortage='envelope') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2_live', shortage='envelope') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='active_adoption', shortage='envelope') ... FAIL
+  test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='field_memory', shortage='envelope') ... FAIL
+test_active_adoption_uses_latest_validated_guards_before_spill (tests.test_resource_provision.ResourceProvisionTests.test_active_adoption_uses_latest_validated_guards_before_spill) ... FAIL
+test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) ... 
+  test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) (malformed='boolean_memory') ... FAIL
+  test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) (malformed='boolean_free') ... FAIL
+  test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) (malformed='missing_envelope') ... FAIL
+  test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) (malformed='inconsistent_forecast') ... FAIL
+test_saved_v2_admission_preserves_cold_workspace_shortage_category (tests.test_runner.ResultsFirstFieldOperationsTests.test_saved_v2_admission_preserves_cold_workspace_shortage_category) ... 
+  test_saved_v2_admission_preserves_cold_workspace_shortage_category (tests.test_runner.ResultsFirstFieldOperationsTests.test_saved_v2_admission_preserves_cold_workspace_shortage_category) (shortage='free') ... ERROR
+  test_saved_v2_admission_preserves_cold_workspace_shortage_category (tests.test_runner.ResultsFirstFieldOperationsTests.test_saved_v2_admission_preserves_cold_workspace_shortage_category) (shortage='rss') ... ERROR
+
+======================================================================
+ERROR: test_saved_v2_admission_preserves_cold_workspace_shortage_category (tests.test_runner.ResultsFirstFieldOperationsTests.test_saved_v2_admission_preserves_cold_workspace_shortage_category) (shortage='free')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 477, in _completed_admission
+    return _read_completed_admission_results_first(store,stage,artifact_path,outcome)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 959, in _read_completed_admission_results_first
+    provision=_validate_resource_gate_results_first(gate,config,cost=cost)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 885, in _validate_resource_gate_results_first
+    provision=validate_resource_provision(gate['resource_provision'],config=config)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 429, in validate_resource_provision
+    return _read_resource_provision(ref,config=config,live=live,require_v2=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 414, in _read_resource_provision
+    with _workspace(roots) as workspace:
+         ^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 244, in __enter__
+    self.check(retained_bytes={}, next_growth_bytes=4096)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 592, in test_saved_v2_admission_preserves_cold_workspace_shortage_category
+    runner._completed_admission(store,'selection',root/'selection.json')
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 525, in _completed_admission
+    raise IntegrityError(f'invalid {stage} completed admission: {error}') from error
+rilo.artifacts.IntegrityError: invalid selection completed admission: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_saved_v2_admission_preserves_cold_workspace_shortage_category (tests.test_runner.ResultsFirstFieldOperationsTests.test_saved_v2_admission_preserves_cold_workspace_shortage_category) (shortage='rss')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 477, in _completed_admission
+    return _read_completed_admission_results_first(store,stage,artifact_path,outcome)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 959, in _read_completed_admission_results_first
+    provision=_validate_resource_gate_results_first(gate,config,cost=cost)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 885, in _validate_resource_gate_results_first
+    provision=validate_resource_provision(gate['resource_provision'],config=config)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 429, in validate_resource_provision
+    return _read_resource_provision(ref,config=config,live=live,require_v2=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 414, in _read_resource_provision
+    with _workspace(roots) as workspace:
+         ^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 244, in __enter__
+    self.check(retained_bytes={}, next_growth_bytes=4096)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 361, in check
+    raise InventoryResourceError('inventory RSS exceeds allowance')
+rilo.resource_inventory.InventoryResourceError: inventory RSS exceeds allowance
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_runner.py", line 592, in test_saved_v2_admission_preserves_cold_workspace_shortage_category
+    runner._completed_admission(store,'selection',root/'selection.json')
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/runner.py", line 525, in _completed_admission
+    raise IntegrityError(f'invalid {stage} completed admission: {error}') from error
+rilo.artifacts.IntegrityError: invalid selection completed admission: inventory RSS exceeds allowance
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='public_live', shortage='reserve')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 394, in test_admission_guards_apply_before_inventory_or_history_spill
+    self.assertEqual(events,[],'resource rejection must precede SQLite/history/inventory work')
+AssertionError: Lists differ: ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql'] != []
+
+First list contains 10 additional elements.
+First extra element 0:
+'sql'
+
+- ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql']
++ [] : resource rejection must precede SQLite/history/inventory work
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2', shortage='reserve')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2_live', shortage='reserve')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 394, in test_admission_guards_apply_before_inventory_or_history_spill
+    self.assertEqual(events,[],'resource rejection must precede SQLite/history/inventory work')
+AssertionError: Lists differ: ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql'] != []
+
+First list contains 10 additional elements.
+First extra element 0:
+'sql'
+
+- ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql']
++ [] : resource rejection must precede SQLite/history/inventory work
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='active_adoption', shortage='reserve')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='field_memory', shortage='reserve')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='public_live', shortage='memory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 394, in test_admission_guards_apply_before_inventory_or_history_spill
+    self.assertEqual(events,[],'resource rejection must precede SQLite/history/inventory work')
+AssertionError: Lists differ: ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql'] != []
+
+First list contains 10 additional elements.
+First extra element 0:
+'sql'
+
+- ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql']
++ [] : resource rejection must precede SQLite/history/inventory work
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2', shortage='memory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2_live', shortage='memory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 394, in test_admission_guards_apply_before_inventory_or_history_spill
+    self.assertEqual(events,[],'resource rejection must precede SQLite/history/inventory work')
+AssertionError: Lists differ: ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql'] != []
+
+First list contains 10 additional elements.
+First extra element 0:
+'sql'
+
+- ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql']
++ [] : resource rejection must precede SQLite/history/inventory work
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='active_adoption', shortage='memory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='field_memory', shortage='memory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='public_live', shortage='envelope')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 394, in test_admission_guards_apply_before_inventory_or_history_spill
+    self.assertEqual(events,[],'resource rejection must precede SQLite/history/inventory work')
+AssertionError: Lists differ: ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql'] != []
+
+First list contains 10 additional elements.
+First extra element 0:
+'sql'
+
+- ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql']
++ [] : resource rejection must precede SQLite/history/inventory work
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2', shortage='envelope')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='require_v2_live', shortage='envelope')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 394, in test_admission_guards_apply_before_inventory_or_history_spill
+    self.assertEqual(events,[],'resource rejection must precede SQLite/history/inventory work')
+AssertionError: Lists differ: ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql'] != []
+
+First list contains 10 additional elements.
+First extra element 0:
+'sql'
+
+- ['sql', 'sql', 'sql', 'sql', 'sql', 'sql', 'inventory', 'sql', 'sql', 'sql']
++ [] : resource rejection must precede SQLite/history/inventory work
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='active_adoption', shortage='envelope')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) (route='field_memory', shortage='envelope')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 393, in test_admission_guards_apply_before_inventory_or_history_spill
+    with self.assertRaises(inventory.InventoryResourceError):route()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_active_adoption_uses_latest_validated_guards_before_spill (tests.test_resource_provision.ResourceProvisionTests.test_active_adoption_uses_latest_validated_guards_before_spill)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 411, in test_active_adoption_uses_latest_validated_guards_before_spill
+    with self.assertRaises(inventory.InventoryResourceError):m.active_resource_provision(config)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) (malformed='boolean_memory')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 438, in test_admission_guard_metadata_is_validated_before_workspace_creation
+    with self.assertRaises(ValueError):m._require_resource_provision_v2(ref,config=config)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 433, in _require_resource_provision_v2
+    return _read_resource_provision(ref,config=config,live=live,require_v2=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 414, in _read_resource_provision
+    with _workspace(roots) as workspace:
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: invalid guard metadata reached workspace
+
+======================================================================
+FAIL: test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) (malformed='boolean_free')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 438, in test_admission_guard_metadata_is_validated_before_workspace_creation
+    with self.assertRaises(ValueError):m._require_resource_provision_v2(ref,config=config)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 433, in _require_resource_provision_v2
+    return _read_resource_provision(ref,config=config,live=live,require_v2=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 414, in _read_resource_provision
+    with _workspace(roots) as workspace:
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: invalid guard metadata reached workspace
+
+======================================================================
+FAIL: test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) (malformed='missing_envelope')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 438, in test_admission_guard_metadata_is_validated_before_workspace_creation
+    with self.assertRaises(ValueError):m._require_resource_provision_v2(ref,config=config)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 433, in _require_resource_provision_v2
+    return _read_resource_provision(ref,config=config,live=live,require_v2=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 414, in _read_resource_provision
+    with _workspace(roots) as workspace:
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: invalid guard metadata reached workspace
+
+======================================================================
+FAIL: test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) (malformed='inconsistent_forecast')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 438, in test_admission_guard_metadata_is_validated_before_workspace_creation
+    with self.assertRaises(ValueError):m._require_resource_provision_v2(ref,config=config)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 433, in _require_resource_provision_v2
+    return _read_resource_provision(ref,config=config,live=live,require_v2=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 414, in _read_resource_provision
+    with _workspace(roots) as workspace:
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: invalid guard metadata reached workspace
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.401s
+
+FAILED (failures=20, errors=2)

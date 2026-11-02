@@ -1,0 +1,53 @@
+test_active_adoption_rejects_current_source_drift (tests.test_resource_provision.ResourceProvisionTests.test_active_adoption_rejects_current_source_drift) ... FAIL
+test_explicit_nested_device_is_inventoried_planned_and_checked_live (tests.test_resource_provision.ResourceProvisionTests.test_explicit_nested_device_is_inventoried_planned_and_checked_live) ... ok
+test_filesystem_capacity_cannot_be_borrowed_from_another_device (tests.test_resource_provision.ResourceProvisionTests.test_filesystem_capacity_cannot_be_borrowed_from_another_device) ... ok
+test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) ... ok
+test_final_staging_cost_and_original_free_baseline_are_guarded (tests.test_resource_provision.ResourceProvisionTests.test_final_staging_cost_and_original_free_baseline_are_guarded) ... ok
+test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct) ... ok
+test_history_and_adoption_enumeration_are_streamed (tests.test_resource_provision.ResourceProvisionTests.test_history_and_adoption_enumeration_are_streamed) ... ok
+test_hold_release_is_terminal_and_cleanup_failure_keeps_receipt (tests.test_resource_provision.ResourceProvisionTests.test_hold_release_is_terminal_and_cleanup_failure_keeps_receipt) ... ok
+test_homogeneous_history_rejects_cycle_and_mixed_predecessor_before_inventory (tests.test_resource_provision.ResourceProvisionTests.test_homogeneous_history_rejects_cycle_and_mixed_predecessor_before_inventory) ... ok
+test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks) ... ok
+test_inventory_peak_and_post_publication_shortage_are_checked (tests.test_resource_provision.ResourceProvisionTests.test_inventory_peak_and_post_publication_shortage_are_checked) ... ok
+test_long_history_uses_one_streamed_chain_and_exact_numbered_names (tests.test_resource_provision.ResourceProvisionTests.test_long_history_uses_one_streamed_chain_and_exact_numbered_names) ... ok
+test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan) ... ok
+test_measurement_publication_destination_must_be_inventoried (tests.test_resource_provision.ResourceProvisionTests.test_measurement_publication_destination_must_be_inventoried) ... ok
+test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails) ... ok
+test_prospective_forecast_rechecks_live_headroom (tests.test_resource_provision.ResourceProvisionTests.test_prospective_forecast_rechecks_live_headroom) ... ok
+test_protected_provision_cannot_contradict_configured_n (tests.test_resource_provision.ResourceProvisionTests.test_protected_provision_cannot_contradict_configured_n) ... ok
+test_rehashed_provision_rejects_boolean_policy_alias (tests.test_resource_provision.ResourceProvisionTests.test_rehashed_provision_rejects_boolean_policy_alias) ... ok
+test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes (tests.test_resource_provision.ResourceProvisionTests.test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes) ... ok
+test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away) ... ok
+test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live) ... ok
+test_v1_cold_and_explicit_conformance_remain_exact (tests.test_resource_provision.ResourceProvisionTests.test_v1_cold_and_explicit_conformance_remain_exact) ... ok
+test_v1_rejects_before_inventory_on_every_new_owner_route (tests.test_resource_provision.ResourceProvisionTests.test_v1_rejects_before_inventory_on_every_new_owner_route) ... ok
+test_v2_exact_wire_and_homogeneous_reprovision (tests.test_resource_provision.ResourceProvisionTests.test_v2_exact_wire_and_homogeneous_reprovision) ... ok
+test_live_protocol_rejects_source_matching_v1_before_inventory (tests.test_trajectory_protocol.ProvisionV2AdmissionTests.test_live_protocol_rejects_source_matching_v1_before_inventory) ... ERROR
+
+======================================================================
+ERROR: test_live_protocol_rejects_source_matching_v1_before_inventory (tests.test_trajectory_protocol.ProvisionV2AdmissionTests.test_live_protocol_rejects_source_matching_v1_before_inventory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 907, in test_live_protocol_rejects_source_matching_v1_before_inventory
+    config=results_first_fixture(Path(tmp).resolve());ref,value=literal_v1(config)
+                                                                ^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 42, in literal_v1
+    root=Path(config['artifact_root']);root.mkdir(exist_ok=True)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1311, in mkdir
+    os.mkdir(self, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp8btw3ij1/runs/trajectories/results-first/development'
+
+======================================================================
+FAIL: test_active_adoption_rejects_current_source_drift (tests.test_resource_provision.ResourceProvisionTests.test_active_adoption_rejects_current_source_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 201, in test_active_adoption_rejects_current_source_drift
+    with patch.object(m,'source_manifest',return_value={'different':'0'*64}),self.assertRaisesRegex(ValueError,'source'):
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.712s
+
+FAILED (failures=1, errors=1)

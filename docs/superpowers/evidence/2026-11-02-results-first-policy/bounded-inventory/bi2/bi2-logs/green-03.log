@@ -1,0 +1,138 @@
+test_explicit_nested_device_is_inventoried_planned_and_checked_live (tests.test_resource_provision.ResourceProvisionTests.test_explicit_nested_device_is_inventoried_planned_and_checked_live) ... ok
+test_filesystem_capacity_cannot_be_borrowed_from_another_device (tests.test_resource_provision.ResourceProvisionTests.test_filesystem_capacity_cannot_be_borrowed_from_another_device) ... ok
+test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) ... ok
+test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct) ... ok
+test_history_and_adoption_enumeration_are_streamed (tests.test_resource_provision.ResourceProvisionTests.test_history_and_adoption_enumeration_are_streamed) ... ok
+test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks) ... ok
+test_inventory_peak_and_post_publication_shortage_are_checked (tests.test_resource_provision.ResourceProvisionTests.test_inventory_peak_and_post_publication_shortage_are_checked) ... ok
+test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan) ... ok
+test_measurement_publication_destination_must_be_inventoried (tests.test_resource_provision.ResourceProvisionTests.test_measurement_publication_destination_must_be_inventoried) ... ok
+test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails) ... ok
+test_prospective_forecast_rechecks_live_headroom (tests.test_resource_provision.ResourceProvisionTests.test_prospective_forecast_rechecks_live_headroom) ... ok
+test_protected_provision_cannot_contradict_configured_n (tests.test_resource_provision.ResourceProvisionTests.test_protected_provision_cannot_contradict_configured_n) ... ok
+test_rehashed_provision_rejects_boolean_policy_alias (tests.test_resource_provision.ResourceProvisionTests.test_rehashed_provision_rejects_boolean_policy_alias) ... ok
+test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes (tests.test_resource_provision.ResourceProvisionTests.test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes) ... ok
+test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away) ... ok
+test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live) ... ok
+test_v1_cold_and_explicit_conformance_remain_exact (tests.test_resource_provision.ResourceProvisionTests.test_v1_cold_and_explicit_conformance_remain_exact) ... ok
+test_v1_rejects_before_inventory_on_every_new_owner_route (tests.test_resource_provision.ResourceProvisionTests.test_v1_rejects_before_inventory_on_every_new_owner_route) ... ok
+test_v2_exact_wire_and_homogeneous_reprovision (tests.test_resource_provision.ResourceProvisionTests.test_v2_exact_wire_and_homogeneous_reprovision) ... ok
+test_calibration_child_has_memory_limit_but_no_elapsed_slice (tests.test_results_first_execution.ResultsFirstExecutionTests.test_calibration_child_has_memory_limit_but_no_elapsed_slice) ... ok
+test_cold_admission_time_is_in_parent_observation (tests.test_results_first_execution.ResultsFirstExecutionTests.test_cold_admission_time_is_in_parent_observation) ... ok
+test_completed_failure_count_is_derived_from_retained_rows (tests.test_results_first_execution.ResultsFirstExecutionTests.test_completed_failure_count_is_derived_from_retained_rows) ... ok
+test_fixture_calibration_cannot_promote_identity_or_relax_legacy (tests.test_results_first_execution.ResultsFirstExecutionTests.test_fixture_calibration_cannot_promote_identity_or_relax_legacy) ... ok
+test_gradient_and_control_boundaries_remain_memory_only (tests.test_results_first_execution.ResultsFirstExecutionTests.test_gradient_and_control_boundaries_remain_memory_only) ... ok
+test_live_capacity_never_rehashes_retained_payloads (tests.test_results_first_execution.ResultsFirstExecutionTests.test_live_capacity_never_rehashes_retained_payloads) ... ok
+test_long_work_and_terminal_publication_are_observations (tests.test_results_first_execution.ResultsFirstExecutionTests.test_long_work_and_terminal_publication_are_observations) ... FAIL
+test_malformed_parent_journal_rejects_before_discovery (tests.test_results_first_execution.ResultsFirstExecutionTests.test_malformed_parent_journal_rejects_before_discovery) ... ok
+test_memory_storage_and_unknown_tail_still_block (tests.test_results_first_execution.ResultsFirstExecutionTests.test_memory_storage_and_unknown_tail_still_block) ... 
+  test_memory_storage_and_unknown_tail_still_block (tests.test_results_first_execution.ResultsFirstExecutionTests.test_memory_storage_and_unknown_tail_still_block) (failure='storage') ... ERROR
+test_new_stage_cannot_wrap_capped_payload_or_promote_fixture_claim (tests.test_results_first_execution.ResultsFirstExecutionTests.test_new_stage_cannot_wrap_capped_payload_or_promote_fixture_claim) ... ok
+test_null_provision_and_unfinished_statistics_remain_closed (tests.test_results_first_execution.ResultsFirstExecutionTests.test_null_provision_and_unfinished_statistics_remain_closed) ... ok
+test_rehashed_suite_journal_with_unknown_event_cannot_complete (tests.test_results_first_execution.ResultsFirstExecutionTests.test_rehashed_suite_journal_with_unknown_event_cannot_complete) ... ok
+test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational (tests.test_results_first_execution.ResultsFirstExecutionTests.test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational) ... ok
+test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal (tests.test_results_first_execution.ResultsFirstExecutionTests.test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal) ... ok
+test_cold_stage_reader_checks_combined_terminal_bytes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_cold_stage_reader_checks_combined_terminal_bytes) ... ok
+test_exact_open_prefix_and_index_are_retained_by_cold_and_owned_closure (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_exact_open_prefix_and_index_are_retained_by_cold_and_owned_closure) ... ok
+test_long_closed_history_is_measured_before_bounded_terminal_writes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_long_closed_history_is_measured_before_bounded_terminal_writes) ... ERROR
+test_rehashed_prefix_index_cannot_hide_unknown_or_foreign_operation_tails (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_rehashed_prefix_index_cannot_hide_unknown_or_foreign_operation_tails) ... ok
+test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) ... ok
+test_snapshot_growth_shortage_cannot_publish_a_passing_seal (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_snapshot_growth_shortage_cannot_publish_a_passing_seal) ... ok
+test_terminal_combined_bound_is_checked_before_either_write (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_terminal_combined_bound_is_checked_before_either_write) ... ok
+
+======================================================================
+ERROR: test_memory_storage_and_unknown_tail_still_block (tests.test_results_first_execution.ResultsFirstExecutionTests.test_memory_storage_and_unknown_tail_still_block) (failure='storage')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 97, in test_memory_storage_and_unknown_tail_still_block
+    with self.assertRaises(TrajectoryResourceStop):owner.check_boundary('publication')
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 176, in check_boundary
+    observation=observe_resources(self.provision)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 511, in observe_resources
+    with _workspace(roots,guards=_guards(roots,provision=provision),allowance=provision['memory']['allowance_bytes']) as workspace:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 244, in __enter__
+    self.check(retained_bytes={}, next_growth_bytes=4096)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_long_closed_history_is_measured_before_bounded_terminal_writes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_long_closed_history_is_measured_before_bounded_terminal_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 353, in test_long_closed_history_is_measured_before_bounded_terminal_writes
+    result=evidence.finalize_stage_receipt(root,'trajectory_stage_v1',self.stage_value(config,owner),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 410, in finalize_stage_receipt
+    if config['schema_version']==2:return _finalize_stage_v2(root,kind,value,pointer,config,execution,arrays)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 513, in _finalize_stage_v2
+    execution.check_boundary('finalization')
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+    result = effect(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 344, in check
+    return original_check(kind)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 180, in check_boundary
+    check_terminal_capacity(self.provision,observation,self.root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_profiles.py", line 45, in check_terminal_capacity
+    raise TrajectoryResourceStop('terminal storage headroom exhausted')
+rilo.trajectory_execution_scope.TrajectoryResourceStop: terminal storage headroom exhausted
+
+======================================================================
+FAIL: test_long_work_and_terminal_publication_are_observations (tests.test_results_first_execution.ResultsFirstExecutionTests.test_long_work_and_terminal_publication_are_observations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_execution.py", line 74, in test_long_work_and_terminal_publication_are_observations
+    self.assertEqual(read_stage_receipt(ref)[0],result)
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 633, in read_stage_receipt
+    return _read_stage_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 675, in _read_stage_receipt
+    _read_stage_v2(ref,payload,seal,root,report_read=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 555, in _read_stage_v2
+    gate=validate_resource_receipt(seal['resource_gate'],config,source_tree_hash=payload['provenance']['source_tree_hash'])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_profiles.py", line 85, in validate_resource_receipt
+    provision=validate_resource_provision(value['resource_provision'],config=config)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 411, in validate_resource_provision
+    return _read_resource_provision(ref,config=config,live=live,require_v2=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 397, in _read_resource_provision
+    with _workspace(roots) as workspace:
+         ^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 355, in _workspace
+    guards=_guards(roots) if guards is None else guards,publication_hold=hold)
+           ^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 342, in _guards
+    free=_integer(shutil.disk_usage(root).free,'free bytes')
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: historical physical reprobe
+
+----------------------------------------------------------------------
+Ran 40 tests in 89.734s
+
+FAILED (failures=1, errors=2)

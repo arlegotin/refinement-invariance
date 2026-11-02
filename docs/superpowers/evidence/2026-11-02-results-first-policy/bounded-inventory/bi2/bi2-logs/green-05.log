@@ -1,0 +1,6 @@
+test_live_protocol_rejects_source_matching_v1_before_inventory (tests.test_trajectory_protocol.ProvisionV2AdmissionTests.test_live_protocol_rejects_source_matching_v1_before_inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.097s
+
+OK

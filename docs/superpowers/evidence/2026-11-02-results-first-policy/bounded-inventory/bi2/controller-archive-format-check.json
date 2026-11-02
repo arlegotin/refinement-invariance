@@ -1,0 +1,88 @@
+{
+  "kind": "controller_exact_archive_format_check_v1",
+  "passed": true,
+  "preserved_raw_byte_exceptions": [
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/fix1-red-01.log",
+      "line": 1,
+      "raw_format": "trailing whitespace",
+      "sha256": "f6154fe2c7d035f365827e1ef5f5cb9d2a5edd3895f96334a428d8c9fbd5be53",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/fix1-red-01.log",
+      "line": 18,
+      "raw_format": "trailing whitespace",
+      "sha256": "f6154fe2c7d035f365827e1ef5f5cb9d2a5edd3895f96334a428d8c9fbd5be53",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/fix1-red-01.log",
+      "line": 23,
+      "raw_format": "trailing whitespace",
+      "sha256": "f6154fe2c7d035f365827e1ef5f5cb9d2a5edd3895f96334a428d8c9fbd5be53",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/green-01.log",
+      "line": 3,
+      "raw_format": "trailing whitespace",
+      "sha256": "81eef8f98a40abd32215061621027e2933f127b9415754812caa7bfffd6c0174",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/green-01.log",
+      "line": 10,
+      "raw_format": "trailing whitespace",
+      "sha256": "81eef8f98a40abd32215061621027e2933f127b9415754812caa7bfffd6c0174",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/green-03.log",
+      "line": 28,
+      "raw_format": "trailing whitespace",
+      "sha256": "c731baf8bde091ca93381e68157c4b486f4b4ce88ce4f79b3bd1d175a1ab5bed",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/red-01.log",
+      "line": 36,
+      "raw_format": "trailing whitespace",
+      "sha256": "841836b1c872d9761b8bfd545fd4e6da187ded294cb10120e25ebf9ebaa582eb",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/red-05.log",
+      "line": 1,
+      "raw_format": "trailing whitespace",
+      "sha256": "4f3934f275158ed239d563f59c7088b28773de31a9b9d5db594847f6ecb0d191",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bounded-inventory-task-2-brief.md",
+      "line": 67,
+      "raw_format": "new blank line at EOF",
+      "sha256": "186c25b8c8c943697668a120b3c0b99ac3742f558aab127b8426ca305fe44081",
+      "exact_copy": true
+    }
+  ],
+  "reason": "Exact archived unittest failure output and original brief/prefix endings retain their bytes. Every other staged source/edited document is checked normally.",
+  "other_staged_whitespace_check": {
+    "command": [
+      "git",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/fix1-red-01.log",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/green-01.log",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/green-03.log",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/red-01.log",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bi2-logs/red-05.log",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi2/bounded-inventory-task-2-brief.md"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+}

@@ -1,0 +1,364 @@
+test_explicit_nested_device_is_inventoried_planned_and_checked_live (tests.test_resource_provision.ResourceProvisionTests.test_explicit_nested_device_is_inventoried_planned_and_checked_live) ... ERROR
+test_filesystem_capacity_cannot_be_borrowed_from_another_device (tests.test_resource_provision.ResourceProvisionTests.test_filesystem_capacity_cannot_be_borrowed_from_another_device) ... ok
+test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) ... 
+  test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) (failure='stage') ... FAIL
+  test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) (failure='parent_sync') ... FAIL
+  test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) (failure='hold_unlink') ... FAIL
+test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct) ... ERROR
+test_history_and_adoption_enumeration_are_streamed (tests.test_resource_provision.ResourceProvisionTests.test_history_and_adoption_enumeration_are_streamed) ... ERROR
+test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks) ... ERROR
+test_inventory_peak_and_post_publication_shortage_are_checked (tests.test_resource_provision.ResourceProvisionTests.test_inventory_peak_and_post_publication_shortage_are_checked) ... 
+  test_inventory_peak_and_post_publication_shortage_are_checked (tests.test_resource_provision.ResourceProvisionTests.test_inventory_peak_and_post_publication_shortage_are_checked) (failure='rss') ... FAIL
+  test_inventory_peak_and_post_publication_shortage_are_checked (tests.test_resource_provision.ResourceProvisionTests.test_inventory_peak_and_post_publication_shortage_are_checked) (failure='space') ... FAIL
+test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan) ... ERROR
+test_measurement_publication_destination_must_be_inventoried (tests.test_resource_provision.ResourceProvisionTests.test_measurement_publication_destination_must_be_inventoried) ... ok
+test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails) ... ok
+test_prospective_forecast_rechecks_live_headroom (tests.test_resource_provision.ResourceProvisionTests.test_prospective_forecast_rechecks_live_headroom) ... ERROR
+test_protected_provision_cannot_contradict_configured_n (tests.test_resource_provision.ResourceProvisionTests.test_protected_provision_cannot_contradict_configured_n) ... ok
+test_rehashed_provision_rejects_boolean_policy_alias (tests.test_resource_provision.ResourceProvisionTests.test_rehashed_provision_rejects_boolean_policy_alias) ... ERROR
+test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes (tests.test_resource_provision.ResourceProvisionTests.test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes) ... ERROR
+test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away) ... ERROR
+test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live) ... ERROR
+test_v1_cold_and_explicit_conformance_remain_exact (tests.test_resource_provision.ResourceProvisionTests.test_v1_cold_and_explicit_conformance_remain_exact) ... ok
+test_v1_rejects_before_inventory_on_every_new_owner_route (tests.test_resource_provision.ResourceProvisionTests.test_v1_rejects_before_inventory_on_every_new_owner_route) ... ok
+test_v2_exact_wire_and_homogeneous_reprovision (tests.test_resource_provision.ResourceProvisionTests.test_v2_exact_wire_and_homogeneous_reprovision) ... ERROR
+
+======================================================================
+ERROR: test_explicit_nested_device_is_inventoried_planned_and_checked_live (tests.test_resource_provision.ResourceProvisionTests.test_explicit_nested_device_is_inventoried_planned_and_checked_live)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 355, in test_explicit_nested_device_is_inventoried_planned_and_checked_live
+    ref=m.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root,mounted],planned_bytes=plan,output=root/'provision.json')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 476, in prepare_resource_provision
+    summary=_scan_inventory(roots,workspace=workspace,content_hashes=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 503, in _scan_inventory
+    with _directory_entries(directory, before) as entries:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 475, in _directory_entries
+    raise ValueError('inventory directory changed before open')
+ValueError: inventory directory changed before open
+
+======================================================================
+ERROR: test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 262, in test_forecast_before_n_and_protected_forecast_are_distinct
+    config=new_config(Path(tmp).resolve());first=self.prepare(m,config)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_history_and_adoption_enumeration_are_streamed (tests.test_resource_provision.ResourceProvisionTests.test_history_and_adoption_enumeration_are_streamed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 185, in test_history_and_adoption_enumeration_are_streamed
+    config=new_config(Path(tmp).resolve());first=self.prepare(m,config);second=self.prepare(m,config,previous=first)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 223, in test_inventory_deduplicates_overlapping_roots_and_hardlinks
+    ref=m.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root,child,root],planned_bytes=forecast(root),output=root/'provision.json')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 201, in test_measured_capacity_and_reprovision_preserve_plan
+    first=self.prepare(m,config);original=Path(first['path']).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_prospective_forecast_rechecks_live_headroom (tests.test_resource_provision.ResourceProvisionTests.test_prospective_forecast_rechecks_live_headroom)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 326, in test_prospective_forecast_rechecks_live_headroom
+    config=new_config(Path(tmp).resolve());ref=self.prepare(m,config,plan=forecast(Path(config['artifact_root']),fixed_n=64))
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_rehashed_provision_rejects_boolean_policy_alias (tests.test_resource_provision.ResourceProvisionTests.test_rehashed_provision_rejects_boolean_policy_alias)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 336, in test_rehashed_provision_rejects_boolean_policy_alias
+    config=new_config(Path(tmp).resolve());ref=self.prepare(m,config)
+                                               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes (tests.test_resource_provision.ResourceProvisionTests.test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 279, in test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes
+    first=self.prepare(m,config,plan=forecast(root,fixed_n=64))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 239, in test_shortage_and_source_drift_cannot_be_reprovisioned_away
+    config=new_config(Path(tmp).resolve());first=self.prepare(m,config)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 378, in test_undisclosed_nested_device_rejects_before_publication_and_live
+    ref=self.prepare(m,config);value=m.validate_resource_provision(ref,config=config)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_v2_exact_wire_and_homogeneous_reprovision (tests.test_resource_provision.ResourceProvisionTests.test_v2_exact_wire_and_homogeneous_reprovision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 81, in test_v2_exact_wire_and_homogeneous_reprovision
+    config=new_config(Path(tmp).resolve());first=self.prepare(m,config)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 75, in prepare
+    return module.prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 488, in prepare_resource_provision
+    inventory_ref=_publish_inventory(output,roots,workspace=workspace,staged=staged)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 642, in _publish_inventory
+    _publish_file(workspace, staged['path'], stream_path, staged['sha256'])
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 606, in _publish_file
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+FAIL: test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) (failure='stage')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 155, in test_final_provision_is_only_published_after_resource_gate
+    self.assertTrue(hold.is_file());self.assertTrue(output.with_suffix('.inventory.aliases.jsonl').is_file())
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) (failure='parent_sync')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 155, in test_final_provision_is_only_published_after_resource_gate
+    self.assertTrue(hold.is_file());self.assertTrue(output.with_suffix('.inventory.aliases.jsonl').is_file())
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) (failure='hold_unlink')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 155, in test_final_provision_is_only_published_after_resource_gate
+    self.assertTrue(hold.is_file());self.assertTrue(output.with_suffix('.inventory.aliases.jsonl').is_file())
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_inventory_peak_and_post_publication_shortage_are_checked (tests.test_resource_provision.ResourceProvisionTests.test_inventory_peak_and_post_publication_shortage_are_checked) (failure='rss')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 180, in test_inventory_peak_and_post_publication_shortage_are_checked
+    self.assertFalse(output.exists());self.assertTrue(output.with_suffix('.inventory.json').exists())
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_inventory_peak_and_post_publication_shortage_are_checked (tests.test_resource_provision.ResourceProvisionTests.test_inventory_peak_and_post_publication_shortage_are_checked) (failure='space')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 180, in test_inventory_peak_and_post_publication_shortage_are_checked
+    self.assertFalse(output.exists());self.assertTrue(output.with_suffix('.inventory.json').exists())
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.627s
+
+FAILED (failures=5, errors=11)

@@ -1,0 +1,35 @@
+test_predecessor_hold_rejects_before_inventory_io (tests.test_resource_provision.ResourceProvisionTests.test_predecessor_hold_rejects_before_inventory_io) ... FAIL
+
+======================================================================
+FAIL: test_predecessor_hold_rejects_before_inventory_io (tests.test_resource_provision.ResourceProvisionTests.test_predecessor_hold_rejects_before_inventory_io)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 306, in test_predecessor_hold_rejects_before_inventory_io
+    with self.assertRaisesRegex(ValueError,'hold'):route()
+                                                   ^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 305, in <lambda>
+    for route in (lambda:m._require_resource_provision_v2(second,config=config),lambda:m.observe_resources(value),lambda:m.active_resource_provision(config)):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 415, in _require_resource_provision_v2
+    return _read_resource_provision(ref,config=config,live=live,require_v2=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 398, in _read_resource_provision
+    result=_read_v2_chain(ref,config=config,workspace=workspace,admission=admission,retain_paths=admission)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 380, in _read_v2_chain
+    summary=_read_inventory(value['inventory'],roots=roots,workspace=workspace,retain_paths=retain_paths)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: quarantined chain inventory I/O
+
+----------------------------------------------------------------------
+Ran 1 test in 0.098s
+
+FAILED (failures=1)

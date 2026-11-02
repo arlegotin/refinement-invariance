@@ -1,0 +1,27 @@
+{
+  "kind": "bi2_fix1_controller_log_check_v1",
+  "passed": true,
+  "checks": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi2-logs/fix1-green-01.log",
+      "passed_tests": 4,
+      "unittest_seconds": "5.183",
+      "elapsed_seconds": 5.500358749995939,
+      "stable": true,
+      "source_digest": "241991f12d0b7ab21ad6bdc83976e99294d8d00d85f42259c8d3a20f2fc4cdbd",
+      "pristine": true,
+      "sha256": "1c4b5d745371796b4b8368c286fab696eda149af34e0ff6a7ad7765369baea45"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi2-logs/fix1-green-covering.log",
+      "passed_tests": 154,
+      "unittest_seconds": "188.619",
+      "elapsed_seconds": 189.5334039159352,
+      "stable": true,
+      "source_digest": "241991f12d0b7ab21ad6bdc83976e99294d8d00d85f42259c8d3a20f2fc4cdbd",
+      "pristine": true,
+      "sha256": "5b40772c6466570226111f52455a202d5421ae162255368c936b573f7e09fb0e"
+    }
+  ],
+  "no_suites_repeated": true
+}

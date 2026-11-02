@@ -1,0 +1,57 @@
+{
+  "kind": "bi2_controller_log_check_v1",
+  "passed": true,
+  "checks": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi2-logs/green-04.log",
+      "passed_tests": 28,
+      "unittest_seconds": "4.711",
+      "elapsed_seconds": 5.34542045800481,
+      "stable": true,
+      "source_digest": "eaa45f082f62f683e0d2fb98a3dc69e155c0cd21cd59ab9f8e03fcf19854a4c5",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "0a0cee40509e130e3012fd5242913f754fbbb9310ac4634f12198434106bfd39"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi2-logs/green-05.log",
+      "passed_tests": 1,
+      "unittest_seconds": "0.097",
+      "elapsed_seconds": 0.7400118749355897,
+      "stable": true,
+      "source_digest": "92a5f08a275652a487cc5234be5986127677332abf3344d605dc4bb060b41335",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "a3d94f9c89a07f7fcf4b1f5e470a0cc982542a175ac8232989a8e0a1a2027e0c"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi2-logs/green-06.log",
+      "passed_tests": 25,
+      "unittest_seconds": "1.982",
+      "elapsed_seconds": 2.344093458959833,
+      "stable": true,
+      "source_digest": "fb88acab6808816dd900cea24cb0eab51ed6f7ea0f540b74d64824f3fa804467",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "7179ea595944b17ebc7dbdead84f320fb5690251af135e7371d8c118315661d2"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi2-logs/green-07.log",
+      "passed_tests": 30,
+      "unittest_seconds": "11.956",
+      "elapsed_seconds": 12.325099915964529,
+      "stable": true,
+      "source_digest": "fc0641140a813370dbc0b3d582fcfa69efcb4c87c318f1ac593c6c09ae63c103",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "f9d9dec801a214274a17d2daec2d58b12e5075be9af93c921363869913a3bcaa"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi2-logs/green-final.log",
+      "passed_tests": 168,
+      "unittest_seconds": "248.043",
+      "elapsed_seconds": 248.89864829205908,
+      "stable": true,
+      "source_digest": "fc0641140a813370dbc0b3d582fcfa69efcb4c87c318f1ac593c6c09ae63c103",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "f9c310ada3f30655d013cbb11f246d5f49c89a91188cdd98bbf758f3441c7e72"
+    }
+  ],
+  "no_suites_repeated": true
+}

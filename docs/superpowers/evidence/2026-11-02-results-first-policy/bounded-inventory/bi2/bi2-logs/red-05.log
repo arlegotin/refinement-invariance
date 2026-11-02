@@ -1,0 +1,71 @@
+test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) ... 
+  test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) (candidate=None) ... ERROR
+  test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) (candidate=[]) ... ERROR
+  test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) (candidate={'storage_roots', 'source_manifest', 'filesystems', 'policy_hash', 'schema_version', 'memory', 'kind', 'execution_policy', 'measurement', 'planned_bytes', 'reserve_policy', 'inventory', 'source_tree_hash', 'previous', 'configuration_hash'}) ... ERROR
+  test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) (candidate={'storage_roots', 'source_manifest', 'filesystems', 'policy_hash', 'schema_version', 'memory', 'kind', 'execution_policy', 'measurement', 'planned_bytes', 'reserve_policy', 'source_tree_hash', 'previous', 'configuration_hash'}) ... ERROR
+
+======================================================================
+ERROR: test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) (candidate=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 355, in test_v2_closed_wrappers_and_predecessor_references_reject_cleanly
+    m.validate_resource_provision(changed,config=config)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 422, in validate_resource_provision
+    return _read_resource_provision(ref,config=config,live=live,require_v2=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 403, in _read_resource_provision
+    if not admission and value.get('kind')=='resource_provision_v1':
+                         ^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+
+======================================================================
+ERROR: test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) (candidate=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 355, in test_v2_closed_wrappers_and_predecessor_references_reject_cleanly
+    m.validate_resource_provision(changed,config=config)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 422, in validate_resource_provision
+    return _read_resource_provision(ref,config=config,live=live,require_v2=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 403, in _read_resource_provision
+    if not admission and value.get('kind')=='resource_provision_v1':
+                         ^^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+======================================================================
+ERROR: test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) (candidate={'storage_roots', 'source_manifest', 'filesystems', 'policy_hash', 'schema_version', 'memory', 'kind', 'execution_policy', 'measurement', 'planned_bytes', 'reserve_policy', 'inventory', 'source_tree_hash', 'previous', 'configuration_hash'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 355, in test_v2_closed_wrappers_and_predecessor_references_reject_cleanly
+    m.validate_resource_provision(changed,config=config)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 422, in validate_resource_provision
+    return _read_resource_provision(ref,config=config,live=live,require_v2=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 409, in _read_resource_provision
+    result=_read_v2_chain(ref,config=config,workspace=workspace,admission=admission,retain_paths=admission)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 386, in _read_v2_chain
+    _history_key(workspace,current['path'])
+                           ~~~~~~~^^^^^^^^
+KeyError: 'path'
+
+======================================================================
+ERROR: test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) (candidate={'storage_roots', 'source_manifest', 'filesystems', 'policy_hash', 'schema_version', 'memory', 'kind', 'execution_policy', 'measurement', 'planned_bytes', 'reserve_policy', 'source_tree_hash', 'previous', 'configuration_hash'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_provision.py", line 355, in test_v2_closed_wrappers_and_predecessor_references_reject_cleanly
+    m.validate_resource_provision(changed,config=config)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 422, in validate_resource_provision
+    return _read_resource_provision(ref,config=config,live=live,require_v2=live)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 405, in _read_resource_provision
+    _v2_outer(ref,value,admission=admission)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 324, in _v2_outer
+    fields(value['inventory'],{'path','sha256'},'inventory reference')
+           ~~~~~^^^^^^^^^^^^^
+KeyError: 'inventory'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.069s
+
+FAILED (errors=4)
