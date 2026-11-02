@@ -1,0 +1,23 @@
+{
+  "completed_suite_ids": [
+    6000000
+  ],
+  "development_status": "incomplete",
+  "execution_log": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/development.log",
+    "sha256": "8222247c74d2a59c69bed01ea32605a7840fc3e8d1e969966cd7c35fa4a0191c"
+  },
+  "frontier_reason": "Required preceding development stage has no finalized exact resource-admitted full-stage receipt. No alternate allocation, partial frontier or retry is authorized.",
+  "frontier_status": "not_run",
+  "kind": "operator_stage_decision_v1",
+  "not_started_suite_ids": [
+    6000001
+  ],
+  "reason": "Public runtime boundary rejected suite_start for the second planned suite; first suite6000000 finalized, suite6000001 never started. No finalized full-stage receipt exists.",
+  "retained_terminal_rows": 576,
+  "schema_version": 1,
+  "supervisor": {
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/supervisor-development-result.json",
+    "sha256": "1b267db87b28965773139a4211cf6172fde80706a8695b09d92c7492c3b0ef97"
+  }
+}

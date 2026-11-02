@@ -1,7 +1,6 @@
 # Refinement-invariant learning obstruction
 
-A research package for reproducible CPU float64 checks of local learning rules
-under mass-preserving factor refinements. The mathematical inputs are
+Can a learning rule behave the same when a matrix factorization is rewritten without changing the represented model? This project studies that question. Its mathematical obstruction concerns continuous, factor-local rules on real invertible square matrices of dimension at least two; it does not rule out useful learning algorithms. Reproducible CPU float64 checks support the obstruction and test its assumptions. The mathematical inputs are
 [the blueprint](docs/blueprint.md) and
 [the supplied notebook](docs/Refinement-Invariant%20Learning%20Obstruction.ipynb).
 Their original contents are preserved; hashes appear in the source ledger.
@@ -24,13 +23,7 @@ for the scientific results, actual units, costs and limitations. Conditional
 training trajectories were not admitted; no differentiated local candidate or
 application-value question emerged. The earlier N=1 preview is excluded.
 
-**Follow-up training study admitted; implementation in progress.** The user
-has now instructed execution of original Task12 to test whether lower rewrite
-sensitivity improves finite-budget prediction risk. The earlier not-admitted
-status above describes the completed original study. The new [design](docs/superpowers/specs/2026-11-01-paired-training-design.md)
-and [plan](docs/superpowers/plans/2026-11-01-paired-training.md) define a separate,
-prospectively controlled paired study. No new training result is claimed yet;
-original data and reports remain unchanged.
+**The follow-up learning comparison remains descriptive.** It asks whether lower rewrite sensitivity improves prediction risk within a fixed training budget. The original run stopped after an execution defect, with four partial rows and no complete suites; its [interruption report](reports/trajectories/run-1-interrupted/findings.md) passed audit and regeneration. One prospectively authorized corrected run has completed fresh calibration, eta controls and tuning. Both primary methods exhausted their fixed tuning allowance, so the search does not establish optimizer superiority. The corrected attempt finalized one 576-row development suite, then its runtime gate rejected the second suite before it started. The planned two-suite comparison and four-suite frontier were therefore not completed; no protected learning inference or replication ran. The retained single suite is not substituted for the planned comparison. These results leave practical learning benefit unresolved; engineering validation does not establish better optimization. See the [execution notes](docs/paired-training-execution.md), [design](docs/superpowers/specs/2026-11-01-paired-training-design.md), and [known reader limitation](docs/superpowers/paired-training-known-limitations.md). Original reports remain unchanged.
 
 The actual study ran on an Apple M3 Max with 36 GiB physical RAM, native arm64
 CPython 3.12.9, NumPy 2.3.5 and SciPy 1.17.0 on macOS 26.7.1. Both numerical
@@ -125,9 +118,9 @@ PY_FRONTIER
 
 After the study, authorized amendments isolated registry tests, corrected the
 condition plot, and required all eligible linked replications to support a
-parent's replicated-improvement label. Current source is therefore
+parent's replicated-improvement label. The original-study post-amendment, pre-follow-up source was therefore
 `d39d9120…905a1ca`; raw study data and all six no-candidate report outputs are
-unchanged. Current code can report/audit historical artifacts, but live generation or resume with the
+unchanged. The separate original trajectory attempt used `79ea96a7…2edc0e`; its single corrected descriptive recovery uses `82a17092…4a055`. Current code can report/audit historical artifacts, but live generation or resume with the
 old study configs correctly rejects the changed source hash. Running the
 historical measurement commands requires the exact recorded science source;
 a new study requires fresh linked IDs/configuration and prospective settings.

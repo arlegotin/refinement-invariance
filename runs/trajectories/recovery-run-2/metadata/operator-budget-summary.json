@@ -1,0 +1,81 @@
+{
+  "accounting_note": "Disjoint operator intervals count mandatory preparation and closure. Do not add internal overlapping producer or preparation clocks again. This does not resolve old Run1 unknown elapsed or certify its original aggregate ceiling.",
+  "additional_limit_ns": 7200000000000,
+  "components": [
+    {
+      "category": "producer_owner",
+      "elapsed_ns": 26927503293,
+      "reference": {
+        "kind": "trajectory_calibration_v1",
+        "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/calibration/trajectory_evidence/d182a7d8b32d220ba3d7caf8b532d58b1a80439a1f67eb23c7fcb527402bf1d7.json",
+        "sha256": "d182a7d8b32d220ba3d7caf8b532d58b1a80439a1f67eb23c7fcb527402bf1d7"
+      },
+      "scope": "exact recorded interval",
+      "stage": "calibration"
+    },
+    {
+      "category": "mandatory_preparation_and_closure",
+      "elapsed_ns": 105798237542,
+      "reference": {
+        "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/closure-before-calibration.json",
+        "sha256": "c91027809d09773e9db6b058fba7246e327c222abf64c2071e4ac844885f00e5"
+      },
+      "scope": "exact recorded interval",
+      "stage": "calibration"
+    },
+    {
+      "category": "producer_owner",
+      "elapsed_ns": 9972974125,
+      "reference": {
+        "kind": "trajectory_eta_controls_v1",
+        "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/eta-controls/trajectory_evidence/be10afdedeeff46187c8a0c8ced73f12357830360669038225b6c83f1ba3f96e.json",
+        "sha256": "be10afdedeeff46187c8a0c8ced73f12357830360669038225b6c83f1ba3f96e"
+      },
+      "scope": "exact recorded interval",
+      "stage": "eta-controls"
+    },
+    {
+      "category": "mandatory_preparation_and_closure",
+      "elapsed_ns": 107417941333,
+      "reference": {
+        "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/closure-before-eta-controls.json",
+        "sha256": "5e6e25a0a02ff63711611de5f2b60ebdd1d6fa81d9be00efcd4eb4593156724e"
+      },
+      "scope": "exact recorded interval",
+      "stage": "eta-controls"
+    },
+    {
+      "category": "whole_stage_supervision_including_preparation",
+      "elapsed_ns": 3226992065583,
+      "reference": {
+        "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/supervisor-selection-result.json",
+        "sha256": "9ecd9b0598a39bab25fb8284a0aaac30b103ab2f674448765e4d1d518e562d02"
+      },
+      "scope": "conservative upper bound: initial rounded process duration plus two seconds, then monotonic observation",
+      "stage": "selection",
+      "targeted_stop": false
+    },
+    {
+      "category": "whole_stage_supervision_including_preparation",
+      "elapsed_ns": 2020376766375,
+      "reference": {
+        "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/supervisor-development-result.json",
+        "sha256": "1b267db87b28965773139a4211cf6172fde80706a8695b09d92c7492c3b0ef97"
+      },
+      "scope": "genuine outer monotonic duration; includes forecast check even when not admitted",
+      "stage": "development",
+      "targeted_stop": false
+    }
+  ],
+  "corrected_stage_budget_upper_ns": 5497485488251,
+  "excluded_separate_categories": [
+    "old snapshot and historical publication",
+    "current report/input/audit/regeneration",
+    "final verification and documentation"
+  ],
+  "kind": "operator_recovery_budget_summary_v1",
+  "not_a_scientific_receipt": true,
+  "schema_version": 1,
+  "shutdown_reserve_ns": 30000000000,
+  "within_additional_limit": true
+}

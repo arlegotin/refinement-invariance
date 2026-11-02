@@ -1,0 +1,21 @@
+{
+  "canonical_roots": [
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/development",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/frontier",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/study/stress",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/calibration",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/development-search",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/development-selected",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/eta-controls",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/calibration",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/development",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/eta-controls",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/selection"
+  ],
+  "digest": "2568ae3595e4396a686edab68e4626a6c9149ed86627d605874e9a0403376741",
+  "known_generic_reader_limitation": "parked Important shared-wrapper inherited-root ordering finding",
+  "metadata_contract": "canonical absolute external references; schema-owned artifact namespaces",
+  "preparation_and_closure_elapsed_ns": 166149187417,
+  "reference_count": 32432,
+  "stage": "development"
+}

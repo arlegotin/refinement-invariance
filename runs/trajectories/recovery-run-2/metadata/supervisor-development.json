@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "operator_budget_supervision_v1",
+  "stage": "development",
+  "pid": 70917,
+  "exact_command": [
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/stage.py",
+    "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2",
+    "development"
+  ],
+  "started_utc": "2026-11-02T09:02:06.490798+00:00",
+  "prior_corrected_budget_ns": 3477108721876,
+  "aggregate_limit_ns": 7200000000000,
+  "shutdown_reserve_ns": 30000000000,
+  "forecast_ns": null,
+  "initial_suite_forecast": "unknown; public transaction gates and aggregate watchdog active"
+}
