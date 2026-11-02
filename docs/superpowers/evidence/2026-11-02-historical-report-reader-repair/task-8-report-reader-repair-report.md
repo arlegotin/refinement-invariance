@@ -1,5 +1,7 @@
 # Task8 R1 historical report-reader source deliverable
 
+Current handoff: review fix round1 is complete on source `47b5297` / renderer `d5569c2077b9081a1736c390693058ebbfb6ba949d2ecd1224ac9e5ef20656c6`; see the appended round1 section. The original delivery narrative and source24a gates below are preserved historical, pre-fix evidence.
+
 Durable evidence home: `docs/superpowers/evidence/2026-11-02-historical-report-reader-repair/`. The 25 committed handoff artifacts live here; byte-identical ignored working copies remain in `.superpowers/sdd/2026-11-01-paired-training/` until workflow cleanup. Historical command, script and log path values are preserved unchanged.
 
 Status: DONE for source deliverable R1. Final focused, covering, full and preservation gates passed on the frozen renderer source. Fresh controller-routed source review and actual release remain separate subsequent steps. No actual report, audit, recapture, allocation, science, source82 rewrite or release record 003 was performed.
@@ -101,3 +103,47 @@ Source/test changes are exactly: `src/rilo/artifacts.py`, `src/rilo/reporting.py
 - `5b33228`: `fix: bind historical path resolutions and preserve JSON decoding rules`.
 
 This report, the retained RED and earlier gate outcomes, the final manifest, gate runner/logs/summary and preservation verifier/log/summary are committed together as the source-review handoff evidence. The report commit changes no renderer source bytes. Existing source82 evidence, producer admission, scientific schemas, configurations, dependencies, mathematics and execution/resource ownership are outside the change. H1 remains parked and disclosed. Actual report/audit/regeneration timing and memory acceptance remain the controller's separately held operator task after a fresh source review and administrative release record 003.
+
+
+## Review fix round1 — R1-I1
+
+Status: DONE for this fix round; fresh controller-routed scoped re-review remains pending. FIX_BASE is `a8a0b3d5086ad3739a7909cc269ec80b607992a3`; source fix commit is `47b52974a59297ad0907d8ab0dbf35538513bae0`. The original full reviewer verdict/reproduction and inherited-H1 comparison are retained verbatim in `task-8-report-reader-source-review.md`. Its Important R1-I1 finding supersedes the original delivery's self-review conclusion above. Earlier source24a results remain pre-fix evidence, not current verification.
+
+The tentative `_deferred_order` pass now uses the existing cold `_absolute_reference`, `verify_file` and `_evidence_value` helpers. Planning may examine a citation that a subsequently verified FIELD/admission owner excludes; those speculative bytes and path-resolution observations no longer enter the operation ledger or active proof frames. The authoritative `file`/`result` traversal still performs expected-hash, parser, namespace and contextual/semantic validation through the explicit owner. No dependency/guard is removed or rolled back; independently authoritative reads remain recorded. Proof rechecks and final barriers are unchanged. The existing deferred ordering algorithm and inherited H1 behavior are unchanged; no framework or scientific change was introduced.
+
+Two actual-shaped regression tests were added. FIELD uses a canonical existing/hash-matching contextual citation, a JSONL wrapper and a schema-owned retained graph. Its cold/owned closures and roots match before and after the citation changes; the excluded citation cannot block the final barrier. A separate authoritative read of that same citation still makes its later mutation reject, and mutation of a retained FIELD output also rejects. Admission uses actual raw/canonical TRAJ decision records and archived document resolutions reached through a deferred wrapper under a real frozen unfinished snapshot. Changing only the existing contextual original documents preserves closure/roots, immutable proof view, final barrier and reuse with one unfinished semantic validation. Mutating the retained archived document invalidates reuse, barrier and the direct cold reader.
+
+Genuine RED ran before the source fix: two tests in 0.338 seconds, exit 1, with exactly two expected `IntegrityError: immutable evidence hash/path mismatch` errors. FIELD failed at the post-mutation barrier; admission failed at unfinished-proof reuse. Both had already passed closure/root equality and exclusion assertions. Raw output, including unittest formatting, is preserved byte-for-byte in `task-8-report-reader-round1-red.log`.
+
+```sh
+env PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 .venv/bin/python -m unittest tests.test_trajectory_report_read.ReportReadScopeTests.test_field_contextual_mutation_does_not_enter_authoritative_barrier tests.test_trajectory_report_read.ReportReadScopeTests.test_admission_contextual_mutation_preserves_unfinished_proof -v
+```
+
+Focused affected GREEN passed 44 tests in 66.185 seconds, exit 0: all 16 reader tests, all 12 existing deferred FIELD/admission tests, and all 16 reporting integration tests. Complete output is `task-8-report-reader-round1-green.log`.
+
+```sh
+env PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 .venv/bin/python -m unittest tests.test_trajectory_report_read tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests tests.test_trajectory_reporting -v
+```
+
+The source then settled and was committed before the new serial gates. `task-8-renderer-source-manifest-round1.json` contains all 78 current source/test files; its canonical hash is `d5569c2077b9081a1736c390693058ebbfb6ba949d2ecd1224ac9e5ef20656c6`. `task-8-report-reader-round1-gates.py` preserves the earlier gate commands/environment and writes separate round1 outcomes. The manifest matched before and after every gate. Full discovery followed successful covering serially; no source edits occurred. All passing logs are free of failures/errors/warnings/tracebacks.
+
+| Gate | Tests | unittest seconds | Wall seconds | Exit |
+| --- | ---: | ---: | ---: | ---: |
+| focused | 16 | 7.673 | 8.452 | 0 |
+| covering | 231 | 217.829 | 218.645 | 0 |
+| full | 477 | 342.482 | 343.112 | 0 |
+
+Exact commands/environment and elapsed/exit/source-stability results are recorded structurally in `task-8-report-reader-round1-gates.json`; raw logs are `task-8-report-reader-round1-{focused,covering,full}.log`.
+
+```sh
+env PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 .venv/bin/python .superpowers/sdd/2026-11-01-paired-training/task-8-report-reader-round1-gates.py
+env PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 .venv/bin/python .superpowers/sdd/2026-11-01-paired-training/task-8-report-reader-round1-preservation.py
+```
+
+These round1 gates and preservation results are historical as-of the unchanged source candidate before the results-first documentation revision. The original85 preservation passed before the controller released user-authorized blueprint edits; that evidence is neither rerun nor rewritten after those edits. The subsequent user policy supersedes prospective wall-clock caps, with implementation routed separately by the controller.
+
+The config-aware read-only preservation verifier differs from the preceding verifier only in round1 manifest/summary/output filenames. It passed with exit 0 in 9.701 seconds after the full gate. Complete evidence is `task-8-report-reader-round1-preservation.{py,json,log}`. The 85 historical items/old summary, 17,355 stopped paths, append-only registry identity, 17,476 inventory entries, all 39,995 frozen input references, input8f416f and snapshotbf1d31 primitive hashes are preserved. The snapshot remains 576 rows, suite6000000, false observation eligibility, null protected protocol/qualification. All four actual configurations and seven draft/current configurations validate under their existing modes. No actual files or configurations were changed by this source seat.
+
+Archived science remains all 76 original git blobs bound to science82 and the existing dc9440 manifest; the new 78-file renderer identity is separate. The true source baseline remains `12c0e0fba54a5df2819bbae5d5a8e36d944b22f3`; the union amendment allowlist still bounds the 11-file original R1 delta, and this fix adds changes only to `trajectory_report_inputs.py` and its new reader test module. Nonallowlisted source/test/config/dependency files and 128 producer/unrelated AST bodies remain unchanged. Storage remains 813,951,035 + 778,725,038 = 1,592,676,073 bytes; the prior report explains the already-existing 504-byte historical log difference. The old actual verifier/failed publication logs remain intact.
+
+All round1 evidence lives durably beside this report, with byte-identical ignored scratch copies. Original manifests/logs/outcomes are retained without alteration, and historical paths inside commands/logs are not rewritten. No actual report/audit, recapture, allocation, science or source82 rewrite was performed. No new unresolved R1 issue was found in this fix's self-review; H1 remains disclosed and unchanged. Actual publication and prospective execution policy remain controller-owned; original timing-policy statements above are historical and do not override the user's subsequent policy instruction.

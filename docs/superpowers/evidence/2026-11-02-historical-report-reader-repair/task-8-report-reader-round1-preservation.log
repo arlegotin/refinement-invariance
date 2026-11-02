@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "elapsed_seconds": 9.700507708010264,
+  "historical_items": 85,
+  "old_summary_preserved": true,
+  "stopped_paths": 17355,
+  "registry_append_only": true,
+  "fresh_runs": 1,
+  "fresh_replications": 0,
+  "archival_science_files": 76,
+  "archival_science_hash": "82a1709279d4ff2c4006972ee3e644ee2963c79b35bf6541688a4c069954a055",
+  "archival_manifest_sha256": "dc9440be0d1bf12438db37abd72d63545e22364d08c722a78b218b2193609f68",
+  "renderer_source_hash": "d5569c2077b9081a1736c390693058ebbfb6ba949d2ecd1224ac9e5ef20656c6",
+  "renderer_source_files": 78,
+  "allowlisted_source_delta": [
+    "src/rilo/artifacts.py",
+    "src/rilo/reporting.py",
+    "src/rilo/trajectory_artifacts.py",
+    "src/rilo/trajectory_evidence.py",
+    "src/rilo/trajectory_protocol.py",
+    "src/rilo/trajectory_recovery.py",
+    "src/rilo/trajectory_report_inputs.py",
+    "src/rilo/trajectory_report_read.py",
+    "src/rilo/trajectory_reporting.py",
+    "src/rilo/trajectory_unfinished.py",
+    "tests/test_trajectory_report_read.py"
+  ],
+  "nonallowlisted_source_unchanged": true,
+  "unchanged_producer_and_unrelated_bodies": 128,
+  "frozen_input_sha256": "8f416ff52fc2f8e760c0e9e59922de8c0da43063bc4468bb0da06d6fb2b27e6c",
+  "frozen_snapshot_sha256": "bf1d31d6814e4c949e93753e350e4d30183f310a84d9726b313453f3a80a0d5f",
+  "frozen_input_references": 39995,
+  "frozen_rows": 576,
+  "completed_suite_ids": [
+    6000000
+  ],
+  "observation_eligible": false,
+  "protected_protocol": null,
+  "qualification_snapshot": null,
+  "frozen_storage_inventory": 17476,
+  "actual_configs": [
+    "runs/trajectories/recovery-run-2/metadata/config-calibration.json",
+    "runs/trajectories/recovery-run-2/metadata/config-development.json",
+    "runs/trajectories/recovery-run-2/metadata/config-eta-controls.json",
+    "runs/trajectories/recovery-run-2/metadata/config-selection.json"
+  ],
+  "draft_configs": [
+    "configs/trajectories.json",
+    "configs/trajectories/calibration.json",
+    "configs/trajectories/confirmatory.json",
+    "configs/trajectories/development-selected.json",
+    "configs/trajectories/development.json",
+    "configs/trajectories/frontier.json",
+    "configs/trajectories/pilot.json"
+  ],
+  "all_configs_valid": true,
+  "prior_retained_bytes": 813951035,
+  "new_retained_bytes": 778725038,
+  "shared_retained_bytes": 1592676073,
+  "shared_limit_bytes": 8589934592,
+  "actual_tracked_bytes_unchanged": true
+}

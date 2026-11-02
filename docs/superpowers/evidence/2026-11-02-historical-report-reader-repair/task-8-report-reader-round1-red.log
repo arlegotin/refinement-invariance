@@ -1,0 +1,49 @@
+test_field_contextual_mutation_does_not_enter_authoritative_barrier (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_contextual_mutation_does_not_enter_authoritative_barrier) ... 
+  test_field_contextual_mutation_does_not_enter_authoritative_barrier (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_contextual_mutation_does_not_enter_authoritative_barrier) (separately_retained=False) ... ERROR
+test_admission_contextual_mutation_preserves_unfinished_proof (tests.test_trajectory_report_read.ReportReadScopeTests.test_admission_contextual_mutation_preserves_unfinished_proof) ... ERROR
+
+======================================================================
+ERROR: test_field_contextual_mutation_does_not_enter_authoritative_barrier (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_contextual_mutation_does_not_enter_authoritative_barrier) (separately_retained=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 74, in test_field_contextual_mutation_does_not_enter_authoritative_barrier
+    owner.barrier(actual)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 209, in barrier
+    for path,sha in tuple(self._dependencies):self.bytes(dict(path=path,sha256=sha))
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 129, in bytes
+    raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 113, in _raw
+    if expected is not None and sha!=expected:raise IntegrityError('immutable evidence hash/path mismatch')
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rilo.artifacts.IntegrityError: immutable evidence hash/path mismatch
+
+======================================================================
+ERROR: test_admission_contextual_mutation_preserves_unfinished_proof (tests.test_trajectory_report_read.ReportReadScopeTests.test_admission_contextual_mutation_preserves_unfinished_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_admission_contextual_mutation_preserves_unfinished_proof
+    second=owner.unfinished(ref)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 250, in unfinished
+    return self._validated(self._key(typed,'unfinished'),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 216, in _validated
+    proof=self._proofs[key];self.recheck(proof)
+                            ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 203, in recheck
+    for path,sha in proof.dependencies:self.bytes(dict(path=path,sha256=sha))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 129, in bytes
+    raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 113, in _raw
+    if expected is not None and sha!=expected:raise IntegrityError('immutable evidence hash/path mismatch')
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rilo.artifacts.IntegrityError: immutable evidence hash/path mismatch
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.338s
+
+FAILED (errors=2)
