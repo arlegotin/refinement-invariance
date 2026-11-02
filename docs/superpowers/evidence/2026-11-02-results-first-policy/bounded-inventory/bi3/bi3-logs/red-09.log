@@ -1,0 +1,16 @@
+test_failed_provision_root_pin_rolls_back_only_new_typed_registration (tests.test_trajectory_report_read.ReportReadScopeTests.test_failed_provision_root_pin_rolls_back_only_new_typed_registration) ... 
+  test_failed_provision_root_pin_rolls_back_only_new_typed_registration (tests.test_trajectory_report_read.ReportReadScopeTests.test_failed_provision_root_pin_rolls_back_only_new_typed_registration) (existing_inventory=False) ... FAIL
+
+======================================================================
+FAIL: test_failed_provision_root_pin_rolls_back_only_new_typed_registration (tests.test_trajectory_report_read.ReportReadScopeTests.test_failed_provision_root_pin_rolls_back_only_new_typed_registration) (existing_inventory=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 65, in test_failed_provision_root_pin_rolls_back_only_new_typed_registration
+    self.assertEqual(reader._resource_inventories,registered)
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[758 chars]]}')} != {}
+Diff is 29349 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.353s
+
+FAILED (failures=1)

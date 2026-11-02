@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "log": "fix2-green-01",
+      "passed_tests": 3,
+      "unittest_seconds": "15.379",
+      "elapsed_seconds": 16.005175875034183,
+      "stable": true,
+      "source_digest": "a3a87639059c5330d81d530d435b7293eced67eaa0bb5194031f819b11345beb",
+      "pristine": true,
+      "diagnostics": [],
+      "sha256": "794fdf32e415472e9ffbfe838eaad3feffc66a9dae56ca92f2ab53de368e3563"
+    },
+    {
+      "log": "fix2-covering",
+      "passed_tests": 105,
+      "unittest_seconds": "184.891",
+      "elapsed_seconds": 185.60938491707202,
+      "stable": true,
+      "source_digest": "a3a87639059c5330d81d530d435b7293eced67eaa0bb5194031f819b11345beb",
+      "pristine": true,
+      "diagnostics": [
+        "BI3_CHAIN_RSS 1 {\"peak\": 106217472, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "BI3_CHAIN_RSS 35 {\"peak\": 107413504, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 38754, 'baseline_peak_rss_bytes': 107429888, 'peak_rss_bytes': 107626496, 'rss_growth_bytes': 196608}"
+      ],
+      "sha256": "d14d470927faebc11c28e75e93ad9967a44f1fc1d0137f6215cfc360521a245a"
+    }
+  ],
+  "unsuccessful_archived_gates": [
+    {
+      "log": "fix2-red-01",
+      "exit": 1,
+      "stable": true,
+      "sha256": "c0727bdeb553437a089d0c850a99af501b0122e4a8e34d19e508b40ba0c71085"
+    },
+    {
+      "log": "fix2-red-02",
+      "exit": 1,
+      "stable": true,
+      "sha256": "22faa314813f2d6c175dc7b11bd8d05e46576855f3bb6d722ba7623f766418de"
+    }
+  ],
+  "no_suites_repeated": true
+}

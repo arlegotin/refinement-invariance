@@ -1,0 +1,28 @@
+{
+  "kind": "bi3_static_staged_review_identity_v1",
+  "passed": true,
+  "base": "1e4d066949d4fafb6a410e733b665bf17d30ac88",
+  "head": "049e6aa2dece488a7f06e700c19f4433a519f5a6",
+  "source_commit": null,
+  "source_digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+  "source_files": 90,
+  "all_current_and_index_blobs_match_manifest": true,
+  "staged_paths": [
+    "src/rilo/reporting.py",
+    "src/rilo/resource_provision.py",
+    "src/rilo/trajectory_evidence.py",
+    "src/rilo/trajectory_profiles.py",
+    "src/rilo/trajectory_report_inputs.py",
+    "src/rilo/trajectory_report_read.py",
+    "tests/test_resource_inventory_integration.py",
+    "tests/test_trajectory_report_read.py",
+    "tests/test_trajectory_reporting.py"
+  ],
+  "patch_sha256": "fde04220fa6a6b2d77ca4b077170eae49d2634948ae5b7920b03a1981f99d68a",
+  "package": ".superpowers/sdd/2026-11-01-paired-training/review-bi3-staged-99cc3f8e.diff",
+  "package_sha256": "a83871752c9bbd4f931778a044d991f80d8a4304ba9d87b15be97ce71fb47669",
+  "verification_pending": true,
+  "source_patch_sha256": "28d633f5250dbb428c21026bda3ba0a8a15aa1605104365cfda12600602bc323",
+  "source_package": ".superpowers/sdd/2026-11-01-paired-training/review-bi3-staged-source-99cc3f8e.diff",
+  "source_package_sha256": "d57b2d973f67e35454847ded84d0408e12a0fd8dbcfe7479c59dbafa9633c13c"
+}

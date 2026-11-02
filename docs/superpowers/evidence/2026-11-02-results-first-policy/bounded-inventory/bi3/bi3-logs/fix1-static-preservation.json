@@ -1,0 +1,13 @@
+{
+  "rf5_measured_body_ast_identical": true,
+  "unchanged_since_fix_base": {
+    "src/rilo/bootstrap_samples.py": true,
+    "src/rilo/trajectory_oracle.py": true,
+    "src/rilo/environment.py": true,
+    "src/rilo/resource_inventory.py": true,
+    "src/rilo/trajectory_protocol.py": true,
+    "src/rilo/trajectory_evidence.py": true
+  },
+  "final_gates_identical_manifest": true,
+  "digest": "253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4"
+}

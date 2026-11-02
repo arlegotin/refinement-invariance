@@ -1,0 +1,16 @@
+test_previous_inventory_backing_cannot_enter_raw_pin_or_input (tests.test_trajectory_report_read.ReportReadScopeTests.test_previous_inventory_backing_cannot_enter_raw_pin_or_input) ... ok
+test_bootstrap_is_independent_and_passes (tests.test_environment.EnvironmentTests.test_bootstrap_is_independent_and_passes) ... ok
+test_denied_os_probes_retain_operating_system_reason (tests.test_environment.EnvironmentTests.test_denied_os_probes_retain_operating_system_reason) ... ok
+test_discovery_schema (tests.test_environment.EnvironmentTests.test_discovery_schema) ... ok
+test_failed_capability_is_recorded (tests.test_environment.EnvironmentTests.test_failed_capability_is_recorded) ... ok
+test_float64_capabilities (tests.test_environment.EnvironmentTests.test_float64_capabilities) ... ok
+test_malformed_os_responses_are_unavailable (tests.test_environment.EnvironmentTests.test_malformed_os_responses_are_unavailable) ... ok
+test_optional_os_commands_unavailable_are_explicit (tests.test_environment.EnvironmentTests.test_optional_os_commands_unavailable_are_explicit) ... ok
+test_supplied_sources_are_unchanged (tests.test_environment.EnvironmentTests.test_supplied_sources_are_unchanged) ... ok
+test_audit_memory_growth_is_bounded_across_many_batches (tests.test_bootstrap_samples.BootstrapSamplesTests.test_audit_memory_growth_is_bounded_across_many_batches) ... RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 41915, 'baseline_peak_rss_bytes': 108445696, 'peak_rss_bytes': 108625920, 'rss_growth_bytes': 180224}
+ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 5.383s
+
+OK

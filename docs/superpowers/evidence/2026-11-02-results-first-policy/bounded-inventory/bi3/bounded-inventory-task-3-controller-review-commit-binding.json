@@ -1,0 +1,12 @@
+{
+  "kind": "bi3_reviewed_candidate_commit_binding_v1",
+  "passed": true,
+  "source_commit": "495d225e3df138b37c5cc65f1348ca9efa662a01",
+  "source_digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+  "full_patch_byteidentical": true,
+  "source_patch_byteidentical": true,
+  "review_verdict": "needs_fixes_2_important",
+  "full_gate_exit": 1,
+  "full_gate_passed": false,
+  "source_files": 90
+}

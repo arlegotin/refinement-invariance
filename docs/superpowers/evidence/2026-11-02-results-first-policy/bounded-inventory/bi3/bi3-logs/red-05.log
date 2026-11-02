@@ -1,0 +1,44 @@
+test_inventory_field_and_deferred_wrapper_prebinding (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_field_and_deferred_wrapper_prebinding) ... FAIL
+
+======================================================================
+FAIL: test_inventory_field_and_deferred_wrapper_prebinding (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_field_and_deferred_wrapper_prebinding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 62, in test_inventory_field_and_deferred_wrapper_prebinding
+    self.assertEqual(len(closure.result()),2)
+                         ^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 352, in result
+    for key in self._deferred_order():
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 347, in _deferred_order
+    for key,(_,root) in pending.items():visit(dict(path=key[0],sha256=key[1]),root)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 335, in visit
+    scan(value,namespace_root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 346, in scan
+    for child in value:scan(child,root)
+                       ^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 342, in scan
+    if {'path','sha256'}<=set(value):visit(value,root)
+                                     ^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 329, in visit
+    path=verify_file(plain)
+         ^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 26, in verify_file
+    if not path.is_absolute() or path.is_symlink() or not path.is_file() or file_hash(path)!=ref['sha256']:
+                                                                            ^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 23, in file_hash
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1020, in read_bytes
+    return f.read()
+           ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 44, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+----------------------------------------------------------------------
+Ran 1 test in 0.181s
+
+FAILED (failures=1)

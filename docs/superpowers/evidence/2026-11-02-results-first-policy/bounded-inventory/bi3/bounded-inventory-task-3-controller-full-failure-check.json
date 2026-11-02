@@ -1,0 +1,25 @@
+{
+  "kind": "bi3_full_failure_controller_log_check_v1",
+  "passed_verification": true,
+  "test_suite_passed": false,
+  "tests": 625,
+  "passed_tests": 622,
+  "failures": [
+    {
+      "test": "test_audit_memory_growth_is_bounded_across_many_batches (tests.test_bootstrap_samples.BootstrapSamplesTests.test_audit_memory_growth_is_bounded_across_many_batches)",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_discovery_schema (tests.test_environment.EnvironmentTests.test_discovery_schema)",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_supplied_sources_are_unchanged (tests.test_environment.EnvironmentTests.test_supplied_sources_are_unchanged)",
+      "status": "FAIL"
+    }
+  ],
+  "source_digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+  "log_sha256": "8721e90373830fe5cbbf6066fc557916d90b6728a495a3438c8415df25aa3e04",
+  "allowed_diagnostics": 18,
+  "no_suites_repeated": true
+}

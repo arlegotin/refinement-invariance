@@ -1,0 +1,297 @@
+[
+  {
+    "label": "fix1-rf5-prefix",
+    "tests": 47,
+    "exit": 1,
+    "elapsed_seconds": 19.028932792018168,
+    "stable": true,
+    "digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+    "command": [
+      "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python",
+      ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py",
+      "prefix"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "4903e42ae8c3b1a30a32f81e7d4e402280d0cfb35b36a85dc39365c8e834818f"
+  },
+  {
+    "label": "fix1-rf5-loaded",
+    "tests": 1,
+    "exit": 0,
+    "elapsed_seconds": 4.8498954579699785,
+    "stable": true,
+    "digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+    "command": [
+      "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python",
+      ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py",
+      "loaded"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "e32b1bbb427b3a52a18d876532375f04be70e678ae67804af9eb5e1c0b1f725d"
+  },
+  {
+    "label": "fix1-rf5-prefix-intern",
+    "tests": 47,
+    "exit": 1,
+    "elapsed_seconds": 18.128625832963735,
+    "stable": true,
+    "digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+    "command": [
+      "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python",
+      ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py",
+      "prefix-intern"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "446e00a92ece936b8835499b525bc227daae2268521a633a8c8fb0bb6e2a7ff6"
+  },
+  {
+    "label": "fix1-red-01",
+    "tests": 4,
+    "exit": 1,
+    "elapsed_seconds": 1.7946496250806376,
+    "stable": true,
+    "digest": "059bbbf565cf0bf94b21c8aa50c4957b0514c2e20949be3f62f20e6c054723ef",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_previous_inventory_backing_cannot_enter_raw_pin_or_input",
+      "tests.test_environment.EnvironmentTests.test_discovery_schema",
+      "tests.test_environment.EnvironmentTests.test_supplied_sources_are_unchanged",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "0e3048b47dbf2b0fba9f3c333aad9643890eb8ac39e87f22980fb2891cdc9a6c"
+  },
+  {
+    "label": "fix1-green-01",
+    "tests": 10,
+    "exit": 0,
+    "elapsed_seconds": 6.01323699997738,
+    "stable": true,
+    "digest": "3cb3979a9872475b6ff4595e56e9641fdbfc66d7f416dafcc6095d7a573f4b4c",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_previous_inventory_backing_cannot_enter_raw_pin_or_input",
+      "tests.test_environment",
+      "tests.test_bootstrap_samples.BootstrapSamplesTests.test_audit_memory_growth_is_bounded_across_many_batches",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "0c83fe5b4aa1ccdbb35238a53e4318e4a8fabc4ea3268f20db922ce3c4a8b622"
+  },
+  {
+    "label": "fix1-rf5-prefix-fixed",
+    "tests": 47,
+    "exit": 0,
+    "elapsed_seconds": 21.332334041944705,
+    "stable": true,
+    "digest": "e6d603074f422786a80bd025f50b9e7508b3bfeab26e9beea1db12824bfe14bf",
+    "command": [
+      "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python",
+      ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py",
+      "prefix-fixed"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "a51a84ae5e74e004974acc32d0c959107578e3e73c3b533df8c70e30f7389cba"
+  },
+  {
+    "label": "fix1-red-02",
+    "tests": 1,
+    "exit": 1,
+    "elapsed_seconds": 1.9226129169110209,
+    "stable": true,
+    "digest": "aef28dfed762af09333c84bcd9a2ed372a5b88c152a80ddde53253775e876c98",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "c435ce9489caa5e5b3ce871f4d6d2c95f2ee6168911f270accfa253c2720389d"
+  },
+  {
+    "label": "fix1-red-03",
+    "tests": 1,
+    "exit": 1,
+    "elapsed_seconds": 2.5924282920314,
+    "stable": true,
+    "digest": "6b288fd3dfd61fa00d3fa9ab84ceca26d547672d785ca3fd8b2cc08582981d82",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "08770c8784cac2206a8c32b7fe3e498d7fdce9e8689cdb38b6ef7756e6375267"
+  },
+  {
+    "label": "fix1-green-02",
+    "tests": 43,
+    "exit": 1,
+    "elapsed_seconds": 34.04517241602298,
+    "stable": true,
+    "digest": "dd41c4b52d14f83d7bffe06dfd36df022bce9a5918c396dc6445970b64f8505f",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_reporting.InventoryReportBoundaryTests",
+      "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "6cb960fa22653d2d4511b797277faf90b7c261e7136cf49dbabda806899036c3"
+  },
+  {
+    "label": "fix1-green-03",
+    "tests": 5,
+    "exit": 0,
+    "elapsed_seconds": 4.690220290911384,
+    "stable": true,
+    "digest": "253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_previous_inventory_backing_cannot_enter_raw_pin_or_input",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_failed_provision_root_pin_rolls_back_only_new_typed_registration",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_bad_merged_inventory_fingerprint_does_not_install_authority",
+      "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_manifest_hashes_every_declared_member_and_output",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "6d300e2bb7eddd9e88a607d87809e05cb1b810872cb7c29c86bed525773450ee"
+  },
+  {
+    "label": "fix1-covering",
+    "tests": 111,
+    "exit": 0,
+    "elapsed_seconds": 173.07738645805512,
+    "stable": true,
+    "digest": "253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_reporting",
+      "tests.test_reporting",
+      "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests",
+      "tests.test_environment",
+      "tests.test_bootstrap_samples",
+      "tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_more_than_twenty_saved_batches_keep_physical_guards",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "29cad2de21117cc8ec1a74bbb95bba347774aacd0c21e5e2bde22cbc5388725b"
+  },
+  {
+    "label": "fix1-rf5-prefix-final",
+    "tests": 47,
+    "exit": 0,
+    "elapsed_seconds": 20.64175604202319,
+    "stable": true,
+    "digest": "253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4",
+    "command": [
+      "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python",
+      ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py",
+      "prefix-final"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "0fbbdc930263110b07365a72908a0044a9e7e643c61893c31bef4c9fbb7195db"
+  }
+]

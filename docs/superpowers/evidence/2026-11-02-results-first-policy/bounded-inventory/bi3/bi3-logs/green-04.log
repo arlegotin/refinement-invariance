@@ -1,0 +1,32 @@
+test_contextual_citation_cannot_supply_an_otherwise_unreachable_owner (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_contextual_citation_cannot_supply_an_otherwise_unreachable_owner) ... ok
+test_deferred_order_keeps_the_already_retained_relative_namespace (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_deferred_order_keeps_the_already_retained_relative_namespace) ... ok
+test_field_conflicting_exact_member_roles_reject_in_either_order (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_conflicting_exact_member_roles_reject_in_either_order) ... ok
+test_field_declared_graph_is_pure_order_independent_and_protects_outputs (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_declared_graph_is_pure_order_independent_and_protects_outputs) ... ok
+test_field_manifest_hashes_every_declared_member_and_output (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_manifest_hashes_every_declared_member_and_output) ... ok
+test_field_missing_edges_and_unsafe_namespaces_reject_even_when_rehashed (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_missing_edges_and_unsafe_namespaces_reject_even_when_rehashed) ... ok
+test_field_owner_reached_through_jsonl_precedes_ledger_in_both_orders (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_owner_reached_through_jsonl_precedes_ledger_in_both_orders) ... ok
+test_missing_or_inconsistent_document_resolution_rejects (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_missing_or_inconsistent_document_resolution_rejects) ... ok
+test_nested_deferred_wrappers_retain_complete_graph_and_real_dependencies (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_nested_deferred_wrappers_retain_complete_graph_and_real_dependencies) ... ok
+test_record_order_is_irrelevant_and_unowned_json_keeps_dependencies (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_record_order_is_irrelevant_and_unowned_json_keeps_dependencies) ... ok
+test_resolved_admission_survives_document_changes_through_report_and_audit (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_resolved_admission_survives_document_changes_through_report_and_audit) ... ok
+test_shared_raw_record_rejects_conflicting_verified_resolutions (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_shared_raw_record_rejects_conflicting_verified_resolutions) ... ok
+test_owner_provision_and_report_paths_have_bounded_rss (tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_owner_provision_and_report_paths_have_bounded_rss) ... BI3_RSS 1000 prepare {"peak": 85721088, "mode": "prepare", "capacity_checks": 4668}
+BI3_RSS 1000 reprovision {"peak": 85344256, "mode": "reprovision", "capacity_checks": 7225}
+BI3_RSS 1000 cold {"peak": 84164608, "mode": "cold", "capacity_checks": 2532}
+BI3_RSS 1000 field {"peak": 86933504, "mode": "field", "capacity_checks": 20586}
+BI3_RSS 1000 trajectory {"peak": 111591424, "mode": "trajectory", "capacity_checks": 46434}
+BI3_RSS 1000 report-cold {"peak": 107921408, "mode": "report-cold", "capacity_checks": 25323}
+BI3_RSS 1000 report-owned {"peak": 108101632, "mode": "report-owned", "capacity_checks": 40520}
+BI3_RSS 20000 prepare {"peak": 101580800, "mode": "prepare", "capacity_checks": 90168}
+BI3_RSS 20000 reprovision {"peak": 102449152, "mode": "reprovision", "capacity_checks": 140225}
+BI3_RSS 20000 cold {"peak": 98828288, "mode": "cold", "capacity_checks": 50032}
+BI3_RSS 20000 field {"peak": 105103360, "mode": "field", "capacity_checks": 400586}
+BI3_RSS 20000 trajectory {"peak": 131284992, "mode": "trajectory", "capacity_checks": 901434}
+BI3_RSS 20000 report-cold {"peak": 128876544, "mode": "report-cold", "capacity_checks": 500323}
+BI3_RSS 20000 report-owned {"peak": 129253376, "mode": "report-owned", "capacity_checks": 800520}
+ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 725.188s
+
+OK

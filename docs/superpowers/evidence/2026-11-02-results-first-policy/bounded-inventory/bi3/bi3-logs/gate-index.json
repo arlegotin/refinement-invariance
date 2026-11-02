@@ -1,0 +1,470 @@
+[
+  {
+    "label": "red-01",
+    "tests": 158,
+    "exit": 1,
+    "elapsed_seconds": 315.5123424160993,
+    "stable": true,
+    "digest": "8cdad96c8948b53774b5302d84714a3e535418da0a59852f6b0c098ebc2162d0",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_resource_inventory",
+      "tests.test_resource_provision",
+      "tests.test_resource_inventory_integration",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_reporting",
+      "tests.test_bootstrap_samples",
+      "tests.test_results_first_execution",
+      "tests.test_trajectory_execution_recovery",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "3ce9d877365d58ed05be0ff27d6c9fca738b2ed954defd26e0cb27ddb4da8825"
+  },
+  {
+    "label": "red-02",
+    "tests": 3,
+    "exit": 1,
+    "elapsed_seconds": 28.382871542009525,
+    "stable": true,
+    "digest": "4027c5fe5a918a200bd04cc8ab988251fe3f879e376d3f734a89e3d999b3192c",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_owner_provision_and_report_paths_have_bounded_rss",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_prebinding_and_nested_barrier_tamper",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_chain_metadata_barriers_and_prewrite_identity_are_bounded",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "f7a13edcf7e4c45e49db390e989e7ea09150f61e1406866007f4dd91a3db5522"
+  },
+  {
+    "label": "red-03",
+    "tests": 1,
+    "exit": 1,
+    "elapsed_seconds": 28.738901833072305,
+    "stable": true,
+    "digest": "665db652bdad9d84bd496638d7163defbfddd9003ce4a6d740a0767fbeb7522e",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_owner_provision_and_report_paths_have_bounded_rss",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "0dbc86894e526a144a3445b5d99a112965f358d903d54b1300bd43a3023a077f"
+  },
+  {
+    "label": "green-01",
+    "tests": 5,
+    "exit": 0,
+    "elapsed_seconds": 12.642241999972612,
+    "stable": true,
+    "digest": "0da71acc1d707709e65bcab538a7609b28e895150adaec201ebf933510637093",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_is_typed_without_alias_dependencies",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_prebinding_and_nested_barrier_tamper",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_chain_metadata_barriers_and_prewrite_identity_are_bounded",
+      "tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_more_than_twenty_saved_batches_keep_physical_guards",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "4288b3b7d042f558711f6b70ca6e4306743d5f389caaec29fb194597b8dd1f33"
+  },
+  {
+    "label": "red-04",
+    "tests": 2,
+    "exit": 1,
+    "elapsed_seconds": 2.62437591701746,
+    "stable": true,
+    "digest": "da20b22ca60847154c53f3598c20a9128b8b2c64ba0b672165a8da14cec2bf1e",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_invalid_typed_owner_does_not_install_stream_authority",
+      "tests.test_trajectory_reporting.InventoryReportBoundaryTests",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "df002ad143d05a1732365fbc9cedd9aed7def79b55550605de42327036ce239e"
+  },
+  {
+    "label": "green-02",
+    "tests": 47,
+    "exit": 1,
+    "elapsed_seconds": 624.5456011249917,
+    "stable": true,
+    "digest": "59551635c255336d3eb6dad372d3828af08076a998b217fd71541ad61c491d40",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_reporting.InventoryReportBoundaryTests",
+      "tests.test_resource_inventory_integration",
+      "tests.test_results_first_execution",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "a47d85b866e28fd762067e50e705ca5f53c3a01455e520e19ebbd24f7ffec1f4"
+  },
+  {
+    "label": "red-05",
+    "tests": 1,
+    "exit": 1,
+    "elapsed_seconds": 0.9250147918937728,
+    "stable": true,
+    "digest": "dc6465016fdf3f93062bd20f3e5452cfd6f8633759bc5875ebdb9dbb50857aff",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_field_and_deferred_wrapper_prebinding",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "f349ac7537fbdd8049871b23b20e7d02020afdc8d2fe62fac95d879e9b9247db"
+  },
+  {
+    "label": "green-03",
+    "tests": 4,
+    "exit": 1,
+    "elapsed_seconds": 32.609741542022675,
+    "stable": true,
+    "digest": "1080c16c0d4f06820b83ffeb73ea79c286f21abec864d1ccff29aa174da8164f",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_field_and_deferred_wrapper_prebinding",
+      "tests.test_results_first_execution.ResultsFirstExecutionTests.test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_chain_metadata_barriers_and_prewrite_identity_are_bounded",
+      "tests.test_trajectory_execution_recovery.FieldReportClosureTests",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "bf0b17a98133181ac22912831a23770ed322e20170a7f946e207b7f8c805a0a3"
+  },
+  {
+    "label": "green-04",
+    "tests": 13,
+    "exit": 0,
+    "elapsed_seconds": 725.6200662499759,
+    "stable": true,
+    "digest": "4ed6462fc4917e7069f81dfd259eef846b8bc9fd8635c4db2b0b3d61ba972859",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests",
+      "tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_owner_provision_and_report_paths_have_bounded_rss",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "3552a9decd1402c0a9e6ddb865c33b996e1b140ca920fc55c18b41abe2e17423"
+  },
+  {
+    "label": "red-06",
+    "tests": 2,
+    "exit": 1,
+    "elapsed_seconds": 1.356262540910393,
+    "stable": true,
+    "digest": "f0b2311f4333aa410b999ccee75a529686717e5623618c9868e9994fb9255df4",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_bad_merged_inventory_fingerprint_does_not_install_authority",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "4edb6b5f53e47b50ead275773f9b21f59417bab45475997ae3e995091cd7110e"
+  },
+  {
+    "label": "red-07",
+    "tests": 1,
+    "exit": 1,
+    "elapsed_seconds": 0.9832655839854851,
+    "stable": true,
+    "digest": "440e4d037336ba83174c3dfe79bd07ad54918beb92abe85aeab38c7875982ea6",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "164052c458aea235ce3318bddbfeb1d9c4989f7490eb9cdafe3574b75504d60b"
+  },
+  {
+    "label": "green-05",
+    "tests": 37,
+    "exit": 0,
+    "elapsed_seconds": 33.09544733306393,
+    "stable": true,
+    "digest": "63b190b97674cad2657c0f211ad66e154cd13574e78921c53101b315a04e9d21",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_reporting.InventoryReportBoundaryTests",
+      "tests.test_bootstrap_samples",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "6d38d30d85867f6533ba4b3b3227c59b87464f7e08982c7c6012ab42fce9d224"
+  },
+  {
+    "label": "red-08",
+    "tests": 1,
+    "exit": 1,
+    "elapsed_seconds": 1.7787836249917746,
+    "stable": true,
+    "digest": "8e45a0213b4178b51b42f516405c7e8ef0aa631dcbd751dec7779906cf9ac748",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "79fd4f2ce6bf3907721d098915e5ecfb76eecd072b04ed39c3439a9bb8cd8b2f"
+  },
+  {
+    "label": "green-06",
+    "tests": 15,
+    "exit": 0,
+    "elapsed_seconds": 7.83699850004632,
+    "stable": true,
+    "digest": "4d20edfb264491b9bdc3b6c8cf7aa2af81e467de514cd8721f8d9d36abc7e7fe",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads",
+      "tests.test_trajectory_reporting.InventoryReportBoundaryTests",
+      "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "21d0ed6215b3e7e7a5b0632bf87ba3357f0d925087e16bb756738b256379dac2"
+  },
+  {
+    "label": "green-covering",
+    "tests": 165,
+    "exit": 0,
+    "elapsed_seconds": 1146.581989999977,
+    "stable": true,
+    "digest": "4d20edfb264491b9bdc3b6c8cf7aa2af81e467de514cd8721f8d9d36abc7e7fe",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_resource_inventory",
+      "tests.test_resource_provision",
+      "tests.test_resource_inventory_integration",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_reporting",
+      "tests.test_bootstrap_samples",
+      "tests.test_results_first_execution",
+      "tests.test_trajectory_execution_recovery",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "c7dee5e9f3270a56b006bd58534d8d97115ea8ed26df668abc6ed488c03aa2c6"
+  },
+  {
+    "label": "red-09",
+    "tests": 1,
+    "exit": 1,
+    "elapsed_seconds": 1.0900747500127181,
+    "stable": true,
+    "digest": "95f7205e5c3438f6613b685164de1674bd5a98a19c3edb1576b6a21df5304a1f",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read.ReportReadScopeTests.test_failed_provision_root_pin_rolls_back_only_new_typed_registration",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "2fc267c4e893740ca8e6d62e199fe3b162e3246fa9c3ff348304fcd030d7c074"
+  },
+  {
+    "label": "green-07",
+    "tests": 41,
+    "exit": 0,
+    "elapsed_seconds": 29.53266208304558,
+    "stable": true,
+    "digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_reporting.InventoryReportBoundaryTests",
+      "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "a184f73d231873fb078ef856602dcb7970ab092bf91cee884c02379307264996"
+  },
+  {
+    "label": "green-full",
+    "tests": 625,
+    "exit": 1,
+    "elapsed_seconds": 1363.1504201249918,
+    "stable": true,
+    "digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "log_sha256": "8721e90373830fe5cbbf6066fc557916d90b6728a495a3438c8415df25aa3e04"
+  }
+]

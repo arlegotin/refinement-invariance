@@ -1,0 +1,10 @@
+test_inventory_stream_is_typed_without_alias_dependencies (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_is_typed_without_alias_dependencies) ... ok
+test_inventory_stream_prebinding_and_nested_barrier_tamper (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_prebinding_and_nested_barrier_tamper) ... ok
+test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject) ... ok
+test_inventory_chain_metadata_barriers_and_prewrite_identity_are_bounded (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_chain_metadata_barriers_and_prewrite_identity_are_bounded) ... ok
+test_more_than_twenty_saved_batches_keep_physical_guards (tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_more_than_twenty_saved_batches_keep_physical_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.001s
+
+OK

@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `73de4b8c594081bfc51586bd2391f77e975f4c6ad90e14d4f395e0cd10548846`. The 73 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `6559ed27d2aaa21a43c6f4552ff96fd687d740ac448df96e290e4a427b3d39f8`. The 77 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -1097,6 +1097,66 @@ Adopt cycle-free initial-provision authority, exact role/decision bindings, orig
 
 ```text
 - Ruling: adopt the exact fresh-authority/role/amendment and original-field integration companion after full audit/self-review/fresh builder plus scoped correction. Bind a config-specific initial provision before amendment/authority, strict immutable decision/context bytes and stage projections, genuine allocated nonclaimable fixture authority, field protocol2 frozen provision/cap with later pre-allocation approval and confirmation2 saved-sample readback, and producer-only rejection of new legacy production. Construct test historical recovery lineage cold from once-published source-distinct synthetic archives using unchanged readers; preserve recorded cap/schema/lineage assertions while migrating former successful fresh legacy production calls to guard-rejection tests. Reason: authority hash cycles, unsupported field versions and a live-production fixture exception would undermine prospective results-first admission; cold construction resolves the fixture collision without weakening production guards. Cost if wrong: genuine lineage/production-shaped freeze and field integration may need substantial test construction or expose missing cold dependencies; require full temporary owner/reader evidence and separate production N33 freeze coverage before release, with no fabricated completed success or trust flag.
+```
+
+</details>
+
+## 74. Overlap frozen static review with pending validation
+
+Allow an exact source commit and explicitly provisional full report after focused verification, so read-only review overlaps final discovery; hold completion, edits and downstream release until both gates resolve.
+
+**Cost if wrong:** A late failure or fix invalidates the provisional candidate; preserve identities/results and review changed code after the active gate exits, without treating pending validation as success.
+
+<details>
+<summary>Original ruling, ledger line 830</summary>
+
+```text
+- Ruling: overlap BI3 static task review with its running final full discovery on an exact committed frozen candidate. After GREEN7 current-source41/41 and pre-final-fix covering165/165, actor may commit scoped source/tests and issue full provisional report/currentMF labeled VERIFICATION_PENDING; fullgate result remains explicitly RUNNING and source/tests stay unchanged. Root verifies available bytes/logs and fresh reviewer performs static review only, while no task completion/fix edits/next source release occurs before fullgateexit and review closure. Reason: independent read-only review and the long unchanged-source validation need not occupy sequential critical paths; user requested continuous subagent execution and meaningful commits. Cost if wrong: a late test failure or review fix can invalidate the provisional candidate/verdict; retain exact identities and failed logs, reroute fixes after gate exit and re-review changed code before acceptance, never promote a pending test into success.
+```
+
+</details>
+
+## 75. Keep revision-dependent validation stable
+
+Hold HEAD during the full suite and review the exact hashed staged candidate; after validation require final committed source and patch bytes to equal that reviewed snapshot.
+
+**Cost if wrong:** An index or candidate drift invalidates the verdict; mismatches require exact new review and no downstream release while validation is pending or failed.
+
+<details>
+<summary>Original ruling, ledger line 832</summary>
+
+```text
+- Ruling: preserve HEAD049e6aa during BI3 full discovery after actor named provenance.py62/analysis.py539–540 git-revision-dependent draft validation. Overlap review against the exact immutable staged source patch/digest instead of advancing HEAD; retain fulltrueBASEcandidatepatch plus allnineBI3sourcehunks and complete90current/indexblob proof. After full exit, commit scoped source and require both patch bytes and source manifest to equal the reviewed candidate before applying the verdict. Reason: a commit during a prepare/validate fixture could create an unrelated revision race despite unchanged source/test bytes; read-only staged review retains the critical-path overlap without that mutation. Cost if wrong: candidate/index drift could attach a verdict to different code; any mismatch invalidates it and requires a fresh exact diff/review, and no taskcompletion or downstream source release occurs with pending/failed validation.
+```
+
+</details>
+
+## 76. Reconcile provenance fixtures and diagnose memory measurement
+
+Permit test-only current-blueprint/archive expectation repair and evidence-led RF5 memory-harness diagnosis, retaining original hashes and exact working/RSS bounds.
+
+**Cost if wrong:** A harness repair could mask actual growth or weaken history; failing-baseline/allocation evidence, explicit old/new hashes, affected tests and independent scoped review are required.
+
+<details>
+<summary>Original ruling, ledger line 838</summary>
+
+```text
+- Ruling: extend BI3 fix1 test-only scope to reconcile the authorized live blueprint revision and preserve its archived original explicitly in tests/test_environment.py; diagnose the unchanged RF5 memory assertion in tests/test_bootstrap_samples.py with systematic evidence before any measurement-harness correction. Keep notebook/original archive hashes and1MiBworking/5MiBRSSgrowth assertions exact, no production bootstrap/math change or threshold increase by assumption. Reason: full625gate exposed2preexisting golden-hash mismatches after user-authorized blueprint revision plus an order-sensitive/unclassified tracemalloc failure; these cannot be hidden or called GREEN. Cost if wrong: a harness change could conceal real memory growth or a provenance test could forget history; require focused failing-baseline reproduction/allocation evidence, explicit active96/original3c/notebooka50 assertions, affected coverage and fresh scoped review of these extra test hunks before acceptance.
+```
+
+</details>
+
+## 77. Protect FIELD reads before config authority
+
+Reuse the exact hash-bound protection-only chain walk to reject typed children before FIELD metadata reads; bind its identity aggregate to later strict config validation without granting early authority.
+
+**Cost if wrong:** Recognition could leak trust or refresh identities; forged-role, ordering, rollback and fingerprint tests plus independent scoped review remain required, with no new legacy file-size ceiling.
+
+<details>
+<summary>Original ruling, ledger line 844</summary>
+
+```text
+- Ruling: permit BI3 I1's FIELD pre-read rejection pass to reuse the existing hash-bound protection-only resource declaration/whole-chain walker and bounded member lookup before declared input/config metadata reads. Retain only explicit root refs and their full immutable child-identity aggregate; later strict exact-config validation must match that fingerprint before typed authority is installed. config=None grants only rejection/protection, never closure/admission/cache proof or resource-root authority. Preserve rollback/preexisting roots and exact legacy metadata behavior; introduce no W/16 rejection ceiling on ordinary FIELD metadata. Reason: a forged run-role can point to a known predecessor backing before the genuine config is available; early small-file decoding alone either materializes it or imposes a new legacy size ceiling. Cost if wrong: protection recognition could accidentally grant authority or refresh identities; require forged-role/child-first/cold-owned/failure rollback tests plus matching-fingerprint enforcement and fresh scoped source review, without per-ancestor maps or generic trust flags.
 ```
 
 </details>

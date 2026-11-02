@@ -1,0 +1,64 @@
+INITIAL_TRACE False (0, 0) None
+LOADED_TRACE False (0, 0) SELECTED 47
+test_bad_algebra_inputs_rejected (tests.test_algebra.AlgebraTests.test_bad_algebra_inputs_rejected) ... ok
+test_companions_realize_unrestricted_power_traces (tests.test_algebra.AlgebraTests.test_companions_realize_unrestricted_power_traces) ... ok
+test_conformal_metric_refinement (tests.test_algebra.AlgebraTests.test_conformal_metric_refinement) ... ok
+test_cycle_slowdown_and_analytic_logs (tests.test_algebra.AlgebraTests.test_cycle_slowdown_and_analytic_logs) ... ok
+test_fixed_ratio_and_allocation_supremum (tests.test_algebra.AlgebraTests.test_fixed_ratio_and_allocation_supremum) ... ok
+test_repeated_eigenvalues_and_jordan_blocks (tests.test_algebra.AlgebraTests.test_repeated_eigenvalues_and_jordan_blocks) ... ok
+test_rotated_nilpotents_have_roundoff_audit (tests.test_algebra.AlgebraTests.test_rotated_nilpotents_have_roundoff_audit) ... ok
+test_scalar_control (tests.test_algebra.AlgebraTests.test_scalar_control) ... ok
+test_sharp_shear_and_adverse_split (tests.test_algebra.AlgebraTests.test_sharp_shear_and_adverse_split) ... ok
+test_symmetric_formula_independent_random_consistency (tests.test_algebra.AlgebraTests.test_symmetric_formula_independent_random_consistency) ... ok
+test_weighted_cycles_of_both_signs (tests.test_algebra.AlgebraTests.test_weighted_cycles_of_both_signs) ... ok
+test_bootstrap_budget_and_degeneracy_remain_explicit (tests.test_analysis.AnalysisTests.test_bootstrap_budget_and_degeneracy_remain_explicit) ... ok
+test_bootstrap_reproduces_whole_pair_reference (tests.test_analysis.AnalysisTests.test_bootstrap_reproduces_whole_pair_reference) ... ok
+test_cli_freezes_and_analyzes_complete_temporary_protocol (tests.test_analysis.AnalysisTests.test_cli_freezes_and_analyzes_complete_temporary_protocol) ... ok
+test_complete_suite_pairing_failure_denominators_and_sensitivity (tests.test_analysis.AnalysisTests.test_complete_suite_pairing_failure_denominators_and_sensitivity) ... ok
+test_paired_interval_uses_suite_count (tests.test_analysis.AnalysisTests.test_paired_interval_uses_suite_count) ... ok
+test_pilot_expansion_obeys_total_calibration_resample_budget (tests.test_analysis.AnalysisTests.test_pilot_expansion_obeys_total_calibration_resample_budget) ... ok
+test_pilot_runner_binds_development_selection_without_retuning_and_resumes (tests.test_analysis.AnalysisTests.test_pilot_runner_binds_development_selection_without_retuning_and_resumes) ... ok
+test_pilot_sd_precision_and_measured_resource_curve (tests.test_analysis.AnalysisTests.test_pilot_sd_precision_and_measured_resource_curve) ... ok
+test_pilot_simulations_report_empirical_precision_without_coverage_claim (tests.test_analysis.AnalysisTests.test_pilot_simulations_report_empirical_precision_without_coverage_claim) ... ok
+test_pilot_stage_runtime_and_peak_survive_resume (tests.test_analysis.AnalysisTests.test_pilot_stage_runtime_and_peak_survive_resume) ... ok
+test_scaled_variance_and_identical_values_are_distinguished (tests.test_analysis.AnalysisTests.test_scaled_variance_and_identical_values_are_distinguished) ... ok
+test_stalled_primary_retains_failure_denominator (tests.test_analysis.AnalysisTests.test_stalled_primary_retains_failure_denominator) ... ok
+test_suite_planning_satisfies_t_width_and_rejects_unbounded_counts (tests.test_analysis.AnalysisTests.test_suite_planning_satisfies_t_width_and_rejects_unbounded_counts) ... ok
+test_field_bootstrap_completes_after_120_seconds (tests.test_analysis.ResultsFirstBootstrapTests.test_field_bootstrap_completes_after_120_seconds) ... ok
+test_corrupt_or_missing_array_fails_load_and_recovery (tests.test_artifacts.ArtifactTests.test_corrupt_or_missing_array_fails_load_and_recovery) ... ok
+test_existing_registry_records_unsupported_sync_after_atomic_publication (tests.test_artifacts.ArtifactTests.test_existing_registry_records_unsupported_sync_after_atomic_publication) ... ok
+test_existing_registry_refreshes_publication_durability (tests.test_artifacts.ArtifactTests.test_existing_registry_refreshes_publication_durability) ... ok
+test_forked_store_cannot_inherit_writer_ownership (tests.test_artifacts.ArtifactTests.test_forked_store_cannot_inherit_writer_ownership) ... ok
+test_idempotent_commit_is_immutable_and_array_metadata_is_auditable (tests.test_artifacts.ArtifactTests.test_idempotent_commit_is_immutable_and_array_metadata_is_auditable) ... ok
+test_invalid_rows_and_expected_keys_publish_nothing (tests.test_artifacts.ArtifactTests.test_invalid_rows_and_expected_keys_publish_nothing) ... ok
+test_keys_reject_boolean_negative_and_oversized_ids (tests.test_artifacts.ArtifactTests.test_keys_reject_boolean_negative_and_oversized_ids) ... ok
+test_manifest_missing_file_duplicate_entry_and_torn_json_fail_closed (tests.test_artifacts.ArtifactTests.test_manifest_missing_file_duplicate_entry_and_torn_json_fail_closed) ... ok
+test_non_ok_rows_require_an_explicit_nonblank_terminal_reason (tests.test_artifacts.ArtifactTests.test_non_ok_rows_require_an_explicit_nonblank_terminal_reason) ... ok
+test_provenance_is_complete_immutable_and_checked_before_resume (tests.test_artifacts.ArtifactTests.test_provenance_is_complete_immutable_and_checked_before_resume) ... ok
+test_recovery_validates_row_set_even_if_suite_hash_was_recomputed (tests.test_artifacts.ArtifactTests.test_recovery_validates_row_set_even_if_suite_hash_was_recomputed) ... ok
+test_registry_allocates_persistent_unused_ids_and_rejects_corruption (tests.test_artifacts.ArtifactTests.test_registry_allocates_persistent_unused_ids_and_rejects_corruption) ... ok
+test_resumed_manifest_records_current_sync_limit_without_rewriting_old_suite (tests.test_artifacts.ArtifactTests.test_resumed_manifest_records_current_sync_limit_without_rewriting_old_suite) ... ok
+test_same_store_concurrent_operations_fail_instead_of_racing (tests.test_artifacts.ArtifactTests.test_same_store_concurrent_operations_fail_instead_of_racing) ... ok
+test_single_writer_is_enforced_across_instances_and_processes (tests.test_artifacts.ArtifactTests.test_single_writer_is_enforced_across_instances_and_processes) ... ok
+test_terminal_failure_is_retained_as_one_observation (tests.test_artifacts.ArtifactTests.test_terminal_failure_is_retained_as_one_observation) ... ok
+test_unsupported_directory_fsync_is_recorded_in_canonical_artifacts (tests.test_artifacts.ArtifactTests.test_unsupported_directory_fsync_is_recorded_in_canonical_artifacts) ... ok
+test_unsupported_new_directory_parent_sync_is_recorded (tests.test_artifacts.ArtifactTests.test_unsupported_new_directory_parent_sync_is_recorded) ... ok
+test_checkpoint_arrays_retain_only_two_versions_without_collecting_other_owners (tests.test_artifacts.CheckpointTests.test_checkpoint_arrays_retain_only_two_versions_without_collecting_other_owners) ... ok
+test_checkpoint_corruption_or_invalid_arrays_never_silently_resume (tests.test_artifacts.CheckpointTests.test_checkpoint_corruption_or_invalid_arrays_never_silently_resume) ... ok
+test_checkpoint_round_trip_reproduces_rng_and_next_step_and_keeps_previous (tests.test_artifacts.CheckpointTests.test_checkpoint_round_trip_reproduces_rng_and_next_step_and_keeps_previous) ... ok
+test_audit_memory_growth_is_bounded_across_many_batches (tests.test_bootstrap_samples.BootstrapSamplesTests.test_audit_memory_growth_is_bounded_across_many_batches) ... TRACE {"point": "before_start", "tracing": false, "memory": [0, 0]}
+FAIL
+
+======================================================================
+FAIL: test_audit_memory_growth_is_bounded_across_many_batches (tests.test_bootstrap_samples.BootstrapSamplesTests.test_audit_memory_growth_is_bounded_across_many_batches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_bootstrap_samples.py", line 189, in test_audit_memory_growth_is_bounded_across_many_batches
+    self.assertLess(peak,2**20)
+AssertionError: 1953981 not less than 1048576
+
+----------------------------------------------------------------------
+Ran 47 tests in 18.248s
+
+FAILED (failures=1)
+DIAGNOSTIC {"mode": "prefix", "command": ["/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python", ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py", "prefix"], "exit": 1, "tests": 47, "elapsed_seconds": 19.028932792018168, "stable": true, "digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd", "events": [{"point": "before_start", "tracing": false, "memory": [0, 0]}, {"point": "measured_audit", "tracing": true, "memory": [1934098, 1953981], "top": [{"traceback": "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:404", "size": 1922416, "count": 1}, {"traceback": "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py:330", "size": 5686, "count": 111}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/bootstrap_samples.py:171", "size": 4204, "count": 93}, {"traceback": "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/__init__.py:359", "size": 600, "count": 5}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:100", "size": 528, "count": 12}, {"traceback": "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py:329", "size": 192, "count": 3}, {"traceback": "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013", "size": 123, "count": 2}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py:25", "size": 64, "count": 2}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:2675", "size": 64, "count": 1}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:102", "size": 64, "count": 1}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:91", "size": 64, "count": 1}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:4783", "size": 48, "count": 3}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_oracle.py:239", "size": 45, "count": 1}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:4674", "size": 32, "count": 2}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:4779", "size": 16, "count": 1}, {"traceback": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:4673", "size": 16, "count": 1}]}], "environment": {"PYTHONDONTWRITEBYTECODE": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1"}}

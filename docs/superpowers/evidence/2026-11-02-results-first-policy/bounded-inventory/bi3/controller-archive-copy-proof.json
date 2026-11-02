@@ -1,0 +1,532 @@
+{
+  "bi3-logs/finalize_fix1.py": {
+    "bytes": 13312,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/finalize_fix1.py",
+    "sha256": "abb972b2731fd0d45665616e42d1dc94b71d65df3f2ed51163a2d3da90d1030e"
+  },
+  "bi3-logs/finalize_fix2.py": {
+    "bytes": 7579,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/finalize_fix2.py",
+    "sha256": "0e1e0332cba3bc909b8613a326dde3605fd0af1986e015d10d76eed0106ed8cf"
+  },
+  "bi3-logs/finalize_report.py": {
+    "bytes": 11583,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/finalize_report.py",
+    "sha256": "bab9a941de93304de33a2144a72ce0fd56219577259713c384058fad5f25e77e"
+  },
+  "bi3-logs/fix1-covering.json": {
+    "bytes": 19284,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-covering.json",
+    "sha256": "586dc0b88357cc1ae66d32789f7e8e829fbc90b64592666b4d5ea767a1f075b0"
+  },
+  "bi3-logs/fix1-covering.log": {
+    "bytes": 20636,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-covering.log",
+    "sha256": "29cad2de21117cc8ec1a74bbb95bba347774aacd0c21e5e2bde22cbc5388725b"
+  },
+  "bi3-logs/fix1-gate-index.json": {
+    "bytes": 10373,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-gate-index.json",
+    "sha256": "66a873985e29bd012dea9e81e7a182810586b5508307be3c8e9c69f4dcf58f54"
+  },
+  "bi3-logs/fix1-green-01.json": {
+    "bytes": 19156,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-01.json",
+    "sha256": "5d16fb77fea8cb42421e1b998b30db312e8c9ca3c04189f4f0ad2408e89b5a2d"
+  },
+  "bi3-logs/fix1-green-01.log": {
+    "bytes": 1656,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-01.log",
+    "sha256": "0c83fe5b4aa1ccdbb35238a53e4318e4a8fabc4ea3268f20db922ce3c4a8b622"
+  },
+  "bi3-logs/fix1-green-02.json": {
+    "bytes": 19078,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-02.json",
+    "sha256": "544d9856632679bd147c831af06a5bde4fd04a821af8cc60feb0e32fdb149db0"
+  },
+  "bi3-logs/fix1-green-02.log": {
+    "bytes": 42844,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-02.log",
+    "sha256": "6cb960fa22653d2d4511b797277faf90b7c261e7136cf49dbabda806899036c3"
+  },
+  "bi3-logs/fix1-green-03.json": {
+    "bytes": 19561,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-03.json",
+    "sha256": "6b436867943093dbe8ad3d2e0d55c61060f8ac9c1e31567a66c5c7ba6caaf0ef"
+  },
+  "bi3-logs/fix1-green-03.log": {
+    "bytes": 1124,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-03.log",
+    "sha256": "6d300e2bb7eddd9e88a607d87809e05cb1b810872cb7c29c86bed525773450ee"
+  },
+  "bi3-logs/fix1-post-commit-proof.json": {
+    "bytes": 11061,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-post-commit-proof.json",
+    "sha256": "355ef737536631480fd0b15964d09f10891d9d3f787cc9e1ad3ba35835609f55"
+  },
+  "bi3-logs/fix1-red-01.json": {
+    "bytes": 19315,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-01.json",
+    "sha256": "f1f1b40d763ce97b8c8895bea9287624f3069575d31242ecc80a64a8505888a7"
+  },
+  "bi3-logs/fix1-red-01.log": {
+    "bytes": 16766,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-01.log",
+    "sha256": "0e3048b47dbf2b0fba9f3c333aad9643890eb8ac39e87f22980fb2891cdc9a6c"
+  },
+  "bi3-logs/fix1-red-02.json": {
+    "bytes": 19039,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-02.json",
+    "sha256": "19df1ee93408e8d7f16467d2f172d15597bad17356be078b7380d26dc3383f08"
+  },
+  "bi3-logs/fix1-red-02.log": {
+    "bytes": 15182,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-02.log",
+    "sha256": "c435ce9489caa5e5b3ce871f4d6d2c95f2ee6168911f270accfa253c2720389d"
+  },
+  "bi3-logs/fix1-red-03.json": {
+    "bytes": 19036,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-03.json",
+    "sha256": "9ea48bc608dfc466b8c2c8e9fd42f5a413e426bc5f0f11a0512066cf0bc47aec"
+  },
+  "bi3-logs/fix1-red-03.log": {
+    "bytes": 17490,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-03.log",
+    "sha256": "08770c8784cac2206a8c32b7fe3e498d7fdce9e8689cdb38b6ef7756e6375267"
+  },
+  "bi3-logs/fix1-rf5-loaded.json": {
+    "bytes": 22663,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-loaded.json",
+    "sha256": "85a7331f29c3466a5bc2ac539d1ace09b3615992f2c21872d200c0bed58e27a8"
+  },
+  "bi3-logs/fix1-rf5-loaded.log": {
+    "bytes": 3788,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-loaded.log",
+    "sha256": "e32b1bbb427b3a52a18d876532375f04be70e678ae67804af9eb5e1c0b1f725d"
+  },
+  "bi3-logs/fix1-rf5-prefix-final.json": {
+    "bytes": 23662,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-final.json",
+    "sha256": "0db408df2d8ccc9798629e30973dbf43c19ea0b90ad7d3ac54bf82a686c5e974"
+  },
+  "bi3-logs/fix1-rf5-prefix-final.log": {
+    "bytes": 8213,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-final.log",
+    "sha256": "0fbbdc930263110b07365a72908a0044a9e7e643c61893c31bef4c9fbb7195db"
+  },
+  "bi3-logs/fix1-rf5-prefix-fixed.json": {
+    "bytes": 23663,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-fixed.json",
+    "sha256": "0dca828470dfa2fadf7fc576f6d703486391d2c042f64efdee60a514c09e44b1"
+  },
+  "bi3-logs/fix1-rf5-prefix-fixed.log": {
+    "bytes": 8214,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-fixed.log",
+    "sha256": "a51a84ae5e74e004974acc32d0c959107578e3e73c3b533df8c70e30f7389cba"
+  },
+  "bi3-logs/fix1-rf5-prefix-intern.json": {
+    "bytes": 28017,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-intern.json",
+    "sha256": "053d59b320bf8a9cfc05da0bd07ce0c2e100ae3fcf995056c33a187bc183ffd4"
+  },
+  "bi3-logs/fix1-rf5-prefix-intern.log": {
+    "bytes": 11992,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-intern.log",
+    "sha256": "446e00a92ece936b8835499b525bc227daae2268521a633a8c8fb0bb6e2a7ff6"
+  },
+  "bi3-logs/fix1-rf5-prefix.json": {
+    "bytes": 27331,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix.json",
+    "sha256": "34b887d486810edde2f608aad54da1a225f1410cedf0ed7dacffe1ace61f2fd3"
+  },
+  "bi3-logs/fix1-rf5-prefix.log": {
+    "bytes": 11490,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix.log",
+    "sha256": "4903e42ae8c3b1a30a32f81e7d4e402280d0cfb35b36a85dc39365c8e834818f"
+  },
+  "bi3-logs/fix1-source-manifest.json": {
+    "bytes": 9026,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-source-manifest.json",
+    "sha256": "7d4637fce526137e223a04f6544a24660521ff6077152f2ddea68c165fdc33eb"
+  },
+  "bi3-logs/fix1-static-preservation.json": {
+    "bytes": 461,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-static-preservation.json",
+    "sha256": "cf1af247bac15b16340bdd7d711493d88bf84d3e533bad799b7ade0e8ae64b27"
+  },
+  "bi3-logs/fix2-covering.json": {
+    "bytes": 19254,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-covering.json",
+    "sha256": "c220ec23d060cfffba2ff8e50e6fcd651e22049e5b392e9924356720090046f7"
+  },
+  "bi3-logs/fix2-covering.log": {
+    "bytes": 20024,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-covering.log",
+    "sha256": "d14d470927faebc11c28e75e93ad9967a44f1fc1d0137f6215cfc360521a245a"
+  },
+  "bi3-logs/fix2-gate-index.json": {
+    "bytes": 3294,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-gate-index.json",
+    "sha256": "b12f10d09d4ac77579ef13ed3571d4b47ebe7dc32debc0e6b2ea59c4da42007c"
+  },
+  "bi3-logs/fix2-green-01.json": {
+    "bytes": 19297,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-green-01.json",
+    "sha256": "c416e67dbf8e82eecd6bcbd169cf624a5a0ae10653e28a3891bcd9ba9e88d4d4"
+  },
+  "bi3-logs/fix2-green-01.log": {
+    "bytes": 733,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-green-01.log",
+    "sha256": "794fdf32e415472e9ffbfe838eaad3feffc66a9dae56ca92f2ab53de368e3563"
+  },
+  "bi3-logs/fix2-post-commit-proof.json": {
+    "bytes": 13530,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-post-commit-proof.json",
+    "sha256": "b51807d17f65f36b72e2b5f9cbe091c70cfc159c80ce105d39dc9f48edb85d82"
+  },
+  "bi3-logs/fix2-red-01.json": {
+    "bytes": 19162,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-red-01.json",
+    "sha256": "8e439fee5b932a0ece73c7b925cfa3b087130602bccb80ce18e990de4f2ca17d"
+  },
+  "bi3-logs/fix2-red-01.log": {
+    "bytes": 8939,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-red-01.log",
+    "sha256": "c0727bdeb553437a089d0c850a99af501b0122e4a8e34d19e508b40ba0c71085"
+  },
+  "bi3-logs/fix2-red-02.json": {
+    "bytes": 19024,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-red-02.json",
+    "sha256": "be427d95904e2222bff028b54e2e64f310b08be3c345d223beae1ecaeb2641cc"
+  },
+  "bi3-logs/fix2-red-02.log": {
+    "bytes": 2408,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-red-02.log",
+    "sha256": "22faa314813f2d6c175dc7b11bd8d05e46576855f3bb6d722ba7623f766418de"
+  },
+  "bi3-logs/fix2-source-manifest.json": {
+    "bytes": 9026,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-source-manifest.json",
+    "sha256": "4cae94ce64ffbb1fb29b467217e57ea1d01c8239606e859ee1988cf539b23d7a"
+  },
+  "bi3-logs/full-failure-baseline-identities.json": {
+    "bytes": 953,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/full-failure-baseline-identities.json",
+    "sha256": "d5175fd41d6633590543151ad4e3f73a149311b38de66c572a3fe11c70b42582"
+  },
+  "bi3-logs/gate-index.json": {
+    "bytes": 15637,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/gate-index.json",
+    "sha256": "0e7236ff2320294e466a8fe1aa1f1ab99356981c19211193bd94f9e658d3cbb2"
+  },
+  "bi3-logs/gate_runner.py": {
+    "bytes": 1420,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/gate_runner.py",
+    "sha256": "c80634988c159285403bfd15a020196ac4f540ee1f45cb3e4573a8a72f1a623c"
+  },
+  "bi3-logs/green-01.json": {
+    "bytes": 19534,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-01.json",
+    "sha256": "c955b6d347abc6c0bace44b0e02b0312cc1550e3ef5ba28b2737934ba20cab78"
+  },
+  "bi3-logs/green-01.log": {
+    "bytes": 1066,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-01.log",
+    "sha256": "4288b3b7d042f558711f6b70ca6e4306743d5f389caaec29fb194597b8dd1f33"
+  },
+  "bi3-logs/green-02.json": {
+    "bytes": 19089,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-02.json",
+    "sha256": "384efd55427028100d93a406b013aed0b5e13ae780ec4afc68913a9a0675bc51"
+  },
+  "bi3-logs/green-02.log": {
+    "bytes": 13045,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-02.log",
+    "sha256": "a47d85b866e28fd762067e50e705ca5f53c3a01455e520e19ebbd24f7ffec1f4"
+  },
+  "bi3-logs/green-03.json": {
+    "bytes": 19351,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-03.json",
+    "sha256": "4ef74c2deaaf716965ba4c675b565690f96b455bdad2a437955726b4663d2d4e"
+  },
+  "bi3-logs/green-03.log": {
+    "bytes": 1130,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-03.log",
+    "sha256": "bf0b17a98133181ac22912831a23770ed322e20170a7f946e207b7f8c805a0a3"
+  },
+  "bi3-logs/green-04.json": {
+    "bytes": 19107,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-04.json",
+    "sha256": "8b494c7b7fe3397bfa99421e7039c58d82bd60730f24de10ac09de6bc688fb30"
+  },
+  "bi3-logs/green-04.log": {
+    "bytes": 4162,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-04.log",
+    "sha256": "3552a9decd1402c0a9e6ddb865c33b996e1b140ca920fc55c18b41abe2e17423"
+  },
+  "bi3-logs/green-05.json": {
+    "bytes": 19034,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-05.json",
+    "sha256": "a03ee84320ec9ef627d98660f4a8312065d4571befa0aa08d725a06e294f2967"
+  },
+  "bi3-logs/green-05.log": {
+    "bytes": 7101,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-05.log",
+    "sha256": "6d38d30d85867f6533ba4b3b3227c59b87464f7e08982c7c6012ab42fce9d224"
+  },
+  "bi3-logs/green-06.json": {
+    "bytes": 19297,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-06.json",
+    "sha256": "5b4e4d6b2b40b9be38f4f06c1dafa2217567d23eca6884f357f2a3d442af5b2b"
+  },
+  "bi3-logs/green-06.log": {
+    "bytes": 3335,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-06.log",
+    "sha256": "21d0ed6215b3e7e7a5b0632bf87ba3357f0d925087e16bb756738b256379dac2"
+  },
+  "bi3-logs/green-07.json": {
+    "bytes": 19078,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-07.json",
+    "sha256": "5330120d8d160a3ef1f8a489a6007eb30f1bd6bd2c7e0de12c047cb095155030"
+  },
+  "bi3-logs/green-07.log": {
+    "bytes": 8117,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-07.log",
+    "sha256": "a184f73d231873fb078ef856602dcb7970ab092bf91cee884c02379307264996"
+  },
+  "bi3-logs/green-covering.json": {
+    "bytes": 19218,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-covering.json",
+    "sha256": "2ce2dc9b083cd685f774b7ac5f6c406c73dbdb6f6979a828feec2d544fdd8d40"
+  },
+  "bi3-logs/green-covering.log": {
+    "bytes": 34026,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-covering.log",
+    "sha256": "c7dee5e9f3270a56b006bd58534d8d97115ea8ed26df668abc6ed488c03aa2c6"
+  },
+  "bi3-logs/green-full.json": {
+    "bytes": 18906,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-full.json",
+    "sha256": "3fbe4b4e7fa11851a113270428e9b22d79306733d36436b2609e222d542e97ee"
+  },
+  "bi3-logs/green-full.log": {
+    "bytes": 114940,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-full.log",
+    "sha256": "8721e90373830fe5cbbf6066fc557916d90b6728a495a3438c8415df25aa3e04"
+  },
+  "bi3-logs/post-commit-proof.json": {
+    "bytes": 10121,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/post-commit-proof.json",
+    "sha256": "91d0aa40706de82f997098237116ab633d7964e5deda5ff178f903474fbb01e3"
+  },
+  "bi3-logs/provisional-proof.json": {
+    "bytes": 10010,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/provisional-proof.json",
+    "sha256": "22bb7bba0dfa08570f3b38354249544093ac55b7b5eaa3027fbf325ce88a72cc"
+  },
+  "bi3-logs/red-01.json": {
+    "bytes": 19218,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-01.json",
+    "sha256": "75e1f63ffff4351eb4ee60c7a0135e38912292768a528d5cb50b2bd12762686a"
+  },
+  "bi3-logs/red-01.log": {
+    "bytes": 42425,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-01.log",
+    "sha256": "3ce9d877365d58ed05be0ff27d6c9fca738b2ed954defd26e0cb27ddb4da8825"
+  },
+  "bi3-logs/red-02.json": {
+    "bytes": 19284,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-02.json",
+    "sha256": "bc7679ba5e5c313333542cca3e6306949f15acf973e7979d12c24f9ad5930b27"
+  },
+  "bi3-logs/red-02.log": {
+    "bytes": 11216,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-02.log",
+    "sha256": "f7a13edcf7e4c45e49db390e989e7ea09150f61e1406866007f4dd91a3db5522"
+  },
+  "bi3-logs/red-03.json": {
+    "bytes": 19028,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-03.json",
+    "sha256": "c4b55f99cc71c39dabbd440f9e9fe79574b6a62d17de7b83b95a3961c3caa57c"
+  },
+  "bi3-logs/red-03.log": {
+    "bytes": 4590,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-03.log",
+    "sha256": "0dbc86894e526a144a3445b5d99a112965f358d903d54b1300bd43a3023a077f"
+  },
+  "bi3-logs/red-04.json": {
+    "bytes": 19077,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-04.json",
+    "sha256": "79515f7f54ea7226cf58c774c523b106d48825458513bbda4923fd8e517ccea4"
+  },
+  "bi3-logs/red-04.log": {
+    "bytes": 10631,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-04.log",
+    "sha256": "df002ad143d05a1732365fbc9cedd9aed7def79b55550605de42327036ce239e"
+  },
+  "bi3-logs/red-05.json": {
+    "bytes": 19005,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-05.json",
+    "sha256": "71dc790006bec3d49655598b787a9689cfdaac5e8024e0d674843627c5fb843c"
+  },
+  "bi3-logs/red-05.log": {
+    "bytes": 3248,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-05.log",
+    "sha256": "f349ac7537fbdd8049871b23b20e7d02020afdc8d2fe62fac95d879e9b9247db"
+  },
+  "bi3-logs/red-06.json": {
+    "bytes": 19150,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-06.json",
+    "sha256": "95a7eff7d6d0c4bbc7371927eead9cf2c67e8ecfd02cdacd1878942b528be376"
+  },
+  "bi3-logs/red-06.log": {
+    "bytes": 16124,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-06.log",
+    "sha256": "4edb6b5f53e47b50ead275773f9b21f59417bab45475997ae3e995091cd7110e"
+  },
+  "bi3-logs/red-07.json": {
+    "bytes": 19024,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-07.json",
+    "sha256": "3fcc22cd8c4d8d066a6105532e2fbfb946ccc2b03bbf41981b581d7f1fae061f"
+  },
+  "bi3-logs/red-07.log": {
+    "bytes": 4726,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-07.log",
+    "sha256": "164052c458aea235ce3318bddbfeb1d9c4989f7490eb9cdafe3574b75504d60b"
+  },
+  "bi3-logs/red-08.json": {
+    "bytes": 19017,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-08.json",
+    "sha256": "f0afcfdc8632530c5df8712dc78fe6184d341b9a030d45b1927fd81903aad015"
+  },
+  "bi3-logs/red-08.log": {
+    "bytes": 3300,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-08.log",
+    "sha256": "79fd4f2ce6bf3907721d098915e5ecfb76eecd072b04ed39c3439a9bb8cd8b2f"
+  },
+  "bi3-logs/red-09.json": {
+    "bytes": 19022,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-09.json",
+    "sha256": "919588bab5da8b23c380f7218d04a90a964d8dba95b4d2da8b89826bae403e92"
+  },
+  "bi3-logs/red-09.log": {
+    "bytes": 1360,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-09.log",
+    "sha256": "2fc267c4e893740ca8e6d62e199fe3b162e3246fa9c3ff348304fcd030d7c074"
+  },
+  "bi3-logs/rf5_diagnose.py": {
+    "bytes": 3341,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py",
+    "sha256": "4757f52c8a51cd22946c4b840c79d7d1e44e947f7feff6f3f1c3cf20c60cfb91"
+  },
+  "bi3-logs/source-manifest.json": {
+    "bytes": 9026,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/source-manifest.json",
+    "sha256": "58a37faa0afd894c3d7ec9497a63985f5797c50b0d765798068abc6ad6d236cf"
+  },
+  "bounded-inventory-task-3-brief.md": {
+    "bytes": 15297,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-brief.md",
+    "sha256": "f5baca16d4dbfac20723acec21ae8809d24f1f2cb028d61e7157fa651b428653"
+  },
+  "bounded-inventory-task-3-controller-full-failure-check.json": {
+    "bytes": 931,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-controller-full-failure-check.json",
+    "sha256": "93c31588a2784b03ab66c926ef602102e0c3d3c9cbe7aafe2d69207dfa0ec30b"
+  },
+  "bounded-inventory-task-3-controller-review-commit-binding.json": {
+    "bytes": 420,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-controller-review-commit-binding.json",
+    "sha256": "a87e224503d2939ebc301478c9f283fd4c83b56ff280fb5b17c06b28193cdf2f"
+  },
+  "bounded-inventory-task-3-controller-rss-check.json": {
+    "bytes": 2183,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-controller-rss-check.json",
+    "sha256": "0d02313f65fcda547622add56f46d2e51dce6e52800e303c05205b2185496eb0"
+  },
+  "bounded-inventory-task-3-controller-source-history-check.json": {
+    "bytes": 1064,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-controller-source-history-check.json",
+    "sha256": "0b82a50757490cf8f930d6a95a04d80b80c10a889a27d1918b4a568e6ff0184e"
+  },
+  "bounded-inventory-task-3-controller-staged-source-history-check.json": {
+    "bytes": 1025,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-controller-staged-source-history-check.json",
+    "sha256": "84c9290e3dd9501cabeab59626b2843cc3c50efacab677f5dd60238f6f14c8a7"
+  },
+  "bounded-inventory-task-3-controller-test-log-check.json": {
+    "bytes": 12004,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-controller-test-log-check.json",
+    "sha256": "62be35bc43c326cea913a53e1b6921d068a93133b5a35c968a50d0d208dcc9db"
+  },
+  "bounded-inventory-task-3-fix1-controller-source-history-check.json": {
+    "bytes": 1069,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-fix1-controller-source-history-check.json",
+    "sha256": "7775efb9c2e28c3ec8fd43df0e9909dcd6f739bee5a31dc5f23a5e1d157df3b9"
+  },
+  "bounded-inventory-task-3-fix1-controller-test-log-check.json": {
+    "bytes": 10617,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-fix1-controller-test-log-check.json",
+    "sha256": "94988cd4e028eb190faf6e374278b134aec44c7ca8079de03e359d3208f6460f"
+  },
+  "bounded-inventory-task-3-fix1-report-snapshot.md": {
+    "bytes": 62098,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-fix1-report-snapshot.md",
+    "sha256": "874514543511668c7e8fa969dc3e107cf0ea1ea78dabd35ea880f068c997dd89"
+  },
+  "bounded-inventory-task-3-fix1-review.md": {
+    "bytes": 7406,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-fix1-review.md",
+    "sha256": "0014b4a676e1c28f854d00082511744db04c99bf69211302a02f0f0e42f929bf"
+  },
+  "bounded-inventory-task-3-fix2-controller-source-history-check.json": {
+    "bytes": 1070,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-fix2-controller-source-history-check.json",
+    "sha256": "be4c01323be53d6f447df6f00552e36b6d5d5a71cb84df240d408357a3e11a55"
+  },
+  "bounded-inventory-task-3-fix2-controller-test-log-check.json": {
+    "bytes": 1688,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-fix2-controller-test-log-check.json",
+    "sha256": "db5412744937374f47f1f3b810109b387ff862d23f91575a647d174873b665a2"
+  },
+  "bounded-inventory-task-3-fix2-review.md": {
+    "bytes": 5646,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-fix2-review.md",
+    "sha256": "4b81d82d3e34c1b6295e5b01f815505fafe5c7bd0115ec3305b6ce34035b98d9"
+  },
+  "bounded-inventory-task-3-initial-report.md": {
+    "bytes": 35405,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-initial-report.md",
+    "sha256": "0475fa839760c8268bbbd340b223a150127850c4855af3134b397e843fd0c4e0"
+  },
+  "bounded-inventory-task-3-open-findings-round1.md": {
+    "bytes": 5941,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-open-findings-round1.md",
+    "sha256": "f55d634acb43c81ebe25091a4fa3a624b733262c67074ea40ec26cc21940e46f"
+  },
+  "bounded-inventory-task-3-open-findings-round2.md": {
+    "bytes": 3331,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-open-findings-round2.md",
+    "sha256": "c3c3109e28fb24a2df41fb3318cab53e54ab3fa8d855a1a339448f69638ffc54"
+  },
+  "bounded-inventory-task-3-provisional-report.md": {
+    "bytes": 32306,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-provisional-report.md",
+    "sha256": "43921d5a9c823f626fb1c4f76d532bee7795a4b050f3a50b78c35cd602e1bae3"
+  },
+  "bounded-inventory-task-3-report.md": {
+    "bytes": 77324,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-report.md",
+    "sha256": "b64b7d3a9dc5ed1f33ffb043197d383a755d3aa734029874e53b23ceb68dca38"
+  },
+  "bounded-inventory-task-3-review.md": {
+    "bytes": 14744,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-review.md",
+    "sha256": "e5c2436056c846232844fff8423c7324d4416f0c178632640c3be30d60f391a2"
+  },
+  "bounded-inventory-task-3-staged-review-identity.json": {
+    "bytes": 1352,
+    "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-staged-review-identity.json",
+    "sha256": "9e21bf9d0e5eb2933ffec57a324abe47b5735fe86e44575cf3ca4e534587389d"
+  }
+}

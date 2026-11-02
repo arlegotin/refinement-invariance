@@ -1,0 +1,135 @@
+{
+  "kind": "bi3_fix1_controller_log_check_v1",
+  "passed": true,
+  "checks": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-covering.log",
+      "passed_tests": 111,
+      "unittest_seconds": "172.323",
+      "elapsed_seconds": 173.07738645805512,
+      "source_digest": "253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4",
+      "stable": true,
+      "pristine": true,
+      "diagnostics": [
+        "BI3_CHAIN_RSS 1 {\"peak\": 105218048, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "BI3_CHAIN_RSS 35 {\"peak\": 107659264, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 39983, 'baseline_peak_rss_bytes': 108347392, 'peak_rss_bytes': 108511232, 'rss_growth_bytes': 163840}"
+      ],
+      "sha256": "29cad2de21117cc8ec1a74bbb95bba347774aacd0c21e5e2bde22cbc5388725b"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-01.log",
+      "passed_tests": 10,
+      "unittest_seconds": "5.383",
+      "elapsed_seconds": 6.01323699997738,
+      "source_digest": "3cb3979a9872475b6ff4595e56e9641fdbfc66d7f416dafcc6095d7a573f4b4c",
+      "stable": true,
+      "pristine": true,
+      "diagnostics": [
+        "RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 41915, 'baseline_peak_rss_bytes': 108445696, 'peak_rss_bytes': 108625920, 'rss_growth_bytes': 180224}"
+      ],
+      "sha256": "0c83fe5b4aa1ccdbb35238a53e4318e4a8fabc4ea3268f20db922ce3c4a8b622"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-03.log",
+      "passed_tests": 5,
+      "unittest_seconds": "4.058",
+      "elapsed_seconds": 4.690220290911384,
+      "source_digest": "253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4",
+      "stable": true,
+      "pristine": true,
+      "diagnostics": [],
+      "sha256": "6d300e2bb7eddd9e88a607d87809e05cb1b810872cb7c29c86bed525773450ee"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-loaded.log",
+      "passed_tests": 1,
+      "unittest_seconds": "4.275",
+      "elapsed_seconds": 4.8498954579699785,
+      "source_digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+      "stable": true,
+      "pristine": true,
+      "diagnostics": [
+        "INITIAL_TRACE False (0, 0) None",
+        "LOADED_TRACE False (0, 0) SELECTED 1",
+        "TRACE {\"point\": \"before_start\", \"tracing\": false, \"memory\": [0, 0]}",
+        "RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 38508, 'baseline_peak_rss_bytes': 113098752, 'peak_rss_bytes': 113278976, 'rss_growth_bytes': 180224}",
+        "DIAGNOSTIC {\"mode\": \"loaded\", \"command\": [\"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python\", \".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py\", \"loaded\"], \"exit\": 0, \"tests\": 1, \"elapsed_seconds\": 4.8498954579699785, \"stable\": true, \"digest\": \"99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd\", \"events\": [{\"point\": \"before_start\", \"tracing\": false, \"memory\": [0, 0]}, {\"point\": \"measured_audit\", \"tracing\": true, \"memory\": [18411, 38508], \"top\": [{\"traceback\": \"/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py:330\", \"size\": 6270, \"count\": 122}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/bootstrap_samples.py:171\", \"size\": 5327, \"count\": 118}, {\"traceback\": \"/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013\", \"size\": 3604, \"count\": 61}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:100\", \"size\": 2024, \"count\": 46}, {\"traceback\": \"/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/__init__.py:359\", \"size\": 600, \"count\": 5}, {\"traceback\": \"/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py:329\", \"size\": 192, \"count\": 3}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_oracle.py:239\", \"size\": 90, \"count\": 2}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py:25\", \"size\": 64, \"count\": 2}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:2675\", \"size\": 64, \"count\": 1}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:102\", \"size\": 64, \"count\": 1}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:91\", \"size\": 64, \"count\": 1}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:4783\", \"size\": 48, \"count\": 3}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:4674\", \"size\": 32, \"count\": 2}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:4779\", \"size\": 16, \"count\": 1}, {\"traceback\": \"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:4673\", \"size\": 16, \"count\": 1}]}], \"environment\": {\"PYTHONDONTWRITEBYTECODE\": \"1\", \"OPENBLAS_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}}"
+      ],
+      "sha256": "e32b1bbb427b3a52a18d876532375f04be70e678ae67804af9eb5e1c0b1f725d"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-final.log",
+      "passed_tests": 47,
+      "unittest_seconds": "20.003",
+      "elapsed_seconds": 20.64175604202319,
+      "source_digest": "253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4",
+      "stable": true,
+      "pristine": true,
+      "diagnostics": [
+        "INITIAL_TRACE False (0, 0) None",
+        "LOADED_TRACE False (0, 0) SELECTED 47",
+        "RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 37408, 'baseline_peak_rss_bytes': 107642880, 'peak_rss_bytes': 107806720, 'rss_growth_bytes': 163840}",
+        "DIAGNOSTIC {\"mode\": \"prefix-final\", \"command\": [\"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python\", \".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py\", \"prefix-final\"], \"exit\": 0, \"tests\": 47, \"elapsed_seconds\": 20.64175604202319, \"stable\": true, \"digest\": \"253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4\", \"events\": [], \"environment\": {\"PYTHONDONTWRITEBYTECODE\": \"1\", \"OPENBLAS_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}}"
+      ],
+      "sha256": "0fbbdc930263110b07365a72908a0044a9e7e643c61893c31bef4c9fbb7195db"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-fixed.log",
+      "passed_tests": 47,
+      "unittest_seconds": "20.664",
+      "elapsed_seconds": 21.332334041944705,
+      "source_digest": "e6d603074f422786a80bd025f50b9e7508b3bfeab26e9beea1db12824bfe14bf",
+      "stable": true,
+      "pristine": true,
+      "diagnostics": [
+        "INITIAL_TRACE False (0, 0) None",
+        "LOADED_TRACE False (0, 0) SELECTED 47",
+        "RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 38529, 'baseline_peak_rss_bytes': 108019712, 'peak_rss_bytes': 108167168, 'rss_growth_bytes': 147456}",
+        "DIAGNOSTIC {\"mode\": \"prefix-fixed\", \"command\": [\"/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python\", \".superpowers/sdd/2026-11-01-paired-training/bi3-logs/rf5_diagnose.py\", \"prefix-fixed\"], \"exit\": 0, \"tests\": 47, \"elapsed_seconds\": 21.332334041944705, \"stable\": true, \"digest\": \"e6d603074f422786a80bd025f50b9e7508b3bfeab26e9beea1db12824bfe14bf\", \"events\": [], \"environment\": {\"PYTHONDONTWRITEBYTECODE\": \"1\", \"OPENBLAS_NUM_THREADS\": \"1\", \"OMP_NUM_THREADS\": \"1\", \"MKL_NUM_THREADS\": \"1\", \"VECLIB_MAXIMUM_THREADS\": \"1\", \"NUMEXPR_NUM_THREADS\": \"1\"}}"
+      ],
+      "sha256": "a51a84ae5e74e004974acc32d0c959107578e3e73c3b533df8c70e30f7389cba"
+    }
+  ],
+  "unsuccessful_archived_gates": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-02.log",
+      "exit": 1,
+      "stable": true,
+      "sha256": "6cb960fa22653d2d4511b797277faf90b7c261e7136cf49dbabda806899036c3"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-01.log",
+      "exit": 1,
+      "stable": true,
+      "sha256": "0e3048b47dbf2b0fba9f3c333aad9643890eb8ac39e87f22980fb2891cdc9a6c"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-02.log",
+      "exit": 1,
+      "stable": true,
+      "sha256": "c435ce9489caa5e5b3ce871f4d6d2c95f2ee6168911f270accfa253c2720389d"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-03.log",
+      "exit": 1,
+      "stable": true,
+      "sha256": "08770c8784cac2206a8c32b7fe3e498d7fdce9e8689cdb38b6ef7756e6375267"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix-intern.log",
+      "exit": 1,
+      "stable": true,
+      "sha256": "446e00a92ece936b8835499b525bc227daae2268521a633a8c8fb0bb6e2a7ff6"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-rf5-prefix.log",
+      "exit": 1,
+      "stable": true,
+      "sha256": "4903e42ae8c3b1a30a32f81e7d4e402280d0cfb35b36a85dc39365c8e834818f"
+    }
+  ],
+  "no_suites_repeated": true,
+  "old625_full_remains_failed": true,
+  "final_full_gate": "RF7 integrated release"
+}

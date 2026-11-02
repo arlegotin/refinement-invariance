@@ -1,0 +1,298 @@
+test_bounded_reads_and_replacement_after_read (tests.test_resource_inventory.ResourceInventoryTests.test_bounded_reads_and_replacement_after_read) ... ok
+test_closed_internal_summaries_reject_boolean_counts (tests.test_resource_inventory.ResourceInventoryTests.test_closed_internal_summaries_reject_boolean_counts) ... ok
+test_declared_nested_device_and_undeclared_directory_crossing (tests.test_resource_inventory.ResourceInventoryTests.test_declared_nested_device_and_undeclared_directory_crossing) ... ok
+test_directory_replacement_is_not_followed (tests.test_resource_inventory.ResourceInventoryTests.test_directory_replacement_is_not_followed) ... ok
+test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order) ... ok
+test_no_clobber_publication_failure_retains_immutable_files (tests.test_resource_inventory.ResourceInventoryTests.test_no_clobber_publication_failure_retains_immutable_files) ... ok
+test_owned_workspace_lifecycle_and_no_recursive_inventory (tests.test_resource_inventory.ResourceInventoryTests.test_owned_workspace_lifecycle_and_no_recursive_inventory) ... ok
+test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) ... ok
+test_publication_transfers_one_inode_and_accounts_directory_growth (tests.test_resource_inventory.ResourceInventoryTests.test_publication_transfers_one_inode_and_accounts_directory_growth) ... ok
+test_read_budget_io_failure_and_invalidated_workspace (tests.test_resource_inventory.ResourceInventoryTests.test_read_budget_io_failure_and_invalidated_workspace) ... ok
+test_scan_and_stream_read_rss_are_bounded (tests.test_resource_inventory.ResourceInventoryTests.test_scan_and_stream_read_rss_are_bounded) ... ok
+test_single_directory_iterator_and_indexed_sql (tests.test_resource_inventory.ResourceInventoryTests.test_single_directory_iterator_and_indexed_sql) ... ok
+test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity) ... ok
+test_sqlite_growth_limit_and_hold_release_fail_closed (tests.test_resource_inventory.ResourceInventoryTests.test_sqlite_growth_limit_and_hold_release_fail_closed) ... ok
+test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) ... ok
+test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes) ... ok
+test_stream_tamper_and_open_races_reject (tests.test_resource_inventory.ResourceInventoryTests.test_stream_tamper_and_open_races_reject) ... ok
+test_transient_growth_does_not_discharge_retained_forecast (tests.test_resource_inventory.ResourceInventoryTests.test_transient_growth_does_not_discharge_retained_forecast) ... ok
+test_active_adoption_rejects_current_source_drift (tests.test_resource_provision.ResourceProvisionTests.test_active_adoption_rejects_current_source_drift) ... ok
+test_active_adoption_uses_latest_validated_guards_before_spill (tests.test_resource_provision.ResourceProvisionTests.test_active_adoption_uses_latest_validated_guards_before_spill) ... ok
+test_admission_guard_metadata_is_validated_before_workspace_creation (tests.test_resource_provision.ResourceProvisionTests.test_admission_guard_metadata_is_validated_before_workspace_creation) ... ok
+test_admission_guards_apply_before_inventory_or_history_spill (tests.test_resource_provision.ResourceProvisionTests.test_admission_guards_apply_before_inventory_or_history_spill) ... ok
+test_explicit_nested_device_is_inventoried_planned_and_checked_live (tests.test_resource_provision.ResourceProvisionTests.test_explicit_nested_device_is_inventoried_planned_and_checked_live) ... ok
+test_filesystem_capacity_cannot_be_borrowed_from_another_device (tests.test_resource_provision.ResourceProvisionTests.test_filesystem_capacity_cannot_be_borrowed_from_another_device) ... ok
+test_final_provision_is_only_published_after_resource_gate (tests.test_resource_provision.ResourceProvisionTests.test_final_provision_is_only_published_after_resource_gate) ... ok
+test_final_staging_cost_and_original_free_baseline_are_guarded (tests.test_resource_provision.ResourceProvisionTests.test_final_staging_cost_and_original_free_baseline_are_guarded) ... ok
+test_forecast_before_n_and_protected_forecast_are_distinct (tests.test_resource_provision.ResourceProvisionTests.test_forecast_before_n_and_protected_forecast_are_distinct) ... ok
+test_history_and_adoption_enumeration_are_streamed (tests.test_resource_provision.ResourceProvisionTests.test_history_and_adoption_enumeration_are_streamed) ... ok
+test_hold_release_is_terminal_and_cleanup_failure_keeps_receipt (tests.test_resource_provision.ResourceProvisionTests.test_hold_release_is_terminal_and_cleanup_failure_keeps_receipt) ... ok
+test_homogeneous_history_rejects_cycle_and_mixed_predecessor_before_inventory (tests.test_resource_provision.ResourceProvisionTests.test_homogeneous_history_rejects_cycle_and_mixed_predecessor_before_inventory) ... ok
+test_inventory_deduplicates_overlapping_roots_and_hardlinks (tests.test_resource_provision.ResourceProvisionTests.test_inventory_deduplicates_overlapping_roots_and_hardlinks) ... ok
+test_inventory_peak_and_post_publication_shortage_are_checked (tests.test_resource_provision.ResourceProvisionTests.test_inventory_peak_and_post_publication_shortage_are_checked) ... ok
+test_literal_v1_mutable_payload_keeps_historical_arithmetic (tests.test_resource_provision.ResourceProvisionTests.test_literal_v1_mutable_payload_keeps_historical_arithmetic) ... ok
+test_long_history_uses_one_streamed_chain_and_exact_numbered_names (tests.test_resource_provision.ResourceProvisionTests.test_long_history_uses_one_streamed_chain_and_exact_numbered_names) ... ok
+test_measured_capacity_and_reprovision_preserve_plan (tests.test_resource_provision.ResourceProvisionTests.test_measured_capacity_and_reprovision_preserve_plan) ... ok
+test_measurement_publication_destination_must_be_inventoried (tests.test_resource_provision.ResourceProvisionTests.test_measurement_publication_destination_must_be_inventoried) ... ok
+test_missing_available_memory_is_explicit_and_missing_physical_fails (tests.test_resource_provision.ResourceProvisionTests.test_missing_available_memory_is_explicit_and_missing_physical_fails) ... ok
+test_predecessor_hold_rejects_before_inventory_io (tests.test_resource_provision.ResourceProvisionTests.test_predecessor_hold_rejects_before_inventory_io) ... ok
+test_prospective_forecast_rechecks_live_headroom (tests.test_resource_provision.ResourceProvisionTests.test_prospective_forecast_rechecks_live_headroom) ... ok
+test_protected_provision_cannot_contradict_configured_n (tests.test_resource_provision.ResourceProvisionTests.test_protected_provision_cannot_contradict_configured_n) ... ok
+test_publication_hold_foreign_identity_and_alias_are_never_cleaned (tests.test_resource_provision.ResourceProvisionTests.test_publication_hold_foreign_identity_and_alias_are_never_cleaned) ... ok
+test_rehashed_provision_rejects_boolean_policy_alias (tests.test_resource_provision.ResourceProvisionTests.test_rehashed_provision_rejects_boolean_policy_alias) ... ok
+test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes (tests.test_resource_provision.ResourceProvisionTests.test_reprovision_keeps_mutable_inventory_but_rejects_symlink_and_n_changes) ... ok
+test_shortage_and_source_drift_cannot_be_reprovisioned_away (tests.test_resource_provision.ResourceProvisionTests.test_shortage_and_source_drift_cannot_be_reprovisioned_away) ... ok
+test_undisclosed_nested_device_rejects_before_publication_and_live (tests.test_resource_provision.ResourceProvisionTests.test_undisclosed_nested_device_rejects_before_publication_and_live) ... ok
+test_v1_cold_and_explicit_conformance_remain_exact (tests.test_resource_provision.ResourceProvisionTests.test_v1_cold_and_explicit_conformance_remain_exact) ... ok
+test_v1_rejects_before_inventory_on_every_new_owner_route (tests.test_resource_provision.ResourceProvisionTests.test_v1_rejects_before_inventory_on_every_new_owner_route) ... ok
+test_v2_closed_wrappers_and_predecessor_references_reject_cleanly (tests.test_resource_provision.ResourceProvisionTests.test_v2_closed_wrappers_and_predecessor_references_reject_cleanly) ... ok
+test_v2_exact_wire_and_homogeneous_reprovision (tests.test_resource_provision.ResourceProvisionTests.test_v2_exact_wire_and_homogeneous_reprovision) ... ok
+test_more_than_twenty_saved_batches_keep_physical_guards (tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_more_than_twenty_saved_batches_keep_physical_guards) ... ok
+test_owner_provision_and_report_paths_have_bounded_rss (tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_owner_provision_and_report_paths_have_bounded_rss) ... SURROGATE_FILESYSTEM_UNAVAILABLE PermissionError(1, 'Operation not permitted')
+RSS_EVIDENCE {"(1000, 'read')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45826048, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(1000, 'scan')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45662208, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(1000, 'stage')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 46137344, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(20000, 'read')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 53264384, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}, "(20000, 'scan')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 51331072, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}, "(20000, 'stage')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 52264960, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}}
+BI3_RSS 1000 prepare {"peak": 88326144, "mode": "prepare"}
+BI3_RSS 1000 reprovision {"peak": 92061696, "mode": "reprovision"}
+BI3_RSS 1000 cold {"peak": 86130688, "mode": "cold"}
+ERROR
+test_admission_contextual_mutation_preserves_unfinished_proof (tests.test_trajectory_report_read.ReportReadScopeTests.test_admission_contextual_mutation_preserves_unfinished_proof) ... ok
+test_attempt_pointer_resolution_guard_survives_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_attempt_pointer_resolution_guard_survives_reuse) ... ok
+test_child_mutation_invalidates_completed_proof (tests.test_trajectory_report_read.ReportReadScopeTests.test_child_mutation_invalidates_completed_proof) ... ok
+test_field_contextual_mutation_does_not_enter_authoritative_barrier (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_contextual_mutation_does_not_enter_authoritative_barrier) ... ok
+test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject) ... ERROR
+test_inventory_stream_is_typed_without_alias_dependencies (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_is_typed_without_alias_dependencies) ... FAIL
+test_inventory_stream_prebinding_and_nested_barrier_tamper (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_prebinding_and_nested_barrier_tamper) ... 
+  test_inventory_stream_prebinding_and_nested_barrier_tamper (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_prebinding_and_nested_barrier_tamper) (owned=False) ... FAIL
+  test_inventory_stream_prebinding_and_nested_barrier_tamper (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_prebinding_and_nested_barrier_tamper) (owned=True) ... FAIL
+test_json_retention_is_bounded_and_defensive (tests.test_trajectory_report_read.ReportReadScopeTests.test_json_retention_is_bounded_and_defensive) ... ok
+test_kind_mode_namespace_and_closure_context_are_bound (tests.test_trajectory_report_read.ReportReadScopeTests.test_kind_mode_namespace_and_closure_context_are_bound) ... ok
+test_later_unreferenced_files_do_not_change_history (tests.test_trajectory_report_read.ReportReadScopeTests.test_later_unreferenced_files_do_not_change_history) ... ok
+test_mid_read_and_render_mutations_cannot_publish_success (tests.test_trajectory_report_read.ReportReadScopeTests.test_mid_read_and_render_mutations_cannot_publish_success) ... ok
+test_new_field_operation_closure_is_required_and_guarded (tests.test_trajectory_report_read.ReportReadScopeTests.test_new_field_operation_closure_is_required_and_guarded) ... ok
+test_opaque_child_prevents_ancestor_proof_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_opaque_child_prevents_ancestor_proof_reuse) ... ok
+test_operations_and_public_readers_are_independently_cold (tests.test_trajectory_report_read.ReportReadScopeTests.test_operations_and_public_readers_are_independently_cold) ... ok
+test_overrun_and_output_alias_guards_survive_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_overrun_and_output_alias_guards_survive_reuse) ... ok
+test_owned_tables_equal_cold_tables (tests.test_trajectory_report_read.ReportReadScopeTests.test_owned_tables_equal_cold_tables) ... ok
+test_plain_json_parser_matches_cold_encoding_contract (tests.test_trajectory_report_read.ReportReadScopeTests.test_plain_json_parser_matches_cold_encoding_contract) ... ok
+test_report_input_versions_are_closed_and_explicit_operations_choose_v2 (tests.test_trajectory_report_read.ReportReadScopeTests.test_report_input_versions_are_closed_and_explicit_operations_choose_v2) ... ok
+test_shared_historical_prefix_does_not_repeat_semantics (tests.test_trajectory_report_read.ReportReadScopeTests.test_shared_historical_prefix_does_not_repeat_semantics) ... ok
+test_unfinished_root_resolution_guard_survives_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_unfinished_root_resolution_guard_survives_reuse) ... ok
+test_unfinished_validation_once_per_assembly (tests.test_trajectory_report_read.ReportReadScopeTests.test_unfinished_validation_once_per_assembly) ... ok
+test_all_method_frontier_controls_censoring_and_geometry (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_all_method_frontier_controls_censoring_and_geometry) ... ok
+test_evaluator_failure_keeps_null_risk_and_observed_curve (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_evaluator_failure_keeps_null_risk_and_observed_curve) ... ok
+test_failed_primary_keeps_full_suite_denominator (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_failed_primary_keeps_full_suite_denominator) ... ok
+test_frozen_nullable_child_completions_and_attempt_costs (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_frozen_nullable_child_completions_and_attempt_costs) ... ok
+test_interrupted_control_attempt_is_retained_without_completed_receipt (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_interrupted_control_attempt_is_retained_without_completed_receipt) ... ok
+test_later_suite_completion_does_not_fill_frozen_missing_suite (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_later_suite_completion_does_not_fill_frozen_missing_suite) ... ok
+test_missing_stage_provenance_and_hidden_protected_execution_reject (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_missing_stage_provenance_and_hidden_protected_execution_reject) ... ok
+test_positive_and_nonpositive_numerical_fixtures_cannot_publish_claims (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_positive_and_nonpositive_numerical_fixtures_cannot_publish_claims) ... ok
+test_prior_stages_cannot_be_hidden_by_not_run_labels (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_prior_stages_cannot_be_hidden_by_not_run_labels) ... ok
+test_reporting_and_audit_allowances_are_enforced_separately (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_reporting_and_audit_allowances_are_enforced_separately) ... ok
+test_selfcontained_legacy_regeneration (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_selfcontained_legacy_regeneration) ... ok
+test_standalone_controls_protect_validated_receipt_root_and_evidence (tests.test_trajectory_reporting.AdditionalTrajectoryReportTests.test_standalone_controls_protect_validated_receipt_root_and_evidence) ... ok
+test_explicit_legacy_oracle_keeps_600_second_failure (tests.test_trajectory_reporting.TrajectoryReportingTests.test_explicit_legacy_oracle_keeps_600_second_failure) ... ok
+test_historical_no_science_and_byte_identical_regeneration (tests.test_trajectory_reporting.TrajectoryReportingTests.test_historical_no_science_and_byte_identical_regeneration) ... ok
+test_immutable_schema_and_primary_denominator (tests.test_trajectory_reporting.TrajectoryReportingTests.test_immutable_schema_and_primary_denominator) ... ok
+test_new_operation_over_600_seconds_preserves_old_science (tests.test_trajectory_reporting.TrajectoryReportingTests.test_new_operation_over_600_seconds_preserves_old_science) ... ok
+test_new_operation_receipt_is_required_and_strictly_bound (tests.test_trajectory_reporting.TrajectoryReportingTests.test_new_operation_receipt_is_required_and_strictly_bound) ... ok
+test_new_science_report_input_and_cost_labels_have_no_operation_allowance (tests.test_trajectory_reporting.TrajectoryReportingTests.test_new_science_report_input_and_cost_labels_have_no_operation_allowance) ... ok
+test_operation_policy_and_mixed_versions_reject (tests.test_trajectory_reporting.TrajectoryReportingTests.test_operation_policy_and_mixed_versions_reject) ... ok
+test_oracle_operation_implementation_identity_is_static_and_historical (tests.test_trajectory_reporting.TrajectoryReportingTests.test_oracle_operation_implementation_identity_is_static_and_historical) ... ok
+test_oracle_operation_records_fresh_and_cached_scope_without_changing_science (tests.test_trajectory_reporting.TrajectoryReportingTests.test_oracle_operation_records_fresh_and_cached_scope_without_changing_science) ... ok
+test_self_consistent_figure_forgery_and_unknown_kind_reject (tests.test_trajectory_reporting.TrajectoryReportingTests.test_self_consistent_figure_forgery_and_unknown_kind_reject) ... ok
+test_transitive_corruption_and_output_alias_reject_before_writes (tests.test_trajectory_reporting.TrajectoryReportingTests.test_transitive_corruption_and_output_alias_reject_before_writes) ... ok
+test_audit_memory_growth_is_bounded_across_many_batches (tests.test_bootstrap_samples.BootstrapSamplesTests.test_audit_memory_growth_is_bounded_across_many_batches) ... RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 29150, 'baseline_peak_rss_bytes': 275513344, 'peak_rss_bytes': 275513344, 'rss_growth_bytes': 0}
+ok
+test_chunked_pooled_percentiles_and_audit_are_bounded (tests.test_bootstrap_samples.BootstrapSamplesTests.test_chunked_pooled_percentiles_and_audit_are_bounded) ... ok
+test_journal_identity_count_capacity_and_unknown_work_reject (tests.test_bootstrap_samples.BootstrapSamplesTests.test_journal_identity_count_capacity_and_unknown_work_reject) ... ok
+test_more_than_twenty_batches_complete_on_mc_only (tests.test_bootstrap_samples.BootstrapSamplesTests.test_more_than_twenty_batches_complete_on_mc_only) ... ok
+test_nested_closure_views_keep_streamed_barrier_obligations (tests.test_bootstrap_samples.BootstrapSamplesTests.test_nested_closure_views_keep_streamed_barrier_obligations) ... ok
+test_resource_boundaries_preserve_unknown_work_and_preflight_input_memory (tests.test_bootstrap_samples.BootstrapSamplesTests.test_resource_boundaries_preserve_unknown_work_and_preflight_input_memory) ... ok
+test_saved_chunk_tampering_and_reordering_reject (tests.test_bootstrap_samples.BootstrapSamplesTests.test_saved_chunk_tampering_and_reordering_reject) ... ok
+test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion (tests.test_bootstrap_samples.BootstrapSamplesTests.test_sealed_sorted_runs_are_reused_without_scratch_rewrite_or_deletion) ... ok
+test_store_budget_includes_sort_and_audit_scratch_before_begin (tests.test_bootstrap_samples.BootstrapSamplesTests.test_store_budget_includes_sort_and_audit_scratch_before_begin) ... ok
+test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases (tests.test_bootstrap_samples.BootstrapSamplesTests.test_typed_closure_revalidates_at_barriers_and_blocks_child_aliases) ... ok
+test_calibration_child_has_memory_limit_but_no_elapsed_slice (tests.test_results_first_execution.ResultsFirstExecutionTests.test_calibration_child_has_memory_limit_but_no_elapsed_slice) ... ok
+test_cold_admission_time_is_in_parent_observation (tests.test_results_first_execution.ResultsFirstExecutionTests.test_cold_admission_time_is_in_parent_observation) ... ok
+test_completed_failure_count_is_derived_from_retained_rows (tests.test_results_first_execution.ResultsFirstExecutionTests.test_completed_failure_count_is_derived_from_retained_rows) ... ok
+test_fixture_calibration_cannot_promote_identity_or_relax_legacy (tests.test_results_first_execution.ResultsFirstExecutionTests.test_fixture_calibration_cannot_promote_identity_or_relax_legacy) ... ok
+test_gradient_and_control_boundaries_remain_memory_only (tests.test_results_first_execution.ResultsFirstExecutionTests.test_gradient_and_control_boundaries_remain_memory_only) ... ok
+test_live_capacity_never_rehashes_retained_payloads (tests.test_results_first_execution.ResultsFirstExecutionTests.test_live_capacity_never_rehashes_retained_payloads) ... ok
+test_long_work_and_terminal_publication_are_observations (tests.test_results_first_execution.ResultsFirstExecutionTests.test_long_work_and_terminal_publication_are_observations) ... ok
+test_malformed_parent_journal_rejects_before_discovery (tests.test_results_first_execution.ResultsFirstExecutionTests.test_malformed_parent_journal_rejects_before_discovery) ... ok
+test_memory_storage_and_unknown_tail_still_block (tests.test_results_first_execution.ResultsFirstExecutionTests.test_memory_storage_and_unknown_tail_still_block) ... ok
+test_new_stage_cannot_wrap_capped_payload_or_promote_fixture_claim (tests.test_results_first_execution.ResultsFirstExecutionTests.test_new_stage_cannot_wrap_capped_payload_or_promote_fixture_claim) ... ok
+test_null_provision_and_unfinished_statistics_remain_closed (tests.test_results_first_execution.ResultsFirstExecutionTests.test_null_provision_and_unfinished_statistics_remain_closed) ... ok
+test_rehashed_suite_journal_with_unknown_event_cannot_complete (tests.test_results_first_execution.ResultsFirstExecutionTests.test_rehashed_suite_journal_with_unknown_event_cannot_complete) ... ok
+test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational (tests.test_results_first_execution.ResultsFirstExecutionTests.test_same_parent_stage_anchors_are_counted_once_and_eta_is_operational) ... ok
+test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal (tests.test_results_first_execution.ResultsFirstExecutionTests.test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal) ... ok
+test_cold_stage_reader_checks_combined_terminal_bytes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_cold_stage_reader_checks_combined_terminal_bytes) ... ok
+test_exact_open_prefix_and_index_are_retained_by_cold_and_owned_closure (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_exact_open_prefix_and_index_are_retained_by_cold_and_owned_closure) ... ok
+test_long_closed_history_is_measured_before_bounded_terminal_writes (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_long_closed_history_is_measured_before_bounded_terminal_writes) ... ok
+test_rehashed_prefix_index_cannot_hide_unknown_or_foreign_operation_tails (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_rehashed_prefix_index_cannot_hide_unknown_or_foreign_operation_tails) ... ok
+test_relocated_whole_stage_graph_cannot_borrow_original_provision (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_relocated_whole_stage_graph_cannot_borrow_original_provision) ... ok
+test_snapshot_growth_shortage_cannot_publish_a_passing_seal (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_snapshot_growth_shortage_cannot_publish_a_passing_seal) ... ok
+test_terminal_combined_bound_is_checked_before_either_write (tests.test_results_first_execution.ResultsFirstReviewFixTests.test_terminal_combined_bound_is_checked_before_either_write) ... ok
+test_real_188_setting_closure_is_read_twice_per_suite_and_cold_on_cache (tests.test_trajectory_execution_recovery.ArchiveAndBudgetTests.test_real_188_setting_closure_is_read_twice_per_suite_and_cold_on_cache) ... ok
+test_storage_and_fake_clock_stop_before_rows_without_committing_suite (tests.test_trajectory_execution_recovery.ArchiveAndBudgetTests.test_storage_and_fake_clock_stop_before_rows_without_committing_suite) ... ok
+test_controlled_training_matches_pure_engine_and_stops_before_work (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_controlled_training_matches_pure_engine_and_stops_before_work) ... ok
+test_frozen_four_partial_rows_journals_and_pure_report (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_frozen_four_partial_rows_journals_and_pure_report) ... ok
+test_incomplete_without_affirmative_accounting_is_not_exact (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_incomplete_without_affirmative_accounting_is_not_exact) ... ok
+test_private_owner_rejects_configuration_protocol_store_and_closed_reuse (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_private_owner_rejects_configuration_protocol_store_and_closed_reuse) ... ok
+test_resource_boundary_prevents_data_and_partial_suite (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_resource_boundary_prevents_data_and_partial_suite) ... ok
+test_suite_admission_archive_cost_is_constant_in_rows (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_suite_admission_archive_cost_is_constant_in_rows) ... ok
+test_contextual_citation_cannot_supply_an_otherwise_unreachable_owner (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_contextual_citation_cannot_supply_an_otherwise_unreachable_owner) ... ok
+test_deferred_order_keeps_the_already_retained_relative_namespace (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_deferred_order_keeps_the_already_retained_relative_namespace) ... ok
+test_field_conflicting_exact_member_roles_reject_in_either_order (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_conflicting_exact_member_roles_reject_in_either_order) ... ok
+test_field_declared_graph_is_pure_order_independent_and_protects_outputs (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_declared_graph_is_pure_order_independent_and_protects_outputs) ... ok
+test_field_manifest_hashes_every_declared_member_and_output (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_manifest_hashes_every_declared_member_and_output) ... ok
+test_field_missing_edges_and_unsafe_namespaces_reject_even_when_rehashed (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_missing_edges_and_unsafe_namespaces_reject_even_when_rehashed) ... ok
+test_field_owner_reached_through_jsonl_precedes_ledger_in_both_orders (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_owner_reached_through_jsonl_precedes_ledger_in_both_orders) ... ok
+test_missing_or_inconsistent_document_resolution_rejects (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_missing_or_inconsistent_document_resolution_rejects) ... ok
+test_nested_deferred_wrappers_retain_complete_graph_and_real_dependencies (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_nested_deferred_wrappers_retain_complete_graph_and_real_dependencies) ... ok
+test_record_order_is_irrelevant_and_unowned_json_keeps_dependencies (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_record_order_is_irrelevant_and_unowned_json_keeps_dependencies) ... ok
+test_resolved_admission_survives_document_changes_through_report_and_audit (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_resolved_admission_survives_document_changes_through_report_and_audit) ... ok
+test_shared_raw_record_rejects_conflicting_verified_resolutions (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_shared_raw_record_rejects_conflicting_verified_resolutions) ... ok
+test_every_public_v2_producer_charges_admission_and_starts_before_it (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_every_public_v2_producer_charges_admission_and_starts_before_it) ... ok
+test_recovery_rejects_changed_cap_audit_and_inventory_arithmetic (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_recovery_rejects_changed_cap_audit_and_inventory_arithmetic) ... ok
+test_typed_authorization_v2_cap_lineage_and_closed_protected_routes (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_typed_authorization_v2_cap_lineage_and_closed_protected_routes) ... ok
+test_exact_standalone_storage_file_does_not_freeze_its_broad_parent (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_exact_standalone_storage_file_does_not_freeze_its_broad_parent) ... ok
+test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer) ... ok
+test_selection_cannot_omit_fresh_calibration_and_eta_prefix (tests.test_trajectory_execution_recovery.RecoveryPrefixTests.test_selection_cannot_omit_fresh_calibration_and_eta_prefix) ... ok
+test_same_amendment_cannot_authorize_second_corrected_run (tests.test_trajectory_execution_recovery.RecoverySingleAttemptTests.test_same_amendment_cannot_authorize_second_corrected_run) ... ok
+test_completed_cached_owner_time_is_added_once_and_frozen (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_completed_cached_owner_time_is_added_once_and_frozen) ... ok
+test_invalid_production_requests_do_not_start_or_poison_admission (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_invalid_production_requests_do_not_start_or_poison_admission) ... ok
+test_post_seal_owner_stop_is_frozen_unknown_without_live_journal_reads (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_post_seal_owner_stop_is_frozen_unknown_without_live_journal_reads) ... ok
+test_stop_after_transaction_retains_checkpoint_without_terminal_or_suite (tests.test_trajectory_execution_recovery.TransactionStopTests.test_stop_after_transaction_retains_checkpoint_without_terminal_or_suite) ... ok
+test_unfinished_operation_prefix_cannot_certify_exact_prior_cost (tests.test_trajectory_execution_recovery.TransactionStopTests.test_unfinished_operation_prefix_cannot_certify_exact_prior_cost) ... ok
+
+======================================================================
+ERROR: test_owner_provision_and_report_paths_have_bounded_rss (tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_owner_provision_and_report_paths_have_bounded_rss)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 81, in test_owner_provision_and_report_paths_have_bounded_rss
+    result=subprocess.run(command,capture_output=True,text=True,check=True,env=os.environ.copy())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/subprocess.py", line 573, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/Users/artemlegotin/Documents/git_alter/refinement-invariance/.venv/bin/python', '-c', 'from tests.test_resource_inventory_integration import rss_case; rss_case()', '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmppg48wtut/fixture.json', 'field']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 111, in test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject
+    with self.assertRaises((ValueError,IntegrityError)):reader.resource_inventory(file_reference(candidate))
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_ReportReadScope' object has no attribute 'resource_inventory'
+
+======================================================================
+FAIL: test_inventory_stream_is_typed_without_alias_dependencies (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_is_typed_without_alias_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 62, in test_inventory_stream_is_typed_without_alias_dependencies
+    closure=EvidenceClosure(_report_read=owner);closure.walk(protocol)
+                                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 243, in walk
+    for child in value.values():self.walk(child,root)
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 225, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 216, in file
+    self.walk(value,namespace_root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 243, in walk
+    for child in value.values():self.walk(child,root)
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 225, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 216, in file
+    self.walk(value,namespace_root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 243, in walk
+    for child in value.values():self.walk(child,root)
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 225, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 139, in file
+    path,seen=self._retain(ref,root)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 128, in _retain
+    if self._report_read is not None:self._report_read.bytes(plain)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 132, in bytes
+    raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 112, in _raw
+    raw=stream.read()
+        ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 44, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+======================================================================
+FAIL: test_inventory_stream_prebinding_and_nested_barrier_tamper (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_prebinding_and_nested_barrier_tamper) (owned=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 80, in test_inventory_stream_prebinding_and_nested_barrier_tamper
+    child=EvidenceClosure();child.walk([backing,ref]);view=child._validated_view()
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 245, in walk
+    for child in value:self.walk(child,root)
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 225, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 139, in file
+    path,seen=self._retain(ref,root)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 127, in _retain
+    path=verify_file(plain) if self._report_read is None else Path(plain["path"])
+         ^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 26, in verify_file
+    if not path.is_absolute() or path.is_symlink() or not path.is_file() or file_hash(path)!=ref['sha256']:
+                                                                            ^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 23, in file_hash
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1020, in read_bytes
+    return f.read()
+           ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 44, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+======================================================================
+FAIL: test_inventory_stream_prebinding_and_nested_barrier_tamper (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_stream_prebinding_and_nested_barrier_tamper) (owned=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 80, in test_inventory_stream_prebinding_and_nested_barrier_tamper
+    child=EvidenceClosure();child.walk([backing,ref]);view=child._validated_view()
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 245, in walk
+    for child in value:self.walk(child,root)
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 225, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 139, in file
+    path,seen=self._retain(ref,root)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 127, in _retain
+    path=verify_file(plain) if self._report_read is None else Path(plain["path"])
+         ^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 26, in verify_file
+    if not path.is_absolute() or path.is_symlink() or not path.is_file() or file_hash(path)!=ref['sha256']:
+                                                                            ^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 23, in file_hash
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1020, in read_bytes
+    return f.read()
+           ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 44, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+----------------------------------------------------------------------
+Ran 158 tests in 314.572s
+
+FAILED (failures=3, errors=2)

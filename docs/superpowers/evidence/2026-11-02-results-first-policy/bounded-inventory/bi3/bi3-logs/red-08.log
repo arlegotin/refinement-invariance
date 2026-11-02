@@ -1,0 +1,36 @@
+test_changed_inventory_declaration_and_counterfeit_reader_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject) ... 
+  test_changed_inventory_declaration_and_counterfeit_reader_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject) (counterfeit=True) ... FAIL
+  test_changed_inventory_declaration_and_counterfeit_reader_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject) (boolean=True) ... FAIL
+  test_changed_inventory_declaration_and_counterfeit_reader_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject) (changed=True) ... FAIL
+
+======================================================================
+FAIL: test_changed_inventory_declaration_and_counterfeit_reader_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject) (counterfeit=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 58, in test_changed_inventory_declaration_and_counterfeit_reader_reject
+    with self.subTest(counterfeit=True),self.assertRaises(TypeError):
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: TypeError not raised
+
+======================================================================
+FAIL: test_changed_inventory_declaration_and_counterfeit_reader_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject) (boolean=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 60, in test_changed_inventory_declaration_and_counterfeit_reader_reject
+    with _ReportReadScope() as reader,self.subTest(boolean=True),self.assertRaises(ValueError):
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_changed_inventory_declaration_and_counterfeit_reader_reject (tests.test_trajectory_report_read.ReportReadScopeTests.test_changed_inventory_declaration_and_counterfeit_reader_reject) (changed=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 66, in test_changed_inventory_declaration_and_counterfeit_reader_reject
+    with self.subTest(changed=True),self.assertRaises(IntegrityError):protect_output(out,refs,[],['result.json'])
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.258s
+
+FAILED (failures=3)

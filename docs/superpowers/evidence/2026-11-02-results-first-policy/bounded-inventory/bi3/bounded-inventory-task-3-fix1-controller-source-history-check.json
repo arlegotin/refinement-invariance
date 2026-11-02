@@ -1,0 +1,27 @@
+{
+  "kind": "results_first_scoped_source_history_check_v1",
+  "passed": true,
+  "source_commit": "db186a190c7782618c0e64320c8ba952af27ff06",
+  "source_manifest": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-source-manifest.json",
+  "source_files": 90,
+  "source_hash": "253fe3955a9a7d64564a5900fd9f860272b469f9eea33e42730e31a9fd988ba4",
+  "old_preservation_count": 85,
+  "preservation_mode": "84live+originalblueprintarchive",
+  "current_blueprint_revision_preserved": true,
+  "old_summary": true,
+  "frozen_input": true,
+  "frozen_snapshot": true,
+  "registry_only_old_run2_append": true,
+  "unchanged_math_and_seed_paths": [
+    "src/rilo/trajectory_engine.py",
+    "src/rilo/trajectory_steps.py",
+    "src/rilo/trajectory_native.py",
+    "src/rilo/trajectory_state.py",
+    "src/rilo/trajectory_tasks.py",
+    "data/manifests/seed_maps.json",
+    "data/manifests/trajectory_seed_maps.json"
+  ],
+  "full_old_inventory_recheck": false,
+  "full_inventory_gate": "RF7 integrated freeze and RF8 actual publication",
+  "elapsed_seconds": 0.896932166069746
+}

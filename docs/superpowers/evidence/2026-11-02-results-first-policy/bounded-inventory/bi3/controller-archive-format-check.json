@@ -1,0 +1,121 @@
+{
+  "kind": "exact_raw_archive_format_check_v1",
+  "raw_archives_preserved": true,
+  "exceptions": [
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix1-green-02.log",
+      "sha256": "6cb960fa22653d2d4511b797277faf90b7c261e7136cf49dbabda806899036c3",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-green-02.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix1-red-01.log",
+      "sha256": "0e3048b47dbf2b0fba9f3c333aad9643890eb8ac39e87f22980fb2891cdc9a6c",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-01.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix1-red-02.log",
+      "sha256": "c435ce9489caa5e5b3ce871f4d6d2c95f2ee6168911f270accfa253c2720389d",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-02.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix1-red-03.log",
+      "sha256": "08770c8784cac2206a8c32b7fe3e498d7fdce9e8689cdb38b6ef7756e6375267",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix1-red-03.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix2-red-01.log",
+      "sha256": "c0727bdeb553437a089d0c850a99af501b0122e4a8e34d19e508b40ba0c71085",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-red-01.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix2-red-02.log",
+      "sha256": "22faa314813f2d6c175dc7b11bd8d05e46576855f3bb6d722ba7623f766418de",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/fix2-red-02.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/green-full.log",
+      "sha256": "8721e90373830fe5cbbf6066fc557916d90b6728a495a3438c8415df25aa3e04",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-full.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-01.log",
+      "sha256": "3ce9d877365d58ed05be0ff27d6c9fca738b2ed954defd26e0cb27ddb4da8825",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-01.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-02.log",
+      "sha256": "f7a13edcf7e4c45e49db390e989e7ea09150f61e1406866007f4dd91a3db5522",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-02.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-06.log",
+      "sha256": "4edb6b5f53e47b50ead275773f9b21f59417bab45475997ae3e995091cd7110e",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-06.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-07.log",
+      "sha256": "164052c458aea235ce3318bddbfeb1d9c4989f7490eb9cdafe3574b75504d60b",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-07.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-08.log",
+      "sha256": "79fd4f2ce6bf3907721d098915e5ecfb76eecd072b04ed39c3439a9bb8cd8b2f",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-08.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-09.log",
+      "sha256": "2fc267c4e893740ca8e6d62e199fe3b162e3246fa9c3ff348304fcd030d7c074",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-09.log",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bounded-inventory-task-3-open-findings-round1.md",
+      "sha256": "f55d634acb43c81ebe25091a4fa3a624b733262c67074ea40ec26cc21940e46f",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-open-findings-round1.md",
+      "bit_exact": true
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bounded-inventory-task-3-open-findings-round2.md",
+      "sha256": "c3c3109e28fb24a2df41fb3318cab53e54ab3fa8d855a1a339448f69638ffc54",
+      "scratch_source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-3-open-findings-round2.md",
+      "bit_exact": true
+    }
+  ],
+  "all_other_staged_files_whitespace_clean": true,
+  "filtered_command": [
+    "git",
+    "diff",
+    "--cached",
+    "--check",
+    "--",
+    ".",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix1-green-02.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix1-red-01.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix1-red-02.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix1-red-03.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix2-red-01.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/fix2-red-02.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/green-full.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-01.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-02.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-06.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-07.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-08.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bi3-logs/red-09.log",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bounded-inventory-task-3-open-findings-round1.md",
+    ":(literal,exclude)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi3/bounded-inventory-task-3-open-findings-round2.md"
+  ],
+  "no_global_attributes_or_source_waiver": true
+}

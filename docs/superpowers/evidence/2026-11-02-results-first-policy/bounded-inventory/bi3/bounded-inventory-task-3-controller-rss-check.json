@@ -1,0 +1,99 @@
+{
+  "passed": true,
+  "source_log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-04.log",
+  "measurements": {
+    "prepare": {
+      "small": {
+        "peak": 85721088,
+        "mode": "prepare",
+        "capacity_checks": 4668
+      },
+      "large": {
+        "peak": 101580800,
+        "mode": "prepare",
+        "capacity_checks": 90168
+      },
+      "growth_bytes": 15859712
+    },
+    "reprovision": {
+      "small": {
+        "peak": 85344256,
+        "mode": "reprovision",
+        "capacity_checks": 7225
+      },
+      "large": {
+        "peak": 102449152,
+        "mode": "reprovision",
+        "capacity_checks": 140225
+      },
+      "growth_bytes": 17104896
+    },
+    "cold": {
+      "small": {
+        "peak": 84164608,
+        "mode": "cold",
+        "capacity_checks": 2532
+      },
+      "large": {
+        "peak": 98828288,
+        "mode": "cold",
+        "capacity_checks": 50032
+      },
+      "growth_bytes": 14663680
+    },
+    "field": {
+      "small": {
+        "peak": 86933504,
+        "mode": "field",
+        "capacity_checks": 20586
+      },
+      "large": {
+        "peak": 105103360,
+        "mode": "field",
+        "capacity_checks": 400586
+      },
+      "growth_bytes": 18169856
+    },
+    "trajectory": {
+      "small": {
+        "peak": 111591424,
+        "mode": "trajectory",
+        "capacity_checks": 46434
+      },
+      "large": {
+        "peak": 131284992,
+        "mode": "trajectory",
+        "capacity_checks": 901434
+      },
+      "growth_bytes": 19693568
+    },
+    "report-cold": {
+      "small": {
+        "peak": 107921408,
+        "mode": "report-cold",
+        "capacity_checks": 25323
+      },
+      "large": {
+        "peak": 128876544,
+        "mode": "report-cold",
+        "capacity_checks": 500323
+      },
+      "growth_bytes": 20955136
+    },
+    "report-owned": {
+      "small": {
+        "peak": 108101632,
+        "mode": "report-owned",
+        "capacity_checks": 40520
+      },
+      "large": {
+        "peak": 129253376,
+        "mode": "report-owned",
+        "capacity_checks": 800520
+      },
+      "growth_bytes": 21151744
+    }
+  },
+  "max_growth_bytes": 21151744,
+  "fixture_only": true
+}

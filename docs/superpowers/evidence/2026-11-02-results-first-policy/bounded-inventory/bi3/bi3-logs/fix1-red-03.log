@@ -1,0 +1,158 @@
+test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) ... 
+  test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=False, failure='config_child') ... FAIL
+  test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=False, failure='flat_child') ... FAIL
+  test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=False, failure='late_output') ... FAIL
+  test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=False, failure='identity_change') ... FAIL
+  test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=True, failure='config_child') ... FAIL
+  test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=True, failure='flat_child') ... FAIL
+  test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=True, failure='late_output') ... FAIL
+  test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=True, failure='identity_change') ... FAIL
+
+======================================================================
+FAIL: test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=False, failure='config_child')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 102, in test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority
+    closure.walk(file_reference(path));closure.result()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 298, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 223, in file
+    contextual,roots=_retained_report_closure(path,value,report_read=self._report_read,resource_closure=self)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/reporting.py", line 65, in _retained_report_closure
+    fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/reporting.py", line 204, in _verify_reference
+    if not path.is_absolute() or path.is_symlink() or file_hash(path)!=sha:raise IntegrityError(f'missing/corrupt reference: {path}')
+                                                      ^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 23, in file_hash
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1020, in read_bytes
+    return f.read()
+           ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 57, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+======================================================================
+FAIL: test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=False, failure='flat_child')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 102, in test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority
+    closure.walk(file_reference(path));closure.result()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 298, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 223, in file
+    contextual,roots=_retained_report_closure(path,value,report_read=self._report_read,resource_closure=self)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/reporting.py", line 65, in _retained_report_closure
+    fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/reporting.py", line 204, in _verify_reference
+    if not path.is_absolute() or path.is_symlink() or file_hash(path)!=sha:raise IntegrityError(f'missing/corrupt reference: {path}')
+                                                      ^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 23, in file_hash
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1020, in read_bytes
+    return f.read()
+           ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 57, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+======================================================================
+FAIL: test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=False, failure='late_output')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority
+    self.assertFalse(closure._resource_read._resource_inventories)
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp1x1z8nn0/resource-owner/run/second.inventory.json', '4229582388f8452a444321544b2f0c6be55c14e2193393fce7bd253d12dc9c45'): (67108864, '5f221353f9c7ef6249d9cd248786b48c4ef12fc6739571c04215f703ae7bd3fd', b'{"alias_count":5,"encoding":"canonical_jsonl_alias_v1","file_count":5,"kind":"resource_inventory_v2","records":{"path":"/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp1x1z8nn0/resource-owner/run/second.inventory.aliases.jsonl","sha256":"3e445b292a9b9084d86bc7c4c4927da3e9d73c8ac66a09c707f034e09e2558c1"},"schema_version":2,"storage_roots":["/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp1x1z8nn0/resource-owner/run"]}')} is not false
+
+======================================================================
+FAIL: test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=False, failure='identity_change')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 101, in test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority
+    with self.assertRaises((ValueError,IntegrityError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=True, failure='config_child')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 102, in test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority
+    closure.walk(file_reference(path));closure.result()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 298, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 223, in file
+    contextual,roots=_retained_report_closure(path,value,report_read=self._report_read,resource_closure=self)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/reporting.py", line 65, in _retained_report_closure
+    fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
+                                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 146, in bytes
+    raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 124, in _raw
+    raw=stream.read()
+        ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 57, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+======================================================================
+FAIL: test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=True, failure='flat_child')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 102, in test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority
+    closure.walk(file_reference(path));closure.result()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 298, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 223, in file
+    contextual,roots=_retained_report_closure(path,value,report_read=self._report_read,resource_closure=self)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/reporting.py", line 65, in _retained_report_closure
+    fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
+                                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 146, in bytes
+    raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 124, in _raw
+    raw=stream.read()
+        ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 57, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+======================================================================
+FAIL: test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=True, failure='late_output')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority
+    self.assertFalse(closure._resource_read._resource_inventories)
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp1x1z8nn0/resource-owner/run/second.inventory.json', '4229582388f8452a444321544b2f0c6be55c14e2193393fce7bd253d12dc9c45'): (67108864, '5f221353f9c7ef6249d9cd248786b48c4ef12fc6739571c04215f703ae7bd3fd', b'{"alias_count":5,"encoding":"canonical_jsonl_alias_v1","file_count":5,"kind":"resource_inventory_v2","records":{"path":"/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp1x1z8nn0/resource-owner/run/second.inventory.aliases.jsonl","sha256":"3e445b292a9b9084d86bc7c4c4927da3e9d73c8ac66a09c707f034e09e2558c1"},"schema_version":2,"storage_roots":["/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp1x1z8nn0/resource-owner/run"]}')} is not false
+
+======================================================================
+FAIL: test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) (owned=True, failure='identity_change')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 101, in test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority
+    with self.assertRaises((ValueError,IntegrityError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 1.945s
+
+FAILED (failures=8)

@@ -1,0 +1,22 @@
+{
+  "docs/blueprint.md": {
+    "base_sha256": "96b0d50dce722439f3c35181e66566bc2f01cb3a0383540a5ed23164e0f5f103",
+    "current_sha256": "96b0d50dce722439f3c35181e66566bc2f01cb3a0383540a5ed23164e0f5f103",
+    "unchanged": true
+  },
+  "tests/test_environment.py": {
+    "base_sha256": "8f0365640d8a079725e87749a4ca2c632b7ede80fa5afb89cb56bdaec56b7513",
+    "current_sha256": "8f0365640d8a079725e87749a4ca2c632b7ede80fa5afb89cb56bdaec56b7513",
+    "unchanged": true
+  },
+  "tests/test_bootstrap_samples.py": {
+    "base_sha256": "d7711346e546b9f1a9049da62bfcb11574cee1d6b4438e37da1b817b0902056f",
+    "current_sha256": "d7711346e546b9f1a9049da62bfcb11574cee1d6b4438e37da1b817b0902056f",
+    "unchanged": true
+  },
+  "src/rilo/bootstrap_samples.py": {
+    "base_sha256": "60f1dbd3fed7ae492bdf54cf45d5fbe8efe1f1d50a0faadf8e954cd17e57c698",
+    "current_sha256": "60f1dbd3fed7ae492bdf54cf45d5fbe8efe1f1d50a0faadf8e954cd17e57c698",
+    "unchanged": true
+  }
+}

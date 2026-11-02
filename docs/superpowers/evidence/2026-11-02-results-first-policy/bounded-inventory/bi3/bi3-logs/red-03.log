@@ -1,0 +1,62 @@
+test_owner_provision_and_report_paths_have_bounded_rss (tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_owner_provision_and_report_paths_have_bounded_rss) ... BI3_RSS 1000 prepare {"peak": 88506368, "mode": "prepare"}
+BI3_RSS 1000 reprovision {"peak": 92110848, "mode": "reprovision"}
+BI3_RSS 1000 cold {"peak": 86949888, "mode": "cold"}
+BI3_RSS 1000 field {"peak": 106856448, "mode": "field"}
+BI3_RSS 1000 trajectory {"peak": 155664384, "mode": "trajectory"}
+FAIL
+
+======================================================================
+FAIL: test_owner_provision_and_report_paths_have_bounded_rss (tests.test_resource_inventory_integration.ResourceInventoryIntegrationTests.test_owner_provision_and_report_paths_have_bounded_rss)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 82, in test_owner_provision_and_report_paths_have_bounded_rss
+    self.assertEqual(result.returncode,0,result.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 143, in rss_case
+    closure=EvidenceClosure();closure.walk(value['protocol']);closure.result()
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 243, in walk
+    for child in value.values():self.walk(child,root)
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 225, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 216, in file
+    self.walk(value,namespace_root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 243, in walk
+    for child in value.values():self.walk(child,root)
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 225, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 216, in file
+    self.walk(value,namespace_root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 243, in walk
+    for child in value.values():self.walk(child,root)
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 225, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 139, in file
+    path,seen=self._retain(ref,root)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 127, in _retain
+    path=verify_file(plain) if self._report_read is None else Path(plain["path"])
+         ^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 26, in verify_file
+    if not path.is_absolute() or path.is_symlink() or not path.is_file() or file_hash(path)!=ref['sha256']:
+                                                                            ^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 23, in file_hash
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1020, in read_bytes
+    return f.read()
+           ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 44, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+
+----------------------------------------------------------------------
+Ran 1 test in 28.348s
+
+FAILED (failures=1)

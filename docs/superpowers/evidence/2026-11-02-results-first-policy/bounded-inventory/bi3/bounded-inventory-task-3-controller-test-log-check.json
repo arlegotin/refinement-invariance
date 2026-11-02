@@ -1,0 +1,261 @@
+{
+  "kind": "bi3_controller_completed_log_check_v1",
+  "passed": true,
+  "checks": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-01.log",
+      "passed_tests": 5,
+      "unittest_seconds": "12.001",
+      "elapsed_seconds": 12.642241999972612,
+      "stable": true,
+      "source_digest": "0da71acc1d707709e65bcab538a7609b28e895150adaec201ebf933510637093",
+      "pristine": true,
+      "diagnostics": [],
+      "sha256": "4288b3b7d042f558711f6b70ca6e4306743d5f389caaec29fb194597b8dd1f33"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-04.log",
+      "passed_tests": 13,
+      "unittest_seconds": "725.188",
+      "elapsed_seconds": 725.6200662499759,
+      "stable": true,
+      "source_digest": "4ed6462fc4917e7069f81dfd259eef846b8bc9fd8635c4db2b0b3d61ba972859",
+      "pristine": true,
+      "diagnostics": [
+        "BI3_RSS 1000 prepare {\"peak\": 85721088, \"mode\": \"prepare\", \"capacity_checks\": 4668}",
+        "BI3_RSS 1000 reprovision {\"peak\": 85344256, \"mode\": \"reprovision\", \"capacity_checks\": 7225}",
+        "BI3_RSS 1000 cold {\"peak\": 84164608, \"mode\": \"cold\", \"capacity_checks\": 2532}",
+        "BI3_RSS 1000 field {\"peak\": 86933504, \"mode\": \"field\", \"capacity_checks\": 20586}",
+        "BI3_RSS 1000 trajectory {\"peak\": 111591424, \"mode\": \"trajectory\", \"capacity_checks\": 46434}",
+        "BI3_RSS 1000 report-cold {\"peak\": 107921408, \"mode\": \"report-cold\", \"capacity_checks\": 25323}",
+        "BI3_RSS 1000 report-owned {\"peak\": 108101632, \"mode\": \"report-owned\", \"capacity_checks\": 40520}",
+        "BI3_RSS 20000 prepare {\"peak\": 101580800, \"mode\": \"prepare\", \"capacity_checks\": 90168}",
+        "BI3_RSS 20000 reprovision {\"peak\": 102449152, \"mode\": \"reprovision\", \"capacity_checks\": 140225}",
+        "BI3_RSS 20000 cold {\"peak\": 98828288, \"mode\": \"cold\", \"capacity_checks\": 50032}",
+        "BI3_RSS 20000 field {\"peak\": 105103360, \"mode\": \"field\", \"capacity_checks\": 400586}",
+        "BI3_RSS 20000 trajectory {\"peak\": 131284992, \"mode\": \"trajectory\", \"capacity_checks\": 901434}",
+        "BI3_RSS 20000 report-cold {\"peak\": 128876544, \"mode\": \"report-cold\", \"capacity_checks\": 500323}",
+        "BI3_RSS 20000 report-owned {\"peak\": 129253376, \"mode\": \"report-owned\", \"capacity_checks\": 800520}"
+      ],
+      "sha256": "3552a9decd1402c0a9e6ddb865c33b996e1b140ca920fc55c18b41abe2e17423"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-05.log",
+      "passed_tests": 37,
+      "unittest_seconds": "32.389",
+      "elapsed_seconds": 33.09544733306393,
+      "stable": true,
+      "source_digest": "63b190b97674cad2657c0f211ad66e154cd13574e78921c53101b315a04e9d21",
+      "pristine": true,
+      "diagnostics": [
+        "BI3_CHAIN_RSS 1 {\"peak\": 105480192, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "BI3_CHAIN_RSS 35 {\"peak\": 107249664, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 38606, 'baseline_peak_rss_bytes': 255492096, 'peak_rss_bytes': 255492096, 'rss_growth_bytes': 0}"
+      ],
+      "sha256": "6d38d30d85867f6533ba4b3b3227c59b87464f7e08982c7c6012ab42fce9d224"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-06.log",
+      "passed_tests": 15,
+      "unittest_seconds": "7.107",
+      "elapsed_seconds": 7.83699850004632,
+      "stable": true,
+      "source_digest": "4d20edfb264491b9bdc3b6c8cf7aa2af81e467de514cd8721f8d9d36abc7e7fe",
+      "pristine": true,
+      "diagnostics": [],
+      "sha256": "21d0ed6215b3e7e7a5b0632bf87ba3357f0d925087e16bb756738b256379dac2"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-07.log",
+      "passed_tests": 41,
+      "unittest_seconds": "28.852",
+      "elapsed_seconds": 29.53266208304558,
+      "stable": true,
+      "source_digest": "99cc3f8e4722cb17297206d89a607c2e28a583f53f44167546ea40dc9a1ba5bd",
+      "pristine": true,
+      "diagnostics": [
+        "BI3_CHAIN_RSS 1 {\"peak\": 105873408, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "BI3_CHAIN_RSS 35 {\"peak\": 106954752, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}"
+      ],
+      "sha256": "a184f73d231873fb078ef856602dcb7970ab092bf91cee884c02379307264996"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-covering.log",
+      "passed_tests": 165,
+      "unittest_seconds": "1145.662",
+      "elapsed_seconds": 1146.581989999977,
+      "stable": true,
+      "source_digest": "4d20edfb264491b9bdc3b6c8cf7aa2af81e467de514cd8721f8d9d36abc7e7fe",
+      "pristine": true,
+      "diagnostics": [
+        "SURROGATE_FILESYSTEM_UNAVAILABLE PermissionError(1, 'Operation not permitted')",
+        "RSS_EVIDENCE {\"(1000, 'read')\": {\"buffer\": 1048576, \"cache\": 4194304, \"memory\": 16777216, \"peak\": 45678592, \"summary\": {\"alias_count\": 1001, \"file_count\": 751, \"occupied_bytes\": {\"16777233\": 753}}}, \"(1000, 'scan')\": {\"buffer\": 1048576, \"cache\": 4194304, \"memory\": 16777216, \"peak\": 45809664, \"summary\": {\"alias_count\": 1001, \"file_count\": 751, \"occupied_bytes\": {\"16777233\": 753}}}, \"(1000, 'stage')\": {\"buffer\": 1048576, \"cache\": 4194304, \"memory\": 16777216, \"peak\": 46071808, \"summary\": {\"alias_count\": 1001, \"file_count\": 751, \"occupied_bytes\": {\"16777233\": 753}}}, \"(20000, 'read')\": {\"buffer\": 1048576, \"cache\": 4194304, \"memory\": 16777216, \"peak\": 52215808, \"summary\": {\"alias_count\": 20001, \"file_count\": 15001, \"occupied_bytes\": {\"16777233\": 15003}}}, \"(20000, 'scan')\": {\"buffer\": 1048576, \"cache\": 4194304, \"memory\": 16777216, \"peak\": 51380224, \"summary\": {\"alias_count\": 20001, \"file_count\": 15001, \"occupied_bytes\": {\"16777233\": 15003}}}, \"(20000, 'stage')\": {\"buffer\": 1048576, \"cache\": 4194304, \"memory\": 16777216, \"peak\": 52445184, \"summary\": {\"alias_count\": 20001, \"file_count\": 15001, \"occupied_bytes\": {\"16777233\": 15003}}}}",
+        "BI3_RSS 1000 prepare {\"peak\": 85639168, \"mode\": \"prepare\", \"capacity_checks\": 4668}",
+        "BI3_RSS 1000 reprovision {\"peak\": 86081536, \"mode\": \"reprovision\", \"capacity_checks\": 7225}",
+        "BI3_RSS 1000 cold {\"peak\": 84967424, \"mode\": \"cold\", \"capacity_checks\": 2532}",
+        "BI3_RSS 1000 field {\"peak\": 87179264, \"mode\": \"field\", \"capacity_checks\": 20586}",
+        "BI3_RSS 1000 trajectory {\"peak\": 112214016, \"mode\": \"trajectory\", \"capacity_checks\": 46434}",
+        "BI3_RSS 1000 report-cold {\"peak\": 108527616, \"mode\": \"report-cold\", \"capacity_checks\": 25323}",
+        "BI3_RSS 1000 report-owned {\"peak\": 108625920, \"mode\": \"report-owned\", \"capacity_checks\": 40598}",
+        "BI3_RSS 20000 prepare {\"peak\": 101875712, \"mode\": \"prepare\", \"capacity_checks\": 90168}",
+        "BI3_RSS 20000 reprovision {\"peak\": 102023168, \"mode\": \"reprovision\", \"capacity_checks\": 140225}",
+        "BI3_RSS 20000 cold {\"peak\": 98975744, \"mode\": \"cold\", \"capacity_checks\": 50032}",
+        "BI3_RSS 20000 field {\"peak\": 105660416, \"mode\": \"field\", \"capacity_checks\": 400586}",
+        "BI3_RSS 20000 trajectory {\"peak\": 130105344, \"mode\": \"trajectory\", \"capacity_checks\": 901434}",
+        "BI3_RSS 20000 report-cold {\"peak\": 128172032, \"mode\": \"report-cold\", \"capacity_checks\": 500323}",
+        "BI3_RSS 20000 report-owned {\"peak\": 129105920, \"mode\": \"report-owned\", \"capacity_checks\": 800598}",
+        "BI3_CHAIN_RSS 1 {\"peak\": 105299968, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "BI3_CHAIN_RSS 35 {\"peak\": 107167744, \"references\": 3, \"dependencies\": 3, \"inventories\": 1, \"provisions\": 1}",
+        "RF5_MEMORY {'batches': 128, 'draws': 512, 'buffer_bytes': 1048576, 'tracemalloc_peak': 35242, 'baseline_peak_rss_bytes': 292519936, 'peak_rss_bytes': 292519936, 'rss_growth_bytes': 0}"
+      ],
+      "sha256": "c7dee5e9f3270a56b006bd58534d8d97115ea8ed26df668abc6ed488c03aa2c6"
+    }
+  ],
+  "unsuccessful_archived_gates": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-02.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "47",
+          "623.837"
+        ]
+      ],
+      "sha256": "a47d85b866e28fd762067e50e705ca5f53c3a01455e520e19ebbd24f7ffec1f4"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-03.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "4",
+          "31.913"
+        ]
+      ],
+      "sha256": "bf0b17a98133181ac22912831a23770ed322e20170a7f946e207b7f8c805a0a3"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/green-full.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "625",
+          "1362.408"
+        ]
+      ],
+      "sha256": "8721e90373830fe5cbbf6066fc557916d90b6728a495a3438c8415df25aa3e04"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-01.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "158",
+          "314.572"
+        ]
+      ],
+      "sha256": "3ce9d877365d58ed05be0ff27d6c9fca738b2ed954defd26e0cb27ddb4da8825"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-02.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "3",
+          "27.702"
+        ]
+      ],
+      "sha256": "f7a13edcf7e4c45e49db390e989e7ea09150f61e1406866007f4dd91a3db5522"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-03.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "1",
+          "28.348"
+        ]
+      ],
+      "sha256": "0dbc86894e526a144a3445b5d99a112965f358d903d54b1300bd43a3023a077f"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-04.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "2",
+          "1.945"
+        ]
+      ],
+      "sha256": "df002ad143d05a1732365fbc9cedd9aed7def79b55550605de42327036ce239e"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-05.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "1",
+          "0.181"
+        ]
+      ],
+      "sha256": "f349ac7537fbdd8049871b23b20e7d02020afdc8d2fe62fac95d879e9b9247db"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-06.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "2",
+          "0.627"
+        ]
+      ],
+      "sha256": "4edb6b5f53e47b50ead275773f9b21f59417bab45475997ae3e995091cd7110e"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-07.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "1",
+          "0.210"
+        ]
+      ],
+      "sha256": "164052c458aea235ce3318bddbfeb1d9c4989f7490eb9cdafe3574b75504d60b"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-08.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "1",
+          "0.258"
+        ]
+      ],
+      "sha256": "79fd4f2ce6bf3907721d098915e5ecfb76eecd072b04ed39c3439a9bb8cd8b2f"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi3-logs/red-09.log",
+      "exit": 1,
+      "stable": true,
+      "summary": [
+        [
+          "1",
+          "0.353"
+        ]
+      ],
+      "sha256": "2fc267c4e893740ca8e6d62e199fe3b162e3246fa9c3ff348304fcd030d7c074"
+    }
+  ],
+  "no_suites_repeated": true
+}

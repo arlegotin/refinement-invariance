@@ -1,0 +1,8 @@
+test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) ... ok
+test_nested_field_view_failure_rolls_back_context_and_resource_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_nested_field_view_failure_rolls_back_context_and_resource_adoption) ... ok
+test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 15.379s
+
+OK

@@ -1,0 +1,53 @@
+test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads (tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads) ... 
+  test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads (tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads) (bound_owner=True) ... FAIL
+  test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads (tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads) (raw=True) ... FAIL
+  test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads (tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads) (suffix=False) ... FAIL
+
+======================================================================
+FAIL: test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads (tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads) (bound_owner=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 60, in test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads
+    with self.subTest(bound_owner=True):self.assertEqual(child.result(),[ref])
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [{'path': '/private/var/folders/q3/tm7kkng[186 chars]44'}]
+
+Second list contains 1 additional elements.
+First extra element 0:
+{'path': '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpwmtj_7mj/raw/runs/trajectories/results-first/development/provision.inventory.json', 'sha256': 'f930efc40e3218be98f1bfcecfb2d632bcfa777e87bedcb340014de220211044'}
+
+- []
++ [{'path': '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpwmtj_7mj/raw/runs/trajectories/results-first/development/provision.inventory.json',
++   'sha256': 'f930efc40e3218be98f1bfcecfb2d632bcfa777e87bedcb340014de220211044'}]
+
+======================================================================
+FAIL: test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads (tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads) (raw=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 61, in test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads
+    with self.subTest(raw=True),self.assertRaises(IntegrityError):reader.bytes(backing)
+                                                                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 136, in bytes
+    raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 116, in _raw
+    raw=stream.read()
+        ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory_integration.py", line 44, in read
+    if size<0:raise AssertionError('whole inventory backing read')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: whole inventory backing read
+
+======================================================================
+FAIL: test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads (tests.test_trajectory_report_read.ReportReadScopeTests.test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads) (suffix=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 65, in test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads
+    with self.subTest(suffix=False),self.assertRaises(IntegrityError):protect_output(out,closure.result(),[],['result.json'])
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.210s
+
+FAILED (failures=3)

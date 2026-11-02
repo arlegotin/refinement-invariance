@@ -1,0 +1,14 @@
+test_inventory_field_and_deferred_wrapper_prebinding (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_field_and_deferred_wrapper_prebinding) ... ok
+test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal (tests.test_results_first_execution.ResultsFirstExecutionTests.test_suite_completion_and_cold_reader_reject_missing_or_promoted_seal) ... ok
+test_inventory_chain_metadata_barriers_and_prewrite_identity_are_bounded (tests.test_trajectory_report_read.ReportReadScopeTests.test_inventory_chain_metadata_barriers_and_prewrite_identity_are_bounded) ... ok
+FieldReportClosureTests (unittest.loader._FailedTest.FieldReportClosureTests) ... ERROR
+
+======================================================================
+ERROR: FieldReportClosureTests (unittest.loader._FailedTest.FieldReportClosureTests)
+----------------------------------------------------------------------
+AttributeError: module 'tests.test_trajectory_execution_recovery' has no attribute 'FieldReportClosureTests'
+
+----------------------------------------------------------------------
+Ran 4 tests in 31.913s
+
+FAILED (errors=1)

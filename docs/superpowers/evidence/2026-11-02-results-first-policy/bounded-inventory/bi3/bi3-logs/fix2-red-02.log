@@ -1,0 +1,26 @@
+test_nested_field_view_failure_rolls_back_context_and_resource_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_nested_field_view_failure_rolls_back_context_and_resource_adoption) ... 
+  test_nested_field_view_failure_rolls_back_context_and_resource_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_nested_field_view_failure_rolls_back_context_and_resource_adoption) (failure='context') ... FAIL
+  test_nested_field_view_failure_rolls_back_context_and_resource_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_nested_field_view_failure_rolls_back_context_and_resource_adoption) (failure='late_hash') ... FAIL
+
+======================================================================
+FAIL: test_nested_field_view_failure_rolls_back_context_and_resource_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_nested_field_view_failure_rolls_back_context_and_resource_adoption) (failure='context')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 137, in test_nested_field_view_failure_rolls_back_context_and_resource_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]24')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_nested_field_view_failure_rolls_back_context_and_resource_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_nested_field_view_failure_rolls_back_context_and_resource_adoption) (failure='late_hash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 137, in test_nested_field_view_failure_rolls_back_context_and_resource_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]24')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.886s
+
+FAILED (failures=2)

@@ -1,0 +1,87 @@
+test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) ... 
+  test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=False, existing=False, failure='context') ... FAIL
+  test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=False, existing=False, failure='late_hash') ... FAIL
+  test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=False, existing=True, failure='context') ... FAIL
+  test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=False, existing=True, failure='late_hash') ... FAIL
+  test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=True, existing=False, failure='context') ... FAIL
+  test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=True, existing=False, failure='late_hash') ... FAIL
+  test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=True, existing=True, failure='context') ... FAIL
+  test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=True, existing=True, failure='late_hash') ... FAIL
+test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority) ... ok
+
+======================================================================
+FAIL: test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=False, existing=False, failure='context')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_context_and_late_retain_failure_roll_back_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]42')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=False, existing=False, failure='late_hash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_context_and_late_retain_failure_roll_back_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]42')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=False, existing=True, failure='context')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_context_and_late_retain_failure_roll_back_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]42')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=False, existing=True, failure='late_hash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_context_and_late_retain_failure_roll_back_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]42')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=True, existing=False, failure='context')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_context_and_late_retain_failure_roll_back_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]42')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=True, existing=False, failure='late_hash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_context_and_late_retain_failure_roll_back_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]42')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=True, existing=True, failure='context')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_context_and_late_retain_failure_roll_back_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]42')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_field_context_and_late_retain_failure_roll_back_adoption (tests.test_trajectory_report_read.ReportReadScopeTests.test_field_context_and_late_retain_failure_roll_back_adoption) (owned=True, existing=True, failure='late_hash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 103, in test_field_context_and_late_retain_failure_roll_back_adoption
+    self.assertEqual(closure._resource_provisions,before[5])
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[4061 chars]42')} != {}
+Diff is 239911 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.676s
+
+FAILED (failures=8)
