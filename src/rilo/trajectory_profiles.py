@@ -46,10 +46,10 @@ def check_terminal_capacity(provision,observation,root):
 
 
 def _resource_receipt_v2(config,root,ref,elapsed,complete,prior_peak):
-    from .resource_provision import validate_resource_provision,observe_resources
+    from .resource_provision import _require_resource_provision_v2,observe_resources
     from .runner import _whole_peak
     if ref is None:raise ValueError('results-first resource receipt requires provision')
-    provision=validate_resource_provision(ref,config=config,live=True)
+    provision=_require_resource_provision_v2(ref,config=config,live=True)
     observed=observe_resources(provision)
     peak=max(_whole_peak(),observed['whole_run_peak_rss_bytes'],prior_peak)
     memory_ok=peak<=provision['memory']['allowance_bytes']

@@ -120,8 +120,8 @@ class _StageExecution:
         from .runner import _memory_admission
         self.observed_peak=0
         if self.results_first:
-            from .resource_provision import validate_resource_provision
-            self.provision=validate_resource_provision(self.admission['resource_provision'],config=self.config,live=True)
+            from .resource_provision import _require_resource_provision_v2
+            self.provision=_require_resource_provision_v2(self.admission['resource_provision'],config=self.config,live=True)
             self.memory=self.provision['memory']['allowance_bytes']
         else:self.memory=_memory_admission(self.config,self.evidence['discovery'])['allowance_bytes']
         self.check_boundary('admission')
@@ -172,8 +172,9 @@ class _StageExecution:
             if peak>self.memory:raise TrajectoryResourceStop('memory allowance exhausted before '+kind)
             if kind not in ('work_start','work_end','control'):
                 self.fresh(self.config,self.store)
-                from .resource_provision import observe_resources
-                observation=observe_resources(self.provision)
+                from .resource_provision import observe_resources, InventoryResourceError
+                try:observation=observe_resources(self.provision)
+                except InventoryResourceError as error:raise TrajectoryResourceStop(str(error)) from error
                 if not observation['memory_satisfied'] or not observation['storage_satisfied']:
                     raise TrajectoryResourceStop('measured memory/storage shortage before '+kind)
                 from .trajectory_profiles import check_terminal_capacity

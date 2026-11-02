@@ -676,13 +676,13 @@ def resource_forecast_results_first(config, forecast, *, required_n):
     Called before protected freeze by its owner; this does not authorize data or
     open the pilot/bootstrap routes. Seconds are descriptive, including at N>32.
     """
-    from .resource_provision import validate_resource_provision
+    from .resource_provision import _require_resource_provision_v2
     fields(forecast,{'h_values','measured_suite_seconds','measured_suite_bytes','measured_peak_rss_bytes',
         'fixed_seconds','fixed_bytes','resource_provision'},'results-first resource forecast')
     if not isinstance(forecast['h_values'],list) or not forecast['h_values']:raise ValueError('precision curve needs targets')
     for h in forecast['h_values']:positive(h,'curve h')
     for name in set(forecast)-{'h_values','resource_provision'}:positive(forecast[name],name,zero=name.startswith('fixed_'))
-    provision=validate_resource_provision(forecast['resource_provision'],config=config,live=True)
+    provision=_require_resource_provision_v2(forecast['resource_provision'],config=config,live=True)
     plan=provision['planned_bytes']
     if required_n is None:
         if plan['stage']!='pre_pilot':raise ValueError('fixed-N provision cannot become provisional')

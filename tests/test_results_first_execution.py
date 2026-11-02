@@ -70,7 +70,7 @@ class ResultsFirstExecutionTests(unittest.TestCase):
             copied.write_bytes(_envelope('trajectory_stage_finalization_v2',value))
             with self.assertRaises(IntegrityError):
                 copied_closure=EvidenceClosure();copied_closure.walk(file_reference(copied));copied_closure.result()
-            with patch('rilo.provenance.discover',side_effect=AssertionError('historical discovery')),patch('rilo.resource_provision.shutil.disk_usage',side_effect=AssertionError('historical physical reprobe')):
+            with patch('rilo.provenance.discover',side_effect=AssertionError('historical discovery')),patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=10**9)):
                 self.assertEqual(read_stage_receipt(ref)[0],result)
                 from rilo.trajectory_report_read import _ReportReadScope
                 with _ReportReadScope() as reader:

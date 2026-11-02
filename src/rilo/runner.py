@@ -77,9 +77,9 @@ def _phase_admits(config):
 
 def _memory_admission(config,discovery):
     if not policy_for_config(config).wall_clock_termination:
-        from .resource_provision import memory_admission, active_resource_provision, validate_resource_provision
+        from .resource_provision import memory_admission, active_resource_provision, _require_resource_provision_v2
         measured=memory_admission(discovery)
-        provision=validate_resource_provision(active_resource_provision(config),config=config)
+        provision=_require_resource_provision_v2(active_resource_provision(config),config=config)
         measured['allowance_bytes']=min(measured['allowance_bytes'],provision['memory']['allowance_bytes'])
         return measured
     hardware=discovery['hardware']
@@ -103,9 +103,9 @@ def _storage_bytes(root):
 
 def _storage_admits(config,root):
     if not policy_for_config(config).wall_clock_termination:
-        from .resource_provision import active_resource_provision, validate_resource_provision, observe_resources
+        from .resource_provision import active_resource_provision, _require_resource_provision_v2, observe_resources
         try:
-            provision=validate_resource_provision(active_resource_provision(config),config=config,live=True)
+            provision=_require_resource_provision_v2(active_resource_provision(config),config=config,live=True)
             return sum(fs['occupied_bytes'] for fs in observe_resources(provision)['filesystems'])
         except ValueError as error:raise GateError(str(error)) from error
     planned=sum(len(_expected(config,_key(config,suite))) for suite in config['suite_ids'])
@@ -854,10 +854,10 @@ RESULTS_FIRST_ADMISSION_BOUNDARY = ('observed nonoverlapping invocation and reta
 
 
 def _final_resources_results_first(config,root,calibration,discovery,stage_cost,prior_failure):
-    from .resource_provision import active_resource_provision,validate_resource_provision,observe_resources,source_manifest
+    from .resource_provision import active_resource_provision,_require_resource_provision_v2,observe_resources,source_manifest
     from .provenance import digest
     if prior_failure is not None:raise IntegrityError('cannot reinterpret a capped resource failure as results-first')
-    ref=active_resource_provision(config);provision=validate_resource_provision(ref,config=config)
+    ref=active_resource_provision(config);provision=_require_resource_provision_v2(ref,config=config)
     if provision['source_tree_hash']!=digest(source_manifest()):raise IntegrityError('resource provision source drift')
     observations=observe_resources(provision)
     allowance=min(provision['memory']['allowance_bytes'],calibration['memory_admission']['allowance_bytes'],_memory_admission(config,discovery)['allowance_bytes'])
@@ -921,7 +921,7 @@ def _complete_admission_results_first(config,store,calibration,discovery,stage_c
 
 
 def _publish_admission_results_first(config,store,stage,artifact_path,gate,accounted_ns,calibration_ns):
-    from .resource_provision import _reference
+    from .resource_provision import _reference, InventoryResourceError
     outcome=dict(schema_version=2,stage=stage,config=config,execution_policy=config['execution_policy'],resource_provision=gate['resource_provision'],
         artifact_hash=file_hash(artifact_path),cost_hash=file_hash(store.root/f'{stage}-cost.json'),resource_gate=gate,
         operation_journal=_reference(store.root/f'{stage}-operation.json'),accounted_experiment_ns=accounted_ns,
@@ -931,7 +931,8 @@ def _publish_admission_results_first(config,store,stage,artifact_path,gate,accou
     # clock. Keep its byte footprint bounded, without a fictitious time reserve.
     from .provenance import canonical
     if len(canonical(outcome))>65536:raise GateError('terminal field admission exceeds 64KiB')
-    _read_completed_admission_results_first(store,stage,artifact_path,outcome)
+    try:_read_completed_admission_results_first(store,stage,artifact_path,outcome)
+    except InventoryResourceError as error:raise GateError(str(error)) from error
     _admit_terminal_field_receipt(config,store,outcome,gate)
     save_checkpoint(store.root/f'{stage}-admission.json',dict(schema_version=1,provenance=store.provenance,completed_admission=outcome),{})
     return _completed_admission(store,stage,artifact_path)
@@ -1000,12 +1001,13 @@ def _field_resource_result(config,gate,within_runtime):
 def _admit_terminal_field_receipt(config,store,outcome,gate):
     """Prospective bounded terminal bytes, checked after substantial publication."""
     from .provenance import canonical
-    from .resource_provision import validate_resource_provision,observe_resources
+    from .resource_provision import _require_resource_provision_v2,observe_resources
     # Leave room inside the 64KiB bound for the checkpoint/provenance envelope.
     if len(canonical(outcome))+len(canonical(store.provenance))+4096>65536:raise GateError('terminal field receipt exceeds 64KiB')
-    try:provision=validate_resource_provision(gate['resource_provision'],config=config,live=True)
+    try:
+        provision=_require_resource_provision_v2(gate['resource_provision'],config=config,live=True)
+        observation=observe_resources(provision)
     except ValueError as error:raise GateError(str(error)) from error
-    observation=observe_resources(provision)
     if max(_whole_peak(),observation['whole_run_peak_rss_bytes'])>gate['memory_allowance_bytes']:raise GateError('terminal receipt RSS exceeds allowance')
     device=store.root.stat().st_dev
     fs=next(f for f in provision['filesystems'] if f['device']==device)

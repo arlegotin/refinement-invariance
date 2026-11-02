@@ -186,8 +186,8 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
         if protocol['resource_provision'] is None:
             if live:raise ValueError('results-first operations closed without resource provision; pending integration')
         else:
-            from .resource_provision import validate_resource_provision
-            provision=validate_resource_provision(protocol['resource_provision'],config=config,live=live)
+            from .resource_provision import _read_resource_provision
+            provision=_read_resource_provision(protocol['resource_provision'],config=config,live=live,require_v2=live,report_read=report_read)
             if provision['source_tree_hash']!=protocol['provenance']['source_tree_hash']:
                 raise IntegrityError('protocol/provision source mismatch')
             if report_read is not None:report_read.mark_nonreusable('results-first physical provision cold validation')
@@ -291,7 +291,9 @@ RESERVATION_V2_FIELDS={'schema_version','kind','configuration_hash','source_tree
 
 
 def _reservation_v2(protocol):
+    from .resource_provision import _require_resource_provision_v2
     config=protocol['config']
+    _require_resource_provision_v2(protocol['resource_provision'],config=config,live=True)
     planning=verify_pilot_plan(protocol['pilot'],config,protocol['provenance'])
     totals=resource_totals(protocol['prior_stages'])
     n=config['statistics']['fixed_n'];batches=1 if config['replication']['is_replication'] else 2

@@ -894,3 +894,26 @@ class ResultsFirstInferenceReceiptTests(unittest.TestCase):
                 ref=publish_receipt(root,'trajectory_inference_v2',bad,arrays)
                 with self.subTest(vector=vector),self.assertRaises((ValueError,IntegrityError)):
                     read_receipt(ref,'trajectory_inference_v2')
+
+
+class ProvisionV2AdmissionTests(unittest.TestCase):
+    def test_live_protocol_rejects_source_matching_v1_before_inventory(self):
+        from tests.test_execution_policy import results_first_fixture
+        from tests.test_resource_provision import literal_v1
+        from rilo import resource_provision as resources
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,validate_protocol,_reservation_v2
+        from rilo.provenance import digest
+        with tempfile.TemporaryDirectory() as tmp:
+            config=results_first_fixture(Path(tmp).resolve());ref,value=literal_v1(config)
+            self.assertEqual(value['source_tree_hash'],digest(resources.source_manifest()))
+            protocol=prepare_trajectory_protocol(config,resource_provision=ref)
+            original=resources._read_reference
+            def read(reference):
+                if reference==value['inventory']:raise AssertionError('v1 inventory opened by live protocol')
+                return original(reference)
+            with patch.object(resources,'_read_reference',side_effect=read),self.assertRaisesRegex(ValueError,'v2'):
+                validate_protocol(protocol,live=True)
+
+            pilot=dict(measured_suite_elapsed_ns=1000,measured_suite_bytes=10,memory_allowance_bytes=10**9)
+            with patch.object(resources,'_read_reference',side_effect=read),patch('rilo.trajectory_protocol.verify_pilot_plan',return_value=pilot),self.assertRaisesRegex(ValueError,'v2'):
+                _reservation_v2(protocol)
