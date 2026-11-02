@@ -273,6 +273,11 @@ class _ReportReadScope:
         from .trajectory_recovery import _read_execution_recovery
         return self._validated(self._key(ref,'recovery'),lambda:_read_execution_recovery(ref,report_read=self))
 
+    def oracle_operation(self,ref):
+        from .trajectory_oracle_operations import read_oracle_operation
+        return self._validated(self._key(ref,'oracle-operation'),
+            lambda:read_oracle_operation(ref,report_read=self))
+
     def operation(self,ref):
         from .trajectory_unfinished import _read_operation_accounting,OPERATION_KIND
         return self._validated(self._key(dict(ref,kind=ref.get('kind',OPERATION_KIND)),'operation'),

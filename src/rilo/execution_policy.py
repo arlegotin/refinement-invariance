@@ -79,3 +79,11 @@ def require_execution_supported(config: dict) -> None:
     """RF1 foundation guard; RF7 supplies the integrated live production route."""
     if policy_for_config(config)==_RESULTS_FIRST:
         raise ValueError('results-first execution is closed pending RF7 integration')
+
+
+def operation_policy(value=None) -> ExecutionPolicy:
+    """Normalize independent operation policy without interpreting science config."""
+    if value is None:return validate_execution_policy(results_first_policy())
+    if isinstance(value,dict):return validate_execution_policy(value)
+    elapsed_gate(value,elapsed_ns=0,legacy_limit_ns=600*10**9)
+    return value

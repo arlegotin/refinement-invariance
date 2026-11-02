@@ -206,7 +206,9 @@ def recovery_fixture(tmp):
     stages={s:dict(status='not_run',reason='not authorized',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
     stages['development']=dict(status='incomplete',reason='stopped',receipts=[],protocols=[file_reference(protocol)],attempts=[unfinished])
     previous=build_trajectory_report_input(tmp/'old-input'/'report-input.json',stages=stages,controls_reason='not run')
-    build_trajectory_report([tmp/'old-input'],tmp/'old-report');audit=audit_trajectory_report(tmp/'old-report');audit_path=admin/'audit.json';audit_path.write_bytes(canonical(audit))
+    from rilo.execution_policy import policy_for_config
+    legacy_operation=policy_for_config(old)
+    build_trajectory_report([tmp/'old-input'],tmp/'old-report',operation_policy=legacy_operation);audit=audit_trajectory_report(tmp/'old-report',operation_policy=legacy_operation);audit_path=admin/'audit.json';audit_path.write_bytes(canonical(audit))
     config=default_config(tmp/'new','development', policy='legacy_capped');config.update(run_id=0,replication_id=0,suite_ids=[10000000],artifact_root=str(tmp/'corrected'/'calibration'))
     config['protocol_path']=str(tmp/'corrected'/'calibration-protocol.json');config['resources']['profiling']['enabled']=True
     for m in config['method_configs']:

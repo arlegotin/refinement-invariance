@@ -138,7 +138,7 @@ class EvidenceClosure:
         path,seen=self._retain(ref,root)
         if seen:return
         value,namespace_root=_evidence_value(path,root,report_read=self._report_read,ref=_absolute_reference(ref,root,report_read=self._report_read))
-        if isinstance(value,dict) and FIELD_REPORT_SIGNATURE<=set(value):
+        if isinstance(value,dict) and (FIELD_REPORT_SIGNATURE<=set(value) or value.get('kind')=='field_report_manifest_v2'):
             from .reporting import _retained_report_closure
             contextual,roots=_retained_report_closure(path,value,report_read=self._report_read)
             for member,context in contextual:
@@ -150,6 +150,9 @@ class EvidenceClosure:
                 self._pending_field.pop(key,None)
             self.roots.update(roots)
             return
+        if isinstance(value,dict) and value.get('kind')=='trajectory_oracle_operation_v2':
+            from .trajectory_oracle_operations import read_oracle_operation
+            read_oracle_operation(dict(path=str(path),sha256=ref['sha256'],kind=value['kind']),report_read=self._report_read)
         if isinstance(value,dict) and {'payload','kind','sha256'}<=set(value):
             if value['sha256']!=digest(value['payload']):raise IntegrityError('evidence envelope hash mismatch')
         if isinstance(value,dict) and value.get('kind') in ('trajectory_completed_admission_v2','trajectory_completed_finalization_v2'):
@@ -263,7 +266,7 @@ class EvidenceClosure:
                 # dependency, normal traversal below must verify it and fail.
                 order.append(key);return
             scan(value,namespace_root)
-            if isinstance(value,dict) and FIELD_REPORT_SIGNATURE<=set(value) and isinstance(value['outputs'],dict):
+            if isinstance(value,dict) and (FIELD_REPORT_SIGNATURE<=set(value) or value.get('kind')=='field_report_manifest_v2') and isinstance(value['outputs'],dict):
                 for relative,sha in value['outputs'].items():
                     visit(dict(path=str(path.parent/relative),sha256=sha),None)
             order.append(key)
@@ -344,13 +347,16 @@ def _collect_closure(index,*,report_read=None):
     closure.walk(index['qualification_snapshot'])
     closure.walk(index['controls'])
     closure.walk(index['finalizations'])
+    closure.walk(index.get('operation_references',[]))
     return closure.result(),sorted(closure.roots)
 
 
 def _validate_index(index,*,report_read=None):
-    fields(index,INPUT_FIELDS,'trajectory report input')
-    if index['schema_version']!=1 or index['kind']!=INPUT_KIND:
+    version=(index.get('schema_version'),index.get('kind'))
+    if type(index.get('schema_version')) is not int or version not in ((1,INPUT_KIND),(2,'trajectory_report_input_v2')):
         raise ValueError('unknown trajectory report input kind/version')
+    fields(index,INPUT_FIELDS|({'operation_references'} if version[0]==2 else set()),'trajectory report input')
+    if version[0]==2 and type(index['operation_references']) is not list:raise ValueError('explicit operation reference list required')
     if not isinstance(index['controls'],list):raise ValueError('controls require explicit references')
     if index['controls']!=index['stages']['eta_controls']['receipts']:
         raise IntegrityError('controls and eta stage references differ')
@@ -384,6 +390,18 @@ def _validate_index(index,*,report_read=None):
     protocol_refs=[r for e in index['stages'].values() for r in e['protocols']]
     if index['protected_protocol'] is not None:protocol_refs.append(index['protected_protocol'])
     protocols=[(read_json(verify_file(r)) if report_read is None else report_read.json(r,retain=True)) for r in protocol_refs]
+    if version[0]==1 and any(p['kind']=='trajectory_protocol_v3' for p in protocols):
+        raise ValueError('new protocols require trajectory report input v2')
+    if version[0]==2:
+        from .trajectory_oracle_operations import read_oracle_operation
+        seen_operations=set()
+        for ref in index['operation_references']:
+            value=(read_oracle_operation(ref) if report_read is None else report_read.oracle_operation(ref))
+            identity=(ref['path'],ref['sha256'])
+            if identity in seen_operations:raise IntegrityError('duplicate oracle operation reference')
+            seen_operations.add(identity)
+            if value['oracle'] not in index['stages']['oracle']['receipts'] or value['protocol'] not in protocol_refs:
+                raise IntegrityError('oracle operation hides undeclared scientific receipt or protocol')
     for protocol in protocols:
         for ref in protocol['prior_stages']+[protocol['selection'],protocol['pilot']]:
             if ref is not None and ref not in all_refs:
@@ -426,7 +444,7 @@ def _validate_index(index,*,report_read=None):
     canonical(index)
 
 
-def build_trajectory_report_input(output,*,stages,protected_protocol=None,controls=None,controls_reason=None):
+def build_trajectory_report_input(output,*,stages,protected_protocol=None,controls=None,controls_reason=None,operation_references=None):
     """Publish once, returning {path,sha256}. Supply all ten explicit stage entries.
 
     Each entry is {status,reason,receipts,protocols,attempts}; attempts defaults to [].
@@ -435,6 +453,8 @@ def build_trajectory_report_input(output,*,stages,protected_protocol=None,contro
     path/hash refs. Completed inference triggers ONE full qualification snapshot.
     Future completions require a new input directory and a new report.
     """
+    if operation_references is not None and type(operation_references) is not list:
+        raise ValueError('explicit operation reference list required')
     output=Path(output)
     if output.exists() or output.is_symlink():raise IntegrityError('report input is immutable; use a new index/root')
     stages=copy.deepcopy(stages)
@@ -455,6 +475,9 @@ def build_trajectory_report_input(output,*,stages,protected_protocol=None,contro
         protected_protocol=copy.deepcopy(protected_protocol),qualification_snapshot=snapshot,
         controls=copy.deepcopy(controls or []),controls_reason=controls_reason,
         references=[],canonical_roots=[],finalizations=sorted(finalization_references(refs),key=lambda r:r['path']))
+    protocols=[r for e in stages.values() for r in e['protocols']]+([protected_protocol] if protected_protocol is not None else [])
+    if operation_references is not None or any(read_json(verify_file(r)).get('kind')=='trajectory_protocol_v3' for r in protocols):
+        index.update(schema_version=2,kind='trajectory_report_input_v2',operation_references=copy.deepcopy(operation_references or []))
     _validate_index(index)
     # Capture-time bounded omission check only. Frozen readers never look here.
     for entry in stages.values():

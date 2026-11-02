@@ -5,6 +5,7 @@ import tempfile
 from time import perf_counter_ns
 import numpy as np
 
+from .report_operations import operation_policy as _policy, descriptor, receipt, read_report_operation, read_legacy_report_operation
 from .artifacts import IntegrityError
 from .configuration import fields, read_json
 from .provenance import canonical, digest, file_hash
@@ -142,12 +143,13 @@ def _run_tables(stage,value):
 
 
 def _resource_tables(references,stages=None,*,report_read=None):
-    receipts=[];seen=set();root_storage={};attempts=[];completed_attempts=set();unfinished=[];unfinished_seen=set();recovery_history=[];operation_snapshots={}
+    receipts=[];seen=set();root_storage={};attempts=[];completed_attempts=set();unfinished=[];unfinished_seen=set();recovery_history=[];operation_snapshots={};new_science=False
     for ref in references:
         path=Path(ref['path'])
         if path.suffix!='.json':continue
         envelope=read_json(path) if report_read is None else report_read.json(ref)
         if not isinstance(envelope,dict):continue
+        if envelope.get('kind')=='trajectory_protocol_v3':new_science=True
         if envelope.get('kind')=='trajectory_operation_accounting_v1':
             from .trajectory_unfinished import read_operation_accounting
             value=read_operation_accounting(ref) if report_read is None else report_read.operation(ref);root=value['artifact_root']
@@ -202,7 +204,8 @@ def _resource_tables(references,stages=None,*,report_read=None):
         retained_closure_bytes=sum(Path(r['path']).stat().st_size for r in references),
         sealed_storage_by_root=root_storage,
         storage_policy='closure bytes count immutable evidence once; per-root sealed storage is an as-of measurement, not a live inventory',
-        report_and_audit_allowance_seconds_each=600,
+        **({'report_and_audit_operation_policy':'independent operation policy; see report/audit operation receipts'} if new_science else
+           {'report_and_audit_allowance_seconds_each':600}),
         cost_windows=['data','gradient','objective_trial','context','rewrite','io','evaluator','report'],
         report_cost_policy='fresh report/audit work is measured separately in operation receipts, never added to scientific tables')
 
@@ -311,13 +314,12 @@ def _execution_summary(tables):
         'Historical field reports and their source ledger are unchanged.',''])
 
 
-def _operation(kind,started):
-    elapsed=perf_counter_ns()-started
-    return dict(schema_version=1,kind=kind,elapsed_ns=elapsed,allowance_seconds=600,
-        within_allowance=elapsed<=600*10**9,boundary='validation, independent readback and rendering; excludes receipt publication')
+def _operation(kind,started,policy,*,manifest=None):
+    return receipt(kind,perf_counter_ns()-started,policy,manifest=manifest)
 
 
-def build_trajectory_report(artifact_roots:list[Path],output:Path)->dict:
+def build_trajectory_report(artifact_roots:list[Path],output:Path,*,operation_policy=None)->dict:
+    policy=_policy(operation_policy)
     started=perf_counter_ns();output=Path(output)
     from .trajectory_report_read import _ReportReadScope
     with _ReportReadScope() as report_read:
@@ -335,26 +337,35 @@ def build_trajectory_report(artifact_roots:list[Path],output:Path)->dict:
             references=refs,outputs={name:file_hash(output/name) for name in SCIENCE_PATHS},figures=list(figures),
             figures_source_sha256=file_hash(table),renderer_identity=renderer,
             historical_source_policy='run provenance is retained in scalar tables; current renderer identity is separate')
+        if not policy.wall_clock_termination:
+            manifest.update(schema_version=2,kind='trajectory_report_manifest_v2',operation=descriptor('trajectory'))
         report_read.barrier(refs)
         protect_output(output,refs,roots,WRITE_PATHS)
         (output/'manifest.json').write_bytes(canonical(manifest))
-        operation=_operation('trajectory_report_operation_v1',started)
+        manifest_ref=report_read.pin(output/'manifest.json')
+        operation=_operation('trajectory_report_operation_v2',started,policy,manifest=manifest_ref)
         (output/'report-operation.json').write_bytes(canonical(operation))
-        if not operation['within_allowance']:
+        if operation.get('within_allowance') is False:
             from .runner import GateError
             raise GateError('trajectory report exceeded its separate 600-second allowance; receipt retained')
         return manifest
 
 
-def audit_trajectory_report(report:Path)->dict:
+def audit_trajectory_report(report:Path,*,operation_policy=None)->dict:
+    policy=_policy(operation_policy)
     started=perf_counter_ns();report=Path(report)
     from .trajectory_report_read import _ReportReadScope
     with _ReportReadScope() as report_read:
         if report.is_symlink() or not report.exists() or not report.is_dir() and report.name!='findings.md':
             raise ValueError('audit requires report directory or findings.md')
         output=report if report.is_dir() else report.parent;manifest=report_read.read_input(output/'manifest.json')
-        fields(manifest,{'schema_version','kind','artifact_roots','references','outputs','figures','figures_source_sha256','renderer_identity','historical_source_policy'},'trajectory report manifest')
-        if manifest['kind']!='trajectory_report_manifest_v1' or manifest['schema_version']!=1:raise ValueError('unknown report manifest')
+        version=(manifest.get('schema_version'),manifest.get('kind'))
+        if type(manifest.get('schema_version')) is not int or version not in ((1,'trajectory_report_manifest_v1'),(2,'trajectory_report_manifest_v2')):
+            raise ValueError('unknown report manifest')
+        fields(manifest,({'schema_version','kind','artifact_roots','references','outputs','figures','figures_source_sha256','renderer_identity','historical_source_policy'}|({'operation'} if version[0]==2 else set())),'trajectory report manifest')
+        manifest_ref=report_read.pin(output/'manifest.json')
+        if version[0]==2:read_report_operation(output,manifest,manifest_ref,family='trajectory',report_read=report_read)
+        else:read_legacy_report_operation(output,report_read=report_read)
         if set(manifest['outputs'])!=set(SCIENCE_PATHS) or manifest['figures']!=list(FIGURES):raise IntegrityError('scientific output set changed')
         for ref in manifest['references']:report_read.bytes(ref)
         tables,refs,roots=_assemble_trajectory_report([Path(p) for p in manifest['artifact_roots']],report_read=report_read)
@@ -375,8 +386,8 @@ def audit_trajectory_report(report:Path)->dict:
         input_ref=report_read.pin(Path(manifest['artifact_roots'][0])/'report-input.json')
         manifest_ref=report_read.pin(output/'manifest.json')
         report_read.barrier(refs)
-        operation=_operation('trajectory_audit_operation_v1',started)
-        return dict(schema_version=1,passed=operation['within_allowance'],references=len(refs),historical_evidence_only=True,
+        operation=_operation('trajectory_audit_operation_v2',started,policy,manifest=manifest_ref)
+        return dict(schema_version=1,passed=operation.get('within_allowance',True),references=len(refs),historical_evidence_only=True,
             report_input=input_ref,
             report_manifest=manifest_ref,
             resampling_repeated=False,operation_receipt=operation)

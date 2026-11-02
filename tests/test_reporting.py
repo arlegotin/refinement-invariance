@@ -154,6 +154,19 @@ class ReportingTests(unittest.TestCase):
         regenerated=self.root/'regenerated';reporting.build_report([self.root],regenerated)
         self.assertEqual((output/'tables/scalars.json').read_bytes(),(regenerated/'tables/scalars.json').read_bytes())
 
+    def test_field_results_first_operations_preserve_scalar_and_figure_bytes(self):
+        from rilo.execution_policy import policy_for_config
+        old=reporting.build_report([self.root],self.root/'legacy-operation',operation_policy=policy_for_config(dict(schema_version=1)))
+        with patch('rilo.reporting.perf_counter_ns',side_effect=[0,701*10**9]):
+            new=reporting.build_report([self.root],self.root/'new-operation')
+        self.assertEqual(old['outputs'],new['outputs'])
+        self.assertEqual(new['kind'],'field_report_manifest_v2')
+        with patch('rilo.reporting.perf_counter_ns',side_effect=[0,702*10**9]):
+            audit=reporting.audit_artifacts(self.root/'new-operation')
+        self.assertTrue(audit['passed'])
+        self.assertEqual(audit['operation_receipt']['elapsed_ns'],702*10**9)
+        self.assertEqual(audit['operation_receipt']['kind'],'field_audit_operation_v2')
+
     def test_historical_report_never_attaches_live_environment_or_resamples(self):
         with patch('rilo.provenance.build_provenance',side_effect=AssertionError('live discovery')), \
              patch('rilo.analysis.bootstrap_interval',side_effect=AssertionError('resampled')):
@@ -363,7 +376,7 @@ class ReportingTests(unittest.TestCase):
         self.assertTrue(reporting.audit_artifacts(output/'findings.md')['passed'])
 
     def test_output_guard_preserves_retained_evidence_at_every_report_target(self):
-        for relative in ('manifest.json','findings.md','tables/scalars.json','figures/shear.png'):
+        for relative in ('manifest.json','report-operation.json','findings.md','tables/scalars.json','figures/shear.png'):
             with self.subTest(relative=relative),tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp);output=root/'output';victim=output/relative
                 victim.parent.mkdir(parents=True,exist_ok=True)

@@ -724,7 +724,11 @@ def collect_trajectory_oracle(config):
     return _retain_oracle(config)
 
 
-def _retain_oracle(config):
+def _retain_oracle(config,*,operation_policy=None):
+    from .execution_policy import operation_policy as normalize_operation_policy, elapsed_gate
+    from .trajectory_oracle_operations import publish_oracle_operation
+    policy=normalize_operation_policy(operation_policy)
+    began=perf_counter_ns()
     from .trajectory_oracle import audit_trajectory_oracle
     from .runner import _whole_peak
     root=Path(config['artifact_root']);pointer=root/'oracle.json'
@@ -732,15 +736,17 @@ def _retain_oracle(config):
         result,_=read_stage_receipt(read_json(pointer),'trajectory_oracle_v1')
         if result['configuration_hash']!=digest(config):raise IntegrityError('oracle configuration changed')
         for ref in result['evidence']:verify_file(ref)
+        if not policy.wall_clock_termination:
+            publish_oracle_operation(config,read_json(pointer),mode='cached_receipt_readback',started=began,clock=perf_counter_ns)
         return result
     protocol=read_json(Path(config['protocol_path']));validate_protocol(protocol,sealed=True,live=True)
     if protocol['config']!=config:raise IntegrityError('oracle protocol/config mismatch')
-    began=perf_counter_ns();attempt=begin_producer_attempt(config,pointer,'trajectory_oracle_v1')
+    attempt=begin_producer_attempt(config,pointer,'trajectory_oracle_v1')
     try:result=audit_trajectory_oracle(root,config)
     except IntegrityError as error:
         result=dict(schema_version=1,kind='trajectory_oracle_v1',configuration_hash=digest(config),
             passed=False,failure_reason=str(error),elapsed_ns=perf_counter_ns()-began)
-    if result['elapsed_ns']>config['resources']['audit_budget_seconds']*1e9:result['passed']=False
+    if not elapsed_gate(policy,elapsed_ns=result['elapsed_ns'],legacy_limit_ns=600*10**9):result['passed']=False
     from .artifacts import _read
     snapshot=finalized_suites(config,_read(root/'manifest.json','manifest')['provenance'])
     result.update(artifact_root=str(root.resolve()),peak_rss_bytes=_whole_peak(),accounting_status='exact',attempt=attempt,
@@ -750,7 +756,10 @@ def _retain_oracle(config):
     prior=resource_totals(protocol['prior_stages'],exclude_root=root)
     for name in ('run-result.json','inference.json'):
         prior['prior_scientific_elapsed_ns']+=read_stage_receipt(read_json(root/name))[0]['elapsed_ns']
-    return finalize_stage_receipt(root,'trajectory_oracle_v1',result,pointer,config=config,prior=prior)
+    result=finalize_stage_receipt(root,'trajectory_oracle_v1',result,pointer,config=config,prior=prior)
+    if not policy.wall_clock_termination:
+        publish_oracle_operation(config,read_json(pointer),mode='fresh_independent_audit',started=began,clock=perf_counter_ns)
+    return result
 
 
 def load_trajectory_inference(protocol,*,linked_children=None,qualification_snapshot=None):

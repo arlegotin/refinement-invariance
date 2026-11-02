@@ -49,6 +49,47 @@ def frozen_fixture(root, *, rows=False, config=None, protocol=None):
 
 
 class ReportReadScopeTests(unittest.TestCase):
+    def test_report_input_versions_are_closed_and_explicit_operations_choose_v2(self):
+        from rilo.configuration import read_json
+        from rilo.trajectory_report_inputs import load_trajectory_report_inputs
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);stages={s:dict(status='not_run',reason='not scheduled',receipts=[],protocols=[]) for s in REPORT_STAGES}
+            for invalid in ({},'',()):
+                with self.assertRaises(ValueError):
+                    build_trajectory_report_input(root/'bad/report-input.json',stages=stages,controls_reason='not scheduled',operation_references=invalid)
+            build_trajectory_report_input(root/'input/report-input.json',stages=stages,controls_reason='not scheduled',operation_references=[])
+            index,_,_=load_trajectory_report_inputs([root/'input'])
+            self.assertEqual((index['schema_version'],index['kind']),(2,'trajectory_report_input_v2'))
+            for alteration in ('legacy','unknown','bool','extra'):
+                value=dict(index)
+                if alteration=='legacy':value.update(schema_version=1,kind='trajectory_report_input_v1')
+                elif alteration=='unknown':value['operation_references']=[dict(path='/unknown',sha256='0'*64,kind='unknown_operation')]
+                elif alteration=='bool':value['schema_version']=True
+                else:value['operation_references']=None
+                (root/'input/report-input.json').write_bytes(canonical(value))
+                with self.subTest(alteration=alteration),self.assertRaises((IntegrityError,ValueError)):
+                    load_trajectory_report_inputs([root/'input'])
+
+    def test_new_field_operation_closure_is_required_and_guarded(self):
+        from rilo.reporting import build_report
+        from tests.test_reporting import report_fixture
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();report_fixture(root/'raw')
+            build_report([root/'raw'],root/'report')
+            manifest=file_reference(root/'report/manifest.json')
+            operation=root/'report/report-operation.json'
+            cold=EvidenceClosure();cold.walk(manifest);expected=cold.result()
+            self.assertIn(file_reference(operation),expected)
+            with _ReportReadScope() as owner:
+                closure=EvidenceClosure(_report_read=owner);closure.walk(manifest)
+                self.assertEqual(closure.result(),expected)
+                owner.barrier(expected)
+                operation.write_bytes(operation.read_bytes()+b' ')
+                with self.assertRaises(IntegrityError):owner.barrier(expected)
+            operation.unlink()
+            with self.assertRaises((IntegrityError,ValueError,OSError)):
+                cold=EvidenceClosure();cold.walk(manifest);cold.result()
+
     def test_field_contextual_mutation_does_not_enter_authoritative_barrier(self):
         from tests.test_trajectory_execution_recovery import retained_field_report_fixture
         for separately_retained in (False,True):

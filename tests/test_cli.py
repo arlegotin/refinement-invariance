@@ -12,6 +12,20 @@ from rilo.__main__ import main
 
 
 class CliTests(unittest.TestCase):
+    def test_report_and_audit_default_operations_survive_600_seconds(self):
+        from rilo.trajectory_report_inputs import build_trajectory_report_input, REPORT_STAGES
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            root=Path(tmp)
+            stages={s:dict(status='not_run',reason='not scheduled',receipts=[],protocols=[]) for s in REPORT_STAGES}
+            build_trajectory_report_input(root/'input/report-input.json',stages=stages,controls_reason='not scheduled')
+            with patch('rilo.trajectory_reporting.perf_counter_ns',side_effect=[0,700*10**9]):
+                self.assertEqual(main(['report','--artifact-root',str(root/'input'),'--output',str(root/'report')]),0)
+            with patch('rilo.trajectory_reporting.perf_counter_ns',side_effect=[0,701*10**9]):
+                self.assertEqual(main(['audit-artifacts','--report',str(root/'report')]),0)
+            operation=json.loads((root/'report/report-operation.json').read_bytes())
+            self.assertEqual(operation['kind'],'trajectory_report_operation_v2')
+            self.assertEqual(operation['elapsed_ns'],700*10**9)
+
     def test_unknown_command_returns_config_error(self):
         with redirect_stderr(io.StringIO()):
             self.assertEqual(main(["unknown"]), 2)

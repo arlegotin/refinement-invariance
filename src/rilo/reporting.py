@@ -20,6 +20,7 @@ from .configuration import read_json, fields, validate_config, strata
 from .provenance import canonical, digest, file_hash
 from .protected import retained_confirmation, completed_oracle
 from . import runner
+from .report_operations import operation_policy as _policy, descriptor, receipt, read_report_operation
 
 JsonObject=dict[str,object]
 STAGES=('verify-theory','validate-harness','baseline-checks','development','pilot',
@@ -27,6 +28,15 @@ STAGES=('verify-theory','validate-harness','baseline-checks','development','pilo
 KINDS={'run','protocol','diagnostics','source_ledger','theory'}
 FIELD_MANIFEST_FIELDS={'schema_version','artifact_roots','references','outputs','figures','figures_source_sha256',
                        'reporting_elapsed_ns','reporting_cost_boundary'}
+
+
+def _manifest_version(manifest):
+    new=manifest.get('kind')=='field_report_manifest_v2'
+    expected=(FIELD_MANIFEST_FIELDS-{'reporting_elapsed_ns','reporting_cost_boundary'}|{'kind','operation'}) if new else FIELD_MANIFEST_FIELDS
+    fields(manifest,expected,'report manifest');canonical(manifest)
+    if type(manifest['schema_version']) is not int or manifest['schema_version']!=(2 if new else 1):
+        raise ValueError('report version')
+    return new
 
 
 def _retained_report_closure(path,manifest,*,report_read=None):
@@ -38,9 +48,7 @@ def _retained_report_closure(path,manifest,*,report_read=None):
     the explicit standalone audit remains responsible for those computations.
     """
     from .artifacts import _safe_reference,_checkpoint_directory,_suite_name
-    fields(manifest,FIELD_MANIFEST_FIELDS,'report manifest');canonical(manifest)
-    if type(manifest['schema_version']) is not int or manifest['schema_version']!=1:
-        raise ValueError('report version')
+    new=_manifest_version(manifest)
     def absolute(value):
         p=Path(value)
         resolved=p.resolve() if report_read is None else report_read.location(p)
@@ -167,6 +175,10 @@ def _retained_report_closure(path,manifest,*,report_read=None):
         p=absolute(path.parent/relative);ref=dict(path=str(p),sha256=sha);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
         if str(p) in declared:raise IntegrityError('FIELD output aliases a declared input')
         context(p,'output');outputs.append(ref)
+    if new:
+        manifest_ref=(dict(path=str(path),sha256=file_hash(path)) if report_read is None else report_read.pin(path))
+        operation=read_report_operation(path.parent,manifest,manifest_ref,family='field',report_read=report_read)
+        context(Path(operation['path']),'report_operation');outputs.append(operation)
     return [(ref,contexts[ref['path']]) for ref in list(declared.values())+outputs],roots
 
 
@@ -255,7 +267,7 @@ def _protocol_dependencies(protocol,dependencies,closure):
 
 def _protect_output(output,references,canonical_roots):
     """Reject every planned write that could modify retained inputs or a run tree."""
-    relative_paths=('manifest.json','findings.md','tables/scalars.json',
+    relative_paths=('manifest.json','report-operation.json','findings.md','tables/scalars.json',
                     'figures/shear.png','figures/cycles.png','figures/condition.png','figures/tradeoff.png')
     targets=[output.resolve()]+[(output/name).resolve() for name in relative_paths]
     if any(path.is_relative_to(root) for path in targets for root in canonical_roots):
@@ -515,14 +527,15 @@ def _findings(tables):
     return '\n'.join(lines)+'\n'
 
 
-def build_report(artifact_roots:list[Path],output:Path)->JsonObject:
+def build_report(artifact_roots:list[Path],output:Path,*,operation_policy=None)->JsonObject:
+    policy=_policy(operation_policy)
     # Legacy inputs intentionally have no kind; preserve their exact schema/bytes.
     kinds={read_json(Path(p)/'report-input.json').get('kind','field_report_input_v1') for p in artifact_roots}
-    if not kinds or len(kinds)!=1 or not kinds<={'field_report_input_v1','trajectory_report_input_v1'}:
+    if not kinds or len(kinds)!=1 or not kinds<={'field_report_input_v1','trajectory_report_input_v1','trajectory_report_input_v2'}:
         raise ValueError('mixed or unknown report input kinds')
-    if kinds=={'trajectory_report_input_v1'}:
+    if kinds in ({'trajectory_report_input_v1'},{'trajectory_report_input_v2'}):
         from .trajectory_reporting import build_trajectory_report
-        return build_trajectory_report(artifact_roots,output)
+        return build_trajectory_report(artifact_roots,output,operation_policy=policy)
     started=perf_counter_ns();roots=[Path(p).resolve() for p in artifact_roots]
     if not roots:raise ValueError('explicit artifact roots required')
     inputs,_=_inputs(roots);output=Path(output)
@@ -541,24 +554,32 @@ def build_report(artifact_roots:list[Path],output:Path)->JsonObject:
     paths=[table,output/'findings.md']+[output/'figures'/name for name in figures]
     manifest=dict(schema_version=1,artifact_roots=[str(p) for p in roots],references=references,
         outputs={str(p.relative_to(output)):file_hash(p) for p in paths},figures=figures,
-        figures_source_sha256=file_hash(table),reporting_elapsed_ns=perf_counter_ns()-started,
-        reporting_cost_boundary='artifact validation, scalar regeneration, static figures and findings; excludes final manifest write/audit')
-    (output/'manifest.json').write_bytes(canonical(manifest));return manifest
+        figures_source_sha256=file_hash(table))
+    if policy.wall_clock_termination:
+        manifest.update(reporting_elapsed_ns=perf_counter_ns()-started,
+            reporting_cost_boundary='artifact validation, scalar regeneration, static figures and findings; excludes final manifest write/audit')
+    else:manifest.update(schema_version=2,kind='field_report_manifest_v2',operation=descriptor('field'))
+    (output/'manifest.json').write_bytes(canonical(manifest))
+    if not policy.wall_clock_termination:
+        operation=receipt('field_report_operation_v2',perf_counter_ns()-started,policy,manifest=_reference(output/'manifest.json'))
+        (output/'report-operation.json').write_bytes(canonical(operation))
+    return manifest
 
 
-def audit_artifacts(report:Path)->JsonObject:
+def audit_artifacts(report:Path,*,operation_policy=None)->JsonObject:
+    policy=_policy(operation_policy)
     report=Path(report)
     if report.is_symlink() or (not report.is_dir() and (not report.is_file() or report.name!='findings.md')):
         raise ValueError('audit requires an existing findings.md or report directory')
     output=report if report.is_dir() else report.parent
     manifest=read_json(output/'manifest.json')
-    if manifest.get('kind')=='trajectory_report_manifest_v1':
+    if manifest.get('kind') in ('trajectory_report_manifest_v1','trajectory_report_manifest_v2'):
         from .trajectory_reporting import audit_trajectory_report
-        return audit_trajectory_report(report)
-    if 'kind' in manifest:raise ValueError('unknown report manifest kind')
-    fields(manifest,FIELD_MANIFEST_FIELDS,'report manifest')
-    canonical(manifest)
-    if type(manifest['schema_version']) is not int or manifest['schema_version']!=1:raise ValueError('report version')
+        return audit_trajectory_report(report,operation_policy=policy)
+    started=perf_counter_ns()
+    new=_manifest_version(manifest)
+    manifest_ref=_reference(output/'manifest.json')
+    if new:read_report_operation(output,manifest,manifest_ref,family='field')
     for ref in manifest['references']:_verify_reference(ref)
     for relative,sha in manifest['outputs'].items():
         path=output/relative
@@ -576,5 +597,8 @@ def audit_artifacts(report:Path)->JsonObject:
         if names!=manifest['figures']:raise IntegrityError('figure family set changed')
         for name in names:
             if file_hash(Path(tmp)/name)!=file_hash(output/'figures'/name):raise IntegrityError('figure differs from regenerated scalar table')
-    return dict(schema_version=1,passed=True,references=len(references),runs=len(tables['runs']),
+    result=dict(schema_version=1,passed=True,references=len(references),runs=len(tables['runs']),
                 scalar_table_sha256=file_hash(output/'tables/scalars.json'),historical_evidence_only=True)
+    if not policy.wall_clock_termination:
+        result['operation_receipt']=receipt('field_audit_operation_v2',perf_counter_ns()-started,policy,manifest=manifest_ref)
+    return result
