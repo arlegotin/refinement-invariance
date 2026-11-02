@@ -116,11 +116,59 @@ class EvidenceClosure:
         self._report_read=_report_read
         self.references={}
         self._bootstrap_roots={}
+        from .trajectory_report_read import _ReportReadScope
+        self._resource_read=_report_read if _report_read is not None else _ReportReadScope().__enter__()
+        self._resource_inventories={};self._resource_provisions={}
         self.roots=set()
         self._pending_records={}
         self._record_contexts={}
         self._pending_field={}
         self._field_contexts={}
+
+    def resource_inventory(self,ref):
+        self._resource_read.resource_inventory(ref)
+        key=(ref['path'],ref['sha256'])
+        self._resource_inventories[key]=self._resource_read._resource_inventories[key]
+        self._retain(ref)
+
+    def resource_provision(self,ref,*,config):
+        from .provenance import digest
+        value=self._resource_read.resource_provision(ref,config=config)
+        if value['kind']!='resource_provision_v2':self.file(ref);return
+        key=(ref['path'],ref['sha256'],digest(config))
+        self._resource_provisions[key]=self._resource_read._resource_provisions[key]
+        self._retain(ref);self.resource_inventory(value['inventory'])
+
+    def _prebind_resources(self,value,root=None):
+        """Plan exact typed roots before a flat child can reach generic I/O.
+
+        Recognition does not grant authority: candidate bytes are hash-checked,
+        and complete typed validation must succeed before any mapping is kept.
+        Ordinary/unowned files still take the unchanged generic traversal.
+        """
+        from .resource_provision import _small_reference,InventoryResourceError
+        if isinstance(value,dict):
+            if {'path','sha256'}<=set(value):
+                ref=_absolute_reference(value,root,report_read=self._report_read)
+                # Published typed declarations are JSON metadata. This is only
+                # candidate scheduling, never a stream trust/validation bypass.
+                if Path(ref['path']).suffix!='.json':return
+                try:declaration=_small_reference(ref)
+                except (ValueError,OSError,TypeError):return
+                if not isinstance(declaration,dict):return
+                if declaration.get('kind')=='resource_inventory_v2':
+                    self._resource_read.resource_inventory(ref)
+                elif declaration.get('kind')=='trajectory_protocol_v3':
+                    self._prebind_resources(declaration,root)
+                return
+            if value.get('kind')=='trajectory_protocol_v3' and value.get('resource_provision') is not None:
+                from .trajectory_protocol import validate_protocol
+                # Do not install ownership for a merely protocol-shaped object.
+                validate_protocol(value)
+                self._resource_read.resource_provision(value['resource_provision'],config=value['config'])
+            for child in value.values():self._prebind_resources(child,root)
+        elif isinstance(value,list):
+            for child in value:self._prebind_resources(child,root)
 
     def _retain(self,ref,root=None):
         plain=_absolute_reference(ref,root,report_read=self._report_read)
@@ -136,9 +184,32 @@ class EvidenceClosure:
         return path,False
 
     def file(self,ref,root=None):
+        plain=_absolute_reference(ref,root,report_read=self._report_read)
+        owner=self._resource_read._resource_reference(plain)
+        if owner:
+            import json
+            kind,key,_=owner;bound=dict(path=key[0],sha256=key[1])
+            if kind=='inventory':self.resource_inventory(bound)
+            else:self.resource_provision(bound,config=json.loads(self._resource_read._resource_provisions[key][0]))
+            return
+        # An explicitly bound typed root need not have a generic JSON suffix.
+        key=(plain['path'],plain['sha256'])
+        if key in self._resource_read._resource_inventories:
+            self.resource_inventory(plain);return
+        for bound,entry in self._resource_read._resource_provisions.items():
+            if bound[:2]==key:
+                import json
+                self.resource_provision(plain,config=json.loads(entry[0]));return
         path,seen=self._retain(ref,root)
         if seen:return
         value,namespace_root=_evidence_value(path,root,report_read=self._report_read,ref=_absolute_reference(ref,root,report_read=self._report_read))
+        if isinstance(value,dict) and value.get('kind')=='resource_inventory_v2':
+            self.resource_inventory(plain);return
+        if isinstance(value,dict) and value.get('kind')=='resource_provision_v2':
+            import json
+            owners=[entry for key,entry in self._resource_read._resource_provisions.items() if key[:2]==(plain['path'],plain['sha256'])]
+            if not owners:raise IntegrityError('resource provision lacks validated config owner')
+            self.resource_provision(plain,config=json.loads(owners[0][0]));return
         if isinstance(value,dict) and value.get('kind')=='bootstrap_samples_v1':
             typed=dict(path=str(path),sha256=ref['sha256'],kind='bootstrap_samples_v1')
             from .bootstrap_samples import read_bootstrap_samples
@@ -149,7 +220,7 @@ class EvidenceClosure:
             return
         if isinstance(value,dict) and (FIELD_REPORT_SIGNATURE<=set(value) or value.get('kind')=='field_report_manifest_v2'):
             from .reporting import _retained_report_closure
-            contextual,roots=_retained_report_closure(path,value,report_read=self._report_read)
+            contextual,roots=_retained_report_closure(path,value,report_read=self._report_read,resource_closure=self)
             for member,context in contextual:
                 key=(member['path'],member['sha256'])
                 if (key in self._record_contexts or
@@ -174,6 +245,7 @@ class EvidenceClosure:
             validated=(completed['finalization'] if value['kind']=='trajectory_completed_finalization_v2' else
                 {k:v for k,v in completed.items() if k not in ('finalization','finalized_elapsed_ns')})
             if payload!=validated:raise IntegrityError('traversed completed receipt differs from validated canonical payload')
+            self.resource_provision(completed['resource_provision'],config=completed['config'])
             self._retain(ref,root)  # Recheck these exact traversed bytes after typed validation.
             if self._report_read is not None:self._report_read.mark_nonreusable('completed results-first suite cold validation')
             snapshot=finalized_suites(completed['config'],payload['provenance'],suite_ids=[payload['suite_key']['suite_id']])
@@ -216,6 +288,7 @@ class EvidenceClosure:
         self.walk(value,namespace_root)
 
     def walk(self,value,root=None):
+        self._prebind_resources(value,root)
         if isinstance(value,dict):
             if {'path','sha256'}<=set(value):
                 if self._report_read is not None and value.get('kind')=='trajectory_unfinished_stage_v1':
@@ -258,6 +331,7 @@ class EvidenceClosure:
         Actual adoption below still performs the full owned validation.
         """
         pending={**self._pending_records,**self._pending_field};seen=set();order=[]
+        planned_resources=EvidenceClosure()
         def visit(ref,root):
             try:
                 plain=_absolute_reference(ref,root)
@@ -268,6 +342,7 @@ class EvidenceClosure:
             seen.add(key)
             if plain['path'] in self.references and key not in pending:return
             try:
+                if planned_resources._resource_read._resource_reference(plain):return
                 path=verify_file(plain)
                 value,namespace_root=pending[key] if key in pending else _evidence_value(path,root)
             except (OSError,ValueError):
@@ -280,6 +355,8 @@ class EvidenceClosure:
                     visit(dict(path=str(path.parent/relative),sha256=sha),None)
             order.append(key)
         def scan(value,root):
+            try:planned_resources._prebind_resources(value,root)
+            except (ValueError,OSError):pass  # Planning has no authority.
             if isinstance(value,dict):
                 if {'path','sha256'}<=set(value):visit(value,root)
                 else:
@@ -300,6 +377,13 @@ class EvidenceClosure:
                 self.walk(value,root)
         from .bootstrap_samples import read_bootstrap_samples
         for ref in self._bootstrap_roots.values():read_bootstrap_samples(ref,memory_bytes=67108864)
+        import json
+        for key,(config,memory,expected) in tuple(self._resource_provisions.items()):
+            self._resource_read.resource_provision(dict(path=key[0],sha256=key[1]),config=json.loads(config),memory_bytes=memory)
+            if self._resource_read._resource_provisions[key][2]!=expected:raise IntegrityError('resource provision identity changed')
+        for key,(memory,expected,_) in tuple(self._resource_inventories.items()):
+            self._resource_read.resource_inventory(dict(path=key[0],sha256=key[1]),memory_bytes=memory)
+            if self._resource_read._resource_inventories[key][1]!=expected:raise IntegrityError('resource inventory identity changed')
         return [self.references[k] for k in sorted(self.references)]
 
 
@@ -308,12 +392,22 @@ class EvidenceClosure:
         refs=self.result()
         return _ClosureView(tuple((r['path'],r['sha256']) for r in refs),tuple(sorted(self.roots)),
             tuple((key,canonical(value)) for key,value in sorted(self._record_contexts.items())),
-            tuple(sorted(self._field_contexts.items())),tuple(sorted(self._bootstrap_roots)))
+            tuple(sorted(self._field_contexts.items())),tuple(sorted(self._bootstrap_roots)),
+            tuple(sorted(self._resource_inventories.items())),tuple(sorted(self._resource_provisions.items())))
 
     def _merge_unfinished(self,result):
         import json
         view=result.closure_view()
         if result.proof is not None:self._report_read.recheck(result.proof)
+        for key,(config,memory,expected) in view.resource_provisions:
+            config=json.loads(config)
+            if digest(config)!=key[2]:raise IntegrityError('merged resource config identity changed')
+            ref=dict(path=key[0],sha256=key[1])
+            self._resource_read._resource_provision(ref,config=config,memory_bytes=memory,expected=expected)
+            self.resource_provision(ref,config=config)
+        for key,(memory,expected,_) in view.resource_inventories:
+            self._resource_read._resource_inventory(dict(path=key[0],sha256=key[1]),memory_bytes=memory,expected=expected)
+            self.resource_inventory(dict(path=key[0],sha256=key[1]))
         for key,raw in view.record_contexts:
             projected=json.loads(raw)
             if key in self._field_contexts or key in self._record_contexts and self._record_contexts[key]!=projected:
@@ -527,9 +621,12 @@ def _load_trajectory_report_inputs(roots,*,report_read=None):
     if len(roots)!=1:raise ValueError('one complete trajectory report index required; link all stages in it')
     path=Path(roots[0])/'report-input.json'
     index=read_json(path) if report_read is None else report_read.read_input(path)
+    bindings=EvidenceClosure(_report_read=report_read)
+    bindings._prebind_resources(index)
     # Check frozen hashes before historical loaders read any transitive data.
     for ref in index.get('references',[]):
-        verify_file(ref) if report_read is None else report_read.bytes(ref)
+        if not bindings._resource_read._resource_reference(ref):
+            verify_file(ref) if report_read is None else report_read.bytes(ref)
     _validate_index(index,report_read=report_read)
     refs,canonical_roots=_collect_closure(index,report_read=report_read)
     if refs!=index['references'] or canonical_roots!=index['canonical_roots']:
@@ -545,6 +642,7 @@ def protect_output(output,references,roots,relative_paths):
     # Child chunks are intentionally absent from flat maps. Stream their
     # inodes against the small output set before any output mutation.
     output_inodes={(p.stat().st_dev,p.stat().st_ino) for p in paths if p.exists()}
+    _protect_resource_output(references,output_inodes)
     from .bootstrap_samples import sample_roots_in_references,iter_bootstrap_files
     for ref in sample_roots_in_references(references):
         for child in iter_bootstrap_files(ref):
@@ -559,3 +657,16 @@ def protect_output(output,references,roots,relative_paths):
             raise ValueError('report output must be outside canonical evidence roots')
         if resolved in retained or path.exists() and (path.stat().st_dev,path.stat().st_ino) in inodes:
             raise IntegrityError('report output aliases consumed evidence')
+
+
+def _protect_resource_output(references,output_inodes):
+    """Protection only: exact typed children, no closure/admission authority."""
+    from .resource_provision import _resource_declaration,_read_inventory_evidence,_read_provision_evidence,InventoryResourceError
+    for ref in references:
+        try:
+            value=_resource_declaration(ref)
+            if value is None:continue
+            if value.get('kind')=='resource_inventory_v2':_read_inventory_evidence(ref,output_inodes=output_inodes)
+            elif value.get('kind')=='resource_provision_v2':_read_provision_evidence(ref,config=None,output_inodes=output_inodes)
+        except InventoryResourceError:raise
+        except ValueError as error:raise IntegrityError(str(error)) from error

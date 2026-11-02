@@ -39,7 +39,7 @@ def _manifest_version(manifest):
     return new
 
 
-def _retained_report_closure(path,manifest,*,report_read=None):
+def _retained_report_closure(path,manifest,*,report_read=None,resource_closure=None):
     """Project an immutable FIELD report's declared graph, without reanalysis.
 
     Source-ledger citations and provenance are contextual bytes. Only the exact
@@ -57,7 +57,11 @@ def _retained_report_closure(path,manifest,*,report_read=None):
         return p
     path=absolute(path);declared={};contexts={};roots=set()
     if not isinstance(manifest['references'],list):raise ValueError('report references')
+    from .trajectory_report_inputs import EvidenceClosure
+    bindings=resource_closure if resource_closure is not None else EvidenceClosure(_report_read=report_read)
+    bindings._prebind_resources(manifest['references'])
     for ref in manifest['references']:
+        if bindings._resource_read._resource_reference(ref):raise IntegrityError('FIELD typed resource child appears in flat closure')
         fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
         if str(p) in declared:raise IntegrityError('duplicate FIELD reference')
         declared[str(p)]=ref
@@ -72,7 +76,7 @@ def _retained_report_closure(path,manifest,*,report_read=None):
         contexts[key]=value
     if not isinstance(manifest['artifact_roots'],list) or not manifest['artifact_roots']:
         raise ValueError('explicit FIELD report input roots required')
-    inputs=[];roles=set()
+    inputs=[];roles=set();resource_configs=[]
     for directory in manifest['artifact_roots']:
         index=absolute(directory)/'report-input.json'
         if str(index) not in declared:raise IntegrityError('FIELD input index omitted')
@@ -105,6 +109,7 @@ def _retained_report_closure(path,manifest,*,report_read=None):
                 if value['state']!='sealed' or value['freeze_hash']!=digest(unsigned):raise IntegrityError('FIELD protocol seal changed')
                 value=value['config']
             config=validate_config(value)
+            resource_configs.append(config)
             if 'kind' in config:raise ValueError('FIELD report requires FIELD configurations')
             root=absolute(config['artifact_root']);roots.add(str(root))
             if kind=='run' and str(root/'manifest.json') not in declared:raise IntegrityError('FIELD run manifest omitted')
@@ -128,6 +133,12 @@ def _retained_report_closure(path,manifest,*,report_read=None):
         if p.suffix not in ('.json','.jsonl') and not p.name.endswith('.json.previous'):
             context(p,'bytes');continue
         value=(read_json(p) if report_read is None else report_read.json(declared[str(p)])) if p.suffix!='.jsonl' else [json.loads(line) for line in (p.read_text() if report_read is None else report_read.bytes(declared[str(p)]).decode()).splitlines()]
+        if isinstance(value,dict) and value.get('kind')=='resource_inventory_v2':
+            bindings.resource_inventory(ref);context(p,'resource_inventory');continue
+        if isinstance(value,dict) and value.get('kind')=='resource_provision_v2':
+            config=next((c for c in resource_configs if digest(c)==value['configuration_hash']),None)
+            if config is None:raise IntegrityError('FIELD provision lacks exact config owner')
+            bindings.resource_provision(ref,config=config);context(p,'resource_provision');continue
         if isinstance(value,dict) and value.get('kind') in ('manifest','suite','checkpoint'):
             kind=value['kind'];payload=_read(p,kind) if report_read is None else report_read.envelope(declared[str(p)],kind)
             if kind=='manifest':
@@ -275,6 +286,8 @@ def _protect_output(output,references,canonical_roots):
     # Resolved paths handle symlink aliases; inode identities also catch hard links.
     retained_paths={Path(ref['path']).resolve() for ref in references}
     retained_ids={(info.st_dev,info.st_ino) for path in retained_paths for info in (path.stat(),)}
+    from .trajectory_report_inputs import _protect_resource_output
+    _protect_resource_output(references,{(p.stat().st_dev,p.stat().st_ino) for p in targets if p.exists()})
     for path in targets:
         if path in retained_paths:raise IntegrityError('report output collides with retained evidence')
         if path.exists():

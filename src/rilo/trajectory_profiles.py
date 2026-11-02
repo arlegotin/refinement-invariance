@@ -69,9 +69,13 @@ def _resource_receipt_v2(config,root,ref,elapsed,complete,prior_peak):
 
 
 def validate_resource_receipt(value,config,*,source_tree_hash=None):
+    return _validate_resource_receipt(value,config,source_tree_hash=source_tree_hash)
+
+
+def _validate_resource_receipt(value,config,*,source_tree_hash=None,report_read=None):
     """Independent cold derivation of every results-first safety outcome."""
     from .configuration import fields
-    from .resource_provision import validate_resource_provision,_integer
+    from .resource_provision import _read_resource_provision,_integer
     from .artifacts import IntegrityError
     from .trajectory_config import validate_trajectory_config
     config=validate_trajectory_config(config)
@@ -82,7 +86,7 @@ def validate_resource_receipt(value,config,*,source_tree_hash=None):
     if (type(value['schema_version']) is not int or value['schema_version']!=2 or value['kind']!='trajectory_resource_receipt_v2' or
         value['execution_policy']!=config['execution_policy'] or value['terminal_exclusion']!=TERMINAL_EXCLUSION or
         type(value['final_receipt_reserved_bytes']) is not int or value['final_receipt_reserved_bytes']!=65536):raise IntegrityError('resource receipt version/policy/boundary changed')
-    provision=validate_resource_provision(value['resource_provision'],config=config)
+    provision=_read_resource_provision(value['resource_provision'],config=config,report_read=report_read)
     if source_tree_hash is not None and provision['source_tree_hash']!=source_tree_hash:raise IntegrityError('resource/source mismatch')
     if value['memory_admission']!=provision['memory']:raise IntegrityError('memory allowance changed')
     for key in ('peak_rss_bytes','storage_bytes','elapsed_ns'):_integer(value[key],key)

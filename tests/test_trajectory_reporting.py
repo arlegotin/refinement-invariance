@@ -14,6 +14,42 @@ from rilo.trajectory_evidence import file_reference
 from tests.test_trajectory_config import fixture_config
 
 
+class InventoryReportBoundaryTests(unittest.TestCase):
+    def test_flat_backing_precedes_owner_but_exact_index_and_prewrite_barrier_hold(self):
+        from tests.test_resource_inventory_integration import provision_fixture,forbid_inventory_materialization
+        from rilo.trajectory_report_inputs import REPORT_STAGES,build_trajectory_report_input,load_trajectory_report_inputs
+        from rilo.trajectory_reporting import build_trajectory_report,_assemble_trajectory_report
+        from rilo.trajectory_report_read import _ReportReadScope
+        import json
+        import rilo.trajectory_reporting as reporting
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();config,protocol,pref,value=provision_fixture(root)
+            stages={s:dict(status='not_run',reason='not scheduled',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
+            stages[config['stage']]=dict(status='incomplete',reason='not started',receipts=[],protocols=[file_reference(config['protocol_path'])],attempts=[])
+            folder=root/'input';path=folder/'report-input.json'
+            with forbid_inventory_materialization():
+                build_trajectory_report_input(path,stages=stages,controls_reason='not scheduled')
+                original=path.read_bytes();index=json.loads(original)
+                backing=json.loads(Path(value['inventory']['path']).read_bytes())['records']
+                forged=dict(index,references=[backing]+index['references']);path.write_bytes(canonical(forged))
+                with self.assertRaises(IntegrityError):load_trajectory_report_inputs([folder])
+                with self.assertRaises(IntegrityError):_assemble_trajectory_report([folder])
+                path.write_bytes(original)
+                # Pin first, then replace the child byte-identically while an
+                # output aliases the original inode. No output may be written.
+                out=root/'output';(out/'tables').mkdir(parents=True)
+                child=Path(value['measurement']['path']);os.link(child,out/'tables/scalars.json')
+                kept=child.read_bytes();real=reporting._assemble_trajectory_report
+                def replace(*args,**kwargs):
+                    result=real(*args,**kwargs)
+                    replacement=child.with_suffix('.new');replacement.write_bytes(kept);replacement.replace(child)
+                    return result
+                with patch.object(reporting,'_assemble_trajectory_report',side_effect=replace):
+                    with self.assertRaises((ValueError,IntegrityError)):build_trajectory_report([folder],out)
+                self.assertEqual((out/'tables/scalars.json').read_bytes(),kept)
+                self.assertFalse((out/'manifest.json').exists())
+
+
 class TrajectoryReportingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

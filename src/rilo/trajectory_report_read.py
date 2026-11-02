@@ -35,6 +35,8 @@ class _ClosureView:
     record_contexts: tuple
     field_contexts: tuple
     bootstrap_roots: tuple = ()
+    resource_inventories: tuple = ()
+    resource_provisions: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,7 @@ class _ReportReadScope:
         self._active=False; self._closed=False; self._identity=object()
         self._dependencies={}; self._dependency_keys={}; self._paths={}; self._guards=set()
         self._bootstrap_roots={}
+        self._resource_inventories={};self._resource_provisions={}
         self._proofs={}; self._pending=set(); self._frames=[]; self._locations={}
         self._json=OrderedDict(); self._json_size=0
 
@@ -80,6 +83,7 @@ class _ReportReadScope:
     def __exit__(self, exc_type, exc, tb):
         self._active=False; self._closed=True
         self._bootstrap_roots.clear()
+        self._resource_inventories.clear();self._resource_provisions.clear()
         self._proofs.clear(); self._json.clear(); self._json_size=0
         self._dependencies.clear(); self._dependency_keys.clear(); self._paths.clear(); self._guards.clear()
         self._frames.clear(); self._pending.clear(); self._locations.clear()
@@ -104,6 +108,8 @@ class _ReportReadScope:
         return stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns,stat.st_ctime_ns
 
     def _raw(self,path,expected=None):
+        if any(str(path)==json.loads(entry[2])['records']['path'] for entry in self._resource_inventories.values()):
+            raise IntegrityError('typed inventory backing requires streamed validation')
         before=self._stat(path)
         with path.open('rb') as stream:
             import os
@@ -129,6 +135,8 @@ class _ReportReadScope:
         self._check();fields(ref,{'path','sha256'},'immutable reference')
         if root is not None and not Path(ref['path']).is_absolute():root=self.location(root)
         path=self._path(ref,root)
+        owner=self._resource_reference(dict(path=str(path),sha256=ref['sha256']))
+        if owner and owner[2]=='records':raise IntegrityError('typed inventory backing requires streamed validation')
         raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
         return raw
 
@@ -214,9 +222,95 @@ class _ReportReadScope:
         self._bootstrap_roots[key]=(dict(ref),memory_bytes)
         return result
 
+    def resource_inventory(self,ref,*,memory_bytes=67108864):
+        return self._resource_inventory(ref,memory_bytes=memory_bytes)
+
+    def _resource_inventory(self,ref,*,memory_bytes=67108864,expected=None):
+        from .resource_provision import _read_inventory_evidence
+        self._check()
+        descriptor,result,fingerprint=_read_inventory_evidence(ref,memory_bytes=memory_bytes)
+        if expected is not None and fingerprint!=expected:raise IntegrityError('merged resource inventory identity changed')
+        key=(ref['path'],ref['sha256']);entry=(memory_bytes,fingerprint,canonical(descriptor))
+        prior=self._resource_inventories.get(key)
+        if prior is not None and prior[1:]!=entry[1:]:raise IntegrityError('resource inventory identity changed')
+        self._pin_resource(ref)
+        self._resource_inventories[key]=entry
+        self.mark_nonreusable('streamed resource inventory')
+        return result
+
+    def resource_provision(self,ref,*,config,memory_bytes=67108864):
+        return self._resource_provision(ref,config=config,memory_bytes=memory_bytes)
+
+    def _resource_provision(self,ref,*,config,memory_bytes=67108864,expected=None):
+        from .resource_provision import _read_reference,_read_resource_provision,_read_provision_evidence,_config
+        self._check()
+        header=_read_reference(ref)
+        if isinstance(header,dict) and header.get('kind')=='resource_provision_v1':
+            if expected is not None:raise IntegrityError('typed resource chain requires provision v2')
+            self.mark_nonreusable('historical resource provision')
+            return _read_resource_provision(ref,config=config)
+        config=_config(config)
+        result,fingerprint,_=_read_provision_evidence(ref,config=config,memory_bytes=memory_bytes)
+        if expected is not None and fingerprint!=expected:raise IntegrityError('merged resource provision identity changed')
+        encoded=canonical(config);key=(ref['path'],ref['sha256'],hashlib.sha256(encoded).hexdigest())
+        entry=(encoded,memory_bytes,fingerprint)
+        prior=self._resource_provisions.get(key)
+        if prior is not None and prior[2]!=fingerprint:raise IntegrityError('resource provision identity changed')
+        # Full chain success precedes installing any root/child stream authority.
+        inventories=dict(self._resource_inventories)
+        paths={r['path']:self._paths.get(r['path']) for r in (ref,result['inventory'])}
+        try:
+            self.resource_inventory(result['inventory'],memory_bytes=memory_bytes)
+            self._pin_resource(ref)
+        except BaseException:
+            self._resource_inventories=inventories
+            for path,prior in paths.items():
+                if prior is None and path in self._paths:
+                    sha,_=self._paths.pop(path);dependency=(path,sha)
+                    self._dependencies.pop(dependency,None);self._dependency_keys.pop(dependency,None)
+                    for frame in self._frames:frame['dependencies'].discard(dependency)
+            raise
+        self._resource_provisions[key]=entry
+        self.mark_nonreusable('streamed resource provision chain')
+        return result
+
+    def _pin_resource(self,ref):
+        for frame in self._frames:
+            frame['resource_paths'].setdefault(ref['path'],self._paths.get(ref['path']))
+        self.bytes(ref)
+
+    def _resource_reference(self,ref):
+        """Intercept only children of successfully validated exact typed roots."""
+        self._check()
+        from .resource_provision import _read_provision_evidence,_provision_member
+        for key,(memory,_,raw) in tuple(self._resource_inventories.items()):
+            descriptor=json.loads(raw)
+            if ref['path']==descriptor['records']['path']:
+                if ref!=descriptor['records']:raise IntegrityError('resource backing owner hash mismatch')
+                self.resource_inventory(dict(path=key[0],sha256=key[1]),memory_bytes=memory)
+                return 'inventory',key,'records'
+        # Root declarations stay ordinary flat references. Chain children are
+        # looked up by a bounded pass, never expanded into a path/hash cache.
+        if any(ref['path']==k[0] for k in self._resource_inventories) or any(ref['path']==k[0] for k in self._resource_provisions):return False
+        for key,(config,memory,expected) in self._resource_provisions.items():
+            role=_provision_member(dict(path=key[0],sha256=key[1]),ref,memory_bytes=memory)
+            if role is None:continue
+            _,fingerprint,matched=_read_provision_evidence(dict(path=key[0],sha256=key[1]),
+                config=json.loads(config),memory_bytes=memory,member=ref)
+            if fingerprint!=expected:raise IntegrityError('resource provision identity changed')
+            if matched:return 'provision',key,role
+        return False
+
+    def verify_reference(self,ref):
+        if not self._resource_reference(ref):self.bytes(ref)
+
     def barrier(self,references):
         self._check()
-        for ref in references:self.bytes(ref)
+        for key,(config,memory,_) in tuple(self._resource_provisions.items()):
+            self.resource_provision(dict(path=key[0],sha256=key[1]),config=json.loads(config),memory_bytes=memory)
+        for key,(memory,_,_) in tuple(self._resource_inventories.items()):
+            self.resource_inventory(dict(path=key[0],sha256=key[1]),memory_bytes=memory)
+        for ref in references:self.verify_reference(ref)
         for path,sha in tuple(self._dependencies):self.bytes(dict(path=path,sha256=sha))
         for guard in tuple(self._guards):self._guard(guard)
         for ref,memory in self._bootstrap_roots.values():
@@ -229,7 +323,8 @@ class _ReportReadScope:
         if key in self._proofs:
             proof=self._proofs[key];self.recheck(proof)
             return (_UnfinishedRead(proof.payload,proof.view,proof) if unfinished else json.loads(proof.payload))
-        frame=dict(dependencies=set(),guards=set(),nonreusable=set())
+        frame=dict(dependencies=set(),guards=set(),nonreusable=set(),resource_paths={},
+            resource_inventories=dict(self._resource_inventories),resource_provisions=dict(self._resource_provisions))
         self._pending.add(key);self._frames.append(frame)
         try:
             result=loader()
@@ -246,6 +341,13 @@ class _ReportReadScope:
             return _UnfinishedRead(raw,view,proof) if unfinished else json.loads(raw)
         except BaseException:
             self._proofs.pop(key,None)
+            self._resource_inventories=frame['resource_inventories']
+            self._resource_provisions=frame['resource_provisions']
+            for path,prior in frame['resource_paths'].items():
+                if prior is None and path in self._paths:
+                    sha,_=self._paths.pop(path);dependency=(path,sha)
+                    self._dependencies.pop(dependency,None);self._dependency_keys.pop(dependency,None)
+                    for parent in self._frames:parent['dependencies'].discard(dependency)
             raise
         finally:
             self._frames.pop();self._pending.remove(key)

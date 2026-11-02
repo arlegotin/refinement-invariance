@@ -49,6 +49,229 @@ def frozen_fixture(root, *, rows=False, config=None, protocol=None):
 
 
 class ReportReadScopeTests(unittest.TestCase):
+    def test_failed_provision_root_pin_rolls_back_only_new_typed_registration(self):
+        from tests.test_resource_inventory_integration import provision_fixture
+        for existing_inventory in (False,True):
+            with self.subTest(existing_inventory=existing_inventory),tempfile.TemporaryDirectory() as tmp:
+                config,_,ref,value=provision_fixture(Path(tmp))
+                with _ReportReadScope() as reader:
+                    if existing_inventory:reader.resource_inventory(value['inventory'])
+                    reader.bytes(ref)
+                    registered=dict(reader._resource_inventories);pinned=dict(reader._paths)
+                    path=Path(ref['path']);replacement=path.with_suffix('.replacement')
+                    replacement.write_bytes(path.read_bytes());replacement.replace(path)
+                    with self.assertRaises(IntegrityError):reader.resource_provision(ref,config=config)
+                    self.assertFalse(reader._resource_provisions)
+                    self.assertEqual(reader._resource_inventories,registered)
+                    self.assertEqual(reader._paths,pinned)
+                    reader.resource_inventory(value['inventory'])
+
+    def test_changed_inventory_declaration_and_counterfeit_reader_reject(self):
+        from tests.test_resource_inventory_integration import provision_fixture
+        from rilo.resource_provision import _read_resource_provision
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();config,_,pref,value=provision_fixture(root)
+            with self.subTest(counterfeit=True),self.assertRaises(TypeError):
+                _read_resource_provision(pref,config=config,report_read=SimpleNamespace(resource_provision=lambda *a,**kw:{}))
+            with _ReportReadScope() as reader,self.subTest(boolean=True),self.assertRaises(ValueError):
+                _read_resource_provision(pref,config=config,live=0,report_read=reader)
+            ref=value['inventory'];path=Path(ref['path']);backing=json.loads(path.read_bytes())['records']
+            out=root/'out';out.mkdir();os.link(backing['path'],out/'result.json')
+            closure=EvidenceClosure();closure.walk(ref);refs=closure.result()
+            path.write_bytes(path.read_bytes()+b' ')
+            with self.subTest(changed=True),self.assertRaises(IntegrityError):protect_output(out,refs,[],['result.json'])
+
+    def test_bound_inventory_child_keeps_local_owner_and_cannot_enter_raw_reads(self):
+        from tests.test_resource_inventory_integration import provision_fixture,forbid_inventory_materialization
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();_,_,_,value=provision_fixture(root)
+            ref=value['inventory'];backing=json.loads(Path(ref['path']).read_bytes())['records']
+            with _ReportReadScope() as reader,forbid_inventory_materialization():
+                reader.resource_inventory(ref)
+                child=EvidenceClosure(_report_read=reader);child.walk(backing)
+                with self.subTest(bound_owner=True):self.assertEqual(child.result(),[ref])
+                with self.subTest(raw=True),self.assertRaises(IntegrityError):reader.bytes(backing)
+            other=root/'descriptor.bin';other.write_bytes(Path(ref['path']).read_bytes())
+            out=root/'out';out.mkdir();os.link(backing['path'],out/'result.json')
+            closure=EvidenceClosure();closure.resource_inventory(file_reference(other))
+            with self.subTest(suffix=False),self.assertRaises(IntegrityError):protect_output(out,closure.result(),[],['result.json'])
+
+    def test_bad_merged_inventory_fingerprint_does_not_install_authority(self):
+        from tests.test_resource_inventory_integration import provision_fixture
+        from dataclasses import replace
+        from types import SimpleNamespace
+        for chain in (False,True):
+            with self.subTest(chain=chain),tempfile.TemporaryDirectory() as tmp:
+                _,protocol,_,value=provision_fixture(Path(tmp))
+                child=EvidenceClosure();child.walk(protocol if chain else value['inventory']);view=child._validated_view()
+                if chain:
+                    key,(config,memory,fp)=view.resource_provisions[0]
+                    bad=replace(view,resource_provisions=((key,(config,memory,'0'*64)),))
+                else:
+                    key,(memory,fp,raw)=view.resource_inventories[0]
+                    bad=replace(view,resource_inventories=((key,(memory,'0'*64,raw)),))
+                with _ReportReadScope() as reader:
+                    parent=EvidenceClosure(_report_read=reader)
+                    with self.assertRaises((ValueError,IntegrityError)):
+                        parent._merge_unfinished(SimpleNamespace(proof=None,closure_view=lambda:bad))
+                    self.assertFalse(reader._resource_provisions);self.assertFalse(reader._resource_inventories)
+                    parent._merge_unfinished(SimpleNamespace(proof=None,closure_view=lambda:view))
+                    reader.barrier(parent.result())
+
+    def test_inventory_field_and_deferred_wrapper_prebinding(self):
+        from tests.test_resource_inventory_integration import provision_fixture,forbid_inventory_materialization
+        from tests.test_trajectory_execution_recovery import retained_field_report_fixture
+        from rilo.reporting import _protect_output
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();_,_,_,value=provision_fixture(root/'inventory')
+            ref=value['inventory'];backing=json.loads(Path(ref['path']).read_bytes())['records']
+            wrapper=root/'wrapper.jsonl';wrapper.write_text(json.dumps(backing)+'\n'+json.dumps(ref)+'\n')
+            with forbid_inventory_materialization():
+                closure=EvidenceClosure();closure.walk(file_reference(wrapper))
+                self.assertEqual(len(closure.result()),2)
+                manifest,field=retained_field_report_fixture(root/'field')
+                data=field['manifest'];data['references'].append(ref)
+                Path(manifest['path']).write_bytes(canonical(data));manifest=file_reference(manifest['path'])
+                with _ReportReadScope() as reader:
+                    closure=EvidenceClosure(_report_read=reader);closure.walk(manifest);refs=closure.result()
+                    self.assertIn(ref,refs);self.assertNotIn(backing,refs);reader.barrier(refs)
+                    out=root/'output';(out/'tables').mkdir(parents=True);os.link(backing['path'],out/'tables/scalars.json')
+                    with self.assertRaises(IntegrityError):_protect_output(out,refs,[])
+                data['references'].insert(0,backing);Path(manifest['path']).write_bytes(canonical(data))
+                with self.assertRaises((ValueError,IntegrityError)):
+                    closure=EvidenceClosure();closure.walk(file_reference(manifest['path']));closure.result()
+
+    def test_invalid_typed_owner_does_not_install_stream_authority(self):
+        from tests.test_resource_inventory_integration import provision_fixture
+        with tempfile.TemporaryDirectory() as tmp:
+            config,protocol,ref,value=provision_fixture(Path(tmp))
+            with _ReportReadScope() as reader:
+                with self.assertRaises((ValueError,IntegrityError)):reader.protocol(dict(protocol,purpose='invalid'))
+                self.assertFalse(reader._resource_provisions)
+                self.assertFalse(reader._resource_inventories)
+                self.assertNotIn(ref['path'],reader._paths)
+                self.assertNotIn(value['inventory']['path'],reader._paths)
+                reader.protocol(protocol);reader.barrier([])
+
+    def test_provision_chain_keeps_bounded_typed_children(self):
+        from tests.test_resource_inventory_integration import provision_fixture,forbid_inventory_materialization
+        from rilo.trajectory_protocol import _hash_protocol
+        from rilo.trajectory_report_read import _UnfinishedRead
+        from types import SimpleNamespace
+        counts=[];peaks=[]
+        for length in (1,35):
+            with tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp).resolve();config,protocol,ref,first=provision_fixture(root)
+                prior=ref;first_child=Path(first['measurement']['path'])
+                descriptor=json.loads(Path(first['inventory']['path']).read_bytes())
+                measurement=json.loads(first_child.read_bytes())
+                for i in range(1,length):
+                    path=root/f'chain-{i}.json';inventory=path.with_suffix('.inventory.json')
+                    inventory.write_bytes(canonical(descriptor));ir=file_reference(inventory)
+                    observed=path.with_suffix('.measurement.json');observed.write_bytes(canonical(dict(measurement,inventory=ir)))
+                    value=dict(first,inventory=ir,measurement=file_reference(observed),previous=prior)
+                    path.write_bytes(canonical(value));prior=file_reference(path)
+                protocol=dict(protocol,resource_provision=prior);protocol['seal_hash']=_hash_protocol(protocol)
+                import subprocess,sys
+                fixture=root/'chain-fixture.json';fixture.write_bytes(canonical(protocol))
+                measured=subprocess.run([sys.executable,'-c',
+                    'from tests.test_resource_inventory_integration import rss_chain_case; rss_chain_case()',str(fixture)],
+                    capture_output=True,text=True,check=False)
+                self.assertEqual(measured.returncode,0,measured.stderr)
+                observation=json.loads(measured.stdout);peaks.append(observation['peak'])
+                self.assertLessEqual(observation['peak'],512*2**20)
+                print('BI3_CHAIN_RSS',length,json.dumps(observation),flush=True)
+                with _ReportReadScope() as owner,forbid_inventory_materialization():
+                    child=EvidenceClosure(_report_read=owner);child.walk(protocol)
+                    view=child._validated_view();self.assertEqual(len(view.resource_provisions),1)
+                    parent=EvidenceClosure(_report_read=owner)
+                    parent._merge_unfinished(SimpleNamespace(proof=None,closure_view=lambda:view))
+                    refs=parent.result();owner.barrier(refs)
+                    counts.append((len(refs),len(owner._dependencies),len(owner._resource_inventories)))
+                    out=root/'out';out.mkdir();os.link(first_child,out/'result.json')
+                    with self.assertRaises(IntegrityError):protect_output(out,refs,[],['result.json'])
+                    # Replacement preserves bytes/hash but changes the pinned identity;
+                    # a hardlink to the original read inode must survive failed prewrite.
+                    raw=first_child.read_bytes();replacement=first_child.with_suffix('.replacement')
+                    replacement.write_bytes(raw);replacement.replace(first_child)
+                    with self.assertRaises((ValueError,IntegrityError)):owner.barrier(refs)
+                    self.assertEqual((out/'result.json').read_bytes(),raw)
+                    with self.assertRaises((ValueError,IntegrityError)):parent.result()
+        self.assertEqual(counts[0],counts[1])
+        self.assertLessEqual(peaks[1]-peaks[0],32*2**20)
+
+    def test_inventory_stream_is_typed_without_alias_dependencies(self):
+        from tests.test_resource_inventory_integration import provision_fixture, forbid_inventory_materialization
+        from rilo.trajectory_report_inputs import collect_closure
+        counts=[]
+        for aliases in (1,80):
+            with tempfile.TemporaryDirectory() as tmp:
+                config,protocol,ref,value=provision_fixture(Path(tmp),aliases=aliases)
+                descriptor=value['inventory']; backing=json.loads(Path(descriptor['path']).read_bytes())['records']
+                with forbid_inventory_materialization(),_ReportReadScope() as owner:
+                    owner.protocol(protocol)
+                    closure=EvidenceClosure(_report_read=owner);closure.walk(protocol)
+                    refs=closure.result();owner.barrier(refs)
+                    counts.append(len(refs))
+                    self.assertIn(descriptor,refs);self.assertNotIn(backing,refs)
+                    self.assertFalse(any('/payload-' in r['path'] for r in refs))
+                    Path(config['artifact_root'],'payload-000000').write_bytes(b'mutable checkpoint')
+                    owner.barrier(refs)
+                    self.assertEqual(closure.result(),refs)
+        self.assertEqual(counts[0],counts[1])
+
+    def test_inventory_stream_prebinding_and_nested_barrier_tamper(self):
+        from tests.test_resource_inventory_integration import provision_fixture, forbid_inventory_materialization
+        from types import SimpleNamespace
+        for owned in (False,True):
+            with self.subTest(owned=owned),tempfile.TemporaryDirectory() as tmp:
+                _,_,_,value=provision_fixture(Path(tmp),aliases=12)
+                ref=value['inventory'];backing=json.loads(Path(ref['path']).read_bytes())['records']
+                with _ReportReadScope() as reader,forbid_inventory_materialization():
+                    child=EvidenceClosure();child.walk([backing,ref]);view=child._validated_view()
+                    self.assertEqual(child.result(),[ref])
+                    parent=EvidenceClosure(_report_read=reader if owned else None)
+                    if owned:parent._merge_unfinished(SimpleNamespace(proof=None,closure_view=lambda:view))
+                    else:parent.walk(ref)
+                    self.assertEqual(len(parent._validated_view().resource_inventories),1)
+                    refs=parent.result()
+                    with Path(backing['path']).open('ab') as stream:stream.write(b' ')
+                    with self.assertRaises((IntegrityError,ValueError)):
+                        reader.barrier(refs) if owned else parent.result()
+
+    def test_inventory_output_hardlinks_and_wrong_descriptor_owner_reject(self):
+        from tests.test_resource_inventory_integration import provision_fixture, forbid_inventory_materialization
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();config,protocol,pref,value=provision_fixture(root,aliases=3)
+            ref=value['inventory'];descriptor=json.loads(Path(ref['path']).read_bytes());backing=descriptor['records']
+            closure=EvidenceClosure();closure.walk(ref);refs=closure.result()
+            out=root/'output';out.mkdir()
+            for target in (ref,backing):
+                os.link(target['path'],out/'result.json')
+                with self.assertRaises(IntegrityError):protect_output(out,refs,[],['result.json'])
+                (out/'result.json').unlink()
+            # Physical observed roots do not become scientific output exclusions.
+            protect_output(Path(config['artifact_root'])/'report',refs,closure.roots,['result.json'])
+            for change in ('hash','count','roots'):
+                bad=json.loads(json.dumps(descriptor))
+                if change=='hash':bad['records']['sha256']='0'*64
+                elif change=='count':bad['alias_count']+=1
+                else:bad['storage_roots']=[str(root/'output')]
+                candidate=root/(change+'.json');candidate.write_bytes(canonical(bad))
+                with _ReportReadScope() as reader:
+                    with self.assertRaises((ValueError,IntegrityError)):reader.resource_inventory(file_reference(candidate))
+                    self.assertFalse(reader._resource_inventories)
+                    reader.resource_inventory(ref);reader.barrier([ref])
+            wrong=dict(value,inventory=file_reference(root/'count.json'))
+            Path(pref['path']).write_bytes(canonical(wrong))
+            protocol=dict(protocol,resource_provision=file_reference(pref['path']))
+            with _ReportReadScope() as reader,self.assertRaises((ValueError,IntegrityError)):reader.protocol(protocol)
+            fake=root/'lookalike.inventory.aliases.jsonl'
+            fake.write_text(json.dumps({'path':str(root/'missing'),'sha256':'0'*64})+'\n')
+            unowned=EvidenceClosure();unowned.walk(file_reference(fake))
+            with self.assertRaises((ValueError,IntegrityError,OSError)):unowned.result()
+
     def test_report_input_versions_are_closed_and_explicit_operations_choose_v2(self):
         from rilo.configuration import read_json
         from rilo.trajectory_report_inputs import load_trajectory_report_inputs

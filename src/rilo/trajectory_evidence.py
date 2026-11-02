@@ -533,7 +533,7 @@ def _finalize_stage_v2(root,kind,value,pointer,config,execution,arrays):
 
 
 def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
-    from .trajectory_profiles import validate_resource_receipt,TERMINAL_EXCLUSION
+    from .trajectory_profiles import _validate_resource_receipt,TERMINAL_EXCLUSION
     from .trajectory_execution_scope import _journal_accounting
     from .resource_provision import _integer
     fields(seal,{'schema_version','raw','journal','configuration_hash','execution_policy','resource_provision','resource_gate',
@@ -552,7 +552,7 @@ def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
         seal['raw']!=ref or seal['accounting_status']!=payload['accounting_status']):raise IntegrityError('stage policy/config/raw binding changed')
     if ref['kind'] in ('trajectory_pilot_v1','trajectory_selection_v1','trajectory_inference_v1'):
         raise IntegrityError('new finalization cannot promote capped statistical payload')
-    gate=validate_resource_receipt(seal['resource_gate'],config,source_tree_hash=payload['provenance']['source_tree_hash'])
+    gate=_validate_resource_receipt(seal['resource_gate'],config,source_tree_hash=payload['provenance']['source_tree_hash'],report_read=report_read)
     if seal['resource_provision']!=gate['resource_provision']:raise IntegrityError('stage provision mismatch')
     from .trajectory_protocol import validate_protocol
     protocol=validate_protocol(read_json(verify_file(seal['protocol']))) if report_read is None else report_read.protocol(seal['protocol'])
@@ -560,7 +560,7 @@ def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
         raise IntegrityError('stage protocol authorization mismatch')
     if ref['kind']=='trajectory_inference_v2' and payload['protocol_hash']!=protocol['seal_hash']:
         raise IntegrityError('inference samples differ from finalized protocol authorization')
-    if 'resource_gate' in payload:validate_resource_receipt(payload['resource_gate'],config,source_tree_hash=payload['provenance']['source_tree_hash'])
+    if 'resource_gate' in payload:_validate_resource_receipt(payload['resource_gate'],config,source_tree_hash=payload['provenance']['source_tree_hash'],report_read=report_read)
     if ref['kind']=='trajectory_calibration_v1':
         expected_suite=config['suite_ids'][0] if config['execution_scope']=='fixture' else 10000000
         methods=[None]+[m['method_id'] for m in config['method_configs']]

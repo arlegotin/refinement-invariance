@@ -363,14 +363,14 @@ def _guards(roots, *, planned=None, provision=None):
     return result
 
 
-def _workspace(roots, *, parent=None, guards=None, allowance=None, hold=None):
+def _workspace(roots, *, parent=None, guards=None, allowance=None, hold=None, memory_bytes=67108864):
     # Cold reading has its own bounded operation budget. It neither discovers
     # hardware nor replaces historical memory/free observations in arithmetic.
     if allowance is None:
         starting_peak=_inventory_io._peak_rss()
         allowance=starting_peak+2*67108864
     else:starting_peak=_peak_rss()
-    working=min(67108864,(allowance-starting_peak)//2)
+    working=min(_integer(memory_bytes,'working memory',minimum=1),67108864,(allowance-starting_peak)//2)
     if working<=0:raise InventoryResourceError('inventory memory shortage: no working allowance')
     return _InventoryWorkspace(parent or roots[0],memory_bytes=working,allowance_bytes=allowance,
         guards=_guards(roots) if guards is None else guards,publication_hold=hold)
@@ -401,15 +401,32 @@ def _preflight_history(ref, value, workspace):
         value=_read_reference(ref)
 
 
-def _read_v2_chain(ref, *, config, workspace, admission, retain_paths=False):
+def _read_v2_chain(ref, *, config, workspace, admission, retain_paths=False, witness=None):
     current=ref;newer=None;result=None
     while current is not None:
+        before=None if witness is None else witness.capture(current)
         value=_read_reference(current)
         _history_key(workspace,current['path'])
         _v2_outer(current,value,admission=admission)
-        roots=_v2_header(value,config)
+        roots=_v2_header(value,config) if config is not None else _roots(value['storage_roots'])
+        if value['storage_roots']!=[str(r) for r in roots]:raise ValueError('noncanonical provision roots')
+        if witness is not None:
+            inventory=value['inventory']; inventory_before=witness.capture(inventory)
+            descriptor=_small_reference(inventory,memory_bytes=workspace.memory_bytes)
+            fields(descriptor,{'schema_version','kind','storage_roots','encoding','records','alias_count','file_count'},'resource inventory')
+            backing=descriptor['records']; backing_before=witness.capture(backing)
+            measurement=value['measurement']; measurement_before=witness.capture(measurement)
         summary=_read_inventory(value['inventory'],roots=roots,workspace=workspace,retain_paths=retain_paths)
-        _v2_accounting(value,config,summary['occupied_bytes'])
+        if config is not None:_v2_accounting(value,config,summary['occupied_bytes'])
+        else:
+            observed=_read_reference(value['measurement'])
+            fields(observed,{'schema_version','discovery','inventory','filesystems','memory','peak_rss_bytes'},'resource measurement')
+            if (type(observed['schema_version']) is not int or observed['schema_version']!=2 or
+                any(observed[k]!=value[k] for k in ('inventory','filesystems','memory'))):
+                raise ValueError('measurement binding mismatch')
+        if witness is not None:
+            for member,identity in ((current,before),(inventory,inventory_before),(backing,backing_before),(measurement,measurement_before)):
+                witness.commit(member,identity)
         if newer is not None:_adjacent(newer,value)
         if result is None:result=value
         newer=value;current=value['previous']
@@ -417,8 +434,13 @@ def _read_v2_chain(ref, *, config, workspace, admission, retain_paths=False):
 
 
 def _read_resource_provision(ref, *, config, live=False, require_v2=False, report_read=None):
-    config=_config(config)
     if type(live) is not bool or type(require_v2) is not bool:raise ValueError('live/version flags must be bool')
+    if report_read is not None:
+        from .trajectory_report_read import _ReportReadScope
+        if type(report_read) is not _ReportReadScope:raise TypeError('invalid report read owner')
+        if live or require_v2:raise ValueError('report resource acquisition must be cold')
+        return report_read.resource_provision(ref,config=config)
+    config=_config(config)
     value=_read_reference(ref)
     if not isinstance(value,dict):raise ValueError('resource provision object required')
     admission=live or require_v2
@@ -439,9 +461,104 @@ def _read_resource_provision(ref, *, config, live=False, require_v2=False, repor
         if not observation['memory_satisfied'] or not observation['storage_satisfied']:
             raise ValueError('live measured memory/storage shortage')
     if admission:_v2_outer(ref,result,admission=True)
-    # report_read intentionally conveys no reusable proof until BI3 registers
-    # and propagates the exact typed backing-stream obligations.
     return result
+
+
+def _small_reference(ref, *, memory_bytes=67108864):
+    """Bounded strict metadata read; never a backing-stream decoder."""
+    path=_inventory_io._reference(ref)
+    limit=min(_integer(memory_bytes,'working memory',minimum=1),67108864)//16
+    with _inventory_io._opened(path) as (stream,_):raw=stream.read(limit+1)
+    if len(raw)>limit:raise InventoryResourceError('resource metadata exceeds read workspace')
+    if hashlib.sha256(raw).hexdigest()!=ref['sha256']:raise ValueError('resource metadata hash mismatch')
+    return _inventory_io._decode(raw)
+
+
+def _resource_declaration(ref):
+    """Bounded, hash-verified prewrite recognition, independent of filenames.
+
+    Large ordinary artifacts are hashed in blocks without decoding. A changed
+    typed declaration must not turn into an unrecognized, exempt ordinary file.
+    """
+    path=_inventory_io._reference(ref);limit=67108864//16
+    with _inventory_io._opened(path) as (stream,_):
+        raw=stream.read(limit+1);hashed=hashlib.sha256(raw)
+        if len(raw)>limit:
+            while block:=stream.read(1048576):hashed.update(block)
+        if hashed.hexdigest()!=ref['sha256']:raise ValueError('resource declaration candidate hash mismatch')
+    if len(raw)>limit:return None
+    try:value=_inventory_io._decode(raw)
+    except ValueError:return None
+    return value if isinstance(value,dict) and value.get('kind') in ('resource_inventory_v2','resource_provision_v2') else None
+
+
+class _ResourceWitness:
+    """Constant-state identity commitment, only for exact resource evidence.
+
+    The full validator supplies members after validating their bytes/semantics.
+    No generic graph, per-alias or per-predecessor identity cache is retained.
+    """
+    def __init__(self, *, output_inodes=(), member=None):
+        self.hash=hashlib.sha256(b'resource-evidence-identities-v1\0')
+        self.output_inodes=output_inodes;self.member=member;self.matched=False
+
+    def capture(self,ref):
+        path=_inventory_io._reference(ref)
+        with _inventory_io._opened(path) as (_,info):identity=_inventory_io._observation(info)
+        if identity[:2] in self.output_inodes:raise ValueError('report output aliases resource evidence')
+        return identity
+
+    def commit(self,ref,before):
+        if self.capture(ref)!=before:raise ValueError('resource evidence changed during validation')
+        self.hash.update(_inventory_io._codec([ref,before]))
+        if self.member is not None and ref['path']==self.member['path']:
+            if ref!=self.member:raise ValueError('resource child reference conflicts with typed owner')
+            self.matched=True
+
+
+def _read_inventory_evidence(ref, *, memory_bytes=67108864, output_inodes=()):
+    witness=_ResourceWitness(output_inodes=output_inodes);before=witness.capture(ref)
+    descriptor=_small_reference(ref,memory_bytes=memory_bytes)
+    # The exact inventory reader below is authoritative, including closed fields.
+    if not isinstance(descriptor,dict) or 'storage_roots' not in descriptor or 'records' not in descriptor:
+        raise ValueError('resource inventory descriptor required')
+    roots=_roots(descriptor['storage_roots']);backing=descriptor['records'];backing_before=witness.capture(backing)
+    with _workspace(roots,memory_bytes=memory_bytes) as workspace:
+        summary=_read_inventory(ref,roots=roots,workspace=workspace)
+    witness.commit(ref,before);witness.commit(backing,backing_before)
+    return descriptor,summary,witness.hash.hexdigest()
+
+
+def _read_provision_evidence(ref, *, config, memory_bytes=67108864, output_inodes=(), member=None):
+    """Strict cold chain adapter; config=None is protection-only, never authority."""
+    witness=_ResourceWitness(output_inodes=output_inodes,member=member)
+    value=_read_reference(ref);_v2_outer(ref,value,admission=False)
+    if config is not None:config=_config(config);roots=_v2_header(value,config)
+    else:roots=_roots(value['storage_roots'])
+    with _workspace(roots,memory_bytes=memory_bytes) as workspace:
+        result=_read_v2_chain(ref,config=config,workspace=workspace,admission=False,witness=witness)
+    return result,witness.hash.hexdigest(),witness.matched
+
+
+def _provision_member(ref,member,*,memory_bytes=67108864):
+    """Hash-bound metadata lookup only; a hit still requires full validation.
+
+    Unrelated generic report inputs need not reread every inventory stream.
+    This lookup neither installs authority nor retains predecessor metadata.
+    """
+    value=_read_reference(ref);_v2_outer(ref,value,admission=False)
+    with _workspace(_roots(value['storage_roots']),memory_bytes=memory_bytes) as workspace:
+        while ref is not None:
+            value=_read_reference(ref);_history_key(workspace,ref['path']);_v2_outer(ref,value,admission=False)
+            descriptor=_small_reference(value['inventory'],memory_bytes=memory_bytes)
+            fields(descriptor,{'schema_version','kind','storage_roots','encoding','records','alias_count','file_count'},'resource inventory')
+            for role,child in (('provision',ref),('inventory',value['inventory']),('records',descriptor['records']),('measurement',value['measurement'])):
+                fields(child,{'path','sha256'},'resource child')
+                if child['path']==member['path']:
+                    if child!=member:raise ValueError('resource child reference conflicts with typed owner')
+                    return role
+            ref=value['previous']
+    return None
 
 
 def validate_resource_provision(ref, *, config, live=False):
