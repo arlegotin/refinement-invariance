@@ -63,7 +63,7 @@ class ExecutionRecoveryTests(unittest.TestCase):
             authorize_trajectory_protocol(p,c['protocol_path']);pref=file_reference(c['protocol_path'])
             root=Path(c['artifact_root']);data=case(c);refs=[]
             with SuiteStore(root,p['provenance'],row_schema='trajectory_v1') as store:
-                for method in c['method_configs'][:4]:
+                for method in [m for m in c['method_configs'] if m['method_id'] in ('least_squares_qr','dense_gd','trace_exponential','symmetric_normalized')]:
                     row=run_twins(data.task,request(c,data,method['method_id']),store)
                     from rilo.artifacts import RowKey
                     key=RowKey(**{k:row[k] for k in ('run_id','replication_id','phase','suite_id','case_id','method_id','mass_id')})
@@ -71,14 +71,40 @@ class ExecutionRecoveryTests(unittest.TestCase):
             marker=root/'stage-start.json';marker.write_bytes(canonical(dict(configuration_hash=digest(c))))
             key=SuiteKey(11,0,'trajectories',21);journal=root/('suite-cost-'+digest(key.to_json())+'.jsonl')
             journal.write_bytes(b'{"kind":"start"}\n');original=journal.read_bytes()
-            args=dict(protocol=pref,reason='interrupted operation',stage_start=file_reference(marker),suite_journals=[file_reference(journal)],terminal_rows=refs)
+            observation=Path(tmp)/'operator-observation.json'
+            observation.write_bytes(canonical(dict(kind='operator_stop_observation_v1',run_id=c['run_id'],replication_id=c['replication_id'],
+                accounting_status='lower_bound_unknown_unfinished_work',scientific_receipt=False,controller_directed=True,
+                completed_suites=0,run_result_exists=False,planned_suites=2,planned_rows_per_suite=18,
+                known_finalized_prior_scientific_elapsed_ns=123456,known_prior_retained_artifact_bytes=12,
+                session_id=123,pid=456,pid_absent_after_exit=True,signal='SIGINT',exit_code=130,
+                signal_time_utc='2026-01-01T00:00:00Z',reason='temporary fixture interruption',archived_logs={'development.log':'0'*64},
+                stage_start=dict(file_reference(marker),mtime_utc='2026-01-01T00:00:00Z'),
+                suite_journals=[dict(file_reference(journal),text=journal.read_text())],
+                terminal_rows=[dict(r,case_id='tr-s000-d0',mtime_utc='2026-01-01T00:00:00Z') for r in refs])))
+            observed_bytes=observation.read_bytes()
+            args=dict(protocol=pref,reason='interrupted operation',stage_start=file_reference(marker),suite_journals=[file_reference(journal)],terminal_rows=refs,observation=file_reference(observation))
             with self.assertRaisesRegex(IntegrityError,'journal'):
                 unfinished.snapshot_unfinished_stage(Path(tmp)/'omit.json',**dict(args,suite_journals=[]))
+            import os
+            alias=Path(tmp)/'alias'/'unfinished_archives';alias.mkdir(parents=True)
+            os.link(observation,alias/(args['observation']['sha256']+'.bin'))
+            with self.assertRaisesRegex(IntegrityError,'aliases'):
+                unfinished.snapshot_unfinished_stage(alias.parent/'unfinished.json',**args)
+            invalid=Path(tmp)/'invalid-observation.json';bad=json.loads(observed_bytes);bad['scientific_receipt']=True
+            invalid.write_bytes(canonical(bad))
+            with self.assertRaisesRegex(IntegrityError,'non-scientific'):
+                unfinished.snapshot_unfinished_stage(Path(tmp)/'invalid-snapshot.json',**dict(args,observation=file_reference(invalid)))
             ref=unfinished.snapshot_unfinished_stage(Path(tmp)/'snapshot'/'unfinished.json',**args)
             value=unfinished.read_unfinished_stage(ref)
             self.assertEqual(len(value['terminal_rows']),4);self.assertEqual(value['completed_suite_ids'],[])
             self.assertEqual(value['known_elapsed_ns'],0);self.assertFalse(value['accounting_complete'])
             self.assertEqual(journal.read_bytes(),original)
+            self.assertEqual(observation.read_bytes(),observed_bytes)
+            self.assertEqual(Path(value['observation']['archive']['path']).suffix,'.bin')
+            self.assertEqual(Path(value['observation']['archive']['path']).read_bytes(),observed_bytes)
+            self.assertFalse(value['observation']['scientific_receipt'])
+            self.assertFalse(value['observation']['observation_eligible'])
+            self.assertTrue({str(marker),str(journal),str(observation)}.isdisjoint({r['path'] for r in value['closure']}))
             stages={s:dict(status='not_run',reason='not authorized',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
             stages['development']=dict(status='incomplete',reason='stopped',receipts=[],protocols=[pref],attempts=[ref])
             destination=Path(tmp)/'input';build_trajectory_report_input(destination/'report-input.json',stages=stages,controls_reason='not run')
@@ -89,6 +115,10 @@ class ExecutionRecoveryTests(unittest.TestCase):
             self.assertEqual(before,after);self.assertEqual(after['runs'],[])
             self.assertEqual(after['resources']['unfinished_stages'][0]['partial_row_count'],4)
             self.assertFalse(after['resources']['resource_ceiling_certified'])
+            self.assertEqual(after['resources']['scientific_elapsed_ns'],0)  # Operator timing hints are contextual only.
+            opaque=Path(value['observation']['archive']['path']);opaque.write_bytes(observed_bytes+b' ')
+            with self.assertRaises(IntegrityError):unfinished.read_unfinished_stage(ref)
+            opaque.write_bytes(observed_bytes)
             archive=Path(value['suite_journals'][0]['archive']['path']);archive.write_bytes(b'corrupt')
             with self.assertRaises(IntegrityError):unfinished.read_unfinished_stage(ref)
 
@@ -170,6 +200,7 @@ def recovery_fixture(tmp):
     p['provenance']['source_tree_hash']=digest(evidence['source_manifest']);source=admin/'old-source.json';source.write_bytes(canonical(evidence));p['provenance_evidence']=file_reference(source)
     p['seal_hash']=_hash_protocol(p);protocol=Path(old['protocol_path']);protocol.parent.mkdir(parents=True,exist_ok=True);protocol.write_bytes(canonical(p))
     marker=Path(old['artifact_root'])/'stage-start.json';marker.write_bytes(canonical(dict(configuration_hash=digest(old))))
+    (Path(old['artifact_root'])/'checkpoint-orphan.bin').write_bytes(b'unreferenced physical space')
     unfinished=snapshot_unfinished_stage(tmp/'old-input'/'unfinished.json',protocol=file_reference(protocol),reason='external stop',stage_start=file_reference(marker),suite_journals=[],terminal_rows=[])
     stages={s:dict(status='not_run',reason='not authorized',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
     stages['development']=dict(status='incomplete',reason='stopped',receipts=[],protocols=[file_reference(protocol)],attempts=[unfinished])
@@ -406,3 +437,45 @@ class TransactionStopTests(unittest.TestCase):
             journal=root/'execution-phase.jsonl';journal.write_bytes(canonical(dict(kind='start',configuration_hash=digest(c)))+b'\n')
             totals=resource_totals([json.loads(pointer.read_text())]);self.assertFalse(totals['accounting_complete'])
             self.assertGreaterEqual(totals['prior_scientific_elapsed_ns'],20)
+
+class RecoveryInventoryPurityTests(unittest.TestCase):
+    def test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer(self):
+        from rilo.trajectory_recovery import read_execution_recovery
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,authorize_trajectory_protocol
+        from rilo.trajectory_evidence import file_reference,collect_trajectory_calibration
+        from rilo.provenance import canonical
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            c,ref=recovery_fixture(tmp);recovery=read_execution_recovery(ref)
+            p=prepare_trajectory_protocol(c,purpose='calibration',allocation=recovery['allocation'],admission=recovery['original_admission'],execution_recovery=ref)
+            authorize_trajectory_protocol(p,c['protocol_path'])
+            stages={s:dict(status='not_run',reason='not authorized',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
+            stages['calibration']=dict(status='incomplete',reason='authorized only',receipts=[],protocols=[file_reference(c['protocol_path'])],attempts=[])
+            target=Path(tmp)/'corrected-input';build_trajectory_report_input(target/'report-input.json',stages=stages,controls_reason='not run')
+            before=canonical(assemble_trajectory_report([target])[0])
+            orphan=Path(tmp)/'old'/'runs'/'trajectories'/'development'/'checkpoint-orphan.bin'
+            orphan.write_bytes(b'changed unreferenced physical space size')
+            orphan.with_name('later-orphan.bin').write_bytes(b'new unreferenced membership')
+            with patch.object(Path,'rglob',side_effect=AssertionError('historical inventory glob')),patch('rilo.provenance.discover',side_effect=AssertionError('historical discovery')):
+                self.assertEqual(canonical(assemble_trajectory_report([target])[0]),before)
+            with patch('rilo.provenance.discover',side_effect=AssertionError('discovery after changed storage')),patch('rilo.trajectory_tasks.generate_regression_case',side_effect=AssertionError('RNG')):
+                with self.assertRaisesRegex(IntegrityError,'storage'):
+                    collect_trajectory_calibration(c)
+
+    def test_exact_standalone_storage_file_does_not_freeze_its_broad_parent(self):
+        from rilo.trajectory_recovery import read_execution_recovery,prepare_execution_recovery
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,authorize_trajectory_protocol,preflight_execution
+        with tempfile.TemporaryDirectory() as tmp:
+            c,ref=recovery_fixture(tmp);value=read_execution_recovery(ref)
+            previous=json.loads(Path(value['previous_report_input']['path']).read_text())
+            old_config=Path(tmp)/'standalone-old-config.json';old_config.write_text('{"fixture":"old config"}')
+            fresh=prepare_execution_recovery(c,original_admission=value['original_admission'],previous_report_input=value['previous_report_input'],
+                actual_decision_records=[Path(r['path']).read_text() for r in value['actual_decision_records']],allocation=value['allocation'],
+                prior_storage_roots=previous['canonical_roots']+[str(old_config)],amendment=value['amendment'])
+            bound=read_execution_recovery(fresh)
+            self.assertIn(str(old_config.resolve()),bound['standalone_storage_files'])
+            self.assertNotIn(str(Path(tmp)),bound['prior_storage_roots'])
+            p=prepare_trajectory_protocol(c,purpose='calibration',allocation=value['allocation'],admission=value['original_admission'],execution_recovery=fresh)
+            authorize_trajectory_protocol(p,c['protocol_path'])
+            old_config.with_name('unrelated-later-file.json').write_text('{}')
+            preflight_execution(c,purpose='calibration')

@@ -149,7 +149,7 @@ def validate_protocol(protocol,*,sealed=False,live=False):
         raise ValueError('unknown trajectory protocol')
     if recovery:
         from .trajectory_recovery import validate_recovery_binding
-        validate_recovery_binding(protocol)
+        validate_recovery_binding(protocol,live=live)
     config=validate_trajectory_config(protocol['config']);bootstrap_budget(config);production=config['execution_scope']=='production'
     if protocol['state'] not in ('authorized','sealed') or sealed and protocol['state']!='sealed':raise ValueError('fixed-N execution requires sealed protocol')
     if protocol['purpose'] not in ('study','selection','calibration'):raise ValueError('unknown protocol purpose')

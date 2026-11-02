@@ -25,7 +25,7 @@ FIELDS={'schema_version','kind','original_admission','previous_report_input','ac
     'allocation','amendment','run_id','replication_id','previous_run_id','previous_replication_id',
     'provenance','provenance_evidence','corrected_root','stage_roots','prior_storage_roots','storage_inventory',
     'prior_retained_artifact_bytes','additional_runtime_ns','shared_storage_budget_bytes',
-    'aggregate_original_ceiling_certified','claim_eligible','allocation_binding'}
+    'aggregate_original_ceiling_certified','claim_eligible','allocation_binding','standalone_storage_files'}
 
 
 def check_recovery_purpose(config,purpose):
@@ -114,16 +114,28 @@ def prepare_execution_recovery(config, *, original_admission, previous_report_in
     prov,evidence=build_provenance(config)
     if prov['source_tree_hash']!=change['repaired_source_tree_hash'] or any(p['provenance']['source_tree_hash']==prov['source_tree_hash'] for p in old_protocols):
         raise IntegrityError('recovery requires the freshly reviewed repaired source')
-    roots=_roots(prior_storage_roots)
+    supplied=_roots(prior_storage_roots)
+    if any(not p.is_dir() and not p.is_file() for p in supplied):raise IntegrityError('stopped storage path missing')
+    roots=[p for p in supplied if p.is_dir()]
+    if not all(any(Path(root).is_relative_to(r) for r in roots) for root in old_roots):
+        raise IntegrityError('shared storage inventory omitted a stopped scientific root')
     audit=read_json(verify_file(change['previous_report_audit']))
-    required_roots=old_roots+[str(previous.parent),str(Path(audit['report_manifest']['path']).parent)]
-    required_files=index['references']+[previous_report_input,change['previous_report_audit'],original_admission]
-    if (not all(any(Path(root).is_relative_to(r) for r in roots) for root in required_roots) or
-            not all(any(Path(ref['path']).is_relative_to(r) for r in roots) for ref in required_files)):
-        raise IntegrityError('shared storage inventory omitted stopped evidence or its frozen report/audit closure')
+    manifest_path=verify_file(audit['report_manifest']);manifest=read_json(manifest_path)
+    named={p for p in supplied if p.is_file()}
+    # Exact historical/admin files outside scientific roots never freeze their
+    # broad parents (which may later contain the corrected run's files).
+    for ref in index['references']+[previous_report_input,change['previous_report_audit'],original_admission,
+            amendment,change['repaired_source_manifest'],allocation,audit['report_manifest']]:
+        named.add(Path(ref['path']).resolve())
+    for relative,sha in manifest['outputs'].items():
+        path=Path(relative)
+        if path.is_absolute() or '..' in path.parts:raise IntegrityError('unsafe prior report output path')
+        named.add(verify_file(dict(path=str(manifest_path.parent/path),sha256=sha)))
+    operation=manifest_path.parent/'report-operation.json'
+    if operation.is_file():named.add(operation)
     corrected=Path(config['artifact_root']).resolve().parent
-    if any(corrected.is_relative_to(r) or r.is_relative_to(corrected) for r in roots):
-        raise IntegrityError('corrected and stopped storage roots must be disjoint')
+    if any(corrected.is_relative_to(r) or r.is_relative_to(corrected) for r in supplied):
+        raise IntegrityError('corrected and stopped storage paths must be disjoint')
     for name in ('calibration','eta-controls','selection','development','frontier'):
         if any(p.is_file() for p in (corrected/name).rglob('*')):
             raise IntegrityError('corrected execution must not have started before recovery authorization')
@@ -138,16 +150,11 @@ def prepare_execution_recovery(config, *, original_admission, previous_report_in
         if binding_path.exists() and read_json(binding_path)!=binding:
             raise IntegrityError('amendment is already bound to one corrected attempt')
         _atomic_write(binding_path,canonical(binding),immutable=True)
-    inventory=[];seen=set()
-    for root in roots:
-        if not root.is_dir():raise IntegrityError('stopped storage root missing')
-        for path in sorted(root.rglob('*')):
-            if path.is_symlink():raise IntegrityError('storage inventory cannot hide symlink bytes')
-            if not path.is_file():continue
-            stat=path.stat();identity=(stat.st_dev,stat.st_ino)
-            if identity in seen:continue
-            seen.add(identity)
-            inventory.append(dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),bytes=stat.st_size))
+    named.add(binding_path.resolve())
+    named.add(binding_path.with_suffix('.lock').resolve())
+    standalone=sorted(p for p in named if not p.is_relative_to(corrected) and not any(p.is_relative_to(r) for r in roots))
+    inventory=[dict(origin_path=str(path),observed_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),bytes=path.stat().st_size)
+               for path in _inventory_files(roots,standalone)]
     total=sum(v['bytes'] for v in inventory)
     if total+65536>=STORAGE_BYTES:raise IntegrityError('stopped retained storage exhausts shared allowance')
     root=corrected/'recovery-authorization';root.mkdir(parents=True,exist_ok=True)
@@ -160,7 +167,7 @@ def prepare_execution_recovery(config, *, original_admission, previous_report_in
         run_id=config['run_id'],replication_id=0,previous_run_id=actual[0]['run_id'],previous_replication_id=actual[0]['replication_id'],
         provenance=prov,provenance_evidence=file_reference(write_evidence(root,evidence)),corrected_root=str(corrected),
         stage_roots={name:str(corrected/name) for name in ('calibration','eta-controls','selection','development','frontier')},
-        prior_storage_roots=[str(r) for r in roots],storage_inventory=inventory,prior_retained_artifact_bytes=total,
+        prior_storage_roots=[str(r) for r in roots],standalone_storage_files=[str(p) for p in standalone],storage_inventory=inventory,prior_retained_artifact_bytes=total,
         additional_runtime_ns=RUNTIME_NS,shared_storage_budget_bytes=STORAGE_BYTES,
         aggregate_original_ceiling_certified=False,claim_eligible=False,allocation_binding=file_reference(binding_path))
     ref=publish_receipt(root,KIND,value);read_execution_recovery(ref)
@@ -188,9 +195,10 @@ def read_execution_recovery(ref):
             digest(source['dependencies'])!=value['provenance']['dependencies_hash'] or
             digest(source['stable_environment'])!=value['provenance']['environment_hash']):
         raise IntegrityError('recovery repaired provenance changed')
-    roots=_roots(value['prior_storage_roots']);corrected=Path(value['corrected_root'])
-    if not corrected.is_absolute() or corrected.resolve()!=corrected or [str(r) for r in roots]!=value['prior_storage_roots']:
-        raise IntegrityError('recovery storage roots are not canonical absolute paths')
+    roots=_declared_paths(value['prior_storage_roots']);standalone=_declared_paths(value['standalone_storage_files'])
+    corrected=_declared_paths([value['corrected_root']])[0]
+    if any(p.is_relative_to(corrected) or any(p.is_relative_to(r) for r in roots) for p in standalone):
+        raise IntegrityError('standalone storage would double count a declared root')
     binding=read_json(verify_file(value['allocation_binding']))
     if binding!=dict(schema_version=1,amendment=value['amendment'],allocation=value['allocation'],run_id=value['run_id'],
             replication_id=0,corrected_root=str(corrected),source_tree_hash=value['provenance']['source_tree_hash']):
@@ -200,32 +208,57 @@ def read_execution_recovery(ref):
     if any(corrected.is_relative_to(r) or r.is_relative_to(corrected) for r in roots):raise IntegrityError('recovery roots overlap')
     seen=set();total=0
     for item in value['storage_inventory']:
-        fields(item,{'path','sha256','bytes'},'frozen storage item');path=Path(item['path'])
-        if str(path) in seen or not any(path.is_relative_to(r) for r in roots) or type(item['bytes']) is not int or item['bytes']<0:
+        fields(item,{'origin_path','observed_sha256','bytes'},'frozen storage item');path=_declared_paths([item['origin_path']])[0]
+        if str(path) in seen or not (any(path.is_relative_to(r) for r in roots) or path in standalone) or type(item['bytes']) is not int or item['bytes']<0:
             raise IntegrityError('invalid frozen storage inventory')
-        if not isinstance(item['sha256'],str) or len(item['sha256'])!=64 or any(c not in '0123456789abcdef' for c in item['sha256']):
+        if not isinstance(item['observed_sha256'],str) or len(item['observed_sha256'])!=64 or any(c not in '0123456789abcdef' for c in item['observed_sha256']):
             raise IntegrityError('invalid frozen storage hash')
         seen.add(str(path));total+=item['bytes']
     if total!=value['prior_retained_artifact_bytes'] or total+65536>=STORAGE_BYTES:
         raise IntegrityError('recovery storage arithmetic changed')
-    # Size/membership checks preserve the frozen storage charge without parsing
-    # old scientific arrays/trials. Historical report/audit verifies their hashes.
-    current={};inodes=set()
-    for root in roots:
-        for path in sorted(root.rglob('*')):
-            if path.is_symlink():raise IntegrityError('symlink in stopped storage inventory')
-            if not path.is_file():continue
-            stat=path.stat();inode=(stat.st_dev,stat.st_ino)
-            if inode in inodes:continue
-            inodes.add(inode);current[str(path)]=stat.st_size
-    if current!={item['path']:item['bytes'] for item in value['storage_inventory']}:
-        raise IntegrityError('frozen stopped storage membership/size changed')
     return value
 
 
-def validate_recovery_binding(protocol):
+def _declared_paths(paths):
+    """Pure lexical validation: historical inventory is not a live dependency."""
+    if not isinstance(paths,list):raise IntegrityError('storage paths require a list')
+    result=[Path(p) for p in paths]
+    if (len(set(result))!=len(result) or any(not p.is_absolute() or '..' in p.parts or str(p)!=raw for p,raw in zip(result,paths))
+            or any(a!=b and a.is_relative_to(b) for a in result for b in result)):
+        raise IntegrityError('invalid declared storage membership')
+    return result
+
+
+def _inventory_files(roots,standalone):
+    """Live, bounded storage inventory; called only at capture/admission."""
+    paths=[];seen=set()
+    for root in roots:
+        if not root.is_dir():raise IntegrityError('stopped storage root missing')
+        paths.extend(sorted(root.rglob('*')))
+    paths.extend(standalone)
+    result=[]
+    for path in paths:
+        if path.is_symlink():raise IntegrityError('symlink in stopped storage inventory')
+        if not path.is_file():
+            if path in standalone:raise IntegrityError('standalone stopped storage file missing')
+            continue
+        stat=path.stat();inode=(stat.st_dev,stat.st_ino)
+        if inode in seen:continue
+        seen.add(inode);result.append(path)
+    return result
+
+
+def _validate_live_storage(value):
+    current={str(p):p.stat().st_size for p in _inventory_files(
+        [Path(r) for r in value['prior_storage_roots']],[Path(p) for p in value['standalone_storage_files']])}
+    if current!={item['origin_path']:item['bytes'] for item in value['storage_inventory']}:
+        raise IntegrityError('frozen stopped storage membership/size changed')
+
+
+def validate_recovery_binding(protocol,*,live=False):
     c=protocol['config'];check_recovery_purpose(c,protocol['purpose'])
     value=read_execution_recovery(protocol['execution_recovery'])
+    if live:_validate_live_storage(value)
     if (protocol['allocation']!=value['allocation'] or protocol['admission']!=value['original_admission'] or
             c['run_id']!=value['run_id'] or c['replication_id']!=value['replication_id'] or
             protocol['state']!='authorized' or protocol['claim_eligible'] is not False or
@@ -233,6 +266,8 @@ def validate_recovery_binding(protocol):
         raise IntegrityError('recovery protocol exceeds its descriptive authorization')
     from .trajectory_protocol import _verify_stage_source
     _verify_stage_source(value,protocol['provenance'])
+    if not Path(c['protocol_path']).resolve().is_relative_to(Path(value['corrected_root'])):
+        raise IntegrityError('recovery protocol metadata must live in the corrected storage root')
     root=str(Path(c['artifact_root']).resolve())
     if protocol['purpose']=='calibration':expected=['calibration']
     elif protocol['purpose']=='selection':expected=['eta-controls','selection']

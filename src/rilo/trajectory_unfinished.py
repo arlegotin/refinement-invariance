@@ -43,10 +43,35 @@ def _journal(raw):
 
 def _archive(output,ref,label):
     path=verify_file(ref);raw=path.read_bytes()
-    archive=output.parent/'unfinished_archives'/(ref['sha256']+path.suffix)
+    suffix='.bin' if label=='operator_observation' else path.suffix
+    archive=output.parent/'unfinished_archives'/(ref['sha256']+suffix)
     archive.parent.mkdir(parents=True,exist_ok=True)
     _atomic_write(archive,raw,immutable=True)
     return dict(origin_location=str(path.resolve()),origin_sha256=ref['sha256'],archive=file_reference(archive),label=label)
+
+
+
+def _validate_operator_observation(raw,config,stage_start,journals,terminal_rows):
+    """Read contextual metadata without following any of its embedded refs."""
+    try:value=json.loads(raw)
+    except (ValueError,UnicodeError) as error:raise IntegrityError('invalid operator observation bytes') from error
+    if (not isinstance(value,dict) or value.get('kind')!='operator_stop_observation_v1' or
+            value.get('scientific_receipt') is not False or
+            value.get('accounting_status')!='lower_bound_unknown_unfinished_work' or
+            value.get('run_id')!=config['run_id'] or value.get('replication_id')!=config['replication_id']):
+        raise IntegrityError('operator observation identity/non-scientific status changed')
+    def identity(ref):
+        if not isinstance(ref,dict) or not {'path','sha256'}<=set(ref):
+            raise IntegrityError('operator observation lacks explicit origin identity')
+        return ref['path'],ref['sha256']
+    if identity(value.get('stage_start'))!=identity(stage_start):
+        raise IntegrityError('operator observation stage origin changed')
+    for name,expected in (('suite_journals',journals),('terminal_rows',terminal_rows)):
+        actual=value.get(name)
+        if not isinstance(actual,list) or len(actual)!=len(expected) or {identity(r) for r in actual}!={identity(r) for r in expected}:
+            raise IntegrityError('operator observation origins differ from captured '+name)
+    if value.get('planned_suites',len(config['suite_ids']))!=len(config['suite_ids']) or value.get('planned_rows_per_suite',len(config['stratum_ids'])*len(config['method_configs']))!=len(config['stratum_ids'])*len(config['method_configs']):
+        raise IntegrityError('operator observation planned membership changed')
 
 
 def snapshot_unfinished_stage(output, *, protocol, reason, stage_start,
@@ -72,9 +97,13 @@ def snapshot_unfinished_stage(output, *, protocol, reason, stage_start,
         raise IntegrityError('omitted, duplicate or unplanned terminal rows')
     closure=EvidenceClosure();closure.walk(protocol)
     for ref in terminal_rows:closure.file(ref,root)
-    for ref in [stage_start,*suite_journals]+([] if observation is None else [observation]):closure.file(ref,root)
+    for ref in [stage_start,*suite_journals]:closure.file(ref,root)
+    if observation is not None:
+        _validate_operator_observation(verify_file(observation).read_bytes(),c,stage_start,suite_journals,terminal_rows)
     archives=['unfinished_archives/'+r['sha256']+Path(r['path']).suffix for r in [stage_start,*suite_journals]]
-    protect_output(output.parent,closure.result(),sorted(closure.roots|{str(root)}),[output.name,*archives])
+    if observation is not None:archives.append('unfinished_archives/'+observation['sha256']+'.bin')
+    protected_refs=closure.result()+([] if observation is None else [observation])
+    protect_output(output.parent,protected_refs,sorted(closure.roots|{str(root)}),[output.name,*archives])
     archived_marker=_archive(output,stage_start,'stage_start');journals=[];known=0;unknown=['stage_controller_unclosed']
     completed=[]
     for ref in suite_journals:
@@ -86,16 +115,18 @@ def snapshot_unfinished_stage(output, *, protocol, reason, stage_start,
             from .trajectories import load_completed_admission
             load_completed_admission(root,SuiteKey(c['run_id'],c['replication_id'],'trajectories',sid),p['provenance'])
             completed.append(sid)
+    archived_observation=None if observation is None else dict(_archive(output,observation,'operator_observation'),
+        scientific_receipt=False,observation_eligible=False)
     value=dict(schema_version=1,kind=KIND,protocol=protocol,config=c,provenance=p['provenance'],
         artifact_root=str(root),stage=c['stage'],reason=reason,claim_eligible=False,observation_eligible=False,
         stage_start=archived_marker,suite_journals=journals,terminal_rows=terminal_rows,
-        observation=observation,planned_suite_ids=c['suite_ids'],planned_keys=[k.to_json() for k in sorted(keys)],
+        observation=archived_observation,planned_suite_ids=c['suite_ids'],planned_keys=[k.to_json() for k in sorted(keys)],
         completed_suite_ids=completed,known_elapsed_ns=known,unknown_boundaries=unknown,
         accounting_status='lower_bound',accounting_complete=False,resource_ceiling_certified=False,closure=[])
     # Mutable origins are descriptive strings only. Freeze only archived bytes.
     frozen=EvidenceClosure();frozen.walk(protocol)
     frozen.walk(archived_marker);frozen.walk(journals)
-    if observation is not None:frozen.walk(observation)
+    if archived_observation is not None:frozen.walk(archived_observation)
     for ref in terminal_rows:frozen.file(ref,root)
     value['closure']=frozen.result()
     _validate(value)
@@ -138,6 +169,17 @@ def _validate(value):
             or any(sid not in c['suite_ids'] for sid in value['completed_suite_ids'])):
         raise IntegrityError('unfinished completed-suite membership changed')
     if not isinstance(value['reason'],str) or not value['reason'].strip():raise IntegrityError('unfinished reason missing')
+    if value['observation'] is not None:
+        observation=value['observation']
+        fields(observation,{'origin_location','origin_sha256','archive','label','scientific_receipt','observation_eligible'},'archived operator observation')
+        if (observation['label']!='operator_observation' or observation['scientific_receipt'] is not False or
+                observation['observation_eligible'] is not False or observation['origin_sha256']!=observation['archive']['sha256'] or
+                Path(observation['archive']['path']).suffix!='.bin'):
+            raise IntegrityError('operator observation must remain opaque non-scientific evidence')
+        marker=value['stage_start']
+        _validate_operator_observation(verify_file(observation['archive']).read_bytes(),c,
+            dict(path=marker['origin_location'],sha256=marker['origin_sha256']),
+            [dict(path=j['origin_location'],sha256=j['origin_sha256']) for j in value['suite_journals']],value['terminal_rows'])
     from .trajectory_report_inputs import EvidenceClosure
     frozen=EvidenceClosure();frozen.walk(value['protocol']);frozen.walk(value['stage_start']);frozen.walk(value['suite_journals'])
     if value['observation'] is not None:frozen.walk(value['observation'])
