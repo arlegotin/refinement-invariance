@@ -302,3 +302,214 @@ class ResultsFirstExecutionTests(unittest.TestCase):
 
 def protocol_source(protocol):
     return json.loads(Path(protocol['provenance_evidence']['path']).read_text())['source_manifest']
+
+
+class ResultsFirstReviewFixTests(unittest.TestCase):
+    @staticmethod
+    def stage_value(config,owner):
+        return dict(schema_version=1,kind='trajectory_stage_v1',config=config,provenance=owner.provenance,
+            artifact_root=str(owner.root),elapsed_ns=0,accounting_status='exact',resource_passed=True,
+            peak_rss_bytes=0,claim_eligible=False)
+
+    @staticmethod
+    def retained_bytes(root):
+        return sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+
+    @staticmethod
+    def long_history(root,config):
+        pair=canonical(dict(kind='start',configuration_hash=digest(config)))+b'\n'
+        pair+=canonical(dict(kind='end',configuration_hash=digest(config),elapsed_ns=1))+b'\n'
+        (root/'execution-suite.jsonl').write_bytes(pair*400)
+
+    def test_long_closed_history_is_measured_before_bounded_terminal_writes(self):
+        import rilo.trajectory_evidence as evidence
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from time import perf_counter_ns
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            root=Path(config['artifact_root']);self.long_history(root,config)
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                offset=[0];boundary={};writes=[];original_write=evidence._atomic_write;original_check=owner.check_boundary
+                journal=root/'run-result-finalization.jsonl'
+                def occupied():return self.retained_bytes(root)
+                def free(_):
+                    if not boundary:return SimpleNamespace(free=10**10)
+                    # Exactly 64KiB plus 32 bytes of measured free growth remains.
+                    return SimpleNamespace(free=3*10**9+65536+32-(occupied()-boundary['occupied']))
+                def check(kind):
+                    if kind=='finalization':
+                        boundary.update(occupied=occupied(),journal_bytes=journal.stat().st_size)
+                    return original_check(kind)
+                def write(path,raw,**kwargs):
+                    result=original_write(path,raw,**kwargs)
+                    if boundary:writes.append((str(path),len(raw)))
+                    if Path(path).name.startswith('execution-') and len(raw)>65536:offset[0]+=20000*10**9
+                    return result
+                with patch.object(owner,'check_boundary',side_effect=check),patch.object(evidence,'_atomic_write',side_effect=write), \
+                     patch('rilo.trajectory_execution_scope.perf_counter_ns',side_effect=lambda:perf_counter_ns()+offset[0]), \
+                     patch('rilo.resource_provision.shutil.disk_usage',side_effect=free):
+                    result=evidence.finalize_stage_receipt(root,'trajectory_stage_v1',self.stage_value(config,owner),
+                        root/'run-result.json',config=config,execution=owner)
+                    terminal_bytes=sum(size for _,size in writes)+journal.stat().st_size-boundary['journal_bytes']
+                    self.assertLessEqual(terminal_bytes,65536)
+                    self.assertTrue(result['resource_passed'])
+                    self.assertGreaterEqual(result['elapsed_ns'],20000*10**9)
+                    self.assertEqual(result['finalization']['retained_bytes'],boundary['occupied'])
+                    self.assertGreater(boundary['occupied'],89200)
+                    self.assertFalse(any(Path(path).name.startswith('execution-') for path,_ in writes))
+
+    def test_snapshot_growth_shortage_cannot_publish_a_passing_seal(self):
+        import rilo.trajectory_evidence as evidence
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            root=Path(config['artifact_root']);self.long_history(root,config)
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                bulk=[False];original=evidence._atomic_write
+                def write(path,raw,**kwargs):
+                    result=original(path,raw,**kwargs)
+                    if Path(path).name.startswith('execution-') and len(raw)>65536:bulk[0]=True
+                    return result
+                def free(_):return SimpleNamespace(free=3*10**9+65535 if bulk[0] else 10**10)
+                with patch.object(evidence,'_atomic_write',side_effect=write),patch('rilo.resource_provision.shutil.disk_usage',side_effect=free):
+                    with self.assertRaises((GateError,ValueError)):
+                        evidence.finalize_stage_receipt(root,'trajectory_stage_v1',self.stage_value(config,owner),
+                            root/'run-result.json',config=config,execution=owner)
+                    self.assertFalse((root/'run-result-admission.json').exists())
+
+    @staticmethod
+    def rebind_graph(ref,seal,destination,*,payload_updates=None):
+        """Rehash the entire local graph while retaining its original authority."""
+        from rilo.trajectory_evidence import read_receipt,publish_receipt,file_reference
+        payload,arrays=read_receipt(ref);payload.update(payload_updates or {})
+        destination.mkdir(parents=True,exist_ok=True)
+        rebound=publish_receipt(destination,ref['kind'],payload,arrays)
+        seal=copy.deepcopy(seal);seal['raw']=rebound
+        def copy_snapshot(item):
+            path=destination/'trajectory_evidence'/Path(item['path']).name
+            path.write_bytes(Path(item['path']).read_bytes())
+            return file_reference(path)
+        if 'operation_journals' in seal:
+            seal['operation_journals']=[copy_snapshot(item) for item in seal['operation_journals']]
+        else:
+            index=json.loads(Path(seal['operation_journal_index']['path']).read_text())
+            for entry in index['journals']:entry['snapshot']=copy_snapshot(entry['snapshot'])
+            path=destination/'trajectory_evidence'/('operation-journals-'+digest(index)+'.json')
+            path.write_bytes(canonical(index));seal['operation_journal_index']=file_reference(path)
+        events=[json.loads(line) for line in Path(seal['journal']['path']).read_text().splitlines()]
+        events[-1]['raw']=rebound
+        journal=destination/Path(seal['journal']['path']).name
+        journal.write_bytes(b'\n'.join(canonical(event) for event in events)+b'\n')
+        seal['journal']=file_reference(journal)
+        (destination/payload['finalization_pointer']).write_bytes(_envelope('trajectory_stage_finalization_v2',seal))
+        return rebound
+
+    def test_relocated_whole_stage_graph_cannot_borrow_original_provision(self):
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_evidence import finalize_stage_receipt,read_stage_receipt
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_report_read import _ReportReadScope
+        for mutation in ('relocated_graph','foreign_top_level_root'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+                root=Path(config['artifact_root']);foreign=Path(tmp).resolve()/'unprovisioned'
+                with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                    result=finalize_stage_receipt(root,'trajectory_stage_v1',self.stage_value(config,owner),
+                        root/'run-result.json',config=config,execution=owner)
+                ref=json.loads((root/'run-result.json').read_text())
+                forged=self.rebind_graph(ref,result['finalization'],foreign if mutation=='relocated_graph' else root,
+                    payload_updates={'artifact_root':str(foreign)} if mutation=='foreign_top_level_root' else None)
+                with self.subTest(reader='direct'),self.assertRaises(IntegrityError):read_stage_receipt(forged)
+                with self.subTest(reader='cold_closure'),self.assertRaises(IntegrityError):
+                    closure=EvidenceClosure();closure.walk(forged);closure.result()
+                with _ReportReadScope() as reader:
+                    with self.subTest(reader='owned_read'),self.assertRaises(IntegrityError):reader.stage_payload(forged)
+                with _ReportReadScope() as reader:
+                    with self.subTest(reader='owned_closure'),self.assertRaises(IntegrityError):
+                        closure=EvidenceClosure(_report_read=reader);closure.walk(forged);closure.result()
+
+    def test_cold_stage_reader_checks_combined_terminal_bytes(self):
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_evidence import finalize_stage_receipt,read_stage_receipt,file_reference
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_report_read import _ReportReadScope
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            root=Path(config['artifact_root'])
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                result=finalize_stage_receipt(root,'trajectory_stage_v1',self.stage_value(config,owner),
+                    root/'run-result.json',config=config,execution=owner)
+            ref=json.loads((root/'run-result.json').read_text());seal=copy.deepcopy(result['finalization'])
+            journal=Path(seal['journal']['path']);lines=journal.read_bytes().splitlines(keepends=True)
+            lines[-1]=b' '*65536+lines[-1];journal.write_bytes(b''.join(lines));seal['journal']=file_reference(journal)
+            (root/'run-result-admission.json').write_bytes(_envelope('trajectory_stage_finalization_v2',seal))
+            with self.assertRaises(IntegrityError):read_stage_receipt(ref)
+            with _ReportReadScope() as reader,self.assertRaises(IntegrityError):
+                closure=EvidenceClosure(_report_read=reader);closure.walk(ref);closure.result()
+
+    def test_terminal_combined_bound_is_checked_before_either_write(self):
+        import rilo.trajectory_evidence as evidence
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            root=Path(config['artifact_root'])
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                original=evidence._envelope
+                def padded(kind,payload):
+                    raw=original(kind,payload)
+                    return raw+b' '*(65536-len(raw)) if kind=='trajectory_stage_finalization_v2' else raw
+                with patch.object(evidence,'_envelope',side_effect=padded):
+                    with self.assertRaises(IntegrityError):
+                        evidence.finalize_stage_receipt(root,'trajectory_stage_v1',self.stage_value(config,owner),
+                            root/'run-result.json',config=config,execution=owner)
+                self.assertEqual(len((root/'run-result-finalization.jsonl').read_bytes().splitlines()),1)
+                self.assertFalse((root/'run-result-admission.json').exists())
+
+    def test_exact_open_prefix_and_index_are_retained_by_cold_and_owned_closure(self):
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_evidence import finalize_stage_receipt,file_reference
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.trajectory_report_read import _ReportReadScope
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            root=Path(config['artifact_root']);self.long_history(root,config)
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                result=finalize_stage_receipt(root,'trajectory_stage_v1',self.stage_value(config,owner),
+                    root/'run-result.json',config=config,execution=owner)
+                index_ref=result['finalization']['operation_journal_index'];index=json.loads(Path(index_ref['path']).read_text())
+                current=next(e for e in index['journals'] if e['origin']==str(owner.journal))
+                self.assertEqual(Path(current['snapshot']['path']).read_bytes(),owner.journal.read_bytes())
+                self.assertEqual(json.loads(owner.journal.read_bytes().splitlines()[-1])['kind'],'start')
+            ref=json.loads((root/'run-result.json').read_text())
+            closure=EvidenceClosure();closure.walk(ref);cold=closure.result()
+            self.assertIn(index_ref,cold)
+            for entry in index['journals']:self.assertIn(entry['snapshot'],cold)
+            self.assertNotIn(file_reference(owner.journal),cold)
+            with _ReportReadScope() as reader:
+                closure=EvidenceClosure(_report_read=reader);closure.walk(ref)
+                self.assertEqual(closure.result(),cold)
+
+    def test_rehashed_prefix_index_cannot_hide_unknown_or_foreign_operation_tails(self):
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_evidence import finalize_stage_receipt,read_stage_receipt,file_reference
+        from rilo.trajectory_report_read import _ReportReadScope
+        for mutation in ('earlier_open','closed_current','foreign_config','open_prior','duplicate_origin','missing_current','foreign_origin'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+                root=Path(config['artifact_root']);self.long_history(root,config)
+                with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                    result=finalize_stage_receipt(root,'trajectory_stage_v1',self.stage_value(config,owner),
+                        root/'run-result.json',config=config,execution=owner)
+                ref=json.loads((root/'run-result.json').read_text());seal=copy.deepcopy(result['finalization'])
+                index=json.loads(Path(seal['operation_journal_index']['path']).read_text())
+                entry=next(e for e in index['journals'] if e['origin']==index['current_journal'])
+                raw=Path(entry['snapshot']['path']).read_bytes()
+                if mutation=='earlier_open':raw=raw+raw
+                elif mutation=='closed_current':raw+=canonical(dict(kind='end',configuration_hash=digest(config),elapsed_ns=0))+b'\n'
+                elif mutation=='foreign_config':raw=canonical(dict(kind='start',configuration_hash='0'*64))+b'\n'
+                elif mutation=='open_prior':
+                    entry=next(e for e in index['journals'] if e['origin']!=index['current_journal'])
+                    raw=Path(entry['snapshot']['path']).read_bytes()+canonical(dict(kind='start',configuration_hash=digest(config)))+b'\n'
+                elif mutation=='duplicate_origin':index['journals'].append(copy.deepcopy(entry))
+                elif mutation=='missing_current':index['journals'].remove(entry)
+                elif mutation=='foreign_origin':entry['origin']=str(Path(tmp)/'outside'/'execution-phase.jsonl')
+                snapshot=root/'trajectory_evidence'/('execution-'+digest(raw.decode())+'.jsonl')
+                snapshot.write_bytes(raw);entry['snapshot']=file_reference(snapshot)
+                path=root/'trajectory_evidence'/('operation-journals-'+digest(index)+'.json')
+                path.write_bytes(canonical(index));seal['operation_journal_index']=file_reference(path)
+                (root/'run-result-admission.json').write_bytes(_envelope('trajectory_stage_finalization_v2',seal))
+                with self.assertRaises(IntegrityError):read_stage_receipt(ref)
+                with _ReportReadScope() as reader,self.assertRaises(IntegrityError):reader.stage_payload(ref)

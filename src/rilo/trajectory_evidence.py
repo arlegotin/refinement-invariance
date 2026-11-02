@@ -457,6 +457,8 @@ def _validate_stage_policy_payload(payload,config,kind):
     if payload.get('kind',kind)!=kind:raise IntegrityError('mixed stage payload kind')
     for key in ('config','search_config'):
         if key in payload and payload[key]!=config:raise IntegrityError('new stage cannot wrap capped or foreign configuration')
+    if 'artifact_root' in payload and Path(payload['artifact_root']).resolve()!=Path(config['artifact_root']).resolve():
+        raise IntegrityError('stage payload artifact root differs from owner')
     if 'claim_eligible' in payload and payload['claim_eligible'] is not False:
         raise IntegrityError('operational fixture stage cannot promote claim eligibility')
     if payload['accounting_status'] not in ('exact','lower_bound'):raise IntegrityError('unknown stage accounting status')
@@ -483,36 +485,46 @@ def _finalize_stage_v2(root,kind,value,pointer,config,execution,arrays):
     payload=dict(value,elapsed_ns=base,execution_owner=owner,finalization_pointer=pointer.stem+'-admission.json')
     _atomic_write(journal,canonical(dict(kind='start',configuration_hash=digest(config),receipt_kind=kind,base_elapsed_ns=base))+b'\n',immutable=True)
     ref=publish_receipt(root,kind,payload,arrays);write_pointer(pointer,ref)
+    # Freeze exact journal prefixes and their unbounded index before the final
+    # physical/time observation. Only this owner's final start remains open.
+    snapshots=[]
+    for path in sorted(root.glob('execution-*.jsonl')):
+        raw=path.read_bytes();checked=raw
+        if path==execution.journal:
+            checked+=canonical(dict(kind='end',configuration_hash=digest(config),elapsed_ns=0))+b'\n'
+        account=_journal_accounting(checked,digest(config))
+        if not account['accounting_complete']:raise GateError('unknown parent operation tail')
+        target=root/'trajectory_evidence'/('execution-'+digest(raw.decode())+'.jsonl')
+        _atomic_write(target,raw,immutable=True)
+        snapshots.append(dict(origin=str(path.resolve()),snapshot=file_reference(target)))
+    index=dict(schema_version=1,kind='trajectory_operation_journal_index_v1',configuration_hash=digest(config),
+        artifact_root=str(root.resolve()),current_journal=owner['journal_origin'],journals=snapshots,
+        policy='exact journal prefixes; only current owner final start is observed open')
+    index_path=root/'trajectory_evidence'/('operation-journals-'+digest(index)+'.json')
+    _atomic_write(index_path,canonical(index),immutable=True)
+    index_ref=file_reference(index_path);protocol_ref=file_reference(execution.protocol_path)
     gate=resource_receipt(config,root,execution.evidence['discovery'],elapsed_ns=execution.cumulative_ns,
         accounting_complete=payload['accounting_status']=='exact' and execution.prior['accounting_complete'],
         prior_peak_rss_bytes=max(execution.observed_peak,payload.get('peak_rss_bytes',0),execution.prior['prior_peak_rss_bytes']),
         resource_provision=execution.admission['resource_provision'])
     execution.check_boundary('finalization')
-    # Everything from this snapshot construction onward is the declared terminal
-    # preparation/write boundary. It is never assigned a fictional duration.
     current=execution.elapsed_ns;total=execution.local_prior_ns+current
     segments=dict(prior_operations_ns=execution.local_prior_ns,current_operation_ns=current)
-    snapshots=[]
-    for path in sorted(root.glob('execution-*.jsonl')):
-        raw=path.read_bytes()
-        if path==execution.journal:raw+=canonical(dict(kind='end',configuration_hash=digest(config),elapsed_ns=current))+b'\n'
-        account=_journal_accounting(raw,digest(config))
-        if not account['accounting_complete']:raise GateError('unknown parent operation tail')
-        target=root/'trajectory_evidence'/('execution-'+digest(raw.decode())+'.jsonl')
-        _atomic_write(target,raw,immutable=True);snapshots.append(file_reference(target))
     observed=total-base
-    import os
-    with journal.open('ab') as stream:
-        stream.write(canonical(dict(kind='end',raw=ref,measured_finalization_ns=observed))+b'\n');stream.flush();os.fsync(stream.fileno())
+    import os,hashlib
+    end=canonical(dict(kind='end',raw=ref,measured_finalization_ns=observed))+b'\n'
+    journal_ref=dict(path=str(journal.resolve()),sha256=hashlib.sha256(journal.read_bytes()+end).hexdigest())
     passed=bool(payload.get('resource_passed',True) and gate['status']=='passed')
-    seal=dict(schema_version=2,raw=ref,journal=file_reference(journal),configuration_hash=digest(config),
+    seal=dict(schema_version=2,raw=ref,journal=journal_ref,configuration_hash=digest(config),
         execution_policy=config['execution_policy'],resource_provision=execution.admission['resource_provision'],
         resource_gate=gate,resource_passed=passed,accounting_status=payload['accounting_status'],
-        protocol=file_reference(execution.protocol_path),operation_journals=snapshots,segments=segments,measured_finalization_ns=observed,finalized_elapsed_ns=total,
+        protocol=protocol_ref,operation_journal_index=index_ref,segments=segments,measured_finalization_ns=observed,finalized_elapsed_ns=total,
         peak_rss_bytes=gate['peak_rss_bytes'],retained_bytes=gate['storage_bytes'],
         terminal_reserve_bytes=65536,terminal_exclusion=TERMINAL_EXCLUSION)
     raw=_envelope('trajectory_stage_finalization_v2',seal)
-    if len(raw)>65536:raise IntegrityError('final stage seal exceeds declared bound')
+    if len(end)+len(raw)>65536:raise IntegrityError('final stage journal end and seal exceed declared bound')
+    with journal.open('ab') as stream:
+        stream.write(end);stream.flush();os.fsync(stream.fileno())
     _atomic_write(root/payload['finalization_pointer'],raw,immutable=True)
     return read_stage_receipt(ref,kind)[0]
 
@@ -522,11 +534,14 @@ def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
     from .trajectory_execution_scope import _journal_accounting
     from .resource_provision import _integer
     fields(seal,{'schema_version','raw','journal','configuration_hash','execution_policy','resource_provision','resource_gate',
-        'resource_passed','accounting_status','protocol','operation_journals','segments','measured_finalization_ns','finalized_elapsed_ns',
+        'resource_passed','accounting_status','protocol','operation_journal_index','segments','measured_finalization_ns','finalized_elapsed_ns',
         'peak_rss_bytes','retained_bytes','terminal_reserve_bytes','terminal_exclusion'},'stage finalization v2')
     owner=payload.get('execution_owner')
     if owner is None:raise IntegrityError('results-first stage requires execution owner')
     config=validate_trajectory_config(owner['config'])
+    root=root.resolve() if report_read is None else report_read.location(root)
+    if root!=Path(owner['artifact_root']) or root!=Path(config['artifact_root']).resolve():
+        raise IntegrityError('stage receipt root differs from owner/provisioned root')
     _validate_stage_policy_payload(payload,config,ref['kind'])
     if (config['schema_version']!=2 or type(seal['schema_version']) is not int or seal['schema_version']!=2 or
         seal['configuration_hash']!=digest(config) or seal['execution_policy']!=config['execution_policy'] or
@@ -551,20 +566,50 @@ def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
     for key in ('measured_finalization_ns','finalized_elapsed_ns','peak_rss_bytes','retained_bytes'):_integer(seal[key],key)
     fields(seal['segments'],{'prior_operations_ns','current_operation_ns'},'observed parent segments')
     for key,val in seal['segments'].items():_integer(val,key)
-    if not isinstance(seal['operation_journals'],list) or not seal['operation_journals']:raise IntegrityError('missing operation journal snapshots')
-    accounted=0;seen=set()
-    for item in seal['operation_journals']:
-        path=verify_file(item) if report_read is None else report_read.location(item['path'])
-        if path.parent!=root/'trajectory_evidence' or str(path) in seen:raise IntegrityError('foreign/duplicate operation journal')
-        seen.add(str(path));raw=path.read_bytes() if report_read is None else report_read.bytes(item)
+    index_ref=seal['operation_journal_index']
+    index_path=verify_file(index_ref) if report_read is None else report_read.location(index_ref['path'])
+    index=read_json(index_path) if report_read is None else report_read.json(index_ref)
+    fields(index,{'schema_version','kind','configuration_hash','artifact_root','current_journal','journals','policy'},'operation journal index')
+    if (type(index['schema_version']) is not int or index['schema_version']!=1 or
+        index['kind']!='trajectory_operation_journal_index_v1' or index['configuration_hash']!=digest(config) or
+        index['artifact_root']!=str(root) or index['current_journal']!=owner['journal_origin'] or
+        index['policy']!='exact journal prefixes; only current owner final start is observed open' or
+        index_path!=root/'trajectory_evidence'/('operation-journals-'+digest(index)+'.json')):
+        raise IntegrityError('operation journal index identity changed')
+    if not isinstance(index['journals'],list) or not index['journals']:raise IntegrityError('missing operation journal snapshots')
+    accounted=0;seen=set();current_seen=False
+    for item in index['journals']:
+        fields(item,{'origin','snapshot'},'operation journal index entry')
+        origin=Path(item['origin'])
+        if (origin.parent!=root or origin.name not in {'execution-'+k+'.jsonl' for k in
+            ('phase','calibration','eta_controls','selection','suite','twins')} or str(origin) in seen):
+            raise IntegrityError('foreign/duplicate operation journal origin')
+        seen.add(str(origin));snapshot=item['snapshot']
+        path=verify_file(snapshot) if report_read is None else report_read.location(snapshot['path'])
+        raw=path.read_bytes() if report_read is None else report_read.bytes(snapshot)
+        if path!=root/'trajectory_evidence'/('execution-'+digest(raw.decode())+'.jsonl'):
+            raise IntegrityError('foreign operation journal snapshot')
+        if item['origin']==index['current_journal']:
+            current_seen=True
+            # This is an observed prefix, not a claim that the physical owner
+            # journal closed. Appending exactly one virtual end also rejects any
+            # earlier unknown tail, or an already closed current snapshot.
+            raw+=canonical(dict(kind='end',configuration_hash=digest(config),
+                elapsed_ns=seal['segments']['current_operation_ns']))+b'\n'
         value=_journal_accounting(raw,digest(config))
         if not value['accounting_complete']:raise IntegrityError('unknown operation tail cannot be complete')
         accounted+=value['known_elapsed_ns']
+    if not current_seen:raise IntegrityError('operation index lacks current observed prefix')
     journal=verify_file(seal['journal']) if report_read is None else report_read.location(seal['journal']['path'])
     if journal.parent!=root:raise IntegrityError('foreign finalization journal')
     raw=journal.read_bytes() if report_read is None else report_read.bytes(seal['journal'])
     import json
     events=[json.loads(line) for line in raw.splitlines()]
+    seal_path=root/payload['finalization_pointer']
+    seal_raw=seal_path.read_bytes() if report_read is None else report_read.bytes(report_read.pin(seal_path))
+    if (json.loads(seal_raw)!=json.loads(_envelope('trajectory_stage_finalization_v2',seal)) or
+        len(events)!=2 or len(raw.splitlines(keepends=True)[-1])+len(seal_raw)>seal['terminal_reserve_bytes']):
+        raise IntegrityError('stage terminal bytes exceed bound or differ from validated seal')
     expected=[dict(kind='start',configuration_hash=digest(config),receipt_kind=ref['kind'],base_elapsed_ns=payload['elapsed_ns']),
         dict(kind='end',raw=ref,measured_finalization_ns=seal['measured_finalization_ns'])]
     passed=bool(payload.get('resource_passed',True) and gate['status']=='passed')
