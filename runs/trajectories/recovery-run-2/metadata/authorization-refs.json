@@ -1,0 +1,17 @@
+{
+  "admission": {
+    "kind": "trajectory_admission_v1",
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/execution-metadata/trajectory_evidence/71213525c054654071c7dd647af56f40436efdb39530d01c1a47d39065941e8f.json",
+    "sha256": "71213525c054654071c7dd647af56f40436efdb39530d01c1a47d39065941e8f"
+  },
+  "allocation": {
+    "kind": "trajectory_allocation_v1",
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/trajectory_evidence/79cac4acdef0ebb2032543a69fd8c19cfb8f391b00d67de7377a8bae1003a0df.json",
+    "sha256": "79cac4acdef0ebb2032543a69fd8c19cfb8f391b00d67de7377a8bae1003a0df"
+  },
+  "execution_recovery": {
+    "kind": "trajectory_execution_recovery_v1",
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/recovery-authorization/trajectory_evidence/a86251bf770610fe9269a33412f8458400f178cf44a4c3da5cf0806cc9e51a90.json",
+    "sha256": "a86251bf770610fe9269a33412f8458400f178cf44a4c3da5cf0806cc9e51a90"
+  }
+}
