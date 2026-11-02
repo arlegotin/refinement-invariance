@@ -1,0 +1,53 @@
+{
+  "kind": "results_first_documentation_originals_v1",
+  "entries": [
+    {
+      "original_path": "docs/blueprint.md",
+      "archive_path": "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/blueprint.md",
+      "bytes": 131887,
+      "sha256": "3c2e3141fae888a8255f62331b7a8c08c7800afb2b403b6e6e54471d519d86c1"
+    },
+    {
+      "original_path": "docs/superpowers/specs/2026-11-01-paired-training-design.md",
+      "archive_path": "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/superpowers/specs/2026-11-01-paired-training-design.md",
+      "bytes": 22582,
+      "sha256": "f631c7da407f09a5e7bbc62183737fcdd3ee67f8997ff565894e6bcf2db7a873"
+    },
+    {
+      "original_path": "docs/superpowers/specs/2026-11-01-refinement-learning-design.md",
+      "archive_path": "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/superpowers/specs/2026-11-01-refinement-learning-design.md",
+      "bytes": 28686,
+      "sha256": "174d4049f4ceacd9126f5e8de30af0223fafbb6215360e32be66a3644232e493"
+    },
+    {
+      "original_path": "docs/superpowers/specs/2026-11-02-historical-report-reader-repair-design.md",
+      "archive_path": "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/superpowers/specs/2026-11-02-historical-report-reader-repair-design.md",
+      "bytes": 27165,
+      "sha256": "6bd2c93d9c4ae05842859633ad534edcfc70cd1c1d6d9c22c5f265c23af755bb"
+    },
+    {
+      "original_path": "docs/superpowers/specs/2026-11-02-paired-training-execution-recovery-design.md",
+      "archive_path": "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/superpowers/specs/2026-11-02-paired-training-execution-recovery-design.md",
+      "bytes": 44884,
+      "sha256": "d6df4f84c2d6f5394a9bbf5a8f1573e500310f226d6a87fa34ba05ba934a8bad"
+    },
+    {
+      "original_path": "docs/superpowers/plans/2026-11-01-paired-training.md",
+      "archive_path": "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/superpowers/plans/2026-11-01-paired-training.md",
+      "bytes": 39338,
+      "sha256": "1aa5d6ac1957a6c66fba100341a6748f5b6e0118ef037118ef89c260479cad2d"
+    },
+    {
+      "original_path": "docs/superpowers/plans/2026-11-01-refinement-learning.md",
+      "archive_path": "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/superpowers/plans/2026-11-01-refinement-learning.md",
+      "bytes": 48491,
+      "sha256": "a818ede0f86ae1ddc886445e90f750721a8e5b05a9258609faee71bb92773338"
+    },
+    {
+      "original_path": "docs/superpowers/plans/2026-11-02-historical-report-reader-repair.md",
+      "archive_path": "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/superpowers/plans/2026-11-02-historical-report-reader-repair.md",
+      "bytes": 19628,
+      "sha256": "4cf948d6db95df37508a84f6bd1a918d0b63008449fb894d271db6cfacd1b25c"
+    }
+  ]
+}

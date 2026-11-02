@@ -6,6 +6,8 @@
 **Primary deliverable:** A reproducible mathematical and numerical study of the obstruction to local refinement-invariant learning, including a sharp quantitative relaxation  
 **Priority claim:** Unconfirmed. No new generally superior optimizer is established.
 
+**Execution policy (2 November 2026):** Complete the declared scientific work, numerical/precision criteria, reporting, audit and review under the [results-first design](superpowers/specs/2026-11-02-results-first-execution-design.md) and [plan](superpowers/plans/2026-11-02-results-first-execution.md). Runtime forecasts and measurements guide scheduling and cost reporting; elapsed duration cannot terminate a stage or define project completion. Preserve all sealed historical capped-attempt evidence unchanged.
+
 ## 1. Executive assessment and selected direction
 
 The supplied notebook [R0] contains a mathematically credible obstruction, not evidence that a proposed optimizer outperforms existing methods. Independent examination found no gap in its main classification, nilpotent-stalling result, polynomial degree bound, Lipschitz slowdown, or exponential update identity under the stated assumptions. Every executable notebook cell was rerun successfully.
@@ -830,7 +832,7 @@ The fixed comparator set consists of the raw and scalar-normalized forms of GD, 
 
 Search both families only on development cases, using the primary discrepancy metric below. Evaluate simplex lattices with denominators q=8,16,32,..., including all fixed-comparator weights and all previous best points. At each refinement run constrained SLSQP optimization from those fixed points, the previous distinct numerical optima, and each lattice local minimum. A lattice neighbor transfers one unit of 1/q between two coordinates; for a connected plateau of equal local minima within numerical resolution, use its lexicographically first point. Record every start, solver status, feasible final coefficients, objective, and boundary optimum. An unsuccessful solver result is not a certificate.
 
-Freeze a development-resolution tolerance \(\tau_{\rm tune}\) before confirmation, with its relationship to development sampling uncertainty and floating-point resolution recorded. Stop when two consecutive lattice refinements together with their local searches improve the best objective by less than this tolerance. If the resource allowance ends first, report the best-found rule and unresolved tuning error. This search does not prove a continuum global optimum or identify the best possible local rule.
+Freeze a development-resolution tolerance \(\tau_{\rm tune}\) before confirmation, with its relationship to development sampling uncertainty and floating-point resolution recorded. Stop when two consecutive lattice refinements together with their local searches improve the best objective by less than this tolerance. Continue the prescribed refinements until this resolution criterion holds. Preserve best-found checkpoints and diagnose genuine numerical or physical-resource barriers without treating elapsed time as a completed search or a scientific resolution criterion. This search does not prove a continuum global optimum or identify the best possible local rule.
 
 For efficient tuning, cache for each case the 3-by-3 Gram matrices of the three component residuals, parent directions, and split directions. For example,
 
@@ -966,7 +968,7 @@ N\approx (1.96s/h)^2.
 
 Use an upper uncertainty estimate for s. Equation (25) is a normal-approximation initializer: round up to an integer N of at least two and iterate the Student-t quantile in place of 1.96 until the proposed half-width is at most h. Pilot-resampling simulations assess approximate precision and interval behavior under the pilot empirical distribution; they do not establish coverage for the actual population or provide a universal power guarantee.
 
-If a downstream use case supplies a smallest consequential effect, choose h small enough to distinguish it. If no such use case exists, choose h from an explicitly reported precision-versus-compute curve and report the smallest distinguishable effect; do not call a statistically detectable difference practically important by default. If the affordable N is insufficient, label that hypothesis inconclusive.
+If a downstream use case supplies a smallest consequential effect, choose h small enough to distinguish it. If no such use case exists, choose h from an explicitly reported precision-versus-compute curve and report the smallest distinguishable effect; do not call a statistically detectable difference practically important by default. If the prospectively declared scientific sampling policy cannot resolve the target, label that hypothesis inconclusive and record what additional evidence is needed. Complete its prescribed suites; runtime forecasts cannot reduce N or terminate the run.
 
 The primary 95% interval is the paired Student-t interval
 
@@ -1133,14 +1135,14 @@ Measure a dimension/depth ladder beginning with the smallest mechanism-preservin
 
 Fit a simple cost model to measured matrix products, solves and exponentials; validate it at the next dimension before extrapolating. Record both warm per-step time and setup time. Forecast full-stage runtime as measured case cost times planned cases/methods, including tuning, failed steps, and repetitions.
 
-### 7.5 Memory and runtime admission rules
+### 7.5 Memory/storage admission and runtime planning
 
 Start with one worker and small dimensions. Determine a working-memory allowance from actual available memory and observed memory pressure, preserving room for the OS and other applications. As an initial conservative engineering allowance, use the smaller of half physical RAM and 70% of a trustworthy available-memory estimate. Adjust only from observed peaks and pressure; this is allocator/OS headroom, not a scientific limit.
 
 Admit a larger configuration only if:
 
 - measured previous-scale peak plus estimated next-scale arrays/workspace fits that allowance;
-- the projected runtime resolves a named uncertainty;
+- the workload resolves a named uncertainty; runtime forecasts guide scheduling and checkpoints, without elapsed-time admission or termination gates;
 - the operations remain numerically faithful;
 - free storage covers checkpoints, raw results, failures, and environment assets.
 
@@ -1281,7 +1283,7 @@ python -m rilo freeze --protocol protocol/confirmatory.json
 
 **Resources:** derive total demand from measured case costs and equation (27). Stream cases. Pilot size grows only to improve a named variance/cost estimate.
 
-**Acceptance / next action:** proceed to WP05 with a frozen, feasible protocol. If candidate and comparator coincide, report no distinct empirical candidate; a descriptive frontier can still be completed. If required precision exceeds capacity, record the detectable effect and declare the ambitious empirical hypothesis locally inconclusive; keep deterministic results.
+**Acceptance / next action:** proceed to WP05 with a frozen, feasible protocol. If candidate and comparator coincide, report no distinct empirical candidate; a descriptive frontier can still be completed. If the declared scientific sampling policy cannot attain the required precision or a demonstrated physical constraint blocks faithful execution, record the detectable effect, unresolved requirement and path to resolution; keep deterministic results. Elapsed duration alone cannot close this work as inconclusive.
 
 ### WP05 — Execute the general-rewrite confirmation
 
