@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `99f2bc17fb70276f5eb27411c37bb9b814f23565b3499b79330993c215aedded`. The 53 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `e2a508d552af629f6ab106982f0ca0b68b430abf59a011fb71c8421ac689c9ef`. The 54 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -797,6 +797,21 @@ Remove prospective wall-clock admission and termination gates; complete the decl
 
 ```text
 - Ruling: follow the user’s explicit results-first instruction: remove artificial elapsed-time admission/termination conditions from active blueprint/specs/plans and future executable scientific/reporting paths; continue the declared learning experiment rather than ending at a capped partial attempt. Keep clocks/costs, scientific workload/precision/failure rules, physical headroom/integrity checks and all historical capped evidence truthful. Use strict new policy/schema/source admission and a fresh scientific identity, never pool old attempts or seek favorable retries. Preserve the user-authorized revised blueprint separately from its exact archived mathematical source; old85 preservation is now84live plus originalblueprintarchive. Reason: the user prioritizes completed scientific evidence and explicitly supersedes earlier controller time-budget choices. Cost if wrong: substantially more compute/storage and implementation work, with no guaranteed positive result; measured progress, physical safeguards, independent review and transparent negative/imprecise results remain mandatory.
+```
+
+</details>
+
+## 54. Scientific completion and measured provisioning
+
+Complete declared finite-domain selection, computational precision and SD planning; freeze protected N, keep scientific invariants and use measured memory plus30%disk headroom with append-only reprovisioning.
+
+**Cost if wrong:** Finite-domain claims do not certify global tuning; more compute/storage may be needed and forecasts can err, so scope disclosures, live capacity checks and independent audit remain required.
+
+<details>
+<summary>Original ruling, ledger line 561</summary>
+
+```text
+- Ruling: adopt the results-first contract as a fixed prospective scientific policy: complete the declared finite trajectory rate grammar and qualify comparisons to that domain; complete field refinement by tau_tune; continue bootstrap by both MC standard errors and pilot by SD precision, then freeze N before protected outcomes. Use measured memory headroom and per-filesystem70%freegrowth/30%headroom with append-only reprovisioning, rather than fixed old4/8 envelopes. Preserve H128/seeds/population/endpoints, legacy readers, full denominators and all linked outcomes. Reason: remove incidental computational exits without inventing global-optimum or positive-result requirements; physical capacity and confidence definitions remain explicit. Cost if wrong: finite-domain conclusions may not describe globally tuned methods, estimates may need more computation/storage, and headroom forecasts can be inaccurate; disclose scope, measure live capacity, retain scientific safeguards and independent checks.
 ```
 
 </details>
