@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt remains incomplete. The single corrected attempt is descriptive only, with 7200 additional scientific seconds and no pilot, protected comparison or replication. Unknown old cost remains unknown.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `955f47c4ca01cc818ad3a768aad745476c0abaf46319336fdd200f4a51706346`. The 49 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `c91a71153047f39db6cc7df99dccdb1781c415d4d039cf4ed4d1ff66e4d2abd1`. The 50 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -737,6 +737,21 @@ Count mandatory corrected-stage protocol preparation and closure checks alongsid
 
 ```text
 - Ruling: count mandatory corrected per-stage protocol preparation and closure validation toward the same additional7200s allowance as associated scientific orchestration, while retaining separate nonoverlapping categories. Producer-only totals cannot stand for complete corrected-stage elapsed. Require operator supervisor/phase admission to enforce the stricter remaining aggregate using genuine records, conservative forecasts and exact-owned-process watchdog if needed; never pad receipts/priors or alter source/config limits. Known prefix~357.707s before current selection work; fixed profile maxima fit, later development/frontier must pass aggregate gate. Old pre-recovery report/audit stays separately bounded. Reason: preserve original declared runtime scope despite added canonical-graph checks; cost if wrong: conservative early stop/fewer complete suites and unknown interrupted tails, all retained; no retry or outcome-based decision.
+```
+
+</details>
+
+## 50. Bound retrospective report operations
+
+Keep the600-second native acceptance gate; permit an identity- and phase-checked stop only after600 seconds of genuinely observed same-operation time, preserving incomplete metadata evidence.
+
+**Cost if wrong:** A mistaken phase identification could interrupt a valid later operation; receipt and process guards must prevent that.
+
+<details>
+<summary>Original ruling, ledger line 487</summary>
+
+```text
+- Ruling: retain the native600s report/audit acceptance gates and add phase-aware exact-owned-PID metadata supervision. Start from a genuine monotonic observation while the specific operation is active; if the SAME operation remains active after600s observed time plus small detection/grace, it cannot meet its allowance and targeted SIGINT may bound further work. Recheck PID identity/operation receipt/phase so a passed build's audit/regeneration is never hit by the prior deadline. Prefer natural native gate failure/completion, preserve every artifact/log, label external time lower-bound/operational only, never manufacture exact receipts. Mtime remains context, not proof. Reason: API gate is retrospective and input graph scaling is large; cost if wrong: premature interruption/unknown metadata tail and rework, controlled by phase+identity guards; no scientific data/retry/budget change. Any actual bound failure routes a separately authorized report-only scaling repair, not sixthH1/source or new science.
 ```
 
 </details>
