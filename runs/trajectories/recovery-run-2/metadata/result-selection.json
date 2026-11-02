@@ -1,0 +1,34 @@
+{
+  "accounting_status": "exact",
+  "elapsed_ns": 3115515099834,
+  "kind": "trajectory_selection_v1",
+  "missing_suite_ids": null,
+  "passed": null,
+  "planned_suite_ids": null,
+  "primary_eligible": false,
+  "reference": {
+    "kind": "trajectory_selection_v1",
+    "path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/selection/trajectory_evidence/5c2af94a072c04d535bc8c25b448be1546d8cebea1533dc822b10f91159e52bf.json",
+    "sha256": "5c2af94a072c04d535bc8c25b448be1546d8cebea1533dc822b10f91159e52bf"
+  },
+  "resource_passed": true,
+  "stage": "selection",
+  "status": null,
+  "statuses": {
+    "anchor": "resource_unresolved",
+    "collapse": "resolved",
+    "dense_adam": "resolved",
+    "dense_flow": "all_incomplete",
+    "dense_gd": "resolved",
+    "gd_normalized": "resource_unresolved",
+    "gd_raw": "resource_unresolved",
+    "left_normalized": "resource_unresolved",
+    "left_raw": "resource_unresolved",
+    "one_metric_factor": "resource_unresolved",
+    "right_normalized": "resource_unresolved",
+    "right_raw": "resource_unresolved",
+    "symmetric_normalized": "resource_unresolved",
+    "symmetric_raw": "resource_unresolved",
+    "trace_exponential": "all_incomplete"
+  }
+}

@@ -1,0 +1,530 @@
+{
+  "aliases": {
+    "selected_blend": "right_raw"
+  },
+  "artifact_root": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/selection",
+  "batch_policy": {
+    "column_order": "fixed",
+    "mode": "fixed_full_batch",
+    "reserved_order_stream": 1
+  },
+  "execution_scope": "production",
+  "horizon": {
+    "accepted_model_policy": "last_accepted_at_or_before_budget",
+    "checkpoint_interval": 32,
+    "curve_chunk_points": 64,
+    "gradient_evaluations": 128,
+    "native_gradient_hard_cap": 128
+  },
+  "initial": {
+    "dense_product": "identity",
+    "factor_count": 2,
+    "factors": "identity",
+    "masses": [
+      0.5,
+      0.5
+    ]
+  },
+  "kind": "trajectory_config_v1",
+  "method_configs": [
+    {
+      "family": "gd",
+      "method_id": "gd_raw",
+      "normalized": false,
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "left",
+      "method_id": "left_raw",
+      "normalized": false,
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "right",
+      "method_id": "right_raw",
+      "normalized": false,
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "symmetric",
+      "method_id": "symmetric_raw",
+      "normalized": false,
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "gd",
+      "method_id": "gd_normalized",
+      "normalized": true,
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "left",
+      "method_id": "left_normalized",
+      "normalized": true,
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "right",
+      "method_id": "right_normalized",
+      "normalized": true,
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "symmetric",
+      "method_id": "symmetric_normalized",
+      "normalized": true,
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1,
+      "weights": null
+    },
+    {
+      "family": "context",
+      "method_id": "dense_flow",
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "family": "context",
+      "method_id": "one_metric_factor",
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "family": "context",
+      "method_id": "anchor",
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "family": "context",
+      "method_id": "collapse",
+      "mode": "discard_extra_factors",
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "family": "context",
+      "method_id": "trace_exponential",
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "family": "dense",
+      "method_id": "dense_gd",
+      "rate": 0.00390625,
+      "rate_scale": "inverse_Lx",
+      "schema_version": 1
+    },
+    {
+      "amsgrad": false,
+      "backtracking": false,
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "bias_correction": true,
+      "epsilon": 1e-08,
+      "family": "native_adam",
+      "method_id": "dense_adam",
+      "rate": 0.00390625,
+      "rate_scale": "absolute",
+      "schema_version": 1,
+      "weight_decay": 0.0
+    },
+    {
+      "alpha_max": 64.0,
+      "checkpoint_policy": "completed_outer_transactions",
+      "curvature_policy": "skip_and_record",
+      "curvature_threshold": 1e-12,
+      "fallback": null,
+      "family": "native_lbfgs",
+      "ftol": null,
+      "history_size": 10,
+      "initial_inverse_scale": 1.0,
+      "max_search_iterations": 20,
+      "method_id": "dense_lbfgs",
+      "schema_version": 1,
+      "subsequent_inverse_scale": "sTy_over_yTy",
+      "wolfe_c1": 0.0001,
+      "wolfe_c2": 0.9
+    },
+    {
+      "cond": 1e-12,
+      "driver": "gelsy",
+      "family": "direct",
+      "method_id": "least_squares_qr",
+      "schema_version": 1
+    },
+    {
+      "cond": 1e-12,
+      "driver": "gelsd",
+      "family": "direct",
+      "method_id": "least_squares_svd",
+      "schema_version": 1
+    }
+  ],
+  "numerics": {
+    "armijo": {
+      "c1": 0.0001,
+      "contraction": 0.5,
+      "eta_min_multiplier": 9.094947017729282e-13,
+      "eta_scale": "inverse_Lx",
+      "loss_tolerance_eps_multiplier": 32.0,
+      "max_trials": 24
+    },
+    "backend": "cpu",
+    "context_solve": {
+      "check_solved_prefixes_suffixes": true,
+      "max_backward_residual": 1e-11,
+      "max_condition_times_eps": 1e-08
+    },
+    "convergence": {
+      "relative_gradient_tolerance": 1e-10,
+      "scale": "max(1,initial_gradient_norm)",
+      "trace_nonzero_gradient_status": "control_stall"
+    },
+    "dtype": "float64",
+    "eta_controls": {
+      "effective_time_divisors": [
+        1,
+        2,
+        4
+      ],
+      "exponents": [
+        -4,
+        -5,
+        -6,
+        -7,
+        -8,
+        -9,
+        -10,
+        -11,
+        -12,
+        -13,
+        -14
+      ]
+    },
+    "factor_endpoint": {
+      "record_additive_sign_jumps": true,
+      "record_determinant_signs": true,
+      "relative_sigma_min": 1e-07,
+      "sigma_min": 1e-10
+    },
+    "fixture_atol": 1e-13,
+    "fixture_rtol": 1e-11,
+    "invalid_trial_policy": "reject_without_state_mutation",
+    "native_dense_domain": "finite_unrestricted_matrices",
+    "rewrite": {
+      "backward_bound": "64*eps*n*(depth+2)*(1+cond(S))",
+      "backward_denominator": "norm(P)*(norm(A)+norm(B)*norm(C))*norm(Q)",
+      "backward_multiplier": 64.0,
+      "local_denominator": "norm(A)+norm(B)*norm(C)",
+      "max_scaled_product_error": 1e-08,
+      "zero_policy": "zero_over_zero_is_zero;nonzero_over_zero_is_failure"
+    }
+  },
+  "phase": "trajectories",
+  "population": {
+    "batch_size_multiplier": 4,
+    "data_repetitions": 1,
+    "fixture_id": null,
+    "independent_unit": "suite_id",
+    "manifest": "data/manifests/trajectory_population.json",
+    "name": "trajectory_population_v1",
+    "weighting": "equal_strata"
+  },
+  "protocol_path": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/runs/trajectories/recovery-run-2/metadata/protocol-selection.json",
+  "registry_path": "data/manifests/registry.json",
+  "replication": {
+    "is_replication": false,
+    "parent_configuration_hash": null,
+    "parent_replication_id": null,
+    "parent_run_id": null
+  },
+  "replication_id": 0,
+  "resources": {
+    "accounting": "cumulative_nonoverlapping_scientific_execution",
+    "admission_policy": "measured_peak_and_cost_reservations_v1",
+    "audit_budget_seconds": 600.0,
+    "available_memory_fraction": 0.7,
+    "memory_budget_bytes": 4294967296,
+    "physical_memory_fraction": 0.5,
+    "profiling": {
+      "enabled": false,
+      "stage": "development",
+      "suite_ids": [
+        10000000
+      ]
+    },
+    "report_budget_seconds": 600.0,
+    "reserve_equal_n_replication": true,
+    "reserve_suite_cost_multiplier": 1.5,
+    "runtime_budget_seconds": 14400.0,
+    "storage_budget_bytes": 8589934592
+  },
+  "rewrites": {
+    "boundary": "accepted_outer_boundary_after_gradient_milestone",
+    "conditions": [
+      2.0,
+      10.0,
+      2.0
+    ],
+    "dense_policy": "sham_preserve_W_and_state",
+    "event_once": true,
+    "factor": "rightmost",
+    "mass_policy": "halve_parent",
+    "milestones": [
+      4,
+      16,
+      48
+    ],
+    "old_gradient_policy": "reuse_next_ordinary_gradient",
+    "orientation": "SO(n)",
+    "shared_across_methods": true,
+    "spectrum": "logspace_geometric_mean_one",
+    "split": "B=S;C=solve(S,A)",
+    "stream_id": 2
+  },
+  "row_schema": "trajectory_v1",
+  "run_id": 2,
+  "schema_version": 1,
+  "seed_maps": {
+    "mass_slot": 0,
+    "master_seed": 20261031,
+    "name": "trajectory_seed_maps_v1",
+    "namespace_map": {
+      "bootstrap": 7,
+      "confirmatory": 3,
+      "development": 1,
+      "pilot": 2,
+      "robustness": 4,
+      "timing_order": 5,
+      "trajectories": 6
+    },
+    "rng_bit_generator": "PCG64",
+    "schema_version": 1,
+    "stage_map": {
+      "confirmatory": 3,
+      "development": 1,
+      "frontier": 4,
+      "pilot": 2
+    },
+    "stage_namespace_aliases": {
+      "frontier": "robustness"
+    },
+    "stream_map": {
+      "DID": 12,
+      "batch_order": 1,
+      "finalrisk": 11,
+      "pilotSD": 13,
+      "primary": 10,
+      "rewrite": 2,
+      "task": 0,
+      "timing_order": 20
+    },
+    "stream_namespaces": {
+      "DID": "bootstrap",
+      "batch_order": "trajectories",
+      "finalrisk": "bootstrap",
+      "pilotSD": "bootstrap",
+      "primary": "bootstrap",
+      "rewrite": "trajectories",
+      "task": "trajectories",
+      "timing_order": "timing_order"
+    },
+    "word_order": [
+      "master_seed",
+      "namespace",
+      "run_id",
+      "replication_id",
+      "stage",
+      "suite_id",
+      "stratum_id",
+      "data_repetition_id",
+      "repetition_id",
+      "mass_slot",
+      "stream_id"
+    ]
+  },
+  "selection_binding": {
+    "receipt_path": null,
+    "receipt_sha256": null,
+    "selected_rates_hash": null
+  },
+  "stage": "development",
+  "statistics": {
+    "auc_budgets": "1_through_H",
+    "auc_normalization": "target_signal",
+    "bootstrap": {
+      "endpoint_mc_h_fraction": 0.1,
+      "max_batches": 20,
+      "max_resamples": 40000,
+      "max_seconds": 120.0,
+      "memory_bytes": 67108864,
+      "min_batches": 4,
+      "resamples_per_batch": 2000
+    },
+    "confidence": 0.95,
+    "failure_policy": "complete_planned_denominator;primary_failure_blocks_inference",
+    "fixed_n": null,
+    "h": 0.02,
+    "independent_unit": "suite_id",
+    "materiality": 0.01,
+    "max_n": 32,
+    "min_n": 8,
+    "pilot": {
+      "bootstrap_resamples": 2000,
+      "expansion_reason": "SD_precision_only",
+      "initial_suites": 14,
+      "max_suites": 28,
+      "relative_sd_half_width": 0.4,
+      "sd_confidence": 0.95
+    },
+    "positive_policy": "both_primary_upper_bounds_below_zero;resolved_precision;complete_rows",
+    "primary": "A_right_R-A_gd_raw_R",
+    "primary_interval": "paired_student_t",
+    "replication_policy": "independent_seeds_same_N_settings;all_eligible_agree",
+    "required_primary_methods": [
+      "right_raw",
+      "gd_raw"
+    ],
+    "secondary_endpoints": [
+      "final_risk",
+      "AUC_difference_in_differences"
+    ],
+    "sensitivity": "whole_suite_percentile_bootstrap",
+    "targets": {
+      "censor_nonattainment": true,
+      "risk_signal_fractions": [
+        0.01,
+        0.0001
+      ],
+      "train_floor_multiplier": 1e-12,
+      "train_formula": "L_LS+max(1e-12*max(1,L(I)),fraction*max(0,L(I)-L_LS))",
+      "train_fractions": [
+        0.01,
+        0.0001
+      ]
+    }
+  },
+  "stratum_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "suite_ids": [
+    6000000,
+    6000001
+  ],
+  "timing": {
+    "clock": "perf_counter_ns",
+    "cost_windows": [
+      "data",
+      "gradient",
+      "objective_trial",
+      "context",
+      "rewrite",
+      "io",
+      "evaluator",
+      "report"
+    ],
+    "order_namespace": "timing_order",
+    "stream_id": 20,
+    "workers": 1
+  },
+  "tuning": {
+    "adam_beta1": [
+      0.0,
+      0.9
+    ],
+    "adam_beta2": [
+      0.99,
+      0.999
+    ],
+    "arms": "both_equally",
+    "expansion_step": 2,
+    "exponent_bounds": [
+      -16,
+      8
+    ],
+    "initial_exponents": [
+      -8,
+      -6,
+      -4,
+      -2,
+      0,
+      2,
+      4
+    ],
+    "max_seconds_per_profile": 180.0,
+    "max_settings_per_profile": 15,
+    "normalization": "max(L(I),0.01*norm(Y)**2/(2*b),1e-12)",
+    "objective": "training_loss_auc",
+    "refinement_rounds": 2,
+    "retune_after_development": false,
+    "suite_count": 2,
+    "tie_break": [
+      "fewer_failed_runs",
+      "fewer_loss_plus_gradient_evaluations",
+      "fewer_rejected_trials",
+      "lower_rate",
+      "lexicographic_moments"
+    ],
+    "tie_tolerance": 1e-06,
+    "unresolved_boundary_policy": "record_unresolved_and_block_unqualified_comparison"
+  }
+}

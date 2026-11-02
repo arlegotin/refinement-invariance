@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "operator_budget_supervision_v1",
+  "stage": "selection",
+  "pid": 56103,
+  "exact_command": "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python runs/trajectories/recovery-run-2/metadata/stage.py runs/trajectories/recovery-run-2 selection",
+  "attached_utc": "2026-11-02T08:17:23.037351+00:00",
+  "prior_corrected_budget_ns": 250116656293,
+  "initial_process_elapsed_upper_ns": 593000000000,
+  "initial_elapsed_policy": "ps elapsed rounded to seconds plus two-second conservative margin; not an exact scientific receipt",
+  "aggregate_limit_ns": 7200000000000,
+  "shutdown_reserve_ns": 30000000000,
+  "watchdog_elapsed_ns": 2633992063375,
+  "stage_elapsed_upper_ns": 3226992065583,
+  "targeted_stop": false,
+  "accounting_note": "Supervisor bound includes stage preparation/closure and producer; do not add those overlapping stage costs again."
+}
