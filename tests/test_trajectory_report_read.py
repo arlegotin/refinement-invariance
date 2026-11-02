@@ -48,25 +48,103 @@ def frozen_fixture(root, *, rows=False, config=None, protocol=None):
     return root/'input',snapshot,config,protocol,journal
 
 
+def field_resource_report_fixture(root):
+    from tests.test_resource_inventory_integration import field_chain_fixture
+    from tests.test_trajectory_execution_recovery import retained_field_report_fixture
+    manifest,field=retained_field_report_fixture(root/'field')
+    config,previous,latest,old,current=field_chain_fixture(root/'resource-owner')
+    raw=Path(config['artifact_root'])
+    provenance=dict(schema_version=1,configuration_hash=digest(config),
+        **{k:'1'*64 for k in ('source_tree_hash','generator_hash','dependencies_hash','environment_hash')})
+    # A real empty store supplies a declared FIELD run namespace, without
+    # manufacturing any completed execution/resource-admission receipt.
+    with SuiteStore(raw,provenance):pass
+    config_path=root/'field-resource-config.json';config_path.write_bytes(canonical(config));cref=file_reference(config_path)
+    index_path=Path(field['index']['path']);index=json.loads(index_path.read_bytes())
+    index['references'].append(dict(cref,kind='run',role='resource-run'))
+    index_path.write_bytes(canonical(index));iref=file_reference(index_path);field['index']=iref
+    value=field['manifest'];value['references']=[iref if r['path']==iref['path'] else r for r in value['references']]
+    value['references'] += [cref,file_reference(raw/'manifest.json'),latest,current['inventory']]
+    Path(manifest['path']).write_bytes(canonical(value))
+    return file_reference(manifest['path']),field,previous,latest,old,current
+
+
 class ReportReadScopeTests(unittest.TestCase):
-    def test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority(self):
-        from tests.test_resource_inventory_integration import field_chain_fixture,forbid_inventory_materialization
-        from tests.test_trajectory_execution_recovery import retained_field_report_fixture
+    def test_field_context_and_late_retain_failure_roll_back_adoption(self):
+        from tests.test_resource_inventory_integration import forbid_inventory_materialization
+        from rilo.reporting import _retained_report_closure
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp).resolve();manifest,field=retained_field_report_fixture(root/'field')
-            config,previous,latest,old,current=field_chain_fixture(root/'resource-owner')
-            raw=Path(config['artifact_root'])
-            provenance=dict(schema_version=1,configuration_hash=digest(config),
-                **{k:'1'*64 for k in ('source_tree_hash','generator_hash','dependencies_hash','environment_hash')})
-            # A real empty store supplies a declared FIELD run namespace, without
-            # manufacturing any completed execution/resource-admission receipt.
-            with SuiteStore(raw,provenance):pass
-            config_path=root/'field-resource-config.json';config_path.write_bytes(canonical(config));cref=file_reference(config_path)
-            index_path=Path(field['index']['path']);index=json.loads(index_path.read_bytes())
-            index['references'].append(dict(cref,kind='run',role='resource-run'))
-            index_path.write_bytes(canonical(index));iref=file_reference(index_path)
-            value=field['manifest'];value['references']=[iref if r['path']==iref['path'] else r for r in value['references']]
-            value['references'] += [cref,file_reference(raw/'manifest.json'),latest,current['inventory']]
+            manifest,field,_,latest,old,_=field_resource_report_fixture(Path(tmp).resolve())
+            key=(field['index']['path'],field['index']['sha256'])
+            target=Path(field['outputs'][-1]['path']);original=target.read_bytes()
+            for owned in (False,True):
+                for existing in (False,True):
+                    for failure in ('context','late_hash'):
+                        with self.subTest(owned=owned,existing=existing,failure=failure),ExitStack() as stack,forbid_inventory_materialization():
+                            reader=stack.enter_context(_ReportReadScope()) if owned else None
+                            closure=EvidenceClosure(_report_read=reader);closure.file(field['index'])
+                            if existing:closure.resource_inventory(old['inventory'])
+                            if failure=='context':closure._field_contexts[key]=('dependency',None)
+                            def state():
+                                return (dict(closure.references),dict(closure._field_contexts),dict(closure._pending_field),set(closure.roots),
+                                    dict(closure._resource_inventories),dict(closure._resource_provisions),
+                                    dict(closure._resource_read._resource_inventories),dict(closure._resource_read._resource_provisions))
+                            before=state();returned=[]
+                            if failure=='late_hash':
+                                def change_after_return(*args,**kwargs):
+                                    result=_retained_report_closure(*args,**kwargs)
+                                    if not returned:target.write_bytes(original+b' changed');returned.append(True)
+                                    return result
+                                stack.enter_context(patch('rilo.reporting._retained_report_closure',new=change_after_return))
+                            try:
+                                with self.assertRaises(IntegrityError):closure.walk(manifest)
+                            finally:
+                                if returned:target.write_bytes(original)
+                            self.assertEqual(closure._resource_provisions,before[5])
+                            self.assertEqual(state(),before)
+                            if failure=='late_hash':self.assertTrue(returned)
+                            else:del closure._field_contexts[key]
+                            # Reusing the caller must revalidate the rejected report,
+                            # not skip it because the failed attempt retained its ref.
+                            closure.walk(manifest);refs=closure.result();self.assertIn(latest,refs)
+                            self.assertTrue(closure._resource_provisions)
+                            if reader is not None:reader.barrier(refs)
+
+    def test_nested_field_view_failure_rolls_back_context_and_resource_adoption(self):
+        from types import SimpleNamespace
+        from tests.test_resource_inventory_integration import forbid_inventory_materialization
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest,field,_,latest,old,_=field_resource_report_fixture(Path(tmp).resolve())
+            child=EvidenceClosure();child.walk(manifest);view=child._validated_view()
+            result=SimpleNamespace(proof=None,closure_view=lambda:view)
+            key=(field['index']['path'],field['index']['sha256'])
+            target=Path(field['outputs'][-1]['path']);original=target.read_bytes()
+            for failure in ('context','late_hash'):
+                with self.subTest(failure=failure),_ReportReadScope() as reader,forbid_inventory_materialization():
+                    closure=EvidenceClosure(_report_read=reader);closure.file(field['index'])
+                    closure.resource_inventory(old['inventory'])
+                    if failure=='context':closure._field_contexts[key]=('dependency',None)
+                    def state():
+                        return (dict(closure.references),dict(closure._field_contexts),dict(closure._pending_field),
+                            set(closure.roots),dict(closure._resource_inventories),dict(closure._resource_provisions),
+                            dict(reader._resource_inventories),dict(reader._resource_provisions))
+                    before=state()
+                    if failure=='late_hash':target.write_bytes(original+b' changed')
+                    try:
+                        with self.assertRaises(IntegrityError):closure._merge_unfinished(result)
+                    finally:
+                        if failure=='late_hash':target.write_bytes(original)
+                    self.assertEqual(closure._resource_provisions,before[5])
+                    self.assertEqual(state(),before)
+                    if failure=='context':del closure._field_contexts[key]
+                    closure._merge_unfinished(result);refs=closure.result()
+                    self.assertIn(latest,refs);reader.barrier(refs)
+
+    def test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority(self):
+        from tests.test_resource_inventory_integration import forbid_inventory_materialization
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest,field,previous,latest,old,current=field_resource_report_fixture(Path(tmp).resolve())
+            index_path=Path(field['index']['path']);index=json.loads(index_path.read_bytes());value=field['manifest']
             old_records=json.loads(Path(old['inventory']['path']).read_bytes())['records']
             new_records=json.loads(Path(current['inventory']['path']).read_bytes())['records']
             self.assertNotEqual(old_records['path'],new_records['path'])

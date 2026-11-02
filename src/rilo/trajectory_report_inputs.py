@@ -220,15 +220,19 @@ class EvidenceClosure:
             return
         if isinstance(value,dict) and (FIELD_REPORT_SIGNATURE<=set(value) or value.get('kind')=='field_report_manifest_v2'):
             from .reporting import _retained_report_closure
-            contextual,roots=_retained_report_closure(path,value,report_read=self._report_read,resource_closure=self)
-            for member,context in contextual:
-                key=(member['path'],member['sha256'])
-                if (key in self._record_contexts or
-                        key in self._field_contexts and self._field_contexts[key]!=context):
-                    raise IntegrityError('conflicting typed FIELD report contexts')
-                self._field_contexts[key]=context;self._retain(member)
-                self._pending_field.pop(key,None)
-            self.roots.update(roots)
+            from dataclasses import replace
+            try:
+                contextual,roots,view=_retained_report_closure(path,value,report_read=self._report_read)
+                view=replace(view,references=tuple(dict.fromkeys((*view.references,
+                    *((member['path'],member['sha256']) for member,_ in contextual)))),
+                    roots=tuple(sorted(roots)),
+                    field_contexts=tuple(((member['path'],member['sha256']),context) for member,context in contextual))
+                self._adopt_view(view)
+            except BaseException:
+                # This manifest was first retained by this attempt. A rejected
+                # owner must be validated again if the caller retries it.
+                self.references.pop(str(path),None)
+                raise
             return
         if isinstance(value,dict) and value.get('kind')=='trajectory_oracle_operation_v2':
             from .trajectory_oracle_operations import read_oracle_operation
@@ -396,25 +400,53 @@ class EvidenceClosure:
             tuple(sorted(self._resource_inventories.items())),tuple(sorted(self._resource_provisions.items())))
 
     def _merge_unfinished(self,result):
-        import json
         view=result.closure_view()
         if result.proof is not None:self._report_read.recheck(result.proof)
-        self._merge_resources(view)
-        for key,raw in view.record_contexts:
-            projected=json.loads(raw)
-            if key in self._field_contexts or key in self._record_contexts and self._record_contexts[key]!=projected:
-                raise IntegrityError('conflicting typed admission record resolutions')
-            self._record_contexts[key]=projected;self._pending_records.pop(key,None)
-        for key,context in view.field_contexts:
-            if key in self._record_contexts or key in self._field_contexts and self._field_contexts[key]!=context:
-                raise IntegrityError('conflicting typed FIELD report contexts')
-            self._field_contexts[key]=context;self._pending_field.pop(key,None)
-        for path,sha in view.references:self._retain(dict(path=path,sha256=sha))
-        for path,sha in view.bootstrap_roots:
-            ref=dict(path=path,sha256=sha,kind='bootstrap_samples_v1')
-            self._bootstrap_roots[(path,sha)]=ref
-            self._report_read.bootstrap_samples(ref)
-        self.roots.update(view.roots)
+        self._adopt_view(view)
+
+    def _adopt_view(self,view):
+        """Adopt a validated FIELD/nested view, including its contextual checks."""
+        import json
+        # Save only entries touched by this view. In particular, never expand
+        # provision children or copy the enclosing generic dependency graph.
+        missing=object()
+        paths={path for path,_ in view.references}
+        paths.update(key[0] for key,_ in (*view.resource_inventories,*view.resource_provisions))
+        records={key for key,_ in view.record_contexts};fields={key for key,_ in view.field_contexts}
+        touched=[(self.references,paths),(self._record_contexts,records),(self._pending_records,records),
+            (self._field_contexts,fields),(self._pending_field,fields),
+            (self._bootstrap_roots,view.bootstrap_roots),
+            (self._resource_inventories,[key for key,_ in view.resource_inventories]),
+            (self._resource_provisions,[key for key,_ in view.resource_provisions])]
+        if self._report_read is not None:
+            touched.append((self._report_read._bootstrap_roots,view.bootstrap_roots))
+        prior=[(mapping,{key:mapping.get(key,missing) for key in keys}) for mapping,keys in touched]
+        new_roots=set(view.roots)-self.roots
+        with self._resource_read._resource_registration():
+            try:
+                self._merge_resources(view)
+                for key,raw in view.record_contexts:
+                    projected=json.loads(raw)
+                    if key in self._field_contexts or key in self._record_contexts and self._record_contexts[key]!=projected:
+                        raise IntegrityError('conflicting typed admission record resolutions')
+                    self._record_contexts[key]=projected;self._pending_records.pop(key,None)
+                for key,context in view.field_contexts:
+                    if key in self._record_contexts or key in self._field_contexts and self._field_contexts[key]!=context:
+                        raise IntegrityError('conflicting typed FIELD report contexts')
+                    self._field_contexts[key]=context;self._pending_field.pop(key,None)
+                for path,sha in view.references:self._retain(dict(path=path,sha256=sha))
+                for path,sha in view.bootstrap_roots:
+                    ref=dict(path=path,sha256=sha,kind='bootstrap_samples_v1')
+                    self._bootstrap_roots[(path,sha)]=ref
+                    self._report_read.bootstrap_samples(ref)
+                self.roots.update(view.roots)
+            except BaseException:
+                for mapping,entries in prior:
+                    for key,value in entries.items():
+                        if value is missing:mapping.pop(key,None)
+                        else:mapping[key]=value
+                self.roots.difference_update(new_roots)
+                raise
 
     def _merge_resources(self,view):
         """Adopt successful tentative FIELD/nested roots with exact identity replay."""

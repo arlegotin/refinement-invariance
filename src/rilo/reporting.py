@@ -39,7 +39,7 @@ def _manifest_version(manifest):
     return new
 
 
-def _retained_report_closure(path,manifest,*,report_read=None,resource_closure=None):
+def _retained_report_closure(path,manifest,*,report_read=None):
     """Project an immutable FIELD report's declared graph, without reanalysis.
 
     Source-ledger citations and provenance are contextual bytes. Only the exact
@@ -218,9 +218,7 @@ def _retained_report_closure(path,manifest,*,report_read=None,resource_closure=N
         manifest_ref=(dict(path=str(path),sha256=file_hash(path)) if report_read is None else report_read.pin(path))
         operation=read_report_operation(path.parent,manifest,manifest_ref,family='field',report_read=report_read)
         context(Path(operation['path']),'report_operation');outputs.append(operation)
-    target=resource_closure if resource_closure is not None else EvidenceClosure(_report_read=report_read)
-    target._merge_resources(bindings._validated_view())
-    return [(ref,contexts[ref['path']]) for ref in list(declared.values())+outputs],roots
+    return [(ref,contexts[ref['path']]) for ref in list(declared.values())+outputs],roots,bindings._validated_view()
 
 
 def _reference(path,**extra):
