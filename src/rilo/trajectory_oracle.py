@@ -261,6 +261,40 @@ def audit_bootstrap_samples(ref,*,memory_bytes,batch_resamples=None,min_batches=
                 percentiles=quantiles,endpoint_mc_se=mc)
 
 
+
+def _validate_results_first_endpoint_inputs(inference,values,*,planned_n,confidence):
+    """Bind saved interval inputs to authority, including failed endpoints.
+
+    The typed reader supplies configuration values; the standalone schema2
+    audit supplies its own fixed .95 contract and declared planned denominator.
+    This preflight allocates no coerced vectors and reads no sample files.
+    """
+    from .configuration import fields
+    names={'primary','final_risk','D'}
+    fields(inference['endpoints'],names,'inference endpoints')
+    if type(planned_n) is not int or planned_n<2:raise IntegrityError('invalid fixed inference denominator')
+    if values is not None:fields(values,names,'inference values')
+    for name,entry in inference['endpoints'].items():
+        fields(entry,{'student_t','bootstrap','status'},'inference endpoint')
+        missing=entry['bootstrap'] is None;interval=entry['student_t']
+        if missing:
+            if interval is not None:raise IntegrityError('missing endpoint has an invented Student-t interval')
+        elif (not isinstance(interval,dict) or type(interval.get('n')) is not int or
+                interval['n']!=planned_n or type(interval.get('confidence')) not in (float,int) or
+                interval['confidence']!=confidence):
+            raise IntegrityError('Student-t confidence/denominator differs from scientific settings')
+        if values is None:continue
+        vector=values[name]
+        if (not isinstance(vector,(list,tuple,np.ndarray)) or
+                isinstance(vector,np.ndarray) and vector.ndim!=1 or len(vector)!=planned_n or
+                any(isinstance(v,(list,tuple,dict,np.ndarray)) for v in vector)):
+            raise IntegrityError('saved endpoint vector differs from fixed N denominator')
+        # Same missing/failed-row definition as the numeric producer. Even an
+        # unresolved endpoint retains every planned position in its vector.
+        observed_missing=any(v is None or not isinstance(v,(float,int)) or not math.isfinite(v) for v in vector)
+        if missing!=observed_missing:raise IntegrityError('missing endpoint status differs from saved values')
+
+
 def _audit_results_first_resamples(inference,arrays,values):
     from .configuration import fields,positive
     from .analysis import paired_interval
@@ -277,6 +311,7 @@ def _audit_results_first_resamples(inference,arrays,values):
     for key in ('planned_n','elapsed_ns'):
         if type(inference[key]) is not int or inference[key]<0:raise IntegrityError('inference integer field changed')
     if inference['planned_n']<2:raise IntegrityError('invalid inference denominator')
+    _validate_results_first_endpoint_inputs(inference,values,planned_n=inference['planned_n'],confidence=.95)
     for key in ('complete','primary_positive','material','precision_satisfied','guardrails_resolved','final_risk_regression','reduced_rewrite_penalty_support'):
         if type(inference[key]) is not bool:raise IntegrityError('inference boolean field changed')
     for name,entry in inference['endpoints'].items():
@@ -312,7 +347,7 @@ def _audit_results_first_resamples(inference,arrays,values):
         _close(audit['endpoint_mc_se'],boot['endpoint_mc_se'],'bootstrap MCSE')
         if not all(x<boot['endpoint_mc_target'] for x in audit['endpoint_mc_se']):raise IntegrityError('bootstrap MC completion changed')
         if values is not None:
-            expected=paired_interval(np.asarray(values[name],dtype=np.float64),entry['student_t']['confidence'])
+            expected=paired_interval(np.asarray(values[name],dtype=np.float64),.95)
             if expected!=entry['student_t'] or expected['degenerate']!=boot['degenerate']:raise IntegrityError('saved Student-t/degeneracy changed')
     endpoints=inference['endpoints'];primary=endpoints['primary'];t=primary['student_t'];boot=primary['bootstrap']
     complete=all(entry['bootstrap'] is not None for entry in endpoints.values())

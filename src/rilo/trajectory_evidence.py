@@ -749,7 +749,7 @@ def suite_resource_measurements(snapshot,*,memory_budget):
 def validate_inference_samples(payload,arrays,*,report_read=None):
     """Bind new numeric samples to exact scientific config/source/protocol."""
     from .trajectory_analysis import bootstrap_budget,bootstrap_spec
-    from .trajectory_oracle import audit_resamples
+    from .trajectory_oracle import audit_resamples,_validate_results_first_endpoint_inputs
     from .bootstrap_samples import read_bootstrap_samples
     config=payload['config'];inference=payload['inference']
     if (payload.get('schema_version')!=2 or payload.get('kind')!='trajectory_inference_v2' or
@@ -757,7 +757,11 @@ def validate_inference_samples(payload,arrays,*,report_read=None):
         raise IntegrityError('new inference cannot wrap legacy config/payload/arrays')
     if payload['provenance']['configuration_hash']!=digest(config):raise IntegrityError('inference configuration changed')
     if inference['effective_bootstrap_budget']!=bootstrap_budget(config):raise IntegrityError('inference budget differs from configuration')
-    if inference['planned_n']!=config['statistics']['fixed_n']:raise IntegrityError('inference fixed N changed')
+    if type(inference['planned_n']) is not int or inference['planned_n']!=config['statistics']['fixed_n']:
+        raise IntegrityError('inference fixed N changed')
+    fields(payload['values'],{'primary','final_risk','D'},'inference values')
+    _validate_results_first_endpoint_inputs(inference,payload['values'],planned_n=config['statistics']['fixed_n'],
+        confidence=config['statistics']['confidence'])
     for name,entry in inference['endpoints'].items():
         boot=entry['bootstrap']
         if boot is None:continue

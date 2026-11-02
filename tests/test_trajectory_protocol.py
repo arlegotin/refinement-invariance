@@ -847,3 +847,50 @@ class ResultsFirstInferenceReceiptTests(unittest.TestCase):
                 with patch('rilo.analysis.child_rng',side_effect=AssertionError('RNG before protocol binding')):
                     with self.assertRaises(IntegrityError):retain_results_first_inference(bad,values=values,details=[],execution=owner)
             self.assertFalse((Path(config['artifact_root'])/'bootstrap-samples').exists())
+
+    def test_typed_reader_rejects_rehashed_confidence_and_denominator_changes(self):
+        from tests.test_results_first_execution import operational_fixture
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_protocol import retain_results_first_inference
+        from rilo.trajectory_evidence import read_receipt,publish_receipt
+        from rilo.analysis import paired_interval
+        from rilo.configuration import read_json
+        import numpy as np
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            values={name:[-.031,-.029] for name in ('primary','final_risk','D')}
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                retain_results_first_inference(protocol,values=values,details=[],execution=owner)
+            root=Path(config['artifact_root']);payload,arrays=read_receipt(read_json(root/'inference.json'))
+            for mutation in ('confidence','denominator','extra_values','missing_values','extra_endpoint','missing_endpoint'):
+                bad=copy.deepcopy(payload)
+                if mutation=='confidence':
+                    for name in bad['values']:
+                        bad['inference']['endpoints'][name]['student_t']=paired_interval(np.array(bad['values'][name]),.5)
+                elif mutation=='denominator':
+                    for name in bad['values']:
+                        bad['values'][name]=[-.031,-.030,-.029]
+                        bad['inference']['endpoints'][name]['student_t']=paired_interval(np.array(bad['values'][name]),.95)
+                elif mutation=='extra_values':bad['values']['undeclared']=[-.031,-.029]
+                elif mutation=='missing_values':del bad['values']['D']
+                elif mutation=='extra_endpoint':bad['inference']['endpoints']['undeclared']=copy.deepcopy(bad['inference']['endpoints']['D'])
+                else:del bad['inference']['endpoints']['D']
+                ref=publish_receipt(root,'trajectory_inference_v2',bad,arrays)
+                with self.subTest(mutation=mutation),patch('rilo.analysis.child_rng',side_effect=AssertionError('audit RNG')):
+                    with self.assertRaises((ValueError,IntegrityError)):read_receipt(ref,'trajectory_inference_v2')
+
+    def test_typed_reader_binds_missing_endpoint_vectors(self):
+        from tests.test_results_first_execution import operational_fixture
+        from rilo.trajectory_execution_scope import _open_stage_execution
+        from rilo.trajectory_protocol import retain_results_first_inference
+        from rilo.trajectory_evidence import read_receipt,publish_receipt
+        from rilo.configuration import read_json
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+            values={'primary':[None,-.029],'final_risk':[-.031,-.029],'D':[-.031,-.029]}
+            with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+                retain_results_first_inference(protocol,values=values,details=[],execution=owner)
+            root=Path(config['artifact_root']);payload,arrays=read_receipt(read_json(root/'inference.json'))
+            for vector in ([None],[None,-.030,-.029],[-.031,-.029]):
+                bad=copy.deepcopy(payload);bad['values']['primary']=vector
+                ref=publish_receipt(root,'trajectory_inference_v2',bad,arrays)
+                with self.subTest(vector=vector),self.assertRaises((ValueError,IntegrityError)):
+                    read_receipt(ref,'trajectory_inference_v2')

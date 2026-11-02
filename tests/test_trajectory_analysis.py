@@ -134,3 +134,53 @@ class ResultsFirstTrajectoryAnalysisTests(unittest.TestCase):
                 elif mutate=='wrong_target':bad['endpoints']['primary']['bootstrap']['endpoint_mc_target']=-1
                 else:bad['endpoints']['primary']['bootstrap']['resamples']=float(bad['endpoints']['primary']['bootstrap']['resamples'])
                 with self.subTest(mutate=mutate),self.assertRaises((ValueError,IntegrityError)):audit_resamples(bad,arrays,values)
+
+    def test_schema2_audit_binds_student_t_confidence_and_saved_denominator(self):
+        from tests.test_execution_policy import results_first_fixture
+        from rilo.analysis import paired_interval
+        from rilo.trajectory_oracle import audit_resamples
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            config=results_first_fixture(Path(tmp).resolve())
+            values={name:[-.031,-.029] for name in ('primary','final_risk','D')}
+            inference,arrays=infer_endpoints(values,config,samples_root=Path(config['artifact_root'])/'samples',
+                source_tree_hash='2'*64,protocol_hash='3'*64)
+            self.assertTrue(audit_resamples(inference,arrays,values)['passed'])
+            for mutation in ('confidence','denominator','extra_values','missing_values','extra_endpoint','missing_endpoint'):
+                bad=copy.deepcopy(inference);vectors=copy.deepcopy(values)
+                if mutation=='confidence':
+                    for name in vectors:bad['endpoints'][name]['student_t']=paired_interval(np.array(vectors[name]),.5)
+                elif mutation=='denominator':
+                    for name in vectors:
+                        vectors[name]=[-.031,-.030,-.029]
+                        bad['endpoints'][name]['student_t']=paired_interval(np.array(vectors[name]),.95)
+                elif mutation=='extra_values':vectors['undeclared']=[-.031,-.029]
+                elif mutation=='missing_values':del vectors['D']
+                elif mutation=='extra_endpoint':bad['endpoints']['undeclared']=copy.deepcopy(bad['endpoints']['D'])
+                else:del bad['endpoints']['D']
+                with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                    audit_resamples(bad,arrays,vectors)
+                if mutation in ('confidence','denominator'):
+                    with self.subTest(mutation=mutation,values=None),self.assertRaises((ValueError,IntegrityError)):
+                        audit_resamples(bad,arrays)
+
+    def test_schema2_audit_checks_missing_endpoint_vectors_against_fixed_n(self):
+        from tests.test_execution_policy import results_first_fixture
+        from rilo.trajectory_oracle import audit_resamples
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            config=results_first_fixture(Path(tmp).resolve())
+            values={'primary':[None,-.029],'final_risk':[-.031,-.029],'D':[-.031,-.029]}
+            inference,arrays=infer_endpoints(values,config,samples_root=Path(config['artifact_root'])/'samples',
+                source_tree_hash='2'*64,protocol_hash='3'*64)
+            self.assertTrue(audit_resamples(inference,arrays,values)['passed'])
+            for mutation in ('short','long','finite_missing','missing_complete','extra','absent'):
+                vectors=copy.deepcopy(values)
+                if mutation=='short':vectors['primary']=[None]
+                elif mutation=='long':vectors['primary']=[None,-.030,-.029]
+                elif mutation=='finite_missing':vectors['primary']=[-.031,-.029]
+                elif mutation=='missing_complete':vectors['D']=[None,-.029]
+                elif mutation=='extra':vectors['undeclared']=[None,None]
+                else:del vectors['primary']
+                with self.subTest(mutation=mutation),self.assertRaises((ValueError,IntegrityError)):
+                    audit_resamples(inference,arrays,vectors)
