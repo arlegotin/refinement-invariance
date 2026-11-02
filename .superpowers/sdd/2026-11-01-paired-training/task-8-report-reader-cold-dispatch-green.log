@@ -1,0 +1,17 @@
+test_forged_content_addressed_chain_gaps_cycles_and_missing_arrays_reject (tests.test_trajectory_artifacts.TrajectoryArtifactTests.test_forged_content_addressed_chain_gaps_cycles_and_missing_arrays_reject) ... ok
+test_child_mutation_invalidates_completed_proof (tests.test_trajectory_report_read.ReportReadScopeTests.test_child_mutation_invalidates_completed_proof) ... ok
+test_json_retention_is_bounded_and_defensive (tests.test_trajectory_report_read.ReportReadScopeTests.test_json_retention_is_bounded_and_defensive) ... ok
+test_kind_mode_namespace_and_closure_context_are_bound (tests.test_trajectory_report_read.ReportReadScopeTests.test_kind_mode_namespace_and_closure_context_are_bound) ... ok
+test_later_unreferenced_files_do_not_change_history (tests.test_trajectory_report_read.ReportReadScopeTests.test_later_unreferenced_files_do_not_change_history) ... ok
+test_mid_read_and_render_mutations_cannot_publish_success (tests.test_trajectory_report_read.ReportReadScopeTests.test_mid_read_and_render_mutations_cannot_publish_success) ... ok
+test_opaque_child_prevents_ancestor_proof_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_opaque_child_prevents_ancestor_proof_reuse) ... ok
+test_operations_and_public_readers_are_independently_cold (tests.test_trajectory_report_read.ReportReadScopeTests.test_operations_and_public_readers_are_independently_cold) ... ok
+test_overrun_and_output_alias_guards_survive_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_overrun_and_output_alias_guards_survive_reuse) ... ok
+test_owned_tables_equal_cold_tables (tests.test_trajectory_report_read.ReportReadScopeTests.test_owned_tables_equal_cold_tables) ... ok
+test_shared_historical_prefix_does_not_repeat_semantics (tests.test_trajectory_report_read.ReportReadScopeTests.test_shared_historical_prefix_does_not_repeat_semantics) ... ok
+test_unfinished_validation_once_per_assembly (tests.test_trajectory_report_read.ReportReadScopeTests.test_unfinished_validation_once_per_assembly) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.636s
+
+OK

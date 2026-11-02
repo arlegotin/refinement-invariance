@@ -1,0 +1,46 @@
+test_plain_json_parser_matches_cold_encoding_contract (tests.test_trajectory_report_read.ReportReadScopeTests.test_plain_json_parser_matches_cold_encoding_contract) ...
+  test_plain_json_parser_matches_cold_encoding_contract (tests.test_trajectory_report_read.ReportReadScopeTests.test_plain_json_parser_matches_cold_encoding_contract) (raw=b'\xef\xbb\xbf{"value":1}') ... FAIL
+  test_plain_json_parser_matches_cold_encoding_contract (tests.test_trajectory_report_read.ReportReadScopeTests.test_plain_json_parser_matches_cold_encoding_contract) (raw=b'\xff\xfe{\x00"\x00v\x00a\x00l\x00u\x00e\x00"\x00:\x001\x00}\x00') ... FAIL
+test_unfinished_root_resolution_guard_survives_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_unfinished_root_resolution_guard_survives_reuse) ... FAIL
+test_attempt_pointer_resolution_guard_survives_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_attempt_pointer_resolution_guard_survives_reuse) ... FAIL
+
+======================================================================
+FAIL: test_plain_json_parser_matches_cold_encoding_contract (tests.test_trajectory_report_read.ReportReadScopeTests.test_plain_json_parser_matches_cold_encoding_contract) (raw=b'\xef\xbb\xbf{"value":1}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 291, in test_plain_json_parser_matches_cold_encoding_contract
+    with self.assertRaises(ValueError):owner.json(file_reference(path))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_plain_json_parser_matches_cold_encoding_contract (tests.test_trajectory_report_read.ReportReadScopeTests.test_plain_json_parser_matches_cold_encoding_contract) (raw=b'\xff\xfe{\x00"\x00v\x00a\x00l\x00u\x00e\x00"\x00:\x001\x00}\x00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 291, in test_plain_json_parser_matches_cold_encoding_contract
+    with self.assertRaises(ValueError):owner.json(file_reference(path))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unfinished_root_resolution_guard_survives_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_unfinished_root_resolution_guard_survives_reuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 309, in test_unfinished_root_resolution_guard_survives_reuse
+    with self.assertRaises(IntegrityError):owner.unfinished(ref)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_attempt_pointer_resolution_guard_survives_reuse (tests.test_trajectory_report_read.ReportReadScopeTests.test_attempt_pointer_resolution_guard_survives_reuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 328, in test_attempt_pointer_resolution_guard_survives_reuse
+    with self.assertRaises(IntegrityError):owner.stage_payload(ref)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.202s
+
+FAILED (failures=4)

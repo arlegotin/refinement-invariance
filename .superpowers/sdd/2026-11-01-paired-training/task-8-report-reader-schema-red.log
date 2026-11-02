@@ -1,0 +1,15 @@
+test_kind_mode_namespace_and_closure_context_are_bound (tests.test_trajectory_report_read.ReportReadScopeTests.test_kind_mode_namespace_and_closure_context_are_bound) ... FAIL
+
+======================================================================
+FAIL: test_kind_mode_namespace_and_closure_context_are_bound (tests.test_trajectory_report_read.ReportReadScopeTests.test_kind_mode_namespace_and_closure_context_are_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_report_read.py", line 156, in test_kind_mode_namespace_and_closure_context_are_bound
+    with self.assertRaises(ValueError):owner.protocol(dict(pref,unexpected='field'))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.125s
+
+FAILED (failures=1)
