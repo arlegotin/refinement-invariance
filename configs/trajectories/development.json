@@ -4,8 +4,8 @@
   "phase": "trajectories",
   "stage": "development",
   "row_schema": "trajectory_v1",
-  "run_id": null,
-  "replication_id": null,
+  "run_id": 1,
+  "replication_id": 0,
   "suite_ids": [
     6000000,
     6000001
