@@ -409,6 +409,101 @@ class ResourceInventoryTests(unittest.TestCase):
             with self.assertRaises(m.InventoryResourceError):
                 m._InventoryWorkspace(root,memory_bytes=MiB,allowance_bytes=1,guards={device:guard(root)})
 
+    def test_staging_writes_preserve_foreign_targets(self):
+        m=self.module()
+        for filename in ('aliases.jsonl','descriptor.json'):
+            for replacement in ('symlink','hardlink'):
+                with self.subTest(filename=filename,replacement=replacement),tempfile.TemporaryDirectory() as tmp:
+                    base=Path(tmp).resolve();root=base/'root';root.mkdir();(root/'data').write_bytes(b'abc')
+                    foreign=base/'foreign';foreign.write_bytes(b'keep')
+                    with self.workspace(m,root) as w:
+                        summary=m._scan_inventory([root],workspace=w,content_hashes=True)
+                        if filename=='descriptor.json':
+                            staged=m._stage_inventory(workspace=w,summary=summary);w.release_database()
+                        target=w.path/filename;attacked=False;path_open=Path.open;os_open=m.os.open
+                        def replace(path):
+                            nonlocal attacked
+                            if Path(path)==target and not attacked:
+                                attacked=True;target.unlink()
+                                if replacement=='symlink':target.symlink_to(foreign)
+                                else:os.link(foreign,target)
+                        def pathname_open(path,*args,**kwargs):
+                            replace(path);return path_open(path,*args,**kwargs)
+                        def descriptor_open(path,flags,*args,**kwargs):
+                            if flags & os.O_WRONLY and not flags & os.O_CREAT:replace(path)
+                            return os_open(path,flags,*args,**kwargs)
+                        with patch.object(Path,'open',pathname_open),patch.object(m.os,'open',side_effect=descriptor_open):
+                            with self.assertRaises(ValueError):
+                                if filename=='aliases.jsonl':m._stage_inventory(workspace=w,summary=summary)
+                                else:m._publish_inventory(root/'receipt.json',[root],workspace=w,staged=staged)
+                        self.assertTrue(attacked,'fixture must reach the staging write-open boundary')
+                        self.assertEqual(foreign.read_bytes(),b'keep','foreign bytes must survive staging replacement')
+                        self.assertTrue(w._failed)
+                        with self.assertRaises(ValueError):w.check(retained_bytes={})
+
+    def test_publication_reserves_directory_growth_before_each_link(self):
+        m=self.module()
+        for suffix in ('.inventory.aliases.jsonl','.inventory.json'):
+            for remaining in ('zero','insufficient'):
+                with self.subTest(suffix=suffix,remaining=remaining),tempfile.TemporaryDirectory() as tmp:
+                    root=Path(tmp).resolve();(root/'data').write_bytes(b'abc');device=root.stat().st_dev
+                    with self.workspace(m,root) as w:
+                        summary=m._scan_inventory([root],workspace=w,content_hashes=True)
+                        staged=m._stage_inventory(workspace=w,summary=summary);w.release_database()
+                        output=root/'receipt.json';target=output.with_suffix(suffix)
+                        fs=os.statvfs(root);unit=max(4096,root.stat().st_blksize,fs.f_frsize,fs.f_bsize)
+                        original=m._publish_file;linked=[];original_link=m.os.link
+                        def limited(workspace,source,destination,hashed):
+                            if destination==target:
+                                spare=0 if remaining=='zero' else unit-1
+                                w.guards[device]['envelope_bytes']=sum(w._retained.values())+w._transient_bytes()+spare
+                            return original(workspace,source,destination,hashed)
+                        def link(source,destination,*args,**kwargs):
+                            linked.append(Path(destination));return original_link(source,destination,*args,**kwargs)
+                        with patch.object(m,'_publish_file',side_effect=limited),patch.object(m.os,'link',side_effect=link):
+                            with self.assertRaises(m.InventoryResourceError):
+                                m._publish_inventory(output,[root],workspace=w,staged=staged)
+                        self.assertNotIn(target,linked,'insufficient directory headroom must reject before link')
+                        self.assertFalse(target.exists())
+                        if suffix=='.inventory.json':self.assertTrue(output.with_suffix('.inventory.aliases.jsonl').exists())
+                        self.assertTrue(w._failed)
+
+    def test_publication_transfers_one_inode_and_accounts_directory_growth(self):
+        m=self.module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();(root/'data').write_bytes(b'abc');device=root.stat().st_dev
+            with self.workspace(m,root) as w:
+                summary=m._scan_inventory([root],workspace=w,content_hashes=True)
+                staged=m._stage_inventory(workspace=w,summary=summary);w.release_database()
+                staged_identity=(staged['path'].stat().st_dev,staged['path'].stat().st_ino)
+                original_stat=Path.stat;original_link=m.os.link;baseline=original_stat(root);fs=os.statvfs(root)
+                unit=max(4096,baseline.st_blksize,fs.f_frsize,fs.f_bsize);metadata_growth=0;payload_allocations=[]
+                base_blocks=max(baseline.st_blocks,(baseline.st_size+511)//512)
+                def measured_stat(path,*args,**kwargs):
+                    result=original_stat(path,*args,**kwargs)
+                    if path==root:
+                        attrs={k:getattr(result,k) for k in dir(result) if k.startswith('st_')}
+                        attrs.update(st_size=baseline.st_size,st_blocks=base_blocks+metadata_growth//512)
+                        return SimpleNamespace(**attrs)
+                    return result
+                def link(source,destination,*args,**kwargs):
+                    nonlocal metadata_growth
+                    self.assertGreaterEqual(w._capacity[device],unit)
+                    result=original_link(source,destination,*args,**kwargs);metadata_growth+=unit
+                    source_stat=original_stat(Path(source));dest_stat=original_stat(Path(destination))
+                    self.assertEqual((source_stat.st_dev,source_stat.st_ino),(dest_stat.st_dev,dest_stat.st_ino))
+                    self.assertEqual(source_stat.st_nlink,2)
+                    payload_allocations.append(max(source_stat.st_size,source_stat.st_blocks*512))
+                    return result
+                with patch.object(Path,'stat',measured_stat),patch.object(m.os,'link',side_effect=link):
+                    reference=m._publish_inventory(root/'receipt.json',[root],workspace=w,staged=staged)
+                stream=root/'receipt.inventory.aliases.jsonl';published=stream.stat()
+                self.assertEqual((published.st_dev,published.st_ino),staged_identity)
+                self.assertEqual(published.st_nlink,1);self.assertFalse(staged['path'].exists())
+                self.assertEqual(len(payload_allocations),2);self.assertEqual(metadata_growth,2*unit)
+                self.assertEqual(w._retained[device],3+sum(payload_allocations)+metadata_growth)
+                self.assertTrue(Path(reference['path']).exists())
+
     def test_scan_and_stream_read_rss_are_bounded(self):
         self.module()
         script = r'''

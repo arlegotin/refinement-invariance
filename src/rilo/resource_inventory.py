@@ -282,6 +282,30 @@ class _InventoryWorkspace:
         os.close(fd)
         self._remember_directory()
 
+    @contextmanager
+    def _owned_writer(self, path):
+        """Open an exclusively created empty inode without pathname truncation."""
+        identity, published = self._owned[path]
+        if published is not None:
+            raise ValueError('published inventory file cannot be staged again')
+        self._verify_file(path, identity)
+        fd = os.open(path, os.O_WRONLY | os.O_NOFOLLOW)
+        try:
+            opened = os.fstat(fd)
+            if (not stat.S_ISREG(opened.st_mode) or _identity(opened) != identity or
+                    opened.st_nlink != 1 or opened.st_size != 0):
+                raise ValueError('owned staging inode changed before write')
+            self._verify_file(path, identity)
+            # fdopen wraps this verified descriptor; it does not reopen or
+            # truncate the pathname. A later replacement cannot redirect writes.
+            with os.fdopen(fd, 'wb', buffering=0) as stream:
+                fd = None
+                yield stream
+            self._verify_file(path, identity)
+        finally:
+            if fd is not None:
+                os.close(fd)
+
     def _remember_directory(self):
         s = self.path.stat(follow_symlinks=False)
         with os.scandir(self.path) as entries:
@@ -549,7 +573,7 @@ def _stage_inventory(*, workspace: _InventoryWorkspace, summary: dict) -> dict:
     path = workspace.path/'aliases.jsonl'
     workspace._create_owned(path)
     hashed = hashlib.sha256(); size = 0
-    with path.open('wb', buffering=0) as stream:
+    with workspace._owned_writer(path) as stream:
         for row in _iter_aliases(workspace):
             raw = _codec(row)
             if len(raw) > workspace.record_bytes:
@@ -570,6 +594,16 @@ def _publish_file(workspace, source, destination, hashed):
     workspace._verify_file(source, identity)
     if _stream_hash(source, buffer_bytes=workspace.buffer_bytes) != hashed:
         raise ValueError('staged inventory bytes changed')
+    parent = _path(destination.parent)
+    before = parent.stat(follow_symlinks=False)
+    if not stat.S_ISDIR(before.st_mode) or before.st_dev != workspace.device:
+        raise ValueError('publication directory must be on workspace device')
+    filesystem = os.statvfs(parent)
+    # A hardlink transfers payload blocks, but creating its directory entry
+    # can still allocate metadata. Reserve a measured conservative unit before
+    # the link; only the observed allocation growth becomes retained cost.
+    growth_unit = max(4096, before.st_blksize, filesystem.f_frsize, filesystem.f_bsize)
+    workspace.check(retained_bytes=workspace._retained, next_growth_bytes=growth_unit)
     try:
         os.link(source, destination)
     except FileExistsError as error:
@@ -577,7 +611,12 @@ def _publish_file(workspace, source, destination, hashed):
         _stream_hash(destination, buffer_bytes=workspace.buffer_bytes)
         raise ValueError(f'immutable inventory publication conflicts at {destination}') from error
     workspace._owned[source] = (identity, destination)
-    workspace._retained[workspace.device] = workspace._retained.get(workspace.device, 0) + _allocation(source.stat())
+    after = parent.stat(follow_symlinks=False)
+    if not stat.S_ISDIR(after.st_mode) or _identity(after) != _identity(before):
+        raise ValueError('publication directory changed during link')
+    metadata_growth = max(0, _allocation(after) - _allocation(before))
+    workspace._retained[workspace.device] = (workspace._retained.get(workspace.device, 0) +
+                                            _allocation(source.stat()) + metadata_growth)
     workspace.durability.append(_sync_directory(destination.parent))
     workspace._verify_file(source, identity, destination)
     source.unlink()
@@ -610,7 +649,7 @@ def _publish_inventory(output: Path, roots: list[Path], *, workspace: _Inventory
     private = workspace.path/'descriptor.json'
     workspace._create_owned(private)
     workspace.check(retained_bytes=workspace._retained,next_growth_bytes=len(raw)+4096)
-    with private.open('wb',buffering=0) as stream:
+    with workspace._owned_writer(private) as stream:
         stream.write(raw); stream.flush(); os.fsync(stream.fileno())
     hashed = hashlib.sha256(raw).hexdigest()
     _publish_file(workspace, private, descriptor_path, hashed)
