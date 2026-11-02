@@ -173,7 +173,7 @@ def _validate_curve_chain(root, tail, expected_key, *, report_read=None):
         except ValueError as error: raise IntegrityError(str(error)) from error
         if current['sha256'] in visited: raise IntegrityError('curve chain cycle')
         visited.add(current['sha256'])
-        payload, products = _load_curve_chunk(root, current, key, report_read=report_read)
+        payload, products = (load_curve_chunk(root, current, key) if report_read is None else _load_curve_chunk(root, current, key, report_read=report_read))
         if expected_sequence is not None and payload['sequence'] != expected_sequence:
             raise IntegrityError('curve sequence gap')
         if dimension is None: dimension = products.shape[1]
@@ -184,7 +184,7 @@ def _validate_curve_chain(root, tail, expected_key, *, report_read=None):
         raise IntegrityError('curve chain must begin at sequence zero')
     refs.reverse(); counts = dict.fromkeys(ARMS, 0)
     for ref in refs:
-        payload, _ = _load_curve_chunk(root, ref, key, report_read=report_read)
+        payload, _ = (load_curve_chunk(root, ref, key) if report_read is None else _load_curve_chunk(root, ref, key, report_read=report_read))
         for point in payload['records']:
             arm = point['arm']; counts[arm] += 1
             if point['budget'] != counts[arm]: raise IntegrityError('curve budget gap or duplicate')
@@ -352,18 +352,18 @@ def _validate_trajectory_evidence(root, rows, provenance, *, report_read=None):
     """Validate the referenced immutable closure; partial checkpoints are not evidence."""
     for row in rows:
         key = trajectory_key({name: row[name] for name in RowKey.__dataclass_fields__} | {'schema_version': 1})
-        case = _load_task_case(root, row['task_ref'], key, provenance, report_read=report_read); shape = case.task.T.shape
+        case = (load_task_case(root, row['task_ref'], key, provenance) if report_read is None else _load_task_case(root, row['task_ref'], key, provenance, report_read=report_read)); shape = case.task.T.shape
         if row['kind'] == 'direct':
             if row['status'] == 'ok':
-                model, _ = _load_terminal_state(root, row['terminal_ref'], key, 'direct', provenance, report_read=report_read)
+                model, _ = (load_terminal_state(root, row['terminal_ref'], key, 'direct', provenance) if report_read is None else _load_terminal_state(root, row['terminal_ref'], key, 'direct', provenance, report_read=report_read))
                 if model_product(model).shape != shape or row['metrics']['rank'] > shape[0]:
                     raise IntegrityError('direct task/model/rank dimension mismatch')
             continue
-        chain = _validate_curve_chain(root, row['curve_tail'], key, report_read=report_read)
+        chain = (validate_curve_chain(root, row['curve_tail'], key) if report_read is None else _validate_curve_chain(root, row['curve_tail'], key, report_read=report_read))
         if chain['dimension'] not in (None, shape[0]): raise IntegrityError('curve/task dimension mismatch')
         last = {}
         for ref in chain['chunks']:
-            chunk, products = _load_curve_chunk(root, ref, key, report_read=report_read)
+            chunk, products = (load_curve_chunk(root, ref, key) if report_read is None else _load_curve_chunk(root, ref, key, report_read=report_read))
             for point, product in zip(chunk['records'], products):
                 if row['arms'][point['arm']]['status'] in SUCCESS and point['metrics_failure_reason'] is not None:
                     raise IntegrityError('successful arm contains unavailable curve metrics')
@@ -372,7 +372,7 @@ def _validate_trajectory_evidence(root, rows, provenance, *, report_read=None):
             value = row['arms'][arm]
             if chain['point_counts'][arm] != value['curve_points']:
                 raise IntegrityError('terminal curve counts disagree')
-            model, _ = _load_terminal_state(root, value['terminal_ref'], key, arm, provenance, report_read=report_read)
+            model, _ = (load_terminal_state(root, value['terminal_ref'], key, arm, provenance) if report_read is None else _load_terminal_state(root, value['terminal_ref'], key, arm, provenance, report_read=report_read))
             W = model_product(model)
             if W.shape != shape: raise IntegrityError('terminal/task dimension mismatch')
             if arm in last and not np.array_equal(last[arm], W):
