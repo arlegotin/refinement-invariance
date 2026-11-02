@@ -51,7 +51,7 @@ def main(argv:list[str]|None=None)->int:
             summary=build_report(roots,args.output);code=0
         elif args.command=='audit-artifacts':
             from .reporting import audit_artifacts
-            summary=audit_artifacts(args.report);code=0
+            summary=audit_artifacts(args.report);code=0 if summary['passed'] else 4
         elif args.command=='freeze':
             protocol=read_json(args.protocol)
             if protocol.get('kind')=='trajectory_protocol_v1':

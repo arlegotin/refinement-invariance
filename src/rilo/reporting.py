@@ -373,6 +373,13 @@ def _findings(tables):
 
 
 def build_report(artifact_roots:list[Path],output:Path)->JsonObject:
+    # Legacy inputs intentionally have no kind; preserve their exact schema/bytes.
+    kinds={read_json(Path(p)/'report-input.json').get('kind','field_report_input_v1') for p in artifact_roots}
+    if not kinds or len(kinds)!=1 or not kinds<={'field_report_input_v1','trajectory_report_input_v1'}:
+        raise ValueError('mixed or unknown report input kinds')
+    if kinds=={'trajectory_report_input_v1'}:
+        from .trajectory_reporting import build_trajectory_report
+        return build_trajectory_report(artifact_roots,output)
     started=perf_counter_ns();roots=[Path(p).resolve() for p in artifact_roots]
     if not roots:raise ValueError('explicit artifact roots required')
     inputs,_=_inputs(roots);output=Path(output)
@@ -402,6 +409,10 @@ def audit_artifacts(report:Path)->JsonObject:
         raise ValueError('audit requires an existing findings.md or report directory')
     output=report if report.is_dir() else report.parent
     manifest=read_json(output/'manifest.json')
+    if manifest.get('kind')=='trajectory_report_manifest_v1':
+        from .trajectory_reporting import audit_trajectory_report
+        return audit_trajectory_report(report)
+    if 'kind' in manifest:raise ValueError('unknown report manifest kind')
     fields(manifest,{'schema_version','artifact_roots','references','outputs','figures','figures_source_sha256',
                      'reporting_elapsed_ns','reporting_cost_boundary'},'report manifest')
     canonical(manifest)
