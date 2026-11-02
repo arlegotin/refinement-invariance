@@ -1,0 +1,71 @@
+{
+  "kind": "bi1_controller_log_check_v1",
+  "passed": true,
+  "checks": [
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi1-logs/green-02.log",
+      "tests_passed": 5,
+      "unittest_seconds": "1.726",
+      "elapsed_seconds": 1.800586000084877,
+      "stable": true,
+      "source_digest": "d992f8f23664fe5b69b6b86b1e7b88fcb85411d6f157a4908f2faece182c17c2",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "fe5c4bb3cc31e1b50fb4381a02d66b1aa98ec077cfe344dcaab4388bc5b737ce"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi1-logs/green-03.log",
+      "tests_passed": 13,
+      "unittest_seconds": "54.000",
+      "elapsed_seconds": 54.0713310840074,
+      "stable": true,
+      "source_digest": "3b624772f4f9bc2e4aec83a2c3793b0903108061312a9ba8689ac67b0ec14082",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "40fba59b4e66eb6b3f26e7c7cba0c46609dbf22a61f8cea641a2489929abefb0"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi1-logs/green-04.log",
+      "tests_passed": 5,
+      "unittest_seconds": "0.146",
+      "elapsed_seconds": 0.22499625000637025,
+      "stable": true,
+      "source_digest": "4fc9ffb4c774daa505d168e2eccf28a8d4a1b8fd7d06f6730160b51638dc41bb",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "c1b9640f40dccc3162a786cf3d54d2091b109fc0f47b62684e5183af202341d7"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi1-logs/green-final.log",
+      "tests_passed": 15,
+      "unittest_seconds": "55.514",
+      "elapsed_seconds": 55.592620708048344,
+      "stable": true,
+      "source_digest": "4fc9ffb4c774daa505d168e2eccf28a8d4a1b8fd7d06f6730160b51638dc41bb",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "06b619f8c7e79faa84fe4a92bdbda623620e3c9c084a51ea013b6ce4f3fb9e28"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi1-logs/green-legacy-boundary.log",
+      "tests_passed": 13,
+      "unittest_seconds": "0.758",
+      "elapsed_seconds": 1.5225932080065832,
+      "stable": true,
+      "source_digest": "4fc9ffb4c774daa505d168e2eccf28a8d4a1b8fd7d06f6730160b51638dc41bb",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "d6a79f50e537ec0d66363e694e533bfb3b7743d6793756e7d611bcf90da9f4a0"
+    },
+    {
+      "log": ".superpowers/sdd/2026-11-01-paired-training/bi1-logs/green-final-reviewed.log",
+      "tests_passed": 15,
+      "unittest_seconds": "55.984",
+      "elapsed_seconds": 56.06164012500085,
+      "stable": true,
+      "source_digest": "ab66d643ebebde45cb2ecec32a5ac437699e94d08d0c3ca5f2c925f89673785f",
+      "pristine_except_declared_fixture_diagnostics": true,
+      "sha256": "bdf169af301e7d4ecfd70b91f334acec0be3c4313fb9f92befc07f576ee7ea37"
+    }
+  ],
+  "legacy_to_final_delta": [
+    "tests/test_resource_inventory.py"
+  ],
+  "legacy_production_source_matches_final": true,
+  "no_suites_repeated": true
+}

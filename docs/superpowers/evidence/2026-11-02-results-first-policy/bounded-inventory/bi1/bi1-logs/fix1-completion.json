@@ -1,0 +1,13 @@
+{
+  "commit": "5a5b79c733915072e67b2acf0e8b7eb725a7f17b",
+  "digest": "0b22f1c2527fb3dc0a5c7523aecd8adb3b6c7932174c0ab54bbe1ab35874df53",
+  "files": 89,
+  "post_commit_manifest_matches_gate": true,
+  "original_report_prefix_bytes": 24345,
+  "original_report_prefix_sha256": "d5cd6a5182af2581d36ec4390c37b7b6329e5aec78fa15ca24b889167941a7db",
+  "changed_files": [
+    "src/rilo/resource_inventory.py",
+    "tests/test_resource_inventory.py"
+  ],
+  "all_gates_stable": true
+}

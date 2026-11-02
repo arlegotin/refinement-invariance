@@ -1,0 +1,6 @@
+test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.078s
+
+OK

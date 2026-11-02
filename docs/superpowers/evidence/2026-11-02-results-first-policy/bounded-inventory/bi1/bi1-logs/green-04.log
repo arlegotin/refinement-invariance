@@ -1,0 +1,10 @@
+test_bounded_reads_and_replacement_after_read (tests.test_resource_inventory.ResourceInventoryTests.test_bounded_reads_and_replacement_after_read) ... ok
+test_directory_replacement_is_not_followed (tests.test_resource_inventory.ResourceInventoryTests.test_directory_replacement_is_not_followed) ... ok
+test_declared_nested_device_and_undeclared_directory_crossing (tests.test_resource_inventory.ResourceInventoryTests.test_declared_nested_device_and_undeclared_directory_crossing) ... ok
+test_single_directory_iterator_and_indexed_sql (tests.test_resource_inventory.ResourceInventoryTests.test_single_directory_iterator_and_indexed_sql) ... ok
+test_sqlite_growth_limit_and_hold_release_fail_closed (tests.test_resource_inventory.ResourceInventoryTests.test_sqlite_growth_limit_and_hold_release_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.146s
+
+OK

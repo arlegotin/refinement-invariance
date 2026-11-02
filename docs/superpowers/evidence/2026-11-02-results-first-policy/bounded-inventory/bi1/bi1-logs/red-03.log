@@ -1,0 +1,18 @@
+test_closed_internal_summaries_reject_boolean_counts (tests.test_resource_inventory.ResourceInventoryTests.test_closed_internal_summaries_reject_boolean_counts) ... FAIL
+test_bounded_reads_and_replacement_after_read (tests.test_resource_inventory.ResourceInventoryTests.test_bounded_reads_and_replacement_after_read) ... ok
+test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order) ... ok
+
+======================================================================
+FAIL: test_closed_internal_summaries_reject_boolean_counts (tests.test_resource_inventory.ResourceInventoryTests.test_closed_internal_summaries_reject_boolean_counts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 304, in test_closed_internal_summaries_reject_boolean_counts
+    with self.assertRaises(ValueError):m._stage_inventory(workspace=w,summary=summary)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.692s
+
+FAILED (failures=1)
+SURROGATE_FILESYSTEM_UNAVAILABLE PermissionError(1, 'Operation not permitted')

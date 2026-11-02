@@ -127,7 +127,9 @@ These journal interfaces are private methods of `BootstrapSamples`, whose constr
 
 ## SD-only pilot and frozenN
 
-Start14pilot suites and double the completed prefix only when the retained SD criterion is unresolved. Keep2000SD resamples per prefix, confidence.95 and relative SD interval half-width<=.4. No arbitrary28pilot or32confirmation ceiling. Freeze `N=max(8,choose_suite_count(upper_SD,.02))` once before independent protected draws. A realized protected interval may remain wider than.02; finish it and report that result without top-ups.
+The [planning contracts](2026-11-02-results-first-planning-contracts.md) pin closed new selection/pilot/extension/qualification schemas, exact operational admission seams and the RF6/RF7 fixture/integration boundary. They supplement this section without changing its numerical settings.
+
+Start14pilot suites and double the completed prefix only when the retained SD criterion is unresolved. Keep2000SD resamples per prefix, confidence.95 and relative SD interval half-width<=.4. No arbitrary28pilot or32confirmation ceiling. For production, freeze `N=max(8,choose_suite_count(upper_SD,.02))` once before independent protected draws. Fixtures retain minimum2 and must derive their closed fixedN2; they cannot inherit production minimum8 or be promoted into production. A realized protected interval may remain wider than.02; finish it and report that result without top-ups.
 
 Existing code defines starts, not general upper ranges. This version explicitly reserves half-open namespaces: development[6000000,7000000), pilot[7000000,8000000), confirmation[8000000,9000000), frontier[9000000,10000000); dedicated calibration uses10000000. Actual development/frontier counts remain2/4. These are namespace nonoverlap bounds, not a claim that uint32 ends there. Pilot/confirmation capacity is1000000suites under this reservation; never replace it with a new smallN ceiling. All seed words still satisfy0<=word<2^32. Replication uses the same confirmation IDs and a distinct registered replication_id.
 

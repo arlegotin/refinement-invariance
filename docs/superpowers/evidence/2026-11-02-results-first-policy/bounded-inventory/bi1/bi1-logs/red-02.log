@@ -1,0 +1,103 @@
+test_declared_nested_device_and_undeclared_directory_crossing (tests.test_resource_inventory.ResourceInventoryTests.test_declared_nested_device_and_undeclared_directory_crossing) ... ok
+test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order) ... ERROR
+test_no_clobber_publication_failure_retains_immutable_files (tests.test_resource_inventory.ResourceInventoryTests.test_no_clobber_publication_failure_retains_immutable_files) ... ok
+test_owned_workspace_lifecycle_and_no_recursive_inventory (tests.test_resource_inventory.ResourceInventoryTests.test_owned_workspace_lifecycle_and_no_recursive_inventory) ... ok
+test_read_budget_io_failure_and_invalidated_workspace (tests.test_resource_inventory.ResourceInventoryTests.test_read_budget_io_failure_and_invalidated_workspace) ... ok
+test_scan_and_stream_read_rss_are_bounded (tests.test_resource_inventory.ResourceInventoryTests.test_scan_and_stream_read_rss_are_bounded) ... ok
+test_single_directory_iterator_and_indexed_sql (tests.test_resource_inventory.ResourceInventoryTests.test_single_directory_iterator_and_indexed_sql) ... FAIL
+test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity) ... FAIL
+test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes) ... ERROR
+test_stream_tamper_and_open_races_reject (tests.test_resource_inventory.ResourceInventoryTests.test_stream_tamper_and_open_races_reject) ... ok
+test_transient_growth_does_not_discharge_retained_forecast (tests.test_resource_inventory.ResourceInventoryTests.test_transient_growth_does_not_discharge_retained_forecast) ... ok
+
+======================================================================
+ERROR: test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 117, in test_many_aliases_unsigned_identity_and_unicode_order
+    result=m._read_inventory(reference, roots=[root], workspace=w)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 163, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 621, in _read_inventory
+    files += _insert(workspace, row)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 420, in _insert
+    workspace._mutate('INSERT INTO aliases VALUES (?,?,?)', (_key(row['path']), device, inode))
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 339, in _mutate
+    self.check(retained_bytes=self._retained)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 163, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 317, in check
+    raise ValueError('retained device has no guard')
+ValueError: retained device has no guard
+
+======================================================================
+ERROR: test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 82, in test_stream_roundtrip_preserves_every_alias_and_unique_bytes
+    m._read_inventory(reference, roots=[root], workspace=w, retain_paths=True)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 163, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 618, in _read_inventory
+    with _opened(observed):
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 127, in _opened
+    before = path.stat(follow_symlinks=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpf6om55p3/alias'
+
+======================================================================
+FAIL: test_single_directory_iterator_and_indexed_sql (tests.test_resource_inventory.ResourceInventoryTests.test_single_directory_iterator_and_indexed_sql)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 260, in test_single_directory_iterator_and_indexed_sql
+    m._scan_inventory([root],workspace=w,content_hashes=True)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 163, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 459, in _scan_inventory
+    workspace._mutate('INSERT INTO pending VALUES (?,?,?)', (_key(path), str(s.st_dev), str(s.st_ino)))
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 339, in _mutate
+    self.check(retained_bytes=self._retained)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 163, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 320, in check
+    transient = self._transient_bytes()
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 297, in _transient_bytes
+    with os.scandir(self.path) as entries:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 254, in scandir
+    self.assertEqual(active,0,'only one scandir may remain open')
+AssertionError: 1 != 0 : only one scandir may remain open
+
+======================================================================
+FAIL: test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 149, in test_spill_cannot_borrow_other_device_capacity
+    with self.assertRaises(m.InventoryResourceError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+----------------------------------------------------------------------
+Ran 11 tests in 58.880s
+
+FAILED (failures=2, errors=2)
+SURROGATE_FILESYSTEM_UNAVAILABLE PermissionError(1, 'Operation not permitted')
+RSS_EVIDENCE {"(1000, 'read')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 44695552, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(1000, 'scan')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 44875776, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(1000, 'stage')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45154304, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(20000, 'read')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 51691520, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}, "(20000, 'scan')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 50642944, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}, "(20000, 'stage')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 51806208, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}}

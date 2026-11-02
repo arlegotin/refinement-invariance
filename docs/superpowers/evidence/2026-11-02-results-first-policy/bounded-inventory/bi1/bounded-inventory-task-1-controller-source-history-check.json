@@ -1,0 +1,27 @@
+{
+  "kind": "results_first_scoped_source_history_check_v1",
+  "passed": true,
+  "source_commit": "f31e3348d6d321bc57be334650aab0388419628a",
+  "source_manifest": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-1-source-manifest.json",
+  "source_files": 89,
+  "source_hash": "ab66d643ebebde45cb2ecec32a5ac437699e94d08d0c3ca5f2c925f89673785f",
+  "old_preservation_count": 85,
+  "preservation_mode": "84live+originalblueprintarchive",
+  "current_blueprint_revision_preserved": true,
+  "old_summary": true,
+  "frozen_input": true,
+  "frozen_snapshot": true,
+  "registry_only_old_run2_append": true,
+  "unchanged_math_and_seed_paths": [
+    "src/rilo/trajectory_engine.py",
+    "src/rilo/trajectory_steps.py",
+    "src/rilo/trajectory_native.py",
+    "src/rilo/trajectory_state.py",
+    "src/rilo/trajectory_tasks.py",
+    "data/manifests/seed_maps.json",
+    "data/manifests/trajectory_seed_maps.json"
+  ],
+  "full_old_inventory_recheck": false,
+  "full_inventory_gate": "RF7 integrated freeze and RF8 actual publication",
+  "elapsed_seconds": 0.9805563329719007
+}

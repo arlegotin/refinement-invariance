@@ -1,0 +1,22 @@
+test_bounded_reads_and_replacement_after_read (tests.test_resource_inventory.ResourceInventoryTests.test_bounded_reads_and_replacement_after_read) ... ok
+test_closed_internal_summaries_reject_boolean_counts (tests.test_resource_inventory.ResourceInventoryTests.test_closed_internal_summaries_reject_boolean_counts) ... ok
+test_declared_nested_device_and_undeclared_directory_crossing (tests.test_resource_inventory.ResourceInventoryTests.test_declared_nested_device_and_undeclared_directory_crossing) ... ok
+test_directory_replacement_is_not_followed (tests.test_resource_inventory.ResourceInventoryTests.test_directory_replacement_is_not_followed) ... ok
+test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order) ... ok
+test_no_clobber_publication_failure_retains_immutable_files (tests.test_resource_inventory.ResourceInventoryTests.test_no_clobber_publication_failure_retains_immutable_files) ... ok
+test_owned_workspace_lifecycle_and_no_recursive_inventory (tests.test_resource_inventory.ResourceInventoryTests.test_owned_workspace_lifecycle_and_no_recursive_inventory) ... ok
+test_read_budget_io_failure_and_invalidated_workspace (tests.test_resource_inventory.ResourceInventoryTests.test_read_budget_io_failure_and_invalidated_workspace) ... ok
+test_scan_and_stream_read_rss_are_bounded (tests.test_resource_inventory.ResourceInventoryTests.test_scan_and_stream_read_rss_are_bounded) ... ok
+test_single_directory_iterator_and_indexed_sql (tests.test_resource_inventory.ResourceInventoryTests.test_single_directory_iterator_and_indexed_sql) ... ok
+test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity) ... ok
+test_sqlite_growth_limit_and_hold_release_fail_closed (tests.test_resource_inventory.ResourceInventoryTests.test_sqlite_growth_limit_and_hold_release_fail_closed) ... ok
+test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes) ... ok
+test_stream_tamper_and_open_races_reject (tests.test_resource_inventory.ResourceInventoryTests.test_stream_tamper_and_open_races_reject) ... ok
+test_transient_growth_does_not_discharge_retained_forecast (tests.test_resource_inventory.ResourceInventoryTests.test_transient_growth_does_not_discharge_retained_forecast) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 55.514s
+
+OK
+SURROGATE_FILESYSTEM_UNAVAILABLE PermissionError(1, 'Operation not permitted')
+RSS_EVIDENCE {"(1000, 'read')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45285376, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(1000, 'scan')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45662208, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(1000, 'stage')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45219840, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(20000, 'read')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 52609024, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}, "(20000, 'scan')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 50659328, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}, "(20000, 'stage')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 52592640, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}}

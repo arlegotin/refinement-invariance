@@ -1,0 +1,56 @@
+test_declared_nested_device_and_undeclared_directory_crossing (tests.test_resource_inventory.ResourceInventoryTests.test_declared_nested_device_and_undeclared_directory_crossing) ... ok
+test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order) ... ERROR
+test_no_clobber_publication_failure_retains_immutable_files (tests.test_resource_inventory.ResourceInventoryTests.test_no_clobber_publication_failure_retains_immutable_files) ... ok
+test_owned_workspace_lifecycle_and_no_recursive_inventory (tests.test_resource_inventory.ResourceInventoryTests.test_owned_workspace_lifecycle_and_no_recursive_inventory) ... ok
+test_scan_and_stream_read_rss_are_bounded (tests.test_resource_inventory.ResourceInventoryTests.test_scan_and_stream_read_rss_are_bounded) ... ok
+test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity) ... FAIL
+test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes) ... ERROR
+test_stream_tamper_and_open_races_reject (tests.test_resource_inventory.ResourceInventoryTests.test_stream_tamper_and_open_races_reject) ... ok
+test_transient_growth_does_not_discharge_retained_forecast (tests.test_resource_inventory.ResourceInventoryTests.test_transient_growth_does_not_discharge_retained_forecast) ... ok
+
+======================================================================
+ERROR: test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 91, in test_many_aliases_unsigned_identity_and_unicode_order
+    for name in names: os.link(data, root/name)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted: '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpmrv09eoy/data' -> '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpmrv09eoy/bad-\udcff'
+
+======================================================================
+ERROR: test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 82, in test_stream_roundtrip_preserves_every_alias_and_unique_bytes
+    m._read_inventory(reference, roots=[root], workspace=w, retain_paths=True)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 163, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 618, in _read_inventory
+    with _opened(observed):
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 127, in _opened
+    before = path.stat(follow_symlinks=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp1fcitzqd/alias'
+
+======================================================================
+FAIL: test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 147, in test_spill_cannot_borrow_other_device_capacity
+    with self.assertRaises(m.InventoryResourceError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+----------------------------------------------------------------------
+Ran 9 tests in 59.548s
+
+FAILED (failures=1, errors=2)
+RSS_EVIDENCE {"(1000, 'read')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45154304, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(1000, 'scan')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45072384, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(1000, 'stage')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 45006848, "summary": {"alias_count": 1001, "file_count": 751, "occupied_bytes": {"16777233": 753}}}, "(20000, 'read')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 52117504, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}, "(20000, 'scan')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 50790400, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}, "(20000, 'stage')": {"buffer": 1048576, "cache": 4194304, "memory": 16777216, "peak": 51462144, "summary": {"alias_count": 20001, "file_count": 15001, "occupied_bytes": {"16777233": 15003}}}}

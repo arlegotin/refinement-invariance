@@ -1,0 +1,47 @@
+{
+  "kind": "controller_exact_archive_format_check_v1",
+  "passed": true,
+  "preserved_raw_byte_exceptions": [
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi1/bi1-logs/fix1-i1-red.log",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/bi1-logs/fix1-i1-red.log",
+      "sha256": "914328b58cb91d6232129852894ada5249bee56247960bad838143920d7c5e19",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi1/bi1-logs/fix1-i2-red.log",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/bi1-logs/fix1-i2-red.log",
+      "sha256": "bbc1c1844f57f02095da0e20d413db18ea5fdcfb177a7c7a431d71b3c968afb4",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi1/bounded-inventory-task-1-brief.md",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/bounded-inventory-task-1-brief.md",
+      "sha256": "5a4754df3d477fd55e12f2cb56affbcc44ba4af9e0a60c1807ac0d8cf05cb1f5",
+      "exact_copy": true
+    },
+    {
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6-preflight/rf6-readonly-handoff-audit-brief.md",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-readonly-handoff-audit-brief.md",
+      "sha256": "b690cb657cfc85bf3c0f913c1d63ba488a7656a50e0a3cd5d3a86d28a42b1785",
+      "exact_copy": true
+    }
+  ],
+  "reason": "Two raw unittest RED outputs contain framework trailing spaces; two exact task-brief archives end with blank lines. Preserve archival bytes rather than normalize. No code or edited-document whitespace exception.",
+  "other_staged_whitespace_check": {
+    "command": [
+      "git",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi1/bi1-logs/fix1-i1-red.log",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi1/bi1-logs/fix1-i2-red.log",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/bounded-inventory/bi1/bounded-inventory-task-1-brief.md",
+      ":(exclude,literal)docs/superpowers/evidence/2026-11-02-results-first-policy/rf6-preflight/rf6-readonly-handoff-audit-brief.md"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+}

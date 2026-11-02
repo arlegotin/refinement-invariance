@@ -1,0 +1,112 @@
+test_declared_nested_device_and_undeclared_directory_crossing (tests.test_resource_inventory.ResourceInventoryTests.test_declared_nested_device_and_undeclared_directory_crossing) ... FAIL
+test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order) ... FAIL
+test_no_clobber_publication_failure_retains_immutable_files (tests.test_resource_inventory.ResourceInventoryTests.test_no_clobber_publication_failure_retains_immutable_files) ... FAIL
+test_owned_workspace_lifecycle_and_no_recursive_inventory (tests.test_resource_inventory.ResourceInventoryTests.test_owned_workspace_lifecycle_and_no_recursive_inventory) ... FAIL
+test_scan_and_stream_read_rss_are_bounded (tests.test_resource_inventory.ResourceInventoryTests.test_scan_and_stream_read_rss_are_bounded) ... FAIL
+test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity) ... FAIL
+test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes) ... FAIL
+test_stream_tamper_and_open_races_reject (tests.test_resource_inventory.ResourceInventoryTests.test_stream_tamper_and_open_races_reject) ... FAIL
+test_transient_growth_does_not_discharge_retained_forecast (tests.test_resource_inventory.ResourceInventoryTests.test_transient_growth_does_not_discharge_retained_forecast) ... FAIL
+
+======================================================================
+FAIL: test_declared_nested_device_and_undeclared_directory_crossing (tests.test_resource_inventory.ResourceInventoryTests.test_declared_nested_device_and_undeclared_directory_crossing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 120, in test_declared_nested_device_and_undeclared_directory_crossing
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+======================================================================
+FAIL: test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 85, in test_many_aliases_unsigned_identity_and_unicode_order
+    m = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+======================================================================
+FAIL: test_no_clobber_publication_failure_retains_immutable_files (tests.test_resource_inventory.ResourceInventoryTests.test_no_clobber_publication_failure_retains_immutable_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 224, in test_no_clobber_publication_failure_retains_immutable_files
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+======================================================================
+FAIL: test_owned_workspace_lifecycle_and_no_recursive_inventory (tests.test_resource_inventory.ResourceInventoryTests.test_owned_workspace_lifecycle_and_no_recursive_inventory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 151, in test_owned_workspace_lifecycle_and_no_recursive_inventory
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+======================================================================
+FAIL: test_scan_and_stream_read_rss_are_bounded (tests.test_resource_inventory.ResourceInventoryTests.test_scan_and_stream_read_rss_are_bounded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 245, in test_scan_and_stream_read_rss_are_bounded
+    self.module()
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+======================================================================
+FAIL: test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 140, in test_spill_cannot_borrow_other_device_capacity
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+======================================================================
+FAIL: test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 56, in test_stream_roundtrip_preserves_every_alias_and_unique_bytes
+    m = self.module()
+        ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+======================================================================
+FAIL: test_stream_tamper_and_open_races_reject (tests.test_resource_inventory.ResourceInventoryTests.test_stream_tamper_and_open_races_reject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 200, in test_stream_tamper_and_open_races_reject
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+======================================================================
+FAIL: test_transient_growth_does_not_discharge_retained_forecast (tests.test_resource_inventory.ResourceInventoryTests.test_transient_growth_does_not_discharge_retained_forecast)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 186, in test_transient_growth_does_not_discharge_retained_forecast
+    m=self.module()
+      ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 38, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.resource_inventory'),
+AssertionError: unexpectedly None : standalone bounded inventory interface is required
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+FAILED (failures=9)

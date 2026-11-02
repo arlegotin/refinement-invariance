@@ -1,0 +1,42 @@
+test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) ... 
+  test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) (filename='aliases.jsonl', replacement='symlink') ... FAIL
+  test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) (filename='aliases.jsonl', replacement='hardlink') ... FAIL
+  test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) (filename='descriptor.json', replacement='symlink') ... FAIL
+  test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) (filename='descriptor.json', replacement='hardlink') ... FAIL
+
+======================================================================
+FAIL: test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) (filename='aliases.jsonl', replacement='symlink')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 440, in test_staging_writes_preserve_foreign_targets
+    self.assertEqual(foreign.read_bytes(),b'keep','foreign bytes must survive staging replacement')
+AssertionError: b'' != b'keep' : foreign bytes must survive staging replacement
+
+======================================================================
+FAIL: test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) (filename='aliases.jsonl', replacement='hardlink')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 440, in test_staging_writes_preserve_foreign_targets
+    self.assertEqual(foreign.read_bytes(),b'keep','foreign bytes must survive staging replacement')
+AssertionError: b'' != b'keep' : foreign bytes must survive staging replacement
+
+======================================================================
+FAIL: test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) (filename='descriptor.json', replacement='symlink')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 440, in test_staging_writes_preserve_foreign_targets
+    self.assertEqual(foreign.read_bytes(),b'keep','foreign bytes must survive staging replacement')
+AssertionError: b'{"alias_count":1,"encoding":"canonical_js[374 chars]]}\n' != b'keep' : foreign bytes must survive staging replacement
+
+======================================================================
+FAIL: test_staging_writes_preserve_foreign_targets (tests.test_resource_inventory.ResourceInventoryTests.test_staging_writes_preserve_foreign_targets) (filename='descriptor.json', replacement='hardlink')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 440, in test_staging_writes_preserve_foreign_targets
+    self.assertEqual(foreign.read_bytes(),b'keep','foreign bytes must survive staging replacement')
+AssertionError: b'{"alias_count":1,"encoding":"canonical_js[374 chars]]}\n' != b'keep' : foreign bytes must survive staging replacement
+
+----------------------------------------------------------------------
+Ran 1 test in 0.078s
+
+FAILED (failures=4)

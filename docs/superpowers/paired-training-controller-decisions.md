@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `548394e09c34f7e5fb646932b1ea2e4dbcc3dc696dc3be1465b2a56632795e07`. The 65 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `2f45657692255aa2bb2cbb692c2dfa0101154564aa1106de94f182d0fedfc546`. The 68 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -977,6 +977,51 @@ Use private bounded SQLite state and exact v2 streams for all new live owners, p
 
 ```text
 - Ruling: adopt the bounded-inventory follow-up with private stdlib SQLite work state, canonical one-alias streamed inventory/provision_v2/measurement2 for every new live owner and homogeneous v2 chain, and exact v1 historical/cold/explicit conformance outside the new bounded guarantee. Reject live v1 before inventory I/O; no mixed-chain parser is needed because no actual results-first v1 provision exists. Use real free observations before work, account transient bytes separately from retained forecasts, preserve every retained alias and scientific hash, and bind a deterministic descriptor-derived preparation hold: receipt durability precedes verified hold unlink, which releases live adoption; uncertain/failed/crash-left holds block every live chain/adoption path and are never automatically removed. Three serial source/review tasks in the same parent ledger precede RF7, with no experiment deadline or generic exclusion. Reason: RF5 requires a bounded upstream owner path, and link visibility alone cannot prove publication durability; the complete self-review and fresh builder establish this smallest feasible contract. Cost if wrong: spill, strict version/path boundaries or conservative holds can delay execution and consume disk; test memory scaling, every live entry, semantic tamper and publication failures, preserve exact legacy reads, and require scoped reviews before actual release.
+```
+
+</details>
+
+## 66. Keep historical and current inventory summaries distinct
+
+Return the recorded stream summary exactly; optional live alias-retention checks do not rewrite it, and current occupancy comes from a separate physical scan.
+
+**Cost if wrong:** Another sequential scan costs time, but conflating current values with old observations could corrupt history or reject valid mutable checkpoint replacement; test both cases.
+
+<details>
+<summary>Original ruling, ledger line 769</summary>
+
+```text
+- Ruling: _read_inventory always returns the exact historical descriptor/stream summary; retain_paths=True adds current regular-nonsymlink alias retention/race checks without replacing historical sizes/hashes/inodes or rejecting legitimate mutable atomic checkpoint replacement. BI2 independently scans physical-only current occupancy with content_hashes=False after retention validation. Reason: one summary cannot truthfully represent both historical accounting and current physical state, and the existing mutable-observation contract must remain exact. Cost if wrong: duplicate sequential scan work may cost time, but mixing observations could corrupt historical arithmetic or reject valid updates; test both stale historical sizes and current growth/deletion explicitly.
+```
+
+</details>
+
+## 67. Preserve the trajectory pilot SD work unit
+
+Keep2000 SD resamples per trajectory pilot prefix, as specified in both designs and configuration; correct the erroneous10000 in a preparatory handoff.
+
+**Cost if wrong:** Changing the work unit could alter SD planning; pin the literal2000 production contract and preserve separate field settings and legacy dispatch.
+
+<details>
+<summary>Original ruling, ledger line 773</summary>
+
+```text
+- Ruling: retain exactly2000 trajectory pilot SD resamples per complete prefix, as fixed by both adopted results-first and original paired-training designs and trajectory_config; correct the RF6 read-only audit brief and live recovery note that mistakenly said10000. No adopted amendment authorized10000, and separate original-field settings remain as configured. Reason: a controller handoff must not override the scientific source of truth through inherited-summary error. Cost if wrong: silently changing this work unit could alter SD planning; RF6 must pin the literal production2000 contract and keep old/new fixture dispatch exact.
+```
+
+</details>
+
+## 68. Exact planning contracts and genuine fixture boundary
+
+Pin immutable selection/pilot/extension/qualification contracts; RF6 validates planning and incomplete fixture graphs, RF7 owns completed protected integration. Keep production minimum8, fixture minimum2/fixedN2 and2000 SD draws.
+
+**Cost if wrong:** Version integration or missing completed coverage can delay release; exact references, operational scope tests and full RF7 protected qualification must pass before actual science.
+
+<details>
+<summary>Original ruling, ledger line 779</summary>
+
+```text
+- Ruling: adopt the exact results-first planning companion contracts and RF6/RF7 task boundary after full read-only feasibility audit, controller self-review and fresh focused builder. RF6 supplies selection2/check2/extension1/pilot2, immutable SD-only prefix authority, production-shaped pure N33 planning plus genuine fixture N2 sealing, and link-set/qualification2 capture/readback with honest incomplete fixture outcomes. RF7 owns completed protected inference2/oracle1+operation2/all-linked/report integration and production authorization. Explicitly permit only operational membership/phase seams in trajectory_execution_scope.py and trajectories.py, with no mathematical/engine/generator edits. Production N uses minimum8; fixtures keep existing minimum2 and feasible derived fixedN2; retain2000 production SD resamples and exact legacy schemas. Reason: unspecified wire graphs and unavailable protected owners would otherwise force contradictory tests or trust bypasses; the immutable temporal graph and genuine fixture boundary are feasible without those. Cost if wrong: additional version/reader integration or missing completed coverage could delay release; pin all fields/references, run focused owner/closure tests, and require the full genuine protected/qualification path in RF7 before actual science.
 ```
 
 </details>

@@ -1,0 +1,15 @@
+test_bounded_reads_and_replacement_after_read (tests.test_resource_inventory.ResourceInventoryTests.test_bounded_reads_and_replacement_after_read) ... FAIL
+test_sqlite_growth_limit_and_hold_release_fail_closed (tests.test_resource_inventory.ResourceInventoryTests.test_sqlite_growth_limit_and_hold_release_fail_closed) ... ok
+
+======================================================================
+FAIL: test_bounded_reads_and_replacement_after_read (tests.test_resource_inventory.ResourceInventoryTests.test_bounded_reads_and_replacement_after_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 340, in test_bounded_reads_and_replacement_after_read
+    self.assertLessEqual(max(reads),w.record_bytes+1)
+AssertionError: 2097152 not less than or equal to 1048577
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.247s
+
+FAILED (failures=1)

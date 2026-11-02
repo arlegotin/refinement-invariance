@@ -1,0 +1,54 @@
+test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) ... 
+  test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) (suffix='.inventory.aliases.jsonl', remaining='zero') ... FAIL
+  test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) (suffix='.inventory.aliases.jsonl', remaining='insufficient') ... FAIL
+  test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) (suffix='.inventory.json', remaining='zero') ... FAIL
+  test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) (suffix='.inventory.json', remaining='insufficient') ... FAIL
+test_publication_transfers_one_inode_and_accounts_directory_growth (tests.test_resource_inventory.ResourceInventoryTests.test_publication_transfers_one_inode_and_accounts_directory_growth) ... FAIL
+
+======================================================================
+FAIL: test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) (suffix='.inventory.aliases.jsonl', remaining='zero')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 466, in test_publication_reserves_directory_growth_before_each_link
+    self.assertNotIn(target,linked,'insufficient directory headroom must reject before link')
+AssertionError: PosixPath('/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp3bkywtfk/receipt.inventory.aliases.jsonl') unexpectedly found in [PosixPath('/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmp3bkywtfk/receipt.inventory.aliases.jsonl')] : insufficient directory headroom must reject before link
+
+======================================================================
+FAIL: test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) (suffix='.inventory.aliases.jsonl', remaining='insufficient')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 464, in test_publication_reserves_directory_growth_before_each_link
+    with self.assertRaises(m.InventoryResourceError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) (suffix='.inventory.json', remaining='zero')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 464, in test_publication_reserves_directory_growth_before_each_link
+    with self.assertRaises(m.InventoryResourceError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_publication_reserves_directory_growth_before_each_link (tests.test_resource_inventory.ResourceInventoryTests.test_publication_reserves_directory_growth_before_each_link) (suffix='.inventory.json', remaining='insufficient')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 464, in test_publication_reserves_directory_growth_before_each_link
+    with self.assertRaises(m.InventoryResourceError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InventoryResourceError not raised
+
+======================================================================
+FAIL: test_publication_transfers_one_inode_and_accounts_directory_growth (tests.test_resource_inventory.ResourceInventoryTests.test_publication_transfers_one_inode_and_accounts_directory_growth)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_resource_inventory.py", line 504, in test_publication_transfers_one_inode_and_accounts_directory_growth
+    self.assertEqual(w._retained[device],3+sum(payload_allocations)+metadata_growth)
+AssertionError: 8195 != 2105347
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.095s
+
+FAILED (failures=5)

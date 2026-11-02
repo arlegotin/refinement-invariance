@@ -1,0 +1,11 @@
+test_single_directory_iterator_and_indexed_sql (tests.test_resource_inventory.ResourceInventoryTests.test_single_directory_iterator_and_indexed_sql) ... ok
+test_spill_cannot_borrow_other_device_capacity (tests.test_resource_inventory.ResourceInventoryTests.test_spill_cannot_borrow_other_device_capacity) ... ok
+test_stream_roundtrip_preserves_every_alias_and_unique_bytes (tests.test_resource_inventory.ResourceInventoryTests.test_stream_roundtrip_preserves_every_alias_and_unique_bytes) ... ok
+test_many_aliases_unsigned_identity_and_unicode_order (tests.test_resource_inventory.ResourceInventoryTests.test_many_aliases_unsigned_identity_and_unicode_order) ... ok
+test_read_budget_io_failure_and_invalidated_workspace (tests.test_resource_inventory.ResourceInventoryTests.test_read_budget_io_failure_and_invalidated_workspace) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.726s
+
+OK
+SURROGATE_FILESYSTEM_UNAVAILABLE PermissionError(1, 'Operation not permitted')
