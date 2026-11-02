@@ -49,6 +49,84 @@ def frozen_fixture(root, *, rows=False, config=None, protocol=None):
 
 
 class ReportReadScopeTests(unittest.TestCase):
+    def test_field_chain_prebinding_intercepts_previous_backing_without_failed_owner_authority(self):
+        from tests.test_resource_inventory_integration import field_chain_fixture,forbid_inventory_materialization
+        from tests.test_trajectory_execution_recovery import retained_field_report_fixture
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();manifest,field=retained_field_report_fixture(root/'field')
+            config,previous,latest,old,current=field_chain_fixture(root/'resource-owner')
+            raw=Path(config['artifact_root'])
+            provenance=dict(schema_version=1,configuration_hash=digest(config),
+                **{k:'1'*64 for k in ('source_tree_hash','generator_hash','dependencies_hash','environment_hash')})
+            # A real empty store supplies a declared FIELD run namespace, without
+            # manufacturing any completed execution/resource-admission receipt.
+            with SuiteStore(raw,provenance):pass
+            config_path=root/'field-resource-config.json';config_path.write_bytes(canonical(config));cref=file_reference(config_path)
+            index_path=Path(field['index']['path']);index=json.loads(index_path.read_bytes())
+            index['references'].append(dict(cref,kind='run',role='resource-run'))
+            index_path.write_bytes(canonical(index));iref=file_reference(index_path)
+            value=field['manifest'];value['references']=[iref if r['path']==iref['path'] else r for r in value['references']]
+            value['references'] += [cref,file_reference(raw/'manifest.json'),latest,current['inventory']]
+            old_records=json.loads(Path(old['inventory']['path']).read_bytes())['records']
+            new_records=json.loads(Path(current['inventory']['path']).read_bytes())['records']
+            self.assertNotEqual(old_records['path'],new_records['path'])
+            for owned in (False,True):
+                with self.subTest(owned=owned,valid=True),ExitStack() as stack,forbid_inventory_materialization():
+                    reader=stack.enter_context(_ReportReadScope()) if owned else None
+                    index_path.write_bytes(canonical(index))
+                    path=Path(manifest['path']);path.write_bytes(canonical(value))
+                    closure=EvidenceClosure(_report_read=reader);closure.walk(file_reference(path));refs=closure.result()
+                    self.assertIn(latest,refs);self.assertNotIn(previous,refs);self.assertNotIn(old_records,refs)
+                    if reader is not None:reader.barrier(refs)
+                for failure in ('config_child','flat_child','late_output','identity_change'):
+                    with self.subTest(owned=owned,failure=failure),ExitStack() as stack,forbid_inventory_materialization():
+                        reader=stack.enter_context(_ReportReadScope()) if owned else None
+                        index_path.write_bytes(canonical(index))
+                        bad=dict(value,references=[old_records]+value['references']) if failure=='flat_child' else dict(value,figures_source_sha256='0'*64)
+                        if failure=='config_child':
+                            altered=dict(index,references=[dict(old_records,kind='run',role='forged-resource-run')]+index['references'])
+                            index_path.write_bytes(canonical(altered));changed=file_reference(index_path)
+                            bad=dict(value,references=[changed if r['path']==changed['path'] else r for r in value['references']]+[old_records])
+                        if failure=='identity_change':
+                            from rilo.resource_provision import _read_provision_evidence
+                            bad=value;swapped=[]
+                            def replace_after_protection(candidate,**kwargs):
+                                result=_read_provision_evidence(candidate,**kwargs)
+                                if kwargs.get('config') is None and candidate==latest and not swapped:
+                                    child=Path(old['measurement']['path']);replacement=child.with_suffix('.replacement')
+                                    replacement.write_bytes(child.read_bytes());replacement.replace(child);swapped.append(True)
+                                return result
+                            stack.enter_context(patch('rilo.resource_provision._read_provision_evidence',new=replace_after_protection))
+                        path.write_bytes(canonical(bad));closure=EvidenceClosure(_report_read=reader)
+                        if failure=='late_output':closure.resource_inventory(old['inventory'])
+                        prior_inventories=dict(closure._resource_read._resource_inventories)
+                        prior_provisions=dict(closure._resource_read._resource_provisions)
+                        with self.assertRaises((ValueError,IntegrityError)):
+                            closure.walk(file_reference(path));closure.result()
+                        self.assertEqual(closure._resource_read._resource_inventories,prior_inventories)
+                        self.assertEqual(closure._resource_read._resource_provisions,prior_provisions)
+                        if failure=='identity_change':self.assertTrue(swapped)
+
+    def test_previous_inventory_backing_cannot_enter_raw_pin_or_input(self):
+        from tests.test_resource_inventory_integration import field_chain_fixture,forbid_inventory_materialization
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();config,_,latest,old,current=field_chain_fixture(root/'owner')
+            previous=json.loads(Path(old['inventory']['path']).read_bytes())['records']
+            self.assertNotEqual(previous['path'],json.loads(Path(current['inventory']['path']).read_bytes())['records']['path'])
+            with _ReportReadScope() as reader,forbid_inventory_materialization():
+                reader.resource_provision(latest,config=config)
+                for route in ('raw','pin','input','bytes'):
+                    with self.subTest(route=route),self.assertRaises(IntegrityError):
+                        if route=='raw':reader._raw(Path(previous['path']))
+                        elif route=='pin':reader.pin(previous['path'])
+                        elif route=='input':reader.read_input(previous['path'])
+                        else:reader.bytes(previous)
+                self.assertNotIn(previous['path'],reader._paths)
+                self.assertNotIn((previous['path'],previous['sha256']),reader._dependencies)
+                other=root/'ordinary.json';other.write_bytes(b'{"ordinary":true}')
+                self.assertEqual(reader.read_input(other),dict(ordinary=True))
+                self.assertEqual(len(reader._resource_inventories),1);self.assertEqual(len(reader._resource_provisions),1)
+
     def test_failed_provision_root_pin_rolls_back_only_new_typed_registration(self):
         from tests.test_resource_inventory_integration import provision_fixture
         for existing_inventory in (False,True):

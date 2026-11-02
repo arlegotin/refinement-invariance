@@ -6,6 +6,7 @@ Python objects. Arrays and row/curve JSON are never retained by that LRU.
 Dependency records are interned once per owner; proofs contain their keys.
 """
 from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import dataclass
 import copy
 import hashlib
@@ -108,8 +109,13 @@ class _ReportReadScope:
         return stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns,stat.st_ctime_ns
 
     def _raw(self,path,expected=None):
+        path=Path(path).absolute()
         if any(str(path)==json.loads(entry[2])['records']['path'] for entry in self._resource_inventories.values()):
             raise IntegrityError('typed inventory backing requires streamed validation')
+        from .resource_provision import _provision_member
+        for key,(_,memory,_) in self._resource_provisions.items():
+            if _provision_member(dict(path=key[0],sha256=key[1]),dict(path=str(path)),memory_bytes=memory)=='records':
+                raise IntegrityError('typed ancestor inventory backing requires streamed validation')
         before=self._stat(path)
         with path.open('rb') as stream:
             import os
@@ -257,22 +263,30 @@ class _ReportReadScope:
         prior=self._resource_provisions.get(key)
         if prior is not None and prior[2]!=fingerprint:raise IntegrityError('resource provision identity changed')
         # Full chain success precedes installing any root/child stream authority.
-        inventories=dict(self._resource_inventories)
-        paths={r['path']:self._paths.get(r['path']) for r in (ref,result['inventory'])}
-        try:
+        with self._resource_registration():
             self.resource_inventory(result['inventory'],memory_bytes=memory_bytes)
             self._pin_resource(ref)
+            self._resource_provisions[key]=entry
+        self.mark_nonreusable('streamed resource provision chain')
+        return result
+
+    @contextmanager
+    def _resource_registration(self):
+        """Rollback only tentative typed roots and their pins, including nested admission."""
+        self._check()
+        inventories=dict(self._resource_inventories);provisions=dict(self._resource_provisions)
+        frame=dict(dependencies=set(),guards=set(),nonreusable=set(),resource_paths={})
+        self._frames.append(frame)
+        try:yield
         except BaseException:
-            self._resource_inventories=inventories
-            for path,prior in paths.items():
+            self._resource_inventories=inventories;self._resource_provisions=provisions
+            for path,prior in frame['resource_paths'].items():
                 if prior is None and path in self._paths:
                     sha,_=self._paths.pop(path);dependency=(path,sha)
                     self._dependencies.pop(dependency,None);self._dependency_keys.pop(dependency,None)
-                    for frame in self._frames:frame['dependencies'].discard(dependency)
+                    for parent in self._frames:parent['dependencies'].discard(dependency)
             raise
-        self._resource_provisions[key]=entry
-        self.mark_nonreusable('streamed resource provision chain')
-        return result
+        finally:self._frames.pop()
 
     def _pin_resource(self,ref):
         for frame in self._frames:

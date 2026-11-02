@@ -399,15 +399,7 @@ class EvidenceClosure:
         import json
         view=result.closure_view()
         if result.proof is not None:self._report_read.recheck(result.proof)
-        for key,(config,memory,expected) in view.resource_provisions:
-            config=json.loads(config)
-            if digest(config)!=key[2]:raise IntegrityError('merged resource config identity changed')
-            ref=dict(path=key[0],sha256=key[1])
-            self._resource_read._resource_provision(ref,config=config,memory_bytes=memory,expected=expected)
-            self.resource_provision(ref,config=config)
-        for key,(memory,expected,_) in view.resource_inventories:
-            self._resource_read._resource_inventory(dict(path=key[0],sha256=key[1]),memory_bytes=memory,expected=expected)
-            self.resource_inventory(dict(path=key[0],sha256=key[1]))
+        self._merge_resources(view)
         for key,raw in view.record_contexts:
             projected=json.loads(raw)
             if key in self._field_contexts or key in self._record_contexts and self._record_contexts[key]!=projected:
@@ -423,6 +415,34 @@ class EvidenceClosure:
             self._bootstrap_roots[(path,sha)]=ref
             self._report_read.bootstrap_samples(ref)
         self.roots.update(view.roots)
+
+    def _merge_resources(self,view):
+        """Adopt successful tentative FIELD/nested roots with exact identity replay."""
+        import json
+        inventories=dict(self._resource_inventories);provisions=dict(self._resource_provisions)
+        roots={key[0] for key,_ in (*view.resource_inventories,*view.resource_provisions)}
+        prior_refs={path:self.references.get(path) for path in roots}
+        with self._resource_read._resource_registration():
+            try:
+                for key,(config,memory,expected) in view.resource_provisions:
+                    config=json.loads(config)
+                    if digest(config)!=key[2]:raise IntegrityError('merged resource config identity changed')
+                    ref=dict(path=key[0],sha256=key[1])
+                    value=self._resource_read._resource_provision(ref,config=config,memory_bytes=memory,expected=expected)
+                    inventory=value['inventory']
+                    if (inventory['path'],inventory['sha256']) not in dict(view.resource_inventories):
+                        raise IntegrityError('merged resource chain omits current descriptor')
+                    self.resource_provision(ref,config=config)
+                for key,(memory,expected,_) in view.resource_inventories:
+                    ref=dict(path=key[0],sha256=key[1])
+                    self._resource_read._resource_inventory(ref,memory_bytes=memory,expected=expected)
+                    self.resource_inventory(ref)
+            except BaseException:
+                self._resource_inventories=inventories;self._resource_provisions=provisions
+                for path,ref in prior_refs.items():
+                    if ref is None:self.references.pop(path,None)
+                    else:self.references[path]=ref
+                raise
 
 
 def stage_snapshot(value):

@@ -58,13 +58,31 @@ def _retained_report_closure(path,manifest,*,report_read=None,resource_closure=N
     path=absolute(path);declared={};contexts={};roots=set()
     if not isinstance(manifest['references'],list):raise ValueError('report references')
     from .trajectory_report_inputs import EvidenceClosure
-    bindings=resource_closure if resource_closure is not None else EvidenceClosure(_report_read=report_read)
-    bindings._prebind_resources(manifest['references'])
+    from .resource_provision import _resource_declaration,_read_provision_evidence,_provision_member,InventoryResourceError
+    # Recognition is rejection-only until exact FIELD config validation and the
+    # enclosing report both succeed. Keep history out of the ordinary flat graph.
+    bindings=EvidenceClosure();protected=[]
     for ref in manifest['references']:
-        if bindings._resource_read._resource_reference(ref):raise IntegrityError('FIELD typed resource child appears in flat closure')
-        fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path']);_verify_reference(ref) if report_read is None else report_read.bytes(ref)
+        fields(ref,{'path','sha256'},'report reference');p=absolute(ref['path'])
         if str(p) in declared:raise IntegrityError('duplicate FIELD reference')
         declared[str(p)]=ref
+    for ref in declared.values():
+        try:
+            declaration=_resource_declaration(ref)
+            if declaration is not None and declaration['kind']=='resource_provision_v2':
+                _,fingerprint,_=_read_provision_evidence(ref,config=None)
+                protected.append((ref,fingerprint))
+        except InventoryResourceError:raise
+        except ValueError as error:raise IntegrityError(str(error)) from error
+    bindings._prebind_resources(manifest['references'])
+    def metadata(ref):
+        # Input/config roles can themselves be forged to name a backing child.
+        # Reject those before ordinary reads, without a new legacy metadata cap.
+        if bindings._resource_read._resource_reference(ref):raise IntegrityError('FIELD typed resource child used as metadata')
+        for provision,_ in protected:
+            if _provision_member(provision,ref)=='records':raise IntegrityError('FIELD ancestor backing used as metadata')
+        if report_read is not None:return report_read.json(ref)
+        return read_json(_verify_reference(ref))
     def edge(ref):
         p=absolute(ref['path'])
         if declared.get(str(p))!=dict(path=str(p),sha256=ref['sha256']):
@@ -80,7 +98,7 @@ def _retained_report_closure(path,manifest,*,report_read=None,resource_closure=N
     for directory in manifest['artifact_roots']:
         index=absolute(directory)/'report-input.json'
         if str(index) not in declared:raise IntegrityError('FIELD input index omitted')
-        context(index,'input');value=read_json(index) if report_read is None else report_read.json(declared[str(index)])
+        context(index,'input');value=metadata(declared[str(index)])
         fields(value,{'schema_version','references'},'report input')
         if type(value['schema_version']) is not int or value['schema_version']!=1:raise ValueError('report input version')
         for ref in value['references']:
@@ -94,14 +112,8 @@ def _retained_report_closure(path,manifest,*,report_read=None,resource_closure=N
     if sum(r['kind']=='diagnostics' for r in inputs)!=1:raise ValueError('one deterministic record required')
     for ref in inputs:
         p=Path(ref['path']);kind=ref['kind']
-        if kind=='source_ledger':
-            for line in (p.read_text() if report_read is None else report_read.bytes(declared[str(p)]).decode()).splitlines():
-                value=json.loads(line,parse_constant=lambda v:(_ for _ in ()).throw(ValueError('nonfinite source')))
-                if not isinstance(value.get('limitations'),str) or not value['limitations'].strip():
-                    raise ValueError('absent source limitation')
-                source_count+=1
-        elif kind in ('run','protocol'):
-            value=(read_json(p) if report_read is None else report_read.json(declared[str(p)]))
+        if kind in ('run','protocol'):
+            value=metadata(declared[str(p)])
             if kind=='protocol':
                 from .analysis import PROTOCOL_FIELDS
                 fields(value,PROTOCOL_FIELDS|({'replication'} if 'replication' in value else set()),'protocol')
@@ -113,6 +125,22 @@ def _retained_report_closure(path,manifest,*,report_read=None,resource_closure=N
             if 'kind' in config:raise ValueError('FIELD report requires FIELD configurations')
             root=absolute(config['artifact_root']);roots.add(str(root))
             if kind=='run' and str(root/'manifest.json') not in declared:raise IntegrityError('FIELD run manifest omitted')
+    for ref,expected in protected:
+        value=metadata(ref)
+        config=next((c for c in resource_configs if digest(c)==value['configuration_hash']),None)
+        if config is None:raise IntegrityError('FIELD provision lacks exact config owner')
+        bindings._resource_read._resource_provision(ref,config=config,expected=expected)
+        bindings.resource_provision(ref,config=config)
+    for ref in declared.values():
+        if bindings._resource_read._resource_reference(ref):raise IntegrityError('FIELD typed resource child appears in flat closure')
+        _verify_reference(ref) if report_read is None else report_read.bytes(ref)
+    for ref in inputs:
+        if ref['kind']!='source_ledger':continue
+        p=Path(ref['path'])
+        for line in (p.read_text() if report_read is None else report_read.bytes(declared[str(p)]).decode()).splitlines():
+            value=json.loads(line,parse_constant=lambda v:(_ for _ in ()).throw(ValueError('nonfinite source')))
+            if not isinstance(value.get('limitations'),str) or not value['limitations'].strip():raise ValueError('absent source limitation')
+            source_count+=1
     if not source_count:raise ValueError('nonempty source ledger required')
 
     def children(value,root=None,directory=None):
@@ -190,6 +218,8 @@ def _retained_report_closure(path,manifest,*,report_read=None,resource_closure=N
         manifest_ref=(dict(path=str(path),sha256=file_hash(path)) if report_read is None else report_read.pin(path))
         operation=read_report_operation(path.parent,manifest,manifest_ref,family='field',report_read=report_read)
         context(Path(operation['path']),'report_operation');outputs.append(operation)
+    target=resource_closure if resource_closure is not None else EvidenceClosure(_report_read=report_read)
+    target._merge_resources(bindings._validated_view())
     return [(ref,contexts[ref['path']]) for ref in list(declared.values())+outputs],roots
 
 

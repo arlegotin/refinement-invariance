@@ -16,8 +16,14 @@ from rilo.environment import capability_checks, discover
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_HASHES = {
-    "docs/blueprint.md": "3c2e3141fae888a8255f62331b7a8c08c7800afb2b403b6e6e54471d519d86c1",
+    "docs/blueprint.md": "96b0d50dce722439f3c35181e66566bc2f01cb3a0383540a5ed23164e0f5f103",
     "docs/Refinement-Invariant Learning Obstruction.ipynb": "a50d87b15fcaa3a9d4bf7bb49cc18844750fe1f697c461ff5eea3e9510cc8758",
+}
+ORIGINAL_SOURCE_HASHES = {
+    "docs/superpowers/evidence/2026-11-02-results-first-policy/originals/docs/blueprint.md":
+        "3c2e3141fae888a8255f62331b7a8c08c7800afb2b403b6e6e54471d519d86c1",
+    "docs/Refinement-Invariant Learning Obstruction.ipynb":
+        "a50d87b15fcaa3a9d4bf7bb49cc18844750fe1f697c461ff5eea3e9510cc8758",
 }
 
 
@@ -88,7 +94,9 @@ class EnvironmentTests(unittest.TestCase):
         self.assertIn("Operation not permitted", record["hardware"]["physical_memory_bytes"]["reason"])
 
     def test_supplied_sources_are_unchanged(self):
-        for name, expected in SOURCE_HASHES.items():
+        # The authorized live blueprint and archived mathematical source have
+        # distinct identities. The original notebook remains pinned unchanged.
+        for name, expected in (SOURCE_HASHES | ORIGINAL_SOURCE_HASHES).items():
             with self.subTest(source=name):
                 self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), expected)
 

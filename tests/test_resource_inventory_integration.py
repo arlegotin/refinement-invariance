@@ -31,6 +31,19 @@ def provision_fixture(base, *, aliases=1):
     return config,protocol,ref,validate_resource_provision(ref,config=config)
 
 
+def field_chain_fixture(base):
+    from rilo.resource_provision import prepare_resource_provision,validate_resource_provision
+    from tests.test_resource_provision import new_config
+    base=Path(base).resolve();base.mkdir();config=new_config(base)
+    root=Path(config['artifact_root']);root.mkdir();(root/'payload').write_bytes(b'retained')
+    with patch('rilo.resource_provision.shutil.disk_usage',new=lambda path:SimpleNamespace(free=10**10)):
+        previous=prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+            planned_bytes=forecast(root),output=root/'first.json')
+        latest=prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],
+            planned_bytes=forecast(root),output=root/'second.json',previous=previous)
+    return config,previous,latest,validate_resource_provision(previous,config=config),validate_resource_provision(latest,config=config)
+
+
 @contextmanager
 def forbid_inventory_materialization():
     """Reject whole reads of inventory streams, including generic hash/read paths."""

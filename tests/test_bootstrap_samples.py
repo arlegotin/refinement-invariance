@@ -169,6 +169,18 @@ class BootstrapSamplesTests(unittest.TestCase):
             with self.assertRaises(IntegrityError):BootstrapSamples(samples.root,identity=identity(),memory_bytes=65536)
 
     def test_audit_memory_growth_is_bounded_across_many_batches(self):
+        import subprocess
+        import sys
+        # Prior suite work can trigger a process-global sys.intern table resize
+        # in pathlib during the audit. Isolate that baseline, retaining every
+        # working-memory and RSS assertion in the actual measured child.
+        code=('from tests.test_bootstrap_samples import BootstrapSamplesTests; '
+              'BootstrapSamplesTests("test_audit_memory_growth_is_bounded_across_many_batches")._audit_memory_growth_case()')
+        result=subprocess.run([sys.executable,'-c',code],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        print(result.stdout.strip(),flush=True)
+
+    def _audit_memory_growth_case(self):
         import resource
         import sys
         import tracemalloc

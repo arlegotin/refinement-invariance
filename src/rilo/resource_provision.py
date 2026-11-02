@@ -545,7 +545,10 @@ def _provision_member(ref,member,*,memory_bytes=67108864):
 
     Unrelated generic report inputs need not reread every inventory stream.
     This lookup neither installs authority nor retains predecessor metadata.
+    A path-only lookup is permitted solely to reject raw backing reads; typed
+    membership admission still supplies and verifies the exact child hash.
     """
+    fields(member,{'path','sha256'} if 'sha256' in member else {'path'},'resource child lookup')
     value=_read_reference(ref);_v2_outer(ref,value,admission=False)
     with _workspace(_roots(value['storage_roots']),memory_bytes=memory_bytes) as workspace:
         while ref is not None:
@@ -555,7 +558,7 @@ def _provision_member(ref,member,*,memory_bytes=67108864):
             for role,child in (('provision',ref),('inventory',value['inventory']),('records',descriptor['records']),('measurement',value['measurement'])):
                 fields(child,{'path','sha256'},'resource child')
                 if child['path']==member['path']:
-                    if child!=member:raise ValueError('resource child reference conflicts with typed owner')
+                    if 'sha256' in member and child!=member:raise ValueError('resource child reference conflicts with typed owner')
                     return role
             ref=value['previous']
     return None
