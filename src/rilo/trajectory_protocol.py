@@ -113,7 +113,7 @@ def _verify_live_source(manifest):
 
 
 def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admission=None,
-                                prior_stages=None,pilot=None,parent=None):
+                                prior_stages=None,pilot=None,parent=None,execution_recovery=None):
     """Prepare owned exact-config authorization; does not allocate or draw.
 
     Production receives immutable allocation/admission receipt refs and a full
@@ -130,6 +130,8 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
         claim_eligible=False,purpose=purpose,config=config,provenance=prov,provenance_evidence=evidence_ref,
         allocation=allocation,admission=admission,selection=_selection_ref(config),pilot=pilot,
         prior_stages=[] if prior_stages is None else copy.deepcopy(prior_stages),reservation=None,parent=parent)
+    if execution_recovery is not None:
+        protocol.update(schema_version=2,kind='trajectory_protocol_v2',execution_recovery=copy.deepcopy(execution_recovery))
     # Fixture config helpers carry placeholder selection hashes; no claim can use them.
     if config['execution_scope']=='fixture' and protocol['selection'] and not Path(protocol['selection']['path']).exists():
         protocol['selection']=None
@@ -141,8 +143,13 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
 
 def validate_protocol(protocol,*,sealed=False,live=False):
     """Closed shapes first, hash and historical closure next, live source last."""
-    fields(protocol,PROTOCOL_FIELDS,'trajectory protocol')
-    if protocol['schema_version']!=1 or protocol['kind']!='trajectory_protocol_v1':raise ValueError('unknown trajectory protocol')
+    recovery=protocol.get('kind')=='trajectory_protocol_v2'
+    fields(protocol,PROTOCOL_FIELDS|({'execution_recovery'} if recovery else set()),'trajectory protocol')
+    if (protocol['schema_version'],protocol['kind']) not in ((1,'trajectory_protocol_v1'),(2,'trajectory_protocol_v2')):
+        raise ValueError('unknown trajectory protocol')
+    if recovery:
+        from .trajectory_recovery import validate_recovery_binding
+        validate_recovery_binding(protocol)
     config=validate_trajectory_config(protocol['config']);bootstrap_budget(config);production=config['execution_scope']=='production'
     if protocol['state'] not in ('authorized','sealed') or sealed and protocol['state']!='sealed':raise ValueError('fixed-N execution requires sealed protocol')
     if protocol['purpose'] not in ('study','selection','calibration'):raise ValueError('unknown protocol purpose')
@@ -233,6 +240,7 @@ def math_ceil(value):
 
 
 def freeze_trajectory_protocol(protocol,output):
+    if protocol.get('kind')=='trajectory_protocol_v2':raise GateError('recovery forbids protected freeze')
     validate_protocol(protocol,live=True);result=copy.deepcopy(protocol);config=result['config']
     actual,_=build_provenance(config)
     if actual!=protocol['provenance']:raise IntegrityError('freeze source/dependency/environment differs from authorization')
@@ -309,12 +317,21 @@ def admit_execution(config,provenance,*,purpose='study',suite_id=None):
     _registry_admits(config)
     totals=resource_totals(protocol['prior_stages'],exclude_root=config['artifact_root'])
     if not totals.pop('accounting_complete'):raise GateError('prior physical accounting is incomplete')
-    if totals['prior_scientific_elapsed_ns']>=config['resources']['runtime_budget_seconds']*1e9:
+    runtime_limit_ns=int(config['resources']['runtime_budget_seconds']*1e9);extra={}
+    if protocol['kind']=='trajectory_protocol_v2':
+        from .trajectory_recovery import validate_recovery_binding,RUNTIME_NS
+        recovery=validate_recovery_binding(protocol);runtime_limit_ns=RUNTIME_NS
+        from .runner import _storage_bytes
+        corrected=Path(recovery['corrected_root'])
+        totals['prior_retained_artifact_bytes']=recovery['prior_retained_artifact_bytes']+_storage_bytes(corrected)-_storage_bytes(Path(config['artifact_root']))
+        extra=dict(runtime_limit_ns=runtime_limit_ns,execution_recovery=protocol['execution_recovery'],
+            storage_root=str(corrected),frozen_storage_bytes=recovery['prior_retained_artifact_bytes'])
+    if totals['prior_scientific_elapsed_ns']>=runtime_limit_ns:
         raise GateError('cumulative runtime exhausted')
     _admit_pilot_expansion(config,provenance,suite_id)
     return dict(schema_version=1,admitted=True,claim_eligible=protocol['claim_eligible'] and purpose=='study',
         configuration_hash=digest(config),purpose=purpose,suite_id=suite_id,protocol_hash=protocol['seal_hash'],
-        allocation=protocol['allocation'],admission=protocol['admission'],**totals)
+        allocation=protocol['allocation'],admission=protocol['admission'],**totals,**extra)
 
 
 def authorize_trajectory_protocol(protocol,output):
@@ -462,6 +479,7 @@ def _cached_inference(protocol,*,reference=None):
 
 def analyze_trajectories(protocol):
     """Historical only: immutable results survive reader runtime/source changes."""
+    if protocol.get("kind")=="trajectory_protocol_v2":raise GateError("descriptive recovery forbids inference")
     if protocol['config']['stage']=='pilot':
         validate_protocol(protocol)
         config=protocol['config'];ref=read_json(Path(config['artifact_root'])/'run-result.json')
@@ -532,6 +550,7 @@ def replication_consensus(parent,children):
 
 
 def replicate_trajectories(protocol):
+    if protocol.get("kind")=="trajectory_protocol_v2":raise GateError("descriptive recovery forbids replication")
     validate_protocol(protocol,sealed=True,live=True)
     if protocol['config']['replication']['is_replication']:raise ValueError('replication children link from original parent')
     parent_result=analyze_trajectories(protocol);parent_config=protocol['config'];root=Path(parent_config['artifact_root'])

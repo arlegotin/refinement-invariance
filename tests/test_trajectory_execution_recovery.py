@@ -139,6 +139,141 @@ class ExecutionRecoveryTests(unittest.TestCase):
                 with self.assertRaises(IntegrityError):_run_twins_in_execution(data.task,r,store,execution)
 
 
+def recovery_fixture(tmp):
+    """Temporary administrative lineage, historical interruption and real audit."""
+    from rilo.artifacts import allocate_ids
+    from rilo.provenance import canonical,digest
+    from rilo.configuration import read_json
+    from rilo.trajectory_config import default_config
+    from rilo.trajectory_evidence import file_reference,admission_snapshot,allocation_snapshot,ADMISSION_ENCODINGS
+    from rilo.trajectory_protocol import prepare_trajectory_protocol,_hash_protocol
+    from rilo.trajectory_unfinished import snapshot_unfinished_stage
+    from rilo.trajectory_reporting import build_trajectory_report,audit_trajectory_report
+    from rilo.trajectory_recovery import prepare_execution_recovery,RUNTIME_NS,STORAGE_BYTES
+    import hashlib
+    tmp=Path(tmp);admin=tmp/'admin';admin.mkdir();document=admin/'design.txt';document.write_text('fixed prospective fixture')
+    records=[];snapshots=[]
+    for i in range(3):
+        record=dict(schema_version=1,decision_id=f'TRAJ-{i+1:03d}',trajectories_executed=False)
+        if i:
+            record.update(prior_decision_id=f'TRAJ-{i:03d}',prior_record_sha256=hashlib.sha256(records[-1].encode()).hexdigest() if i==1 else digest(json.loads(records[-1])))
+        raw=canonical(record).decode();records.append(raw);path=admin/f'record-{i}.json';path.write_text(raw)
+        snapshots.append(dict(decision_id=record['decision_id'],canonical_record_sha256=digest(record),immutable_snapshot=file_reference(path)))
+    records.append(canonical(dict(schema_version=1,decision_id='TRAJ-004',actual_study_trajectories_executed=False,
+        prior_decision_id='TRAJ-003',prior_record_sha256=digest(json.loads(records[-1])),prior_link_encoding='canonical',
+        historical_prior_link_encodings={'TRAJ-002':'raw','TRAJ-003':'canonical'},future_prior_link_encoding='canonical',
+        prior_link_encoding_definitions=ADMISSION_ENCODINGS,decision_record_snapshots=snapshots,
+        current_prospective_documents=[dict(immutable_snapshot=file_reference(document))])).decode())
+    original=admission_snapshot(records,admin)
+    old=settings(tmp/'old');p=prepare_trajectory_protocol(old)
+    evidence=read_json(Path(p['provenance_evidence']['path']));evidence['source_manifest']={'historical_fixture.py':'0'*64}
+    p['provenance']['source_tree_hash']=digest(evidence['source_manifest']);source=admin/'old-source.json';source.write_bytes(canonical(evidence));p['provenance_evidence']=file_reference(source)
+    p['seal_hash']=_hash_protocol(p);protocol=Path(old['protocol_path']);protocol.parent.mkdir(parents=True,exist_ok=True);protocol.write_bytes(canonical(p))
+    marker=Path(old['artifact_root'])/'stage-start.json';marker.write_bytes(canonical(dict(configuration_hash=digest(old))))
+    unfinished=snapshot_unfinished_stage(tmp/'old-input'/'unfinished.json',protocol=file_reference(protocol),reason='external stop',stage_start=file_reference(marker),suite_journals=[],terminal_rows=[])
+    stages={s:dict(status='not_run',reason='not authorized',receipts=[],protocols=[],attempts=[]) for s in REPORT_STAGES}
+    stages['development']=dict(status='incomplete',reason='stopped',receipts=[],protocols=[file_reference(protocol)],attempts=[unfinished])
+    previous=build_trajectory_report_input(tmp/'old-input'/'report-input.json',stages=stages,controls_reason='not run')
+    build_trajectory_report([tmp/'old-input'],tmp/'old-report');audit=audit_trajectory_report(tmp/'old-report');audit_path=admin/'audit.json';audit_path.write_bytes(canonical(audit))
+    config=default_config(tmp/'new','development');config.update(run_id=0,replication_id=0,suite_ids=[10000000],artifact_root=str(tmp/'corrected'/'calibration'))
+    config['protocol_path']=str(tmp/'corrected'/'calibration-protocol.json');config['resources']['profiling']['enabled']=True
+    for m in config['method_configs']:
+        if 'rate' in m:m['rate']=.01
+    allocate_ids(Path(config['registry_path']),new_run=True);allocation=allocation_snapshot(config,admin)
+    prov,newsource=build_provenance(config);manifest=admin/'repaired-manifest.json';manifest.write_bytes(canonical(newsource['source_manifest']))
+    actual=[dict(schema_version=1,decision_id='TRAJ-005',run_id=11,replication_id=0,primary_eligible=False,protected_results_inspected=False),
+            dict(schema_version=1,decision_id='TRAJ-006',run_id=11,replication_id=0,accounting_status='lower_bound_unknown_unfinished_work',protected_results_inspected=False)]
+    amendment=admin/'amendment.json';amendment.write_bytes(canonical(dict(schema_version=1,kind='trajectory_execution_recovery_amendment_v1',decision_id='TRAJ-007',
+        prior_decision_id='TRAJ-006',prior_record_sha256=digest(actual[-1]),prior_link_encoding='canonical',previous_attempt_executed=True,
+        corrected_execution_started=False,corrected_attempts=1,additional_runtime_ns=RUNTIME_NS,shared_storage_budget_bytes=STORAGE_BYTES,
+        descriptive_only=True,original_admission=original,previous_report_input=previous,previous_report_audit=file_reference(audit_path),
+        repaired_source_tree_hash=prov['source_tree_hash'],repaired_source_manifest=file_reference(manifest))))
+    ref=prepare_execution_recovery(config,original_admission=original,previous_report_input=previous,
+        actual_decision_records=[canonical(v).decode() for v in actual],allocation=allocation,
+        prior_storage_roots=[str(tmp/name) for name in ('old','old-input','old-report','admin')],amendment=file_reference(amendment))
+    return config,ref
+
+
+class RecoveryAuthorizationTests(unittest.TestCase):
+    def test_typed_authorization_v2_cap_lineage_and_closed_protected_routes(self):
+        from rilo.trajectory_recovery import read_execution_recovery,RUNTIME_NS
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,authorize_trajectory_protocol,preflight_execution,admit_execution,freeze_trajectory_protocol,analyze_trajectories,replicate_trajectories
+        from rilo.runner import GateError
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            c,ref=recovery_fixture(tmp);value=read_execution_recovery(ref)
+            p=prepare_trajectory_protocol(c,purpose='calibration',allocation=value['allocation'],admission=value['original_admission'],execution_recovery=ref)
+            self.assertEqual(p['kind'],'trajectory_protocol_v2');authorize_trajectory_protocol(p,c['protocol_path'])
+            preflight_execution(c,purpose='calibration');receipt=admit_execution(c,p['provenance'],purpose='calibration')
+            self.assertEqual(receipt['runtime_limit_ns'],RUNTIME_NS)
+            self.assertEqual(c['resources']['runtime_budget_seconds'],14400)
+            self.assertFalse(value['aggregate_original_ceiling_certified'])
+            for operation in (lambda:freeze_trajectory_protocol(p,c['protocol_path']),lambda:analyze_trajectories(p),lambda:replicate_trajectories(p)):
+                with self.assertRaises((GateError,IntegrityError)):operation()
+
+    def test_every_public_v2_producer_charges_admission_and_starts_before_it(self):
+        from rilo.trajectory_recovery import read_execution_recovery,RUNTIME_NS
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,authorize_trajectory_protocol
+        from rilo.trajectory_profiles import collect_trajectory_profiles
+        from rilo.trajectory_evidence import collect_trajectory_calibration
+        from rilo.trajectory_tuning import select_trajectory_rates
+        from rilo.trajectory_oracle import collect_eta_controls
+        from rilo.trajectory_execution_scope import TrajectoryResourceStop
+        from rilo.trajectories import admit_execution
+        for name in ('safe','raw','selection','eta','suite','twins'):
+            with self.subTest(producer=name),tempfile.TemporaryDirectory() as tmp:
+                c,ref=recovery_fixture(tmp);value=read_execution_recovery(ref)
+                purpose='calibration';operation='calibration'
+                if name in ('selection','eta'):
+                    purpose='selection';operation='selection' if name=='selection' else 'eta_controls'
+                    c['resources']['profiling']['enabled']=False;c['suite_ids']=[6000000,6000001]
+                    c['artifact_root']=value['stage_roots']['selection' if name=='selection' else 'eta-controls']
+                    c['protocol_path']=str(Path(value['corrected_root'])/(name+'-protocol.json'))
+                if name in ('suite','twins'):
+                    purpose='study';operation=name
+                    c['resources']['profiling']['enabled']=False;c['suite_ids']=[6000000,6000001]
+                    c['artifact_root']=value['stage_roots']['development'];c['protocol_path']=str(Path(value['corrected_root'])/'development-protocol.json')
+                priors=synthetic_recovery_prefix(c,value,('calibration',) if name=='eta' else ('calibration','eta-controls') if name=='selection' else ('calibration','eta-controls','selection') if name in ('suite','twins') else ())
+                if name in ('suite','twins'):
+                    from rilo.provenance import digest
+                    c['selection_binding']=dict(receipt_path=priors[-1]['path'],receipt_sha256=priors[-1]['sha256'],selected_rates_hash=digest(c['method_configs']))
+                p=prepare_trajectory_protocol(c,purpose=purpose,allocation=value['allocation'],admission=value['original_admission'],execution_recovery=ref,prior_stages=priors)
+                authorize_trajectory_protocol(p,c['protocol_path']);clock=[0];started=[]
+                def expensive(*args,**kwargs):
+                    marker=Path(c['artifact_root'])/('execution-'+operation+'.jsonl')
+                    self.assertTrue(marker.exists());started.append(marker.read_text())
+                    result=admit_execution(*args,**kwargs);clock[0]=RUNTIME_NS
+                    return result
+                with SuiteStore(Path(c['artifact_root']),p['provenance'],row_schema='trajectory_v1') as store:
+                    with patch('rilo.trajectory_execution_scope.perf_counter_ns',side_effect=lambda:clock[0]),patch('rilo.trajectories.admit_execution',side_effect=expensive),patch('rilo.trajectory_tasks.generate_regression_case',side_effect=AssertionError('data after cap')),patch('rilo.trajectories.generate_regression_case',side_effect=AssertionError('data after cap')),patch('rilo.trajectory_profiles._fresh_child',side_effect=AssertionError('child after cap')),patch('rilo.trajectory_steps.finite_controls',side_effect=AssertionError('control after cap')):
+                        with self.assertRaises(TrajectoryResourceStop):
+                            if name=='safe':collect_trajectory_calibration(c)
+                            elif name=='raw':collect_trajectory_profiles(c)
+                            elif name=='selection':select_trajectory_rates(c,store)
+                            elif name=='eta':collect_eta_controls(c,Path(c['artifact_root'])/'eta-controls.json')
+                            elif name=='suite':execute_trajectory_suite(c,6000000,store)
+                            else:
+                                import numpy as np
+                                from rilo.trajectory_tasks import RegressionTask
+                                from rilo.trajectories import run_twins
+                                from rilo.artifacts import SuiteKey
+                                task=RegressionTask(np.tile(np.eye(2),4),np.tile(np.eye(2),4),np.eye(2),np.eye(2),0.)
+                                run_twins(task,dict(schema_version=1,run_config=c,suite_key=SuiteKey(c['run_id'],0,'trajectories',6000000).to_json(),case_descriptor={},method_id='gd_raw'),store)
+                self.assertEqual(len(started),1)
+
+    def test_recovery_rejects_changed_cap_audit_and_inventory_arithmetic(self):
+        from rilo.trajectory_recovery import read_execution_recovery
+        from rilo.trajectory_evidence import read_receipt,publish_receipt
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            c,ref=recovery_fixture(tmp);value,_=read_receipt(ref)
+            for field,replacement in [('additional_runtime_ns',14400*10**9),('prior_retained_artifact_bytes',0),('aggregate_original_ceiling_certified',True),('run_id',11),('provenance',dict(value['provenance'],generator_hash='f'*64))]:
+                changed=copy.deepcopy(value);changed[field]=replacement
+                bad=publish_receipt(Path(tmp)/field,'trajectory_execution_recovery_v1',changed)
+                with self.assertRaises(IntegrityError):read_execution_recovery(bad)
+            amendment=Path(value['amendment']['path']);amendment.write_bytes(amendment.read_bytes()+b' ')
+            with self.assertRaises(IntegrityError):read_execution_recovery(ref)
+
 class ArchiveAndBudgetTests(unittest.TestCase):
     def test_real_188_setting_closure_is_read_twice_per_suite_and_cold_on_cache(self):
         from rilo.trajectory_evidence import publish_receipt,finalize_stage_receipt,read_receipt
@@ -188,6 +323,57 @@ class ArchiveAndBudgetTests(unittest.TestCase):
                     with self.assertRaises(TrajectoryResourceStop):_execute_trajectory_suite_in_execution(c,21,store,owner)
                 self.assertEqual(store.recover()['completed_suites'],0)
 
+class RecoveryPrefixTests(unittest.TestCase):
+    def test_selection_cannot_omit_fresh_calibration_and_eta_prefix(self):
+        from rilo.trajectory_recovery import read_execution_recovery
+        from rilo.trajectory_protocol import prepare_trajectory_protocol
+        from rilo.artifacts import IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            c,ref=recovery_fixture(tmp);value=read_execution_recovery(ref)
+            c['resources']['profiling']['enabled']=False;c['suite_ids']=[6000000,6000001]
+            c['artifact_root']=value['stage_roots']['selection'];c['protocol_path']=str(Path(value['corrected_root'])/'selection-protocol.json')
+            with self.assertRaisesRegex(IntegrityError,'prior|prefix'):
+                prepare_trajectory_protocol(c,purpose='selection',allocation=value['allocation'],admission=value['original_admission'],execution_recovery=ref)
+
+
+def synthetic_recovery_prefix(config,authorization,names):
+    """Administrative finalized-cost fixtures, no scientific data or observations."""
+    from rilo.trajectory_evidence import finalize_stage_receipt,begin_producer_attempt
+    from rilo.provenance import build_provenance
+    refs=[]
+    for name in names:
+        c=copy.deepcopy(config);c['artifact_root']=authorization['stage_roots'][name]
+        c['resources']['profiling']['enabled']=name=='calibration'
+        c['suite_ids']=[10000000] if name=='calibration' else [6000000,6000001]
+        c['protocol_path']=str(Path(authorization['corrected_root'])/(name+'-fixture-protocol.json'))
+        kind={'calibration':'trajectory_calibration_v1','eta-controls':'trajectory_eta_controls_v1','selection':'trajectory_selection_v1'}[name]
+        pointer=Path(c['artifact_root'])/(name+'.json')
+        prov,_=build_provenance(c)
+        attempt=begin_producer_attempt(c,pointer,kind) if name!='selection' else None
+        value=dict(schema_version=1,config=c,provenance=prov,artifact_root=c['artifact_root'],elapsed_ns=0,
+            peak_rss_bytes=0,accounting_status='exact',resource_passed=True,attempt=attempt,evidence=[])
+        if name=='selection':
+            from rilo.provenance import digest
+            value.pop('attempt');value.update(search_config=c,selected_methods=c['method_configs'],
+                selected_rates_hash=digest(c['method_configs']),profiles=[],primary_eligible=False)
+        finalize_stage_receipt(c['artifact_root'],kind,value,pointer,config=c)
+        refs.append(json.loads(pointer.read_text()))
+    return refs
+
+class RecoverySingleAttemptTests(unittest.TestCase):
+    def test_same_amendment_cannot_authorize_second_corrected_run(self):
+        from rilo.trajectory_recovery import read_execution_recovery,prepare_execution_recovery
+        from rilo.trajectory_evidence import allocation_snapshot
+        from rilo.artifacts import allocate_ids,IntegrityError
+        with tempfile.TemporaryDirectory() as tmp:
+            c,ref=recovery_fixture(tmp);value=read_execution_recovery(ref)
+            c['run_id'],_=allocate_ids(Path(c['registry_path']),new_run=True)
+            c['artifact_root']=str(Path(tmp)/'second-corrected'/'calibration')
+            allocation=allocation_snapshot(c,Path(tmp)/'second-admin')
+            with self.assertRaisesRegex(IntegrityError,'already|attempt|bound'):
+                prepare_execution_recovery(c,original_admission=value['original_admission'],previous_report_input=value['previous_report_input'],
+                    actual_decision_records=[Path(r['path']).read_text() for r in value['actual_decision_records']],allocation=allocation,
+                    prior_storage_roots=value['prior_storage_roots'],amendment=value['amendment'])
 
 class TransactionStopTests(unittest.TestCase):
     def test_stop_after_transaction_retains_checkpoint_without_terminal_or_suite(self):

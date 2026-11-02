@@ -54,7 +54,7 @@ def main(argv:list[str]|None=None)->int:
             summary=audit_artifacts(args.report);code=0 if summary['passed'] else 4
         elif args.command=='freeze':
             protocol=read_json(args.protocol)
-            if protocol.get('kind')=='trajectory_protocol_v1':
+            if protocol.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
                 from .trajectory_protocol import freeze_trajectory_protocol
                 summary=freeze_trajectory_protocol(protocol,args.protocol)
             else:summary=freeze_protocol(protocol,args.protocol)
@@ -62,14 +62,14 @@ def main(argv:list[str]|None=None)->int:
         elif args.command=='confirm-replication':
             protocol=read_json(args.protocol)
 
-            if protocol.get('kind')=='trajectory_protocol_v1':
+            if protocol.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
                 from .trajectory_protocol import replicate_trajectories
                 summary=replicate_trajectories(protocol);code=0 if summary['passed'] else 4
             else:
                 summary=runner.confirm_replication(protocol,registry=Path(protocol['config']['registry_path']));code=0 if summary['passed'] else 4
         elif args.command=='analyze':
             protocol=read_json(args.protocol)
-            if protocol.get('kind')=='trajectory_protocol_v1':
+            if protocol.get('kind') in ('trajectory_protocol_v1','trajectory_protocol_v2'):
                 from .trajectory_protocol import analyze_trajectories
                 if args.phase!='trajectories' and args.phase!=protocol['config']['stage']:raise ValueError('analysis phase differs from trajectory stage')
                 summary=analyze_trajectories(protocol)

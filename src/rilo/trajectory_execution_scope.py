@@ -35,6 +35,14 @@ class _StageExecution:
         if self.protocol_path.is_file():
             self.protocol_bytes=self.protocol_path.read_bytes()
             protocol=json.loads(self.protocol_bytes)
+            # Static v2 permission rejection precedes marker, discovery and RNG.
+            if protocol.get('kind')=='trajectory_protocol_v2':
+                from .trajectory_recovery import check_recovery_purpose
+                check_recovery_purpose(self.config,purpose)
+                allowed={'calibration':{'calibration'},'eta-controls':{'eta_controls'},
+                    'selection':{'selection','phase'},'development':{'phase','suite','twins'},'frontier':{'phase','suite','twins'}}
+                if operation_kind not in allowed.get(self.root.name,set()):
+                    raise IntegrityError('operation kind differs from recovery stage permission')
         self.root.mkdir(parents=True,exist_ok=True)
         self.journal=self.root/('execution-'+operation_kind+'.jsonl')
         self.had_operation_journal=any(self.root.glob('execution-*.jsonl'))
@@ -62,9 +70,11 @@ class _StageExecution:
                 raise GateError('unfinished legacy stage has unknown work')
             if not marker.exists():_atomic_write(marker,canonical(dict(configuration_hash=self.configuration_hash)),immutable=True)
         self.attempt=None
-        if operation_kind=='calibration':
+        recovery_eta=(operation_kind=='eta_controls' and self.protocol_bytes is not None and
+                      json.loads(self.protocol_bytes).get('kind')=='trajectory_protocol_v2')
+        if operation_kind=='calibration' or recovery_eta:
             from .trajectory_evidence import begin_producer_attempt
-            pointer=self.root/'calibration.json'
+            pointer=self.root/('eta-controls.json' if recovery_eta else 'calibration.json')
             if not pointer.exists():
                 self.attempt=begin_producer_attempt(self.config,pointer,'trajectory_'+operation_kind+'_v1')
         if self.protocol_bytes is not None and self.config['execution_scope']=='fixture':

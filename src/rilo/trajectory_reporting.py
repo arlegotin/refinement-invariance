@@ -148,6 +148,14 @@ def _resource_tables(references,stages=None):
         if path.suffix!='.json':continue
         envelope=read_json(path)
         if not isinstance(envelope,dict):continue
+        if envelope.get('kind')=='trajectory_execution_recovery_v1':
+            from .trajectory_recovery import read_execution_recovery
+            value=read_execution_recovery(dict(ref,kind='trajectory_execution_recovery_v1'))
+            recovery_history.append(dict(reference=dict(ref,kind='trajectory_execution_recovery_v1'),
+                previous_report_input=value['previous_report_input'],amendment=value['amendment'],
+                previous_run_id=value['previous_run_id'],corrected_run_id=value['run_id'],
+                additional_runtime_ns=value['additional_runtime_ns'],shared_storage_budget_bytes=value['shared_storage_budget_bytes'],
+                aggregate_original_ceiling_certified=False,claim_eligible=False))
         if envelope.get('kind')=='trajectory_unfinished_stage_v1':
             from .trajectory_unfinished import read_unfinished_stage
             value=read_unfinished_stage(ref)
