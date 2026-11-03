@@ -17,8 +17,8 @@ INPUT_KIND = 'trajectory_report_input_v1'
 REPORT_STAGES = ('calibration','selection','development','pilot','confirmatory',
                  'frontier','replication','inference','oracle','eta_controls')
 STAGE_KINDS = {
-    'calibration': {'trajectory_calibration_v1'}, 'selection': {'trajectory_selection_v1'},
-    'development': {'trajectory_stage_v1'}, 'pilot': {'trajectory_pilot_v1'},
+    'calibration': {'trajectory_calibration_v1'}, 'selection': {'trajectory_selection_v1','trajectory_selection_v2'},
+    'development': {'trajectory_stage_v1'}, 'pilot': {'trajectory_pilot_v1','trajectory_pilot_v2'},
     'confirmatory': {'trajectory_stage_v1'}, 'frontier': {'trajectory_stage_v1'},
     'replication': {'trajectory_stage_v1'}, 'inference': {'trajectory_inference_v1','trajectory_inference_v2'},
     'oracle': {'trajectory_oracle_v1'}, 'eta_controls': {'trajectory_eta_controls_v1'}}
@@ -234,6 +234,9 @@ class EvidenceClosure:
                 self.references.pop(str(path),None)
                 raise
             return
+        if isinstance(value,dict) and value.get('kind') in ('trajectory_selection_v2','trajectory_pilot_v2','trajectory_pilot_check_v2','trajectory_pilot_extension_v1','trajectory_replication_links_v1','trajectory_qualification_snapshot_v2'):
+            from .trajectory_evidence import _read_receipt
+            _read_receipt(dict(path=str(path),sha256=ref['sha256'],kind=value['kind']),report_read=self._report_read)
         if isinstance(value,dict) and value.get('kind')=='trajectory_oracle_operation_v2':
             from .trajectory_oracle_operations import read_oracle_operation
             read_oracle_operation(dict(path=str(path),sha256=ref['sha256'],kind=value['kind']),report_read=self._report_read)
@@ -252,7 +255,12 @@ class EvidenceClosure:
             self.resource_provision(completed['resource_provision'],config=completed['config'])
             self._retain(ref,root)  # Recheck these exact traversed bytes after typed validation.
             if self._report_read is not None:self._report_read.mark_nonreusable('completed results-first suite cold validation')
-            snapshot=finalized_suites(completed['config'],payload['provenance'],suite_ids=[payload['suite_key']['suite_id']])
+            if completed['config']['stage']=='pilot' and completed['config']['schema_version']==2:
+                # The containing typed check validates its immutable extension
+                # authority before walking these physical completed-suite bytes.
+                from .trajectory_evidence import _finalized_suites
+                snapshot=_finalized_suites(completed['config'],payload['provenance'],[payload['suite_key']['suite_id']])
+            else:snapshot=finalized_suites(completed['config'],payload['provenance'],suite_ids=[payload['suite_key']['suite_id']])
             self.walk(snapshot['suites'][0]['evidence'])
         if isinstance(value,dict) and value.get('kind')=='trajectory_stage_finalization_v2':
             raw=value['payload']['raw']
@@ -292,6 +300,40 @@ class EvidenceClosure:
         self.walk(value,namespace_root)
 
     def walk(self,value,root=None):
+        # New planning graphs validate in a tentative closure. Only a complete
+        # graph may install resource registrations or seen references here.
+        planning_kinds={'trajectory_selection_v2','trajectory_pilot_v2','trajectory_pilot_check_v2',
+                        'trajectory_pilot_extension_v1','trajectory_replication_links_v1','trajectory_qualification_snapshot_v2'}
+        typed=isinstance(value,dict) and {'path','sha256','kind'}<=set(value) and value['kind'] in planning_kinds
+        snapshot=isinstance(value,dict) and value.get('kind')=='trajectory_qualification_snapshot_v2' and 'parent_protocol' in value
+        if typed:
+            plain=_absolute_reference(value,root,report_read=self._report_read)
+            value=dict(value,path=plain['path'])
+            if plain['path'] in self.references:
+                # Preserve the ordinary same-reference cycle guard, while a
+                # plain-first reference must still acquire typed semantics and
+                # its finalized seal/journal obligations in the caller's read
+                # context, using the same resolved path as the seen lookup.
+                self._retain(value,root)
+                from .trajectory_evidence import read_receipt,_finalization_references
+                if self._report_read is None:read_receipt(value)
+                else:self._report_read.receipt_payload(value)
+                if value['kind'] in FINALIZED_KINDS:
+                    for ref in _finalization_references([value],report_read=self._report_read):self.file(ref,root)
+                return
+        if typed or snapshot:
+            candidate=EvidenceClosure()
+            if typed:
+                candidate.file(value,root)
+                if value['kind'] in FINALIZED_KINDS:
+                    for ref in finalization_references([value]):candidate.file(ref)
+                    candidate.roots.add(str(Path(value['path']).parent.parent.resolve()))
+            else:
+                from .trajectory_protocol import _qualification_protocol,_validate_qualification_v2
+                _validate_qualification_v2(_qualification_protocol(value['parent_protocol']),value)
+                for child in value.values():candidate.walk(child,root)
+            self._adopt_view(candidate._validated_view())
+            return
         self._prebind_resources(value,root)
         if isinstance(value,dict):
             if {'path','sha256'}<=set(value):
@@ -482,7 +524,7 @@ def stage_snapshot(value):
     config=value['config']
     planned=value['planned_suite_ids'];missing=value['missing_suite_ids']
     present=[sid for sid in planned if sid not in missing]
-    snapshot=finalized_suites(config,value['provenance'],suite_ids=present)
+    snapshot=finalized_suites(config,value['provenance'],suite_ids=present,pilot_extensions=value.get('extensions'))
     if snapshot['missing_suite_ids']:raise IntegrityError('retained completed suite disappeared')
     snapshot.update(planned_suite_ids=planned,missing_suite_ids=missing)
     return snapshot
@@ -499,7 +541,7 @@ def _collect_closure(index,*,report_read=None):
         closure.walk(entry)
         for ref in entry['receipts']:
             value=read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref)
-            if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1'):
+            if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1','trajectory_pilot_v2'):
                 if report_read is not None:report_read.mark_nonreusable('opaque completed stage snapshot')
                 for suite in stage_snapshot(value)['suites']:
                     closure.walk(suite['evidence'])
@@ -569,6 +611,10 @@ def _validate_index(index,*,report_read=None):
                 raise IntegrityError('referenced prior stage is hidden from stage statuses')
     qualification=index['qualification_snapshot']
     if qualification is not None:
+        if qualification.get('kind')=='trajectory_qualification_snapshot_v2':
+            operations=[qualification['parent_oracle_operation']]+[child['oracle_operation'] for child in qualification['children']]
+            if any(ref is not None and ref not in index.get('operation_references',[]) for ref in operations):
+                raise IntegrityError('qualification operation omitted from report input')
         retained=[qualification['parent_inference'],qualification['parent_oracle']]+[
             child[k] for child in qualification['children'] for k in ('inference','oracle')]
         for ref in retained:

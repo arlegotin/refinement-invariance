@@ -47,6 +47,7 @@ def pilot_sd(differences, config):
     n enters the suite slot to distinguish the initial/expanded checks; each
     check starts repetition0. No sign, mean, coverage simulation or stream14.
     """
+    if config['schema_version']==2:return _pilot_sd_v2(differences,config)
     a=_differences(differences);settings=config['statistics']['pilot'];n=len(a)
     if config['stage']!='pilot' or n not in (settings['initial_suites'],settings['max_suites']):
         raise ValueError('pilot requires an exact initial or maximum prefix')
@@ -79,6 +80,64 @@ def pilot_sd(differences, config):
         required_n=required,planning_status=planning,resource_reason=reason,
         rng_spec=spec,repetition_range=[0,len(draws)-1] if len(draws) else None,
         resamples=len(draws),elapsed_ns=perf_counter_ns()-began),draws
+
+
+def _pilot_sd_v2(differences,config,*,boundary=None):
+    """Complete one reachable SD work unit; physical failure yields no authority."""
+    from .trajectory_config import validate_trajectory_config
+    from .trajectory_planning import next_pilot_prefix
+    validate_trajectory_config(config,expected_stage='pilot')
+    a=_differences(differences);n=len(a);settings=config['statistics']['pilot']
+    count=settings['initial_suites'];interval=tuple(settings['suite_range'])
+    while count<n:
+        following=next_pilot_prefix(count,precision_satisfied=False,suite_range=interval)
+        if following is None:break
+        count=following
+    if n!=count:raise ValueError('pilot requires a reachable complete prefix')
+    began=perf_counter_ns();spec=bootstrap_spec(config,'pilotSD',suite_id=n)
+    _,sd,degenerate=_moments(a);scale=max(float(np.max(np.abs(a))),1e-300)
+    total=settings['bootstrap_resamples'];reason=None
+    samples=np.empty(0,dtype=np.float64)
+    if 32*n+32*total>config['statistics']['bootstrap']['memory_bytes']:
+        reason='memory_budget'
+    else:
+        from .trajectory_execution_scope import TrajectoryResourceStop
+        samples=np.empty(total,dtype=np.float64)
+        try:
+            for repetition in range(total):
+                if boundary is not None:boundary('pilot_sd_repetition')
+                rng,_=child_rng('bootstrap',**spec,repetition_id=repetition)
+                samples[repetition]=float(np.std((a/scale)[rng.integers(0,n,size=n)],ddof=1))*scale
+        except TrajectoryResourceStop as error:
+            reason=str(error);samples=np.empty(0,dtype=np.float64)
+    if reason is not None:
+        result=_failed_pilot_sd_v2(config,n,reason=reason,resource=True)
+    else:
+        bounds=np.quantile(samples,[.025,.975]).tolist()
+        relative=(bounds[1]-bounds[0])/(2*sd) if sd>0 else None
+        precise=bool(not degenerate and relative<=settings['relative_sd_half_width'])
+        upper=max(sd,bounds[1]);required=None
+        if precise:
+            try:required=choose_suite_count(upper,config['statistics']['h'],minimum=2 if config['execution_scope']=='fixture' else 8)
+            except ValueError:reason='required_n_outside_seed_capacity'
+        following=next_pilot_prefix(n,precision_satisfied=precise,suite_range=interval)
+        capacity=2 if config['execution_scope']=='fixture' else 1000000
+        status=('resource_limited' if reason else 'confirmation_namespace_exhausted' if precise and required>capacity else
+                'feasible' if precise else 'sd_precision_unresolved' if following is not None else 'pilot_namespace_exhausted')
+        result=dict(schema_version=2,used_suites=n,prefix_complete=True,sd_samples_complete=True,sd=sd,
+            sd_interval=bounds,sd_upper=upper,degenerate=degenerate,relative_half_width=relative,
+            sd_precision_satisfied=precise,expand_for_sd=following is not None,required_n=required,
+            planning_status=status,resource_reason=reason,rng_spec=spec,repetition_range=[0,total-1],resamples=total)
+    samples.setflags(write=False);result['elapsed_ns']=perf_counter_ns()-began
+    return result,samples
+
+
+def _failed_pilot_sd_v2(config,n,*,reason=None,resource=False):
+    return dict(schema_version=2,used_suites=n,prefix_complete=False,sd_samples_complete=False,
+        sd=None,sd_interval=[None,None],sd_upper=None,degenerate=None,relative_half_width=None,
+        sd_precision_satisfied=False,expand_for_sd=False,required_n=None,
+        planning_status='resource_limited' if resource else 'missing_or_failed_primary_rows',resource_reason=reason,
+        rng_spec=bootstrap_spec(config,'pilotSD',suite_id=n),repetition_range=None,resamples=0,elapsed_ns=0)
 
 
 def infer_endpoints(values,config,*,samples_root=None,source_tree_hash=None,protocol_hash=None,boundary=None):

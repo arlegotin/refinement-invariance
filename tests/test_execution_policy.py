@@ -116,9 +116,10 @@ class ExecutionPolicyTests(unittest.TestCase):
             with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
                  patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')):
                 for operation in (lambda:run_trajectory_phase(c),lambda:admit_execution(c),
-                                  lambda:prepare_trajectory_protocol(production),
-                                  lambda:authorize_trajectory_protocol(protocol,Path(tmp)/'live.json')):
+                                  lambda:prepare_trajectory_protocol(production)):
                     with self.assertRaisesRegex(ValueError,'results.first.*closed|integration'):operation()
+                with self.assertRaisesRegex(ValueError,'results-first operations/seals require a resource provision'):
+                    authorize_trajectory_protocol(protocol,Path(tmp)/'live.json')
                 self.assertFalse(list(Path(c['artifact_root']).glob('execution-*.jsonl')))
                 for mutate in (lambda p:p.pop('results_first_authorization'),
                                lambda p:p.update(config=production),

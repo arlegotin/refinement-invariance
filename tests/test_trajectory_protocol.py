@@ -901,16 +901,22 @@ class ProvisionV2AdmissionTests(unittest.TestCase):
         from tests.test_execution_policy import results_first_fixture
         from tests.test_resource_provision import literal_v1
         from rilo import resource_provision as resources
-        from rilo.trajectory_protocol import prepare_trajectory_protocol,validate_protocol,_reservation_v2
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,validate_protocol,_reservation_v2,_hash_protocol
         from rilo.provenance import digest
         with tempfile.TemporaryDirectory() as tmp:
             config=results_first_fixture(Path(tmp).resolve());ref,value=literal_v1(config)
             self.assertEqual(value['source_tree_hash'],digest(resources.source_manifest()))
-            protocol=prepare_trajectory_protocol(config,resource_provision=ref)
             original=resources._read_reference
             def read(reference):
                 if reference==value['inventory']:raise AssertionError('v1 inventory opened by live protocol')
                 return original(reference)
+            with patch.object(resources,'_read_reference',side_effect=read),self.assertRaisesRegex(ValueError,'v2'):
+                prepare_trajectory_protocol(config,resource_provision=ref)
+            # Historical cold protocol reads retain the exact v1 provision
+            # dispatch even though new preparation cannot adopt it.
+            protocol=prepare_trajectory_protocol(config)
+            protocol['resource_provision']=ref;protocol['seal_hash']=_hash_protocol(protocol)
+            self.assertEqual(validate_protocol(protocol),protocol)
             with patch.object(resources,'_read_reference',side_effect=read),self.assertRaisesRegex(ValueError,'v2'):
                 validate_protocol(protocol,live=True)
 

@@ -216,16 +216,20 @@ class ResultsFirstExecutionTests(unittest.TestCase):
             value['journal_sha256']=file_hash(journal);seal.write_bytes(_envelope('trajectory_completed_finalization_v2',value))
             with self.assertRaises(IntegrityError):load_completed_admission(root,key,protocol['provenance'])
 
-    def test_null_provision_and_unfinished_statistics_remain_closed(self):
+    def test_null_provision_and_mismatched_stage_authority_remain_closed(self):
         from rilo.trajectory_protocol import validate_protocol,prepare_trajectory_protocol,freeze_trajectory_protocol,run_trajectory_phase,_hash_protocol,validate_reservation
         from rilo.trajectory_analysis import bootstrap_budget
         with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
             budget=bootstrap_budget(config)
             self.assertEqual(budget,dict(completion_policy='endpoint_mc_precision_v1',batch_resamples=20,
                 min_batches=4,max_memory_bytes=67108864))
-            for operation in (lambda:freeze_trajectory_protocol(protocol,config['protocol_path']),
-                              lambda:run_trajectory_phase(config)):
-                with self.assertRaisesRegex(ValueError,'closed|integration'):operation()
+            # RF6 enables selection under its exact selection authorization.
+            # This ordinary development protocol cannot authorize that search
+            # or become a protected seal.
+            with self.assertRaisesRegex(ValueError,'confirmation'):
+                freeze_trajectory_protocol(protocol,config['protocol_path'])
+            with self.assertRaisesRegex(ValueError,'authorization'):
+                run_trajectory_phase(config)
             self.assertFalse(list(Path(config['artifact_root']).glob('execution-*.jsonl')))
             empty=copy.deepcopy(protocol);empty['resource_provision']=None;empty['seal_hash']=_hash_protocol(empty)
             self.assertEqual(validate_protocol(empty),empty)

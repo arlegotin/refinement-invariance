@@ -46,8 +46,9 @@ def admit_execution(config, store=None, *, purpose='study', suite_id=None):
         raise ValueError('profiling is admitted only through dedicated calibration')
     if purpose not in ('study','selection','calibration'):
         raise ValueError('unknown trajectory execution purpose')
-    if suite_id is not None and suite_id not in config['suite_ids']:
-        raise ValueError('suite is outside configured membership')
+    if suite_id is not None:
+        from .trajectory_planning import _pilot_membership
+        _pilot_membership(config,suite_id)
     if purpose == 'selection' and config['stage'] != 'development':
         raise ValueError('rate selection is development only')
     if config['execution_scope'] == 'production':
@@ -161,8 +162,8 @@ def _cheap_suite_identity(config,suite_id,store):
     if store is None:raise ValueError('public trajectory suite/twins require a SuiteStore')
     from .trajectory_execution_scope import _cheap_store_identity
     config=validate_trajectory_config(config)
-    if type(suite_id) is not int or suite_id not in config['suite_ids']:
-        raise ValueError('suite is outside configured membership')
+    from .trajectory_planning import _pilot_membership
+    _pilot_membership(config,suite_id)
     _cheap_store_identity(config,store)
     return config
 

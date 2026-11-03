@@ -335,6 +335,8 @@ def validate_trajectory_config(config: JsonObject, *, expected_stage=None,
                     any(type(v) is not int for v in interval) or not 0<=interval[0]<interval[1]<=6000000 or
                     any(not interval[0]<=v<interval[1] for v in suites)):
                 raise ValueError('fixture pilot suite range must contain its suites wholly below6000000')
+            if stage=='pilot' and suites!=list(range(interval[0],interval[0]+pilot['initial_suites'])):
+                raise ValueError('pilot initial suites must be the exact contiguous prefix')
             for value,name in ((pilot['bootstrap_resamples'],'pilot bootstrap'),(boot['resamples_per_batch'],'bootstrap batch')):
                 _integer(value,name)
                 if value>2000:raise ValueError('fixture bootstrap work unit exceeds production')

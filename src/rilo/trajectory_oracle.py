@@ -115,6 +115,7 @@ def audit_resamples(inference,arrays,values=None):
 
 
 def audit_pilot_samples(check,samples,config):
+    if config['schema_version']==2:return _audit_pilot_samples_v2(check,samples,config)
     from .analysis import choose_suite_count,_moments
     if len(samples)!=check['resamples']:raise IntegrityError('pilot retained SD count differs')
     if len(samples):_close(np.quantile(samples,[.025,.975]),check['sd_interval'],'pilot SD quantiles')
@@ -366,3 +367,199 @@ def _audit_results_first_resamples(inference,arrays,values):
         reduced_rewrite_penalty_support=bool(positive_claim and not d['student_t']['degenerate'] and d['bootstrap']['mc_precision_satisfied'] and d['student_t']['upper']<0 and d['bootstrap']['upper']<0))
     if any(inference[k]!=v for k,v in expected.items()):raise IntegrityError('inference claim differs from retained endpoints')
     return dict(passed=True,resampling_repeated=False)
+
+
+def _audit_pilot_samples_v2(check,samples,config):
+    """Independent retained-draw algebra. This never authenticates draws by RNG."""
+    import math
+    from .analysis import choose_suite_count
+    from .trajectory_analysis import bootstrap_spec
+    from .configuration import fields
+    from .trajectory_planning import _reachable
+    n=check['used_suites'];_reachable(config,n)
+    fields(check['values'],{'primary','final_risk','D'},'pilot endpoint vectors')
+    for vector in check['values'].values():
+        if type(vector) is not list or len(vector)!=n or any(v is not None and (type(v) not in (int,float) or not math.isfinite(v)) for v in vector):
+            raise IntegrityError('pilot values must retain the whole finite/null denominator')
+    for key in ('prefix_complete','sd_samples_complete','sd_precision_satisfied','expand_for_sd'):
+        if type(check[key]) is not bool:raise IntegrityError('pilot flags must be exact booleans')
+    if (type(check['resamples']) is not int or type(check['elapsed_ns']) is not int or check['elapsed_ns']<0 or
+        check['rng_spec']!=bootstrap_spec(config,'pilotSD',suite_id=n) or type(samples) is not np.ndarray or
+        samples.dtype!=np.dtype('float64') or samples.ndim!=1 or not np.all(np.isfinite(samples)) or np.any(samples<0)):
+        raise IntegrityError('pilot draw type/count/RNG identity changed')
+    if check['resource_reason'] is not None and (type(check['resource_reason']) is not str or not check['resource_reason']):
+        raise IntegrityError('invalid pilot physical failure classification')
+    if not check['prefix_complete']:
+        if (len(samples) or check['resamples']!=0 or check['repetition_range'] is not None or check['sd_samples_complete'] or
+            any(check[k] is not None for k in ('sd','sd_upper','degenerate','relative_half_width','required_n')) or check['sd_interval']!=[None,None] or
+            check['sd_precision_satisfied'] or check['expand_for_sd'] or check['planning_status'] not in ('missing_or_failed_primary_rows','resource_limited') or
+            (check['planning_status']=='resource_limited')!=(check['resource_reason'] is not None)):
+            raise IntegrityError('failed pilot prefix acquired SD or expansion authority')
+        return dict(passed=True,resampling_repeated=False)
+    total=config['statistics']['pilot']['bootstrap_resamples']
+    if (not check['sd_samples_complete'] or len(samples)!=total or check['resamples']!=total or
+        check['repetition_range']!=[0,total-1] or any(type(v) is not int for v in check['repetition_range']) or
+        any(v is None for v in check['values']['primary'])):raise IntegrityError('pilot SD work unit is incomplete')
+    a=np.array(check['values']['primary'],dtype=np.float64);scale=max(float(np.max(np.abs(a))),1e-300)
+    degenerate=bool(np.all(a==a[0]));sd=0. if degenerate else float(np.std(a/scale,ddof=1))*scale
+    bounds=np.quantile(samples,[.025,.975]);upper=max(sd,float(bounds[1]))
+    relative=float((bounds[1]-bounds[0])/(2*sd)) if sd>0 else None
+    precise=bool(not degenerate and relative<=config['statistics']['pilot']['relative_sd_half_width'])
+    for key,expected in (('sd',sd),('sd_upper',upper),('relative_half_width',relative)):
+        if expected is None:
+            if check[key] is not None:raise IntegrityError('unavailable pilot quantity changed')
+        elif type(check[key]) not in (int,float) or not math.isfinite(check[key]):raise IntegrityError('nonfinite pilot quantity')
+        else:_close(check[key],expected,'pilot '+key)
+    _close(check['sd_interval'],bounds,'pilot SD quantiles')
+    if type(check['degenerate']) is not bool or check['degenerate']!=degenerate or check['sd_precision_satisfied']!=precise:
+        raise IntegrityError('pilot degeneracy/precision changed')
+    required=None;reason=None
+    if precise:
+        try:required=choose_suite_count(upper,config['statistics']['h'],minimum=2 if config['execution_scope']=='fixture' else 8)
+        except ValueError:reason='required_n_outside_seed_capacity'
+    capacity=config['statistics']['pilot']['suite_range'][1]-config['statistics']['pilot']['suite_range'][0]
+    expand=not precise and n<capacity
+    maximum=2 if config['execution_scope']=='fixture' else 1000000
+    status=('resource_limited' if reason else 'confirmation_namespace_exhausted' if precise and required>maximum else
+            'feasible' if precise else 'sd_precision_unresolved' if expand else 'pilot_namespace_exhausted')
+    if (check['required_n']!=required or required is not None and type(check['required_n']) is not int or
+        check['expand_for_sd']!=expand or check['planning_status']!=status or check['resource_reason']!=reason):
+        raise IntegrityError('SD-only expansion/N/status changed')
+    return dict(passed=True,resampling_repeated=False)
+
+
+SELECTION_V2_FIELDS=set('schema_version kind provenance search_config objective incomplete_ordering profiles selected_methods selected_rates_hash primary_eligible statuses limitations claim_eligible artifact_root elapsed_ns peak_rss_bytes accounting_status evidence admission resource_gate resource_passed grammar_complete finite_primary_trial_available boundary_diagnostic comparison_scope'.split())
+
+
+def _audit_selection_v2(receipt,*,report_read=None):
+    """Replay the finite grammar from ordered retained training observations."""
+    import copy,math
+    from .configuration import fields
+    from .trajectory_config import validate_trajectory_config
+    from .trajectory_evidence import read_receipt
+    from .provenance import digest
+    from .trajectory_state import integer,scalar,validate_cost,terminal_status,validate_diagnostics
+    optional={'execution_owner','finalization_pointer'} if 'execution_owner' in receipt else set()
+    fields(receipt,SELECTION_V2_FIELDS|optional,'selection2')
+    config=validate_trajectory_config(receipt['search_config'],expected_stage='development');tuning=config['tuning']
+    if (config['schema_version']!=2 or type(receipt['schema_version']) is not int or receipt['schema_version']!=2 or
+        receipt['kind']!='trajectory_selection_v2' or receipt['comparison_scope']!='prespecified_finite_search_policy' or
+        receipt['objective']!='training_loss_auc' or receipt['incomplete_ordering']!='complete_finite_before_null;prespecified_tie_order' or
+        receipt['claim_eligible'] is not False or receipt['provenance']['configuration_hash']!=digest(config) or
+        receipt['artifact_root']!=str(Path(config['artifact_root']).resolve())):
+        raise IntegrityError('selection2 policy/configuration identity changed')
+    for key in ('primary_eligible','resource_passed','grammar_complete','finite_primary_trial_available'):
+        if type(receipt[key]) is not bool:raise IntegrityError('selection flags must be boolean')
+    for key in ('elapsed_ns','peak_rss_bytes'):
+        if type(receipt[key]) is not int or receipt[key]<0:raise IntegrityError('selection observation must be nonnegative integer')
+    roster=[]
+    for method in config['method_configs']:
+        if 'rate' not in method:continue
+        base={k:v for k,v in method.items() if k!='rate'}
+        if method['method_id']=='dense_adam':
+            for b1 in tuning['adam_beta1']:
+                for b2 in tuning['adam_beta2']:roster.append(dict(base,beta1=b1,beta2=b2))
+        else:roster.append(base)
+    if [p['profile'] for p in receipt['profiles']]!=roster:raise IntegrityError('selection profile roster/Adam competitors changed')
+    tol=tuning['tie_tolerance']
+    def choose(rows):
+        finite=[r for r in rows if r['score'] is not None]
+        candidates=[r for r in finite if r['score']<=min(x['score'] for x in finite)+tol] if finite else rows
+        return min(candidates,key=lambda r:(r['failed_runs'],r['loss_plus_gradient_evaluations'],r['rejected_trials'],r['rate'],tuple(r['moments'])))
+    diagnostic=[]
+    for index,profile in enumerate(receipt['profiles']):
+        fields(profile,set('profile selected trials status stop_reason elapsed_seconds grammar_complete finite_trial_available boundary_diagnostic'.split()),'selection profile')
+        if type(profile['elapsed_seconds']) not in (int,float) or not math.isfinite(profile['elapsed_seconds']) or profile['elapsed_seconds']<0:
+            raise IntegrityError('invalid profile duration')
+        observed=profile['trials'];used=[];visited=set();position=0
+        def consume(exponent):
+            nonlocal position
+            if exponent in visited:return
+            if position>=len(observed):raise IntegrityError('incomplete finite grammar')
+            row=observed[position];position+=1
+            fields(row,set('exponent rate score failed_runs loss_plus_gradient_evaluations rejected_trials moments elapsed_ns planned_pairs complete_pairs receipt'.split()),'training trial summary')
+            for key in ('failed_runs','loss_plus_gradient_evaluations','rejected_trials','elapsed_ns','planned_pairs','complete_pairs'):
+                integer(row[key],key)
+            scalar(row['score'],'trial score',nullable=True);scalar(row['rate'],'trial rate')
+            if type(row['exponent']) not in (int,float) or row['exponent']!=exponent or row['rate']!=2.**exponent:raise IntegrityError('finite grammar trace changed')
+            saved=(read_receipt(row['receipt'],'trajectory_trial_v1')[0] if report_read is None else report_read.receipt_payload(row['receipt'],kind='trajectory_trial_v1'))
+            fields(saved,{'schema_version','configuration_hash','method','objective','claim_eligible','runs','summary'},'training trial')
+            method=dict(profile['profile'],rate=row['rate'])
+            if (type(saved['schema_version']) is not int or saved['schema_version']!=1 or saved['configuration_hash']!=digest(config) or saved['method']!=method or
+                saved['objective']!='training_loss_auc' or saved['claim_eligible'] is not False or saved['summary']!={k:v for k,v in row.items() if k!='receipt'}):
+                raise IntegrityError('retained trial identity/summary changed')
+            expected=[dict(run_id=config['run_id'],replication_id=config['replication_id'],stage='development',suite_id=sid,stratum_id=s,data_repetition_id=0) for sid in config['suite_ids'] for s in config['stratum_ids']]
+            if [r['identity'] for r in saved['runs']]!=expected:raise IntegrityError('training trial lacks all planned pairs in order')
+            for run in saved['runs']:
+                fields(run,set('identity schema_version claim_eligible training_auc score failed_arms progress costs evaluation_elapsed_ns evaluation_objective_evaluations loss_plus_gradient_evaluations rejected_trials'.split()),'training pair')
+                if type(run['schema_version']) is not int or run['schema_version']!=1 or run['claim_eligible'] is not False:
+                    raise IntegrityError('training pair schema/claim changed')
+                for key in ('evaluation_elapsed_ns','evaluation_objective_evaluations','loss_plus_gradient_evaluations','rejected_trials'):
+                    integer(run[key],key)
+                for key in ('run_id','replication_id','suite_id','stratum_id','data_repetition_id'):
+                    integer(run['identity'][key],key)
+                scalar(run['score'],'pair score',nullable=True)
+                if set(run['training_auc'])!={'rewritten','unrewritten'} or set(run['progress'])!={'rewritten','unrewritten'} or set(run['costs'])!={'rewritten','unrewritten'}:raise IntegrityError('both prescribed arms must be attempted')
+                for arm in ('rewritten','unrewritten'):
+                    scalar(run['training_auc'][arm],'training AUC',nullable=True)
+                    cost=run['costs'][arm];progress=run['progress'][arm]
+                    validate_cost(cost)
+                    fields(progress,{'gradient_evaluations','curve_points','event_index','status','failure_reason','diagnostics'},'training progress')
+                    for key in ('gradient_evaluations','curve_points','event_index'):integer(progress[key],key)
+                    terminal_status(progress['status'],progress['failure_reason']);validate_diagnostics(progress['diagnostics'])
+                    if progress['gradient_evaluations']!=cost['gradient_evaluations']:
+                        raise IntegrityError('training progress/cost accounting changed')
+                evaluations=run['evaluation_objective_evaluations']+sum(c['objective_evaluations']+c['combined_evaluations'] for c in run['costs'].values())
+                if (run['evaluation_objective_evaluations']!=1+sum(p['curve_points'] for p in run['progress'].values()) or
+                    run['loss_plus_gradient_evaluations']!=evaluations or
+                    run['rejected_trials']!=sum(c['rejected_trials'] for c in run['costs'].values())):
+                    raise IntegrityError('training pair tie counters do not reconcile with retained arm work')
+                from .trajectory_engine import SUCCESS
+                failed=sum(run['progress'][arm]['status'] not in SUCCESS or run['training_auc'][arm] is None for arm in ('rewritten','unrewritten'))
+                auc=list(run['training_auc'].values())
+                if any(v is not None and (type(v) not in (int,float) or not math.isfinite(v)) for v in auc):raise IntegrityError('nonfinite training observation')
+                if type(run['failed_arms']) is not int or run['failed_arms']!=failed or run['score']!=(None if failed else sum(auc)/2):raise IntegrityError('training score/full-arm denominator changed')
+            complete=all(r['score'] is not None for r in saved['runs'])
+            expected_score=sum(r['score'] for r in saved['runs'])/len(expected) if complete else None
+            if row['score']!=expected_score or row['planned_pairs']!=len(expected) or row['complete_pairs']!=sum(r['score'] is not None for r in saved['runs']):raise IntegrityError('trial full denominator changed')
+            for key,runkey in (('failed_runs','failed_arms'),('loss_plus_gradient_evaluations','loss_plus_gradient_evaluations'),('rejected_trials','rejected_trials')):
+                if type(row[key]) is not int or row[key]!=sum(r[runkey] for r in saved['runs']):raise IntegrityError('trial tie accounting changed')
+            moments=[method['beta1'],method['beta2']] if method['method_id']=='dense_adam' else []
+            if row['moments']!=moments:raise IntegrityError('trial moment identity changed')
+            used.append(row);visited.add(exponent)
+        for exponent in tuning['initial_exponents']:consume(exponent)
+        def edge():
+            best=choose(used);others=[r['score'] for r in used if r is not best and r['score'] is not None]
+            return best['score'] is not None and best['exponent'] in (min(visited),max(visited)) and (not others or min(others)-best['score']>tol)
+        while edge():
+            winner=choose(used)['exponent'];outward=winner+(-tuning['expansion_step'] if winner==min(visited) else tuning['expansion_step'])
+            if not tuning['exponent_bounds'][0]<=outward<=tuning['exponent_bounds'][1]:break
+            consume(outward)
+        if choose(used)['score'] is not None:
+            for _ in range(tuning['refinement_rounds']):
+                winner=choose(used)['exponent'];ordered=sorted(visited);i=ordered.index(winner)
+                neighbors=([ordered[i-1]] if i else [])+([ordered[i+1]] if i+1<len(ordered) else [])
+                for neighbor in neighbors:consume((winner+neighbor)/2)
+        winner=choose(used);finite=winner['score'] is not None
+        boundary=('lower_domain_edge' if winner['exponent']==tuning['exponent_bounds'][0] else 'upper_domain_edge' if winner['exponent']==tuning['exponent_bounds'][1] else 'none') if finite else 'none'
+        if (position!=len(observed) or len(visited)>15 or profile['selected']!=winner or profile['grammar_complete'] is not True or
+            type(profile['finite_trial_available']) is not bool or profile['finite_trial_available']!=finite or profile['boundary_diagnostic']!=boundary or
+            profile['status']!=('resolved' if finite else 'all_incomplete') or profile['stop_reason'] is not None):raise IntegrityError('finite grammar selection/qualification changed')
+        if boundary!='none':diagnostic.append(dict(profile_index=index,diagnostic=boundary))
+    selected=copy.deepcopy(config['method_configs']);statuses={};limits=[]
+    for method in selected:
+        if 'rate' not in method:continue
+        matches=[p for p in receipt['profiles'] if p['profile']['method_id']==method['method_id']];chosen=choose([p['selected'] for p in matches])
+        method['rate']=chosen['rate']
+        if chosen['moments']:method.update(beta1=chosen['moments'][0],beta2=chosen['moments'][1])
+        status=next(p['status'] for p in matches if p['selected'] is chosen)
+        if status=='resolved' and any(p['status']!='resolved' for p in matches):status='profile_unresolved'
+        statuses[method['method_id']]=status
+        if status!='resolved':limits.append(dict(method_id=method['method_id'],status=status,role='primary' if method['method_id'] in ('right_raw','gd_raw') else 'descriptive_control'))
+    primary=all(statuses[m]=='resolved' for m in ('right_raw','gd_raw'))
+    finite=all(any(p['finite_trial_available'] for p in receipt['profiles'] if p['profile']['method_id']==m) for m in ('right_raw','gd_raw'))
+    if (receipt['selected_methods']!=selected or receipt['selected_rates_hash']!=digest(selected) or receipt['statuses']!=statuses or receipt['limitations']!=limits or
+        receipt['grammar_complete'] is not True or receipt['finite_primary_trial_available']!=finite or receipt['boundary_diagnostic']!=diagnostic or
+        receipt['primary_eligible']!=bool(primary and receipt['resource_passed']) or receipt['resource_passed']!=(receipt['resource_gate']['status']=='passed')):
+        raise IntegrityError('selection2 aggregate qualification changed')
+    return dict(passed=True,grammar_complete=True,resampling_repeated=False)

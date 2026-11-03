@@ -43,7 +43,7 @@ def _read_receipt_payload(ref,kind=None,*,report_read=None):
     return _read_receipt(ref,kind,report_read=report_read)[0]
 
 
-def _read_receipt(ref,kind=None,*,report_read=None):
+def _decode_receipt(ref,kind=None,*,report_read=None):
     fields(ref,{'path','sha256','kind'},'receipt reference')
     if kind is not None and ref['kind']!=kind:raise IntegrityError('receipt kind mismatch')
     path=verify_file({k:ref[k] for k in ('path','sha256')})
@@ -52,7 +52,35 @@ def _read_receipt(ref,kind=None,*,report_read=None):
                          'trajectory_evidence',ref['kind'],report_read=report_read)
     payload={k:v for k,v in payload.items() if k not in ('arrays','durability')}
     for array in arrays.values():array.setflags(write=False)
+    return payload,arrays
+
+
+def _read_receipt(ref,kind=None,*,report_read=None):
+    payload,arrays=_decode_receipt(ref,kind,report_read=report_read)
     if ref['kind']=='trajectory_inference_v2':_validate_inference_v2_payload(payload,arrays,report_read=report_read)
+    if ref['kind']=='trajectory_selection_v2':
+        from .trajectory_oracle import _audit_selection_v2
+        if arrays:raise IntegrityError('selection2 has no numerical arrays')
+        _audit_selection_v2(payload,report_read=report_read)
+    if ref['kind']=='trajectory_pilot_v2':
+        from .trajectory_protocol import _validate_pilot_v2_payload
+        if arrays:raise IntegrityError('pilot2 has no embedded numerical arrays')
+        _validate_pilot_v2_payload(payload,report_read=report_read)
+    if ref['kind']=='trajectory_replication_links_v1':
+        from .trajectory_protocol import _qualification_protocol,_read_replication_links_v1
+        _read_replication_links_v1(ref,parent=_qualification_protocol(payload['parent_protocol'],report_read=report_read),report_read=report_read)
+    if ref['kind']=='trajectory_qualification_snapshot_v2':
+        from .trajectory_protocol import _qualification_protocol,_validate_qualification_v2
+        if arrays:raise IntegrityError('qualification2 has no numerical arrays')
+        _validate_qualification_v2(_qualification_protocol(payload['parent_protocol'],report_read=report_read),payload,report_read=report_read)
+    if ref['kind'] in ('trajectory_pilot_check_v2','trajectory_pilot_extension_v1'):
+        from .trajectory_planning import _validate_check,_validate_extension
+        from .trajectory_protocol import _validate_protocol
+        protocol=(_validate_protocol(read_json(verify_file(payload['protocol']))) if report_read is None else report_read.protocol(payload['protocol']))
+        if ref['kind']=='trajectory_pilot_check_v2':_validate_check(payload,arrays,config=protocol['config'],report_read=report_read)
+        else:
+            if arrays:raise IntegrityError('extension has no numerical arrays')
+            _validate_extension(payload,config=protocol['config'],report_read=report_read)
     return payload,arrays
 
 
@@ -201,13 +229,22 @@ def expected_keys(config,suite_id):
             for s in config['stratum_ids'] for m in config['method_configs']}
 
 
-def finalized_suites(config,provenance,*,suite_ids=None):
+def finalized_suites(config,provenance,*,suite_ids=None,pilot_extensions=None):
     """Read complete planned suites without mutating SuiteStore or live discovery."""
     validate_trajectory_config(config)
     if provenance['configuration_hash']!=digest(config):raise IntegrityError('historical configuration changed')
     ids=config['suite_ids'] if suite_ids is None else suite_ids
-    if any(s not in config['suite_ids'] for s in ids) or len(ids)!=len(set(ids)):
+    admitted=config['suite_ids']
+    if pilot_extensions is not None:
+        from .trajectory_planning import admitted_pilot_ids
+        admitted=admitted_pilot_ids(config,pilot_extensions)
+    if any(type(s) is not int or s not in admitted for s in ids) or len(ids)!=len(set(ids)):
         raise ValueError('suite subset outside configured plan')
+    return _finalized_suites(config,provenance,ids)
+
+
+def _finalized_suites(config,provenance,ids):
+    # Callers validate either the base membership or immutable extension chain.
     root=Path(config['artifact_root']);result=[];missing=[]
     manifest=_read(root/'manifest.json','manifest') if (root/'manifest.json').exists() else None
     if manifest and manifest['provenance']!=provenance:raise IntegrityError('historical store provenance changed')
@@ -267,7 +304,7 @@ def resource_totals(refs,*,exclude_root=None):
         seen.add(ref['sha256']);value,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
         root=str(Path(value['artifact_root']).resolve())
         if exclude_root is not None and root==str(Path(exclude_root).resolve()):continue
-        category='execution' if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1') else ref['kind']
+        category='execution' if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1','trajectory_pilot_v2') else ref['kind']
         if (root,category) in work:raise IntegrityError('overlapping stage accounting work')
         work.add((root,category))
         for field in ('elapsed_ns','peak_rss_bytes'):
@@ -392,7 +429,7 @@ def _retain_calibration(config,result,execution=None):
     return read_json(pointer)
 
 
-FINALIZED_KINDS={'trajectory_stage_v1','trajectory_pilot_v1','trajectory_selection_v1',
+FINALIZED_KINDS={'trajectory_selection_v2','trajectory_pilot_v2','trajectory_stage_v1','trajectory_pilot_v1','trajectory_selection_v1',
                  'trajectory_calibration_v1','trajectory_inference_v1','trajectory_inference_v2','trajectory_eta_controls_v1','trajectory_oracle_v1'}
 
 
@@ -452,11 +489,17 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
     return read_stage_receipt(ref,kind)[0]
 
 
-def _validate_stage_policy_payload(payload,config,kind):
-    version=2 if kind=='trajectory_inference_v2' else 1
+def _validate_stage_policy_payload(payload,config,kind,*,report_read=None):
+    version=2 if kind in ('trajectory_inference_v2','trajectory_selection_v2','trajectory_pilot_v2') else 1
     if type(payload.get('schema_version')) is not int or payload['schema_version']!=version:
         raise IntegrityError('generic stage numerical payload version changed')
     if kind=='trajectory_inference_v2':_validate_inference_v2_payload(payload,{})
+    if kind=='trajectory_selection_v2':
+        from .trajectory_oracle import _audit_selection_v2
+        _audit_selection_v2(payload,report_read=report_read)
+    if kind=='trajectory_pilot_v2':
+        from .trajectory_protocol import _validate_pilot_v2_payload
+        _validate_pilot_v2_payload(payload,report_read=report_read)
     if payload.get('kind',kind)!=kind:raise IntegrityError('mixed stage payload kind')
     for key in ('config','search_config'):
         if key in payload and payload[key]!=config:raise IntegrityError('new stage cannot wrap capped or foreign configuration')
@@ -545,7 +588,7 @@ def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
     root=root.resolve() if report_read is None else report_read.location(root)
     if root!=Path(owner['artifact_root']) or root!=Path(config['artifact_root']).resolve():
         raise IntegrityError('stage receipt root differs from owner/provisioned root')
-    _validate_stage_policy_payload(payload,config,ref['kind'])
+    _validate_stage_policy_payload(payload,config,ref['kind'],report_read=report_read)
     if (config['schema_version']!=2 or type(seal['schema_version']) is not int or seal['schema_version']!=2 or
         seal['configuration_hash']!=digest(config) or seal['execution_policy']!=config['execution_policy'] or
         seal['terminal_exclusion']!=TERMINAL_EXCLUSION or type(seal['terminal_reserve_bytes']) is not int or seal['terminal_reserve_bytes']!=65536 or

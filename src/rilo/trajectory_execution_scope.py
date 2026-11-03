@@ -25,8 +25,8 @@ class _StageExecution:
         self.results_first=self.config['schema_version']==2
         if self.results_first:self.started=perf_counter_ns()
         if not self.results_first:bootstrap_budget(self.config)
-        elif (purpose=='selection' and operation_kind!='eta_controls') or self.config['stage'] in ('pilot','confirmatory'):
-            raise ValueError('results-first statistical/selection execution closed pending RF5/RF6 integration')
+        elif self.config['stage']=='confirmatory':
+            raise GateError('results-first protected execution closed pending RF7 integration')
         if self.results_first:
             from .trajectory_protocol import validate_protocol
             if self.config['execution_scope']=='production':
@@ -202,7 +202,8 @@ class _StageExecution:
 
     def suite(self,suite_id,store):
         self.fresh(self.config,store)
-        if suite_id not in self.config['suite_ids']:raise ValueError('unplanned suite')
+        from .trajectory_planning import _pilot_membership
+        _pilot_membership(self.config,suite_id)
         if self.config['execution_scope']=='production':
             from .trajectory_protocol import _admit_pilot_expansion
             _admit_pilot_expansion(self.config,self.provenance,suite_id)

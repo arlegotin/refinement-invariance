@@ -224,12 +224,17 @@ def _draw(config, seed_spec) -> RegressionCase:
     # Import locally to keep manifests/data types independent of runtime config.
     from .trajectory_config import validate_trajectory_config
     config = validate_trajectory_config(config)
-    rng, words = trajectory_rng(seed_spec)
     for key in ('run_id','replication_id','stage'):
         if config[key] != seed_spec[key]:
             raise ValueError(f'seed/config {key} mismatch')
-    if seed_spec['suite_id'] not in config['suite_ids'] or seed_spec['stratum_id'] not in config['stratum_ids']:
+    if config['schema_version']==2 and config['stage']=='pilot':
+        from .trajectory_planning import _pilot_membership
+        _pilot_membership(config,seed_spec['suite_id'])
+    elif seed_spec['suite_id'] not in config['suite_ids']:
         raise ValueError('seed identity is outside the admitted task set')
+    if seed_spec['stratum_id'] not in config['stratum_ids']:
+        raise ValueError('seed identity is outside the admitted task set')
+    rng, words = trajectory_rng(seed_spec)
     stratum = trajectory_population_manifest()['strata'][seed_spec['stratum_id']]
     n = stratum['n']; redraws = {'gaussian': 0, 'qr': 0}
     before = copy.deepcopy(rng.bit_generator.state)

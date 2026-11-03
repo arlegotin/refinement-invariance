@@ -27,7 +27,7 @@ RESERVATION_FIELDS={'status','fixed_n','prior_elapsed_ns','suite_elapsed_ns','su
 def _selection_ref(config):
     binding=config['selection_binding']
     if binding['receipt_path'] is None:return None
-    return dict(path=binding['receipt_path'],sha256=binding['receipt_sha256'],kind='trajectory_selection_v1')
+    return dict(path=binding['receipt_path'],sha256=binding['receipt_sha256'],kind='trajectory_selection_v2' if config['schema_version']==2 else 'trajectory_selection_v1')
 
 
 def _hash_protocol(protocol):
@@ -36,7 +36,8 @@ def _hash_protocol(protocol):
 
 def _verify_selection(config,ref,*,report_read=None):
     if ref is None:raise ValueError('selected-stage execution requires immutable training selection')
-    receipt=(read_stage_receipt(ref,'trajectory_selection_v1')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_selection_v1'));source=receipt['search_config']
+    kind='trajectory_selection_v2' if config['schema_version']==2 else 'trajectory_selection_v1'
+    receipt=(read_stage_receipt(ref,kind)[0] if report_read is None else report_read.stage_payload(ref,kind=kind));source=receipt['search_config']
     validate_trajectory_config(source,expected_stage='development')
     if config['run_id']!=source['run_id'] or (not config['replication']['is_replication'] and config['replication_id']!=source['replication_id']):
         raise IntegrityError('selection belongs to a different study identity')
@@ -65,7 +66,7 @@ def _verify_stage_source(value,provenance):
 
 def verify_pilot_plan(ref,config,provenance,*,require_feasible=True):
     """Read SD draws and exact finalized prefix; verify planning without new RNG."""
-    if config["schema_version"]==2:raise ValueError("results-first pilot verification closed pending RF6 integration")
+    if config['schema_version']==2:return _verify_pilot_plan_v2(ref,config,provenance,require_feasible=require_feasible)
     planning,_=read_stage_receipt(ref,'trajectory_pilot_v1');pilot=validate_trajectory_config(planning['config'],expected_stage='pilot')
     _verify_stage_source(planning,provenance)
     for key in ('run_id','population','execution_scope','stratum_ids','method_configs','numerics','seed_maps','horizon','rewrites','selection_binding'):
@@ -128,10 +129,24 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
     new=config['schema_version']==2
     if new:
         if execution_recovery is not None:raise ValueError('results-first cannot wrap capped recovery')
-        if prior_stages not in (None,[]) or any(v is not None for v in (allocation,admission,pilot,parent)):
+        _new_planning_references([] if prior_stages is None else prior_stages,pilot)
+        if any(v is not None for v in (allocation,admission)):
             raise ValueError('results-first operational evidence is closed pending RF7 integration')
         if config['execution_scope']=='production' or results_first_authorization is not None:
             require_execution_supported(config)
+        if resource_provision is not None:
+            from .resource_provision import _require_resource_provision_v2
+            _require_resource_provision_v2(resource_provision,config=config,live=True)
+        # Validate any present upstream science before environment discovery.
+        # Exact new kinds cannot be wrappers around capped payloads or sources.
+        upstream=([] if prior_stages is None else prior_stages)+([] if pilot is None else [pilot])
+        selection_ref=_selection_ref(config)
+        if selection_ref is not None and Path(selection_ref['path']).exists():upstream=upstream+[selection_ref]
+        for ref in upstream:
+            stage=read_stage_receipt(ref)[0]
+            stage_config=stage.get('config',stage.get('search_config',stage.get('execution_owner',{}).get('config',{})))
+            if stage_config.get('schema_version')!=2:raise IntegrityError('results-first cannot adopt capped upstream science')
+            _validate_protocol(read_json(verify_file(stage['finalization']['protocol'])),live=True)
     else:
         if results_first_authorization is not None or resource_provision is not None:raise ValueError('legacy protocol cannot carry results-first authorization/provision')
         bootstrap_budget(config)
@@ -142,7 +157,7 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
     evidence_ref=file_reference(write_evidence(root,evidence))
     protocol=dict(schema_version=1,kind='trajectory_protocol_v1',state='authorized',seal_hash=None,
         claim_eligible=False,purpose=purpose,config=config,provenance=prov,provenance_evidence=evidence_ref,
-        allocation=allocation,admission=admission,selection=None if new else _selection_ref(config),pilot=pilot,
+        allocation=allocation,admission=admission,selection=_selection_ref(config),pilot=pilot,
         prior_stages=[] if prior_stages is None else copy.deepcopy(prior_stages),reservation=None,parent=parent)
     if new:
         protocol.update(schema_version=3,kind='trajectory_protocol_v3',results_first_authorization=None,resource_provision=resource_provision)
@@ -184,16 +199,25 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
             require_execution_supported(config)
         if protocol['claim_eligible']:raise ValueError('fixture is never claim eligible')
         if protocol['resource_provision'] is None:
-            if live:raise ValueError('results-first operations closed without resource provision; pending integration')
+            if live or sealed or protocol['state']=='sealed':raise ValueError('results-first operations/seals require a resource provision')
         else:
             from .resource_provision import _read_resource_provision
             provision=_read_resource_provision(protocol['resource_provision'],config=config,live=live,require_v2=live,report_read=report_read)
             if provision['source_tree_hash']!=protocol['provenance']['source_tree_hash']:
                 raise IntegrityError('protocol/provision source mismatch')
             if report_read is not None:report_read.mark_nonreusable('results-first physical provision cold validation')
-        if (protocol['prior_stages']!=[] or protocol['finalization_evidence']!=[] or
-                any(protocol[k] is not None for k in ('allocation','admission','selection','pilot','reservation','parent'))):
+        if any(protocol[k] is not None for k in ('allocation','admission')):
             raise ValueError('results-first operational evidence is closed pending RF7 integration')
+        _new_planning_references(protocol['prior_stages'],protocol['pilot'])
+        if protocol['reservation'] is not None and (protocol['state']!='sealed' or protocol['pilot'] is None):
+            raise ValueError('reservation requires a sealed SD-derived protected plan')
+        if protocol['state']=='sealed' and (config['stage']!='confirmatory' or protocol['purpose']!='study'):
+            raise ValueError('only protected fixture study can seal')
+        if protocol['state']=='sealed':
+            if provision['schema_version']!=2:raise ValueError('new fixture seal requires released provision2')
+            _validate_protected_forecast(config,provision)
+        if config['replication']['is_replication']!=(protocol['parent'] is not None):
+            raise IntegrityError('replication parent protocol binding required exactly for a child')
     else:bootstrap_budget(config)
     if protocol['state'] not in ('authorized','sealed') or sealed and protocol['state']!='sealed':raise ValueError('fixed-N execution requires sealed protocol')
     if protocol['purpose'] not in ('study','selection','calibration'):raise ValueError('unknown protocol purpose')
@@ -214,6 +238,15 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
     if protocol['finalization_evidence']!=_finalization_references(protocol['prior_stages']+[protocol['selection'],protocol['pilot']],report_read=report_read):
         raise IntegrityError('frozen stage finalization closure changed')
     selection=_verify_selection(config,protocol['selection'],report_read=report_read) if protocol['selection'] is not None else None
+    if new and selection is not None:
+        _verify_stage_source(selection,protocol['provenance'])
+        if config['stage'] in ('pilot','confirmatory') and not selection['primary_eligible']:
+            raise GateError('primary development tuning unresolved')
+    if new and protocol['pilot'] is not None:
+        planning=_verify_pilot_plan_v2(protocol['pilot'],config,protocol['provenance'],require_feasible=protocol['state']=='sealed',report_read=report_read)
+        if protocol['state']=='sealed':
+            _validate_frozen_plan_v2(config,planning,provision)
+            if protocol['reservation'] is not None:_validate_reservation_v2(protocol['reservation'],config,planning,report_read=report_read)
     if production:
         allocation=(read_receipt(protocol['allocation'],'trajectory_allocation_v1')[0] if report_read is None else report_read.receipt_payload(protocol['allocation'],kind='trajectory_allocation_v1'))
         if allocation['run_id']!=config['run_id'] or allocation['replication_id']!=config['replication_id'] or config['replication_id'] not in allocation['allocated_replication_ids']:
@@ -235,12 +268,15 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
     for ref in protocol['prior_stages']:
         prior=((read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))[0] if report_read is None else
                report_read.stage_payload(ref) if ref['kind'] in FINALIZED_KINDS else report_read.receipt_payload(ref))
-        if production:_verify_stage_source(prior,protocol['provenance'])
+        if production or new:_verify_stage_source(prior,protocol['provenance'])
+        if new and prior.get('config',prior.get('search_config',prior.get('execution_owner',{}).get('config',{}))).get('schema_version')!=2:
+            raise IntegrityError('results-first predecessor cannot wrap capped source/config')
         for evidence in prior.get('evidence',[]):
             verify_file(evidence) if report_read is None else report_read.bytes(evidence)
     if protocol['parent'] is not None:
         parent=(validate_protocol(read_json(verify_file(protocol['parent'])),sealed=True) if report_read is None else report_read.protocol(protocol['parent'],sealed=True))
         _validate_replication_config(config,parent['config'])
+        if new:_verify_stage_source(protocol,parent['provenance'])
     _verify_provenance(protocol,live=live,report_read=report_read)
     return protocol
 
@@ -309,9 +345,9 @@ def _reservation_v2(protocol):
     return value
 
 
-def _reservation_v2_status(value,config,pilot):
-    from .resource_provision import validate_resource_provision
-    provision=validate_resource_provision(value['resource_provision'],config=config)
+def _reservation_v2_status(value,config,pilot,*,report_read=None):
+    from .resource_provision import _read_resource_provision
+    provision=_read_resource_provision(value['resource_provision'],config=config,report_read=report_read)
     plan=provision['planned_bytes'];n=config['statistics']['fixed_n']
     if plan['stage']!='protected' or plan['fixed_n']!=n:raise IntegrityError('reservation requires complete fixed-N provision')
     if provision['source_tree_hash']!=value['source_tree_hash']:raise IntegrityError('reservation/provision source mismatch')
@@ -322,7 +358,7 @@ def _reservation_v2_status(value,config,pilot):
     return 'feasible' if value['accounting_complete'] and storage and memory else 'resource_limited'
 
 
-def _validate_reservation_v2(value,config,pilot):
+def _validate_reservation_v2(value,config,pilot,*,report_read=None):
     from .resource_provision import _integer
     config=validate_trajectory_config(config)
     fields(value,RESERVATION_V2_FIELDS,'results-first reservation')
@@ -330,16 +366,14 @@ def _validate_reservation_v2(value,config,pilot):
         value['kind']!='trajectory_reservation_v2' or value['configuration_hash']!=digest(config) or
         value['execution_policy']!=config['execution_policy']):raise IntegrityError('reservation cannot promote capped policy/config')
     if value['pilot'].get('kind')!='trajectory_pilot_v2':raise IntegrityError('reservation requires results-first pilot')
-    # RF6 supplies the actual v2 pilot producer/reader. Until then this exact
-    # scientific dependency remains explicitly unsupported.
-    verified=verify_pilot_plan(value['pilot'],config,value['provenance'])
+    verified=_verify_pilot_plan_v2(value['pilot'],config,value['provenance'],report_read=report_read)
     if verified!=pilot:raise IntegrityError('reservation pilot payload differs from immutable evidence')
     for key in ('fixed_n','protected_batches','prior_elapsed_ns','suite_elapsed_ns','suite_bytes','prior_retained_bytes','peak_rss_bytes','reserved_suite_bytes'):_integer(value[key],key)
     n=config['statistics']['fixed_n'];batches=1 if config['replication']['is_replication'] else 2
     if (value['fixed_n']!=n or value['protected_batches']!=batches or value['multiplier']!=1.5 or value['equal_n_replication'] is not True or
         type(value['accounting_complete']) is not bool or value['suite_elapsed_ns']!=pilot['measured_suite_elapsed_ns'] or
         value['suite_bytes']!=pilot['measured_suite_bytes'] or value['reserved_suite_bytes']!=math_ceil(batches*n*1.5*value['suite_bytes']) or
-        value['status']!=_reservation_v2_status(value,config,pilot)):
+        value['status']!=_reservation_v2_status(value,config,pilot,report_read=report_read)):
         raise IntegrityError('reservation exact N/resource arithmetic changed')
     return value
 
@@ -350,7 +384,15 @@ def math_ceil(value):
 
 
 def freeze_trajectory_protocol(protocol,output):
-    if protocol.get('kind')=='trajectory_protocol_v3':raise ValueError('results-first protected freeze closed pending RF6/RF7 integration')
+    if protocol.get('kind')=='trajectory_protocol_v3':
+        if protocol['config']['stage']!='confirmatory':raise ValueError('only confirmation is frozen')
+        if protocol['config']['execution_scope']!='fixture':raise GateError('results-first production freeze closed pending RF7 integration')
+        from .resource_provision import _require_resource_provision_v2
+        provision=_require_resource_provision_v2(protocol['resource_provision'],config=protocol['config'],live=True)
+        _validate_protected_forecast(protocol['config'],provision)
+        if protocol['pilot'] is not None:
+            planning=_verify_pilot_plan_v2(protocol['pilot'],protocol['config'],protocol['provenance'])
+            _validate_frozen_plan_v2(protocol['config'],planning,provision)
     if protocol.get('kind')=='trajectory_protocol_v2':raise GateError('recovery forbids protected freeze')
     validate_protocol(protocol,live=True);result=copy.deepcopy(protocol);config=result['config']
     actual,_=build_provenance(config)
@@ -385,6 +427,9 @@ def freeze_trajectory_protocol(protocol,output):
 
 def _admit_pilot_expansion(config,provenance,suite_id):
     if config['stage']!='pilot' or suite_id is None:return
+    if config['schema_version']==2:
+        from .trajectory_planning import _pilot_membership
+        _pilot_membership(config,suite_id);return
     initial=config['statistics']['pilot']['initial_suites']
     if suite_id in config['suite_ids'][:initial]:return
     pointer=Path(config['artifact_root'])/f'pilot-check-{initial}.json'
@@ -411,7 +456,9 @@ def preflight_execution(config,*,purpose='study',suite_id=None):
     validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
     if protocol['config']!=config or protocol['purpose']!=purpose:
         raise IntegrityError('execution differs from exact authorization')
-    if suite_id is not None and suite_id not in config['suite_ids']:raise ValueError('unplanned suite')
+    if suite_id is not None:
+        from .trajectory_planning import _pilot_membership
+        _pilot_membership(config,suite_id)
     _admit_pilot_expansion(config,protocol['provenance'],suite_id)
     return protocol
 
@@ -425,7 +472,9 @@ def admit_execution(config,provenance,*,purpose='study',suite_id=None):
     validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
     if protocol['config']!=config or protocol['provenance']!=provenance or protocol['purpose']!=purpose:
         raise IntegrityError('execution differs from exact authorized configuration/provenance/purpose')
-    if suite_id is not None and suite_id not in config['suite_ids']:raise ValueError('unplanned suite')
+    if suite_id is not None:
+        from .trajectory_planning import _pilot_membership
+        _pilot_membership(config,suite_id)
     from .runner import _registry_admits
     _registry_admits(config)
     totals=resource_totals(protocol['prior_stages'],exclude_root=config['artifact_root'])
@@ -508,8 +557,8 @@ def run_trajectory_phase(config,*,protocol=None):
 
 def _run_phase_in_execution(config,protocol,execution):
     controller_started=execution.started;executing_ns=0
-    if config['schema_version']==2 and (config['stage'] in ('pilot','confirmatory') or config['selection_binding']['receipt_path'] is None):
-        raise ValueError('results-first statistical/selection execution closed pending RF5/RF6 integration')
+    if config['schema_version']==2 and config['stage']=='confirmatory':
+        raise GateError('results-first protected execution closed pending RF7 integration')
     config=validate_trajectory_config(config)
     if config['schema_version']==1:bootstrap_budget(config)
     if config['resources']['profiling']['enabled']:raise ValueError('ordinary run rejects calibration profiling')
@@ -546,11 +595,13 @@ def _run_phase_in_execution(config,protocol,execution):
             return receipt
         ids=config['suite_ids'];initial=config['statistics']['pilot']['initial_suites']
         if stage=='pilot':ids=ids[:initial]
-        for sid in ids:
+        for sid in ([] if stage=='pilot' and config['schema_version']==2 else ids):
             receipt=execute(sid)
             if receipt['status']!='passed':break
         checks=[]
-        if stage=='pilot':
+        if stage=='pilot' and config['schema_version']==2:
+            result,snapshot=_run_pilot_v2(config,prov,execution,execute)
+        elif stage=='pilot':
             check=_pilot_check(config,prov,initial);checks.append(check)
             if check['expand_for_sd']:
                 for sid in config['suite_ids'][initial:]:
@@ -611,6 +662,7 @@ def analyze_trajectories(protocol):
         config=protocol['config'];ref=read_json(Path(config['artifact_root'])/'run-result.json')
         return verify_pilot_plan(ref,config,protocol['provenance'],require_feasible=False)
     validate_protocol(protocol,sealed=True)
+    if protocol['config']['schema_version']==2:raise GateError('results-first protected inference closed pending RF7 integration')
     if protocol['purpose']!='study':raise ValueError('only study inference')
     cached=_cached_inference(protocol)
     if cached is not None:return _join_linked_inference(protocol,cached)
@@ -676,6 +728,7 @@ def replication_consensus(parent,children):
 
 
 def replicate_trajectories(protocol):
+    if protocol.get('kind')=='trajectory_protocol_v3':raise GateError('results-first protected replication closed pending RF7 integration')
     if protocol.get("kind")=="trajectory_protocol_v2":raise GateError("descriptive recovery forbids replication")
     validate_protocol(protocol,sealed=True,live=True)
     if protocol['config']['replication']['is_replication']:raise ValueError('replication children link from original parent')
@@ -728,6 +781,7 @@ def collect_trajectory_oracle(config):
 
 
 def _retain_oracle(config,*,operation_policy=None):
+    if config.get('schema_version')==2:raise GateError('results-first protected oracle execution closed pending RF7 integration')
     from .execution_policy import operation_policy as normalize_operation_policy, elapsed_gate
     from .trajectory_oracle_operations import publish_oracle_operation
     policy=normalize_operation_policy(operation_policy)
@@ -773,6 +827,14 @@ def load_trajectory_inference(protocol,*,linked_children=None,qualification_snap
     No cold bootstrap, oracle execution, live discovery or mutable-head lookup.
     """
     validate_protocol(protocol,sealed=True)
+    if protocol['config']['schema_version']==2:
+        if linked_children is not None:raise ValueError('results-first qualification requires complete immutable capture')
+        if qualification_snapshot is None:
+            qualification_snapshot=_capture_qualification_v2(protocol,output=Path(protocol['config']['artifact_root'])/'qualification.json',operation_references=[])
+        if qualification_snapshot['parent_inference'] is None:raise GateError('no completed retained parent inference')
+        consensus=_validate_qualification_v2(protocol,qualification_snapshot)
+        result=_cached_inference(protocol,reference=qualification_snapshot['parent_inference'])
+        return dict(result,replication_links=[c['link'] for c in qualification_snapshot['children']],replication_snapshot=qualification_snapshot,replication=consensus)
     reference=None if qualification_snapshot is None else qualification_snapshot['parent_inference']
     result=_cached_inference(protocol,reference=reference)
     if result is None:raise GateError('no completed retained inference; historical readers do not bootstrap')
@@ -886,3 +948,313 @@ def retain_results_first_inference(protocol,*,values,details,execution,resource_
         peak_rss_bytes=0,accounting_status='exact',resource_passed=resource_passed)
     return finalize_stage_receipt(root,'trajectory_inference_v2',value,root/'inference.json',config=config,
                                   arrays=arrays,execution=execution)
+
+
+PILOT_V2_FIELDS=set('schema_version kind config provenance stage artifact_root elapsed_ns peak_rss_bytes accounting_status evidence planned_suite_ids missing_suite_ids resource_passed claim_eligible passed status controller_elapsed_ns publication_reserve_ns planning_status required_n sd_precision_satisfied checks extensions admitted_prefix measured_suite_bytes measured_suite_elapsed_ns memory_allowance_bytes suite_storage_increments'.split())
+
+
+def _pilot_check_v2(config,provenance,n,*,extensions,execution):
+    from .trajectory_analysis import _pilot_sd_v2,_failed_pilot_sd_v2
+    from .trajectory_planning import admitted_pilot_ids,_read_pilot_check,CHECK_KIND
+    from .trajectory_execution_scope import _StageExecution
+    if type(execution) is not _StageExecution:raise GateError('pilot check requires an actual phase owner')
+    execution.fresh(config,execution.store)
+    if execution.operation_kind!='phase' or execution.config['stage']!='pilot' or execution.provenance!=provenance:
+        raise IntegrityError('pilot check requires its genuine phase owner')
+    ids=admitted_pilot_ids(config,extensions)
+    if n!=len(ids):raise IntegrityError('pilot check must use the full admitted prefix')
+    root=execution.root;pointer=root/f'pilot-check-{n}.json';marker=root/f'pilot-check-{n}-start.json'
+    if pointer.exists():
+        ref=read_json(pointer);_read_pilot_check(ref,config=config);return ref
+    if marker.exists():raise GateError('interrupted pilot SD check has unknown work; no redraw')
+    execution.check_boundary('pilot_sd_start')
+    _atomic_write(marker,canonical(dict(configuration_hash=digest(config),n=n)),immutable=True)
+    snapshot=finalized_suites(config,provenance,suite_ids=list(ids),pilot_extensions=extensions)
+    values,details=suite_endpoints(snapshot,config)
+    failed=any(s['receipt']['status']!='passed' for s in snapshot['suites'])
+    if snapshot['missing_suite_ids'] or failed or any(v is None for v in values['primary']):
+        value=_failed_pilot_sd_v2(config,n,reason='completed_suite_resource_failure' if failed else None,resource=failed)
+        samples=np.empty(0,dtype=np.float64)
+    else:value,samples=_pilot_sd_v2(values['primary'],config,boundary=execution.check_boundary)
+    value.update(kind=CHECK_KIND,configuration_hash=digest(config),provenance=provenance,protocol=file_reference(execution.protocol_path),
+        previous_extension=extensions[-1] if extensions else None,suite_range=config['statistics']['pilot']['suite_range'],suite_ids=list(ids),
+        values=values,details=details,evidence=[r for s in snapshot['suites'] for r in s['evidence']])
+    execution.publication();ref=publish_receipt(root,CHECK_KIND,value,{'sd_samples':samples})
+    execution.check_boundary('pilot_check_pointer');write_pointer(pointer,ref)
+    return ref
+
+
+def _run_pilot_v2(config,provenance,execution,execute):
+    from .trajectory_planning import _pilot_owner,authorize_pilot_extension,admitted_pilot_ids,_read_pilot_check
+    extensions=[];checks=[];executed=0
+    with _pilot_owner(execution):
+        while True:
+            ids=admitted_pilot_ids(config,extensions)
+            for sid in list(ids)[executed:]:
+                receipt=execute(sid)
+                if receipt['status']!='passed':break
+            ref=_pilot_check_v2(config,provenance,len(ids),extensions=extensions,execution=execution)
+            checks.append(ref);check=_read_pilot_check(ref,config=config)
+            if not check['expand_for_sd']:break
+            from .trajectory_planning import next_pilot_prefix
+            following=next_pilot_prefix(len(ids),precision_satisfied=False,suite_range=tuple(config['statistics']['pilot']['suite_range']))
+            extensions.append(authorize_pilot_extension(config,ref,execution.root/f'pilot-extension-{following}.json'))
+            executed=len(ids)
+    snapshot=finalized_suites(config,provenance,suite_ids=list(ids),pilot_extensions=extensions)
+    result=_stage_receipt(config,provenance,snapshot)
+    result.update(schema_version=2,kind='trajectory_pilot_v2',planning_status=check['planning_status'],required_n=check['required_n'],
+        sd_precision_satisfied=check['sd_precision_satisfied'],checks=checks,extensions=extensions,admitted_prefix=len(ids),
+        **suite_resource_measurements(snapshot,memory_budget=execution.memory))
+    result['passed']=result['resource_passed'] and check['planning_status']=='feasible'
+    return result,snapshot
+
+
+def _validate_pilot_v2_payload(value,*,report_read=None):
+    from .trajectory_planning import _admitted_pilot_ids,_read_pilot_check,_read_pilot_extension
+    optional={'execution_owner','finalization_pointer'} if 'execution_owner' in value else set()
+    fields(value,PILOT_V2_FIELDS|optional,'pilot2')
+    config=validate_trajectory_config(value['config'],expected_stage='pilot')
+    if (config['schema_version']!=2 or type(value['schema_version']) is not int or value['schema_version']!=2 or value['kind']!='trajectory_pilot_v2' or
+        value['stage']!='pilot' or value['artifact_root']!=str(Path(config['artifact_root']).resolve()) or value['claim_eligible'] is not False):
+        raise IntegrityError('pilot2 policy/root changed')
+    for key in ('passed','resource_passed','sd_precision_satisfied'):
+        if type(value[key]) is not bool:raise IntegrityError('pilot2 flags must be boolean')
+    for key in ('elapsed_ns','peak_rss_bytes','controller_elapsed_ns','publication_reserve_ns','admitted_prefix','measured_suite_bytes','measured_suite_elapsed_ns','memory_allowance_bytes'):
+        if type(value[key]) is not int or value[key]<0:raise IntegrityError('pilot2 observation/count changed')
+    if value['publication_reserve_ns']!=0:raise IntegrityError('results-first has no elapsed publication reserve')
+    ids=_admitted_pilot_ids(config,value['extensions'],report_read=report_read)
+    if value['admitted_prefix']!=len(ids) or value['planned_suite_ids']!=list(ids):raise IntegrityError('pilot2 admitted prefix changed')
+    if type(value['checks']) is not list or len(value['checks'])!=len(value['extensions'])+1:raise IntegrityError('pilot2 must retain every complete or failed check')
+    count=config['statistics']['pilot']['initial_suites'];previous=None;last=None
+    for index,ref in enumerate(value['checks']):
+        check=_read_pilot_check(ref,config=config,report_read=report_read)
+        if check['used_suites']!=count or check['previous_extension']!=previous or check['provenance']!=value['provenance']:
+            raise IntegrityError('pilot2 check chain changed')
+        if index<len(value['extensions']):
+            extension=_read_pilot_extension(value['extensions'][index],config=config,report_read=report_read)
+            if extension['prior_check']!=ref:raise IntegrityError('pilot2 hides the extension-authorizing check')
+            count=extension['next_count'];previous=value['extensions'][index]
+        last=check
+    from .trajectory_evidence import _finalized_suites
+    snapshot=_finalized_suites(config,value['provenance'],list(ids))
+    # Use the check's immutable protocol/provision, never the live resource head.
+    protocol=(_validate_protocol(read_json(verify_file(last['protocol']))) if report_read is None else report_read.protocol(last['protocol']))
+    from .resource_provision import _read_resource_provision
+    provision=_read_resource_provision(protocol['resource_provision'],config=config,report_read=report_read)
+    measured=suite_resource_measurements(snapshot,memory_budget=provision['memory']['allowance_bytes'])
+    expected=_stage_receipt(config,value['provenance'],snapshot)
+    for key in ('evidence','missing_suite_ids','resource_passed','accounting_status','status'):
+        if value[key]!=expected[key]:raise IntegrityError('pilot2 completed suite summary changed')
+    for key,number in measured.items():
+        if value[key]!=number:raise IntegrityError('pilot2 measured physical forecast changed')
+    for key in ('planning_status','required_n','sd_precision_satisfied'):
+        if value[key]!=last[key]:raise IntegrityError('pilot2 final SD planning decision changed')
+    if value['passed']!=bool(expected['resource_passed'] and last['planning_status']=='feasible'):
+        raise IntegrityError('pilot2 physical pass cannot replace precision pass')
+    return value
+
+
+def _verify_pilot_plan_v2(ref,config,provenance,*,require_feasible=True,report_read=None):
+    planning=(read_stage_receipt(ref,'trajectory_pilot_v2')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_pilot_v2'))
+    pilot=planning['config'];_verify_stage_source(planning,provenance)
+    for key in ('run_id','population','execution_scope','stratum_ids','method_configs','numerics','seed_maps','horizon','rewrites','selection_binding'):
+        if pilot[key]!=config[key]:raise IntegrityError('pilot settings/population/selection differ from protected plan')
+    if not config['replication']['is_replication'] and pilot['replication_id']!=config['replication_id']:
+        raise IntegrityError('pilot belongs to another replication identity')
+    if require_feasible and (planning['planning_status']!='feasible' or not planning['resource_passed'] or planning['required_n']!=config['statistics']['fixed_n']):
+        raise GateError('pilot precision/fixed N unresolved')
+    return planning
+
+
+def _validate_frozen_plan_v2(config,planning,provision):
+    """Pure already-validated SD/forecast join; no authority or live promotion."""
+    config=validate_trajectory_config(config,expected_stage='confirmatory');n=config['statistics']['fixed_n']
+    if (config['schema_version']!=2 or type(planning['required_n']) is not int or n!=planning['required_n'] or
+        planning['planning_status']!='feasible' or planning['sd_precision_satisfied'] is not True or planning['resource_passed'] is not True):
+        raise GateError('fixed N must equal the complete feasible SD-only plan')
+    if config['execution_scope']=='fixture' and n!=2:raise IntegrityError('fixture protected N remains two')
+    estimates=_validate_protected_forecast(config,provision)
+    required=math_ceil(1.5*n*planning['measured_suite_bytes'])
+    if any(type(b) is not int or b<=0 for b in estimates.values()) or min(estimates['confirmation'],estimates['equal_n_replication'])<required:
+        raise GateError('protected and equal-N replication storage forecast is insufficient')
+    if min(provision['memory']['allowance_bytes'],planning['memory_allowance_bytes'])<=0:raise GateError('protected memory allowance unavailable')
+
+
+QUALIFICATION_V2_FIELDS=set('schema_version kind parent_protocol parent_inference parent_oracle parent_oracle_operation parent_error link_set children finalizations attempt_evidence'.split())
+LINK_SET_FIELDS={'schema_version','kind','parent_protocol','links','policy'}
+
+
+def _qualification_protocol(ref,*,report_read=None):
+    return (_validate_protocol(read_json(verify_file(ref)),sealed=True) if report_read is None else report_read.protocol(ref,sealed=True))
+
+
+def _qualification_link(ref,parent,*,report_read=None):
+    path=verify_file(ref) if report_read is None else report_read.location(ref['path'])
+    link=read_json(path) if report_read is None else report_read.json(ref,retain=True)
+    fields(link,{'schema_version','replication_id','protocol'},'replication link')
+    rid=link['replication_id']
+    if (type(link['schema_version']) is not int or link['schema_version']!=1 or type(rid) is not int or not 0<=rid<2**32 or
+        path.parent!=Path(parent['config']['artifact_root']).resolve()/'replications' or path.name!=f'link-{rid}.json'):
+        raise IntegrityError('replication link namespace/identity changed')
+    child=_qualification_protocol(link['protocol'],report_read=report_read)
+    _validate_replication_config(child['config'],parent['config'])
+    parent_ref=file_reference(parent['config']['protocol_path']) if report_read is None else report_read.pin(parent['config']['protocol_path'])
+    if child['config']['replication_id']!=rid or child['parent']!=parent_ref or child['kind']!=parent['kind']:
+        raise IntegrityError('linked child protocol parent/identity changed')
+    _verify_stage_source(child,parent['provenance'])
+    return child
+
+
+def _read_replication_links_v1(ref,*,parent,report_read=None):
+    from .trajectory_evidence import _decode_receipt
+    value,arrays=_decode_receipt(ref,'trajectory_replication_links_v1',report_read=report_read)
+    if parent['kind']!='trajectory_protocol_v3':raise IntegrityError('new link set requires a results-first parent')
+    fields(value,LINK_SET_FIELDS,'replication link set')
+    if (arrays or type(value['schema_version']) is not int or value['schema_version']!=1 or value['kind']!='trajectory_replication_links_v1' or
+        value['policy']!='all_registered_parent_links_at_capture_v1' or type(value['links']) is not list):
+        raise IntegrityError('unknown immutable replication link set')
+    if _qualification_protocol(value['parent_protocol'],report_read=report_read)!=parent:
+        raise IntegrityError('link set belongs to another parent protocol')
+    if Path(ref['path']).parent.parent!=Path(parent['config']['artifact_root']).resolve():raise IntegrityError('link set outside parent root')
+    children=[_qualification_link(link,parent,report_read=report_read) for link in value['links']]
+    ids=[p['config']['replication_id'] for p in children]
+    if ids!=sorted(set(ids)):raise IntegrityError('replication link set must be unique in numeric identity order')
+    return value,children
+
+
+def _qualification_science(protocol,inference_ref,oracle_ref,operation_ref,*,report_read=None):
+    """Exact RF6 dispatch. RF7 adds inference3/owned operation3 explicitly here."""
+    cached=None;oracle=None;operation=None
+    if inference_ref is not None:
+        fields(inference_ref,{'path','sha256','kind'},'qualification inference')
+        if inference_ref['kind']!='trajectory_inference_v2':raise IntegrityError('unsupported qualification inference kind')
+        if report_read is not None:report_read.stage_payload(inference_ref,kind='trajectory_inference_v2')
+        cached=_cached_inference(protocol,reference=inference_ref)
+        if cached['config']!=protocol['config'] or cached['provenance']!=protocol['provenance']:
+            raise IntegrityError('qualification inference N/rates/source/identity mismatch')
+    if oracle_ref is not None:
+        oracle=(read_stage_receipt(oracle_ref,'trajectory_oracle_v1')[0] if report_read is None else report_read.stage_payload(oracle_ref,kind='trajectory_oracle_v1'))
+        if oracle['configuration_hash']!=digest(protocol['config']) or oracle['provenance']!=protocol['provenance']:
+            raise IntegrityError('qualification oracle source/config mismatch')
+    if operation_ref is not None:
+        from .trajectory_oracle_operations import read_oracle_operation
+        if operation_ref.get('kind')!='trajectory_oracle_operation_v2':raise IntegrityError('unsupported qualification oracle operation kind')
+        operation=read_oracle_operation(operation_ref,report_read=report_read)
+        if operation['oracle']!=oracle_ref or operation['config']!=protocol['config'] or _qualification_protocol(operation['protocol'],report_read=report_read)!=protocol:
+            raise IntegrityError('qualification operation differs from exact science/protocol')
+    fresh=bool(operation and operation['mode']=='fresh_independent_audit')
+    result=dict(replication_id=protocol['config']['replication_id'],eligible=bool(cached and protocol['claim_eligible'] and cached['passed']),
+        primary_positive=bool(cached and cached['inference']['primary_positive']),oracle_passed=bool(oracle and oracle['passed'] and oracle['resource_passed'] and fresh),
+        status=cached['claim_status'] if cached else 'unfinished_or_ineligible')
+    error=('inference_not_retained' if cached is None else 'oracle_not_retained' if oracle is None else
+           'oracle_operation_not_retained' if operation is None else 'oracle_not_independently_executed' if not fresh else None)
+    return result,error
+
+
+def _capture_qualification_v2(protocol,*,output,operation_references):
+    validate_protocol(protocol,sealed=True)
+    if protocol['kind']!='trajectory_protocol_v3' or protocol['config']['replication']['is_replication']:
+        raise ValueError('qualification2 requires an original results-first protected parent')
+    if type(operation_references) is not list:raise ValueError('qualification operations must be explicit references')
+    root=Path(protocol['config']['artifact_root']).resolve();parent_ref=file_reference(protocol['config']['protocol_path'])
+    links=[]
+    for path in (root/'replications').glob('link-*.json'):
+        if path.is_symlink():raise IntegrityError('replication link cannot be a symlink')
+        ref=file_reference(path);child=_qualification_link(ref,protocol)
+        links.append((child['config']['replication_id'],ref,child))
+    links.sort(key=lambda entry:entry[0])
+    if len({entry[0] for entry in links})!=len(links):raise IntegrityError('duplicate replication identity')
+    link_value=dict(schema_version=1,kind='trajectory_replication_links_v1',parent_protocol=parent_ref,
+        links=[entry[1] for entry in links],policy='all_registered_parent_links_at_capture_v1')
+    link_ref=publish_receipt(root,'trajectory_replication_links_v1',link_value)
+    snapshot=dict(schema_version=2,kind='trajectory_qualification_snapshot_v2',parent_protocol=parent_ref,
+        parent_inference=None,parent_oracle=None,parent_oracle_operation=None,parent_error=None,link_set=link_ref,
+        children=[],finalizations=[],attempt_evidence=[])
+    operations=[]
+    from .trajectory_oracle_operations import read_oracle_operation
+    for ref in operation_references:
+        if ref in [r for r,_ in operations]:raise IntegrityError('duplicate qualification operation')
+        operations.append((ref,read_oracle_operation(ref)))
+    consumed=[];scientific=[]
+    def capture(p):
+        config=p['config'];directory=Path(config['artifact_root'])
+        def pointer(name):
+            path=directory/name
+            if path.is_symlink():raise IntegrityError('qualification science pointer cannot be a symlink')
+            return read_json(path) if path.exists() else None
+        inference=pointer('inference.json');oracle=pointer('oracle.json')
+        matching=[ref for ref,value in operations if value['config']==config]
+        if len(matching)>1:raise IntegrityError('ambiguous qualification oracle operations')
+        operation=matching[0] if matching else None
+        if operation is not None:consumed.append(operation)
+        _,error=_qualification_science(p,inference,oracle,operation)
+        marker=directory/'oracle-attempt.json'
+        if marker.exists():
+            attempt=file_reference(marker);verify_producer_attempt(attempt,digest(config),'trajectory_oracle_v1',directory/'oracle.json')
+            snapshot['attempt_evidence'].append(attempt)
+        scientific.extend([inference,oracle])
+        return dict(inference=inference,oracle=oracle,oracle_operation=operation,error=error)
+    parent=capture(protocol)
+    for key,val in parent.items():snapshot['parent_'+key]=val
+    for _,link,child in links:snapshot['children'].append(dict(link=link,**capture(child)))
+    if len(consumed)!=len(operations):raise IntegrityError('qualification operation has no declared parent/child')
+    snapshot['finalizations']=finalization_references(scientific)
+    _validate_qualification_v2(protocol,snapshot)
+    if Path(output).resolve().parent!=root:raise ValueError('qualification output must belong to the parent root')
+    ref=publish_receipt(root,'trajectory_qualification_snapshot_v2',snapshot);write_pointer(output,ref)
+    return snapshot
+
+
+def _validate_qualification_v2(protocol,snapshot,*,report_read=None):
+    _validate_protocol(protocol,sealed=True,report_read=report_read)
+    if protocol['kind']!='trajectory_protocol_v3' or protocol['config']['replication']['is_replication']:
+        raise IntegrityError('qualification2 requires an original results-first parent')
+    fields(snapshot,QUALIFICATION_V2_FIELDS,'qualification2')
+    if type(snapshot['schema_version']) is not int or snapshot['schema_version']!=2 or snapshot['kind']!='trajectory_qualification_snapshot_v2':
+        raise IntegrityError('qualification kind/version changed')
+    if _qualification_protocol(snapshot['parent_protocol'],report_read=report_read)!=protocol:
+        raise IntegrityError('qualification parent protocol changed')
+    link_set,children=_read_replication_links_v1(snapshot['link_set'],parent=protocol,report_read=report_read)
+    if type(snapshot['children']) is not list:raise IntegrityError('qualification requires every linked child')
+    for row in snapshot['children']:fields(row,{'link','inference','oracle','oracle_operation','error'},'child qualification2')
+    if [r['link'] for r in snapshot['children']]!=link_set['links']:
+        raise IntegrityError('qualification omitted, duplicated or reordered frozen children')
+    outcomes=[];refs=[]
+    rows=[dict(inference=snapshot['parent_inference'],oracle=snapshot['parent_oracle'],oracle_operation=snapshot['parent_oracle_operation'],error=snapshot['parent_error'])]+snapshot['children']
+    for p,row in zip([protocol]+children,rows):
+        outcome,error=_qualification_science(p,row['inference'],row['oracle'],row['oracle_operation'],report_read=report_read)
+        if row['error']!=error:raise IntegrityError('qualification error is not derived from retained evidence')
+        outcomes.append(outcome);refs.extend([row['inference'],row['oracle']])
+    from .trajectory_evidence import _finalization_references,_verify_producer_attempt
+    if snapshot['finalizations']!=_finalization_references(refs,report_read=report_read):raise IntegrityError('qualification finalization closure changed')
+    if type(snapshot['attempt_evidence']) is not list or len({r['path'] for r in snapshot['attempt_evidence']})!=len(snapshot['attempt_evidence']):
+        raise IntegrityError('qualification attempts must be unique')
+    for ref in snapshot['attempt_evidence']:
+        matched=[p for p in [protocol]+children if Path(ref['path'])==Path(p['config']['artifact_root'])/'oracle-attempt.json']
+        if len(matched)!=1:raise IntegrityError('qualification attempt has no exact parent/child')
+        config=matched[0]['config'];_verify_producer_attempt(ref,digest(config),'trajectory_oracle_v1',Path(config['artifact_root'])/'oracle.json',report_read=report_read)
+    for ref in snapshot['finalizations']:
+        verify_file(ref) if report_read is None else report_read.bytes(ref)
+    return replication_consensus(outcomes[0],outcomes[1:])
+
+
+def _new_planning_references(prior_stages,pilot):
+    if type(prior_stages) is not list:raise ValueError('prior stages require ordered references')
+    for ref in prior_stages:
+        fields(ref,{'path','sha256','kind'},'new prior stage reference')
+        if ref['kind'] not in ('trajectory_selection_v2','trajectory_pilot_v2','trajectory_stage_v1','trajectory_calibration_v1','trajectory_eta_controls_v1'):
+            raise ValueError('unsupported results-first predecessor stage')
+    if pilot is not None:
+        fields(pilot,{'path','sha256','kind'},'results-first pilot reference')
+        if pilot['kind']!='trajectory_pilot_v2':raise ValueError('results-first requires exact pilot2')
+
+
+def _validate_protected_forecast(config,provision):
+    plan=provision['planned_bytes'];n=config['statistics']['fixed_n']
+    if plan['stage']!='protected' or type(plan['fixed_n']) is not int or plan['fixed_n']!=n or plan['unknown']:
+        raise IntegrityError('fixed N requires a complete protected physical forecast')
+    estimates={r['purpose']:r['bytes'] for r in plan['estimates']}
+    if (set(estimates)!={'confirmation','equal_n_replication','inference','publication'} or len(estimates)!=len(plan['estimates']) or
+        any(type(b) is not int or b<=0 for b in estimates.values())):
+        raise IntegrityError('protected provision must estimate both batches and retained inference/publication')
+    return estimates

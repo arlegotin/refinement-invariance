@@ -38,11 +38,12 @@ def search_profile(evaluate, tuning):
     Limits stop between indivisible paired trials; actual overruns remain visible.
     """
     began=perf_counter();trials=[];visited=set();stop=None
+    new=tuning.get("completion_policy")=="complete_prespecified_grammar_v1"
     def run(e):
         nonlocal stop
         if e in visited:return True
-        if len(trials)>=tuning['max_settings_per_profile']:stop='settings_budget';return False
-        if perf_counter()-began>=tuning['max_seconds_per_profile']:stop='runtime_budget';return False
+        if not new and len(trials)>=tuning['max_settings_per_profile']:stop='settings_budget';return False
+        if not new and perf_counter()-began>=tuning['max_seconds_per_profile']:stop='runtime_budget';return False
         row=evaluate(e)
         if row['exponent']!=e or row['rate']!=2.**e:raise ValueError('trial rate identity changed')
         if row['score'] is not None and not math.isfinite(row['score']):raise ValueError('nonfinite training score')
@@ -66,12 +67,18 @@ def search_profile(evaluate, tuning):
             for neighbor in neighbors:
                 if not run((e+neighbor)/2):break
             if stop:break
-    if perf_counter()-began>=tuning['max_seconds_per_profile']:stop='runtime_budget'
+    if not new and perf_counter()-began>=tuning['max_seconds_per_profile']:stop='runtime_budget'
     selected=choose_trial(trials,tol) if trials else None
     status=('all_incomplete' if selected is None or selected['score'] is None else
             'unresolved_boundary' if meaningful_boundary() else 'resource_unresolved' if stop else 'resolved')
-    return dict(selected=selected,trials=trials,status=status,stop_reason=stop,
+    result=dict(selected=selected,trials=trials,status=status,stop_reason=stop,
                 elapsed_seconds=perf_counter()-began)
+    if new:
+        finite=selected is not None and selected['score'] is not None
+        result.update(status='resolved' if finite else 'all_incomplete',grammar_complete=True,
+            finite_trial_available=finite,boundary_diagnostic=('lower_domain_edge' if selected['exponent']==bounds[0] else
+                'upper_domain_edge' if selected['exponent']==bounds[1] else 'none') if finite else 'none')
+    return result
 
 
 def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline,execution=None):
@@ -81,7 +88,7 @@ def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline,exec
     from .trajectory_evidence import publish_receipt
     start=perf_counter_ns();method=dict(method,rate=2.**exponent);runs=[];products={}
     for index,(identity,batch,rewrites) in enumerate(cases):
-        if perf_counter()>=deadline:
+        if deadline is not None and perf_counter()>=deadline:
             runs.append(dict(identity=identity,status='not_executed_budget',score=None,failed_arms=2,
                              loss_plus_gradient_evaluations=0,rejected_trials=0));continue
         args=(batch,method,config['numerics'],config['horizon']['gradient_evaluations'],config['rewrites']['milestones'],rewrites)
@@ -126,9 +133,10 @@ def _select_trajectory_rates_in_execution(config,store,execution):
         raise ValueError('selected development is not a search configuration')
     execution.fresh(config,store)
     config=execution.config;prov=execution.provenance;evidence=execution.evidence;admission=execution.admission
+    kind='trajectory_selection_v2' if config['schema_version']==2 else 'trajectory_selection_v1'
     pointer=store.root/'selection.json'
     if pointer.exists():
-        saved,_=read_stage_receipt(read_json(pointer),'trajectory_selection_v1')
+        saved,_=read_stage_receipt(read_json(pointer),kind)
         if saved['provenance']!=prov:raise IntegrityError('selection provenance changed')
         return saved
     start_marker=store.root/'selection-start.json'
@@ -146,7 +154,7 @@ def _select_trajectory_rates_in_execution(config,store,execution):
     results=[];selected=copy.deepcopy(config['method_configs'])
     for profile in profiles(config):
         execution.fresh(config,store);execution.check_boundary('profile')
-        deadline=min(perf_counter()+config['tuning']['max_seconds_per_profile'],
+        deadline=None if execution.results_first else min(perf_counter()+config['tuning']['max_seconds_per_profile'],
                      perf_counter()+execution.remaining_ns/1e9)
         result=search_profile(lambda e:_evaluate_setting(config,cases,profile,e,store.root,prov,deadline,execution),config['tuning'])
         results.append(dict(profile={k:v for k,v in profile.items() if k!='rate'},**result))
@@ -168,21 +176,28 @@ def _select_trajectory_rates_in_execution(config,store,execution):
             role='primary' if method['method_id'] in ('right_raw','gd_raw') else 'descriptive_control'))
     elapsed=perf_counter_ns()-began
     primary=all(statuses[m]=='resolved' for m in ('right_raw','gd_raw'))
-    receipt=dict(schema_version=1,kind='trajectory_selection_v1',provenance=prov,search_config=config,
+    receipt=dict(schema_version=2 if execution.results_first else 1,kind=kind,provenance=prov,search_config=config,
         objective='training_loss_auc',incomplete_ordering='complete_finite_before_null;prespecified_tie_order',
         profiles=results,selected_methods=selected,selected_rates_hash=digest(selected),
         primary_eligible=primary,statuses=statuses,limitations=limits,claim_eligible=False,
         artifact_root=str(store.root.resolve()),elapsed_ns=elapsed,peak_rss_bytes=_whole_peak(),
         accounting_status='exact',evidence=[],admission=admission)
+    if execution.results_first:
+        receipt.update(grammar_complete=all(p['grammar_complete'] for p in results),
+            finite_primary_trial_available=all(any(p['finite_trial_available'] for p in results if p['profile']['method_id']==m) for m in ('right_raw','gd_raw')),
+            boundary_diagnostic=[dict(profile_index=i,diagnostic=p['boundary_diagnostic']) for i,p in enumerate(results) if p['boundary_diagnostic']!='none'],
+            comparison_scope='prespecified_finite_search_policy')
     from .trajectory_profiles import resource_receipt
     receipt['resource_gate']=resource_receipt(config,store.root,evidence['discovery'],
         elapsed_ns=elapsed+admission.get('prior_scientific_elapsed_ns',0),accounting_complete=True,
         prior_storage_bytes=admission.get('prior_retained_artifact_bytes',0),
-        prior_peak_rss_bytes=admission.get('prior_peak_rss_bytes',0))
+        prior_peak_rss_bytes=admission.get('prior_peak_rss_bytes',0),
+        **({'resource_provision':execution.admission['resource_provision']} if execution.results_first else {}))
     receipt['primary_eligible']=primary and receipt['resource_gate']['status']=='passed'
+    if execution.results_first:receipt['resource_passed']=receipt['resource_gate']['status']=='passed'
     prior={k:admission.get(k,0) for k in ('prior_scientific_elapsed_ns','prior_retained_artifact_bytes','prior_peak_rss_bytes')}
     prior['accounting_complete']=True
-    return finalize_stage_receipt(store.root,'trajectory_selection_v1',receipt,pointer,config=config,prior=prior,execution=execution)
+    return finalize_stage_receipt(store.root,kind,receipt,pointer,config=config,prior=prior,execution=execution)
 
 
 def materialize_selected_config(config,selection_ref,*,artifact_root,protocol_path):
@@ -191,7 +206,7 @@ def materialize_selected_config(config,selection_ref,*,artifact_root,protocol_pa
     from .trajectory_evidence import read_stage_receipt
     from .trajectory_config import validate_trajectory_config
     from .provenance import digest
-    selected,_=read_stage_receipt(selection_ref,'trajectory_selection_v1')
+    selected,_=read_stage_receipt(selection_ref,'trajectory_selection_v2' if config['schema_version']==2 else 'trajectory_selection_v1')
     result=copy.deepcopy(config);source=selected['search_config']
     if result['execution_scope']!=source['execution_scope'] or result['population']!=source['population']:
         raise ValueError('selection population/scope differs; fixtures cannot promote')
