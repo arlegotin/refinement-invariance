@@ -105,6 +105,99 @@ class ResultsFirstAuthorizationTests(unittest.TestCase):
             with _ReportReadScope() as reader,self.assertRaises((IntegrityError,ValueError)):
                 module.validate_results_first_authorization(ref,config=config,live=True,report_read=reader)
 
+    def test_cold_authority_ignores_later_admission_state_but_live_rechecks(self):
+        from contextlib import ExitStack
+        from types import SimpleNamespace
+        from rilo.trajectory_protocol import prepare_trajectory_protocol,authorize_trajectory_protocol,validate_protocol
+        from rilo.trajectory_report_read import _ReportReadScope
+        from rilo.trajectory_report_inputs import EvidenceClosure
+        from rilo.resource_inventory import InventoryResourceError
+        module=self.module()
+        with tempfile.TemporaryDirectory() as tmp:
+            config,args,history=authority_inputs(tmp)
+            ref=module.prepare_results_first_authorization(config,**args)
+            value=module.validate_results_first_authorization(ref,config=config,live=True)
+            provision=json.loads(Path(value['initial_resource_provision']['path']).read_text())
+            protocol=prepare_trajectory_protocol(config,purpose='calibration',allocation=args['allocation'],
+                results_first_authorization=ref,resource_provision=value['initial_resource_provision'])
+            authorize_trajectory_protocol(protocol,config['protocol_path'])
+            pref=file_reference(config['protocol_path'])
+            hold=Path(provision['inventory']['path']).with_name('.'+Path(provision['inventory']['path']).name+'.provision-pending')
+            registry=Path(config['registry_path']);registry_bytes=registry.read_bytes()
+            forbidden={registry,*map(Path,history['journals'])};original_open=Path.open
+            def opened(path,*a,**kw):
+                if path in forbidden:raise AssertionError('cold read consulted mutable registry or current journal')
+                return original_open(path,*a,**kw)
+            def cold_reads():
+                with patch.object(Path,'open',opened), \
+                     patch('rilo.provenance.discover',side_effect=AssertionError('cold discovery')), \
+                     patch('rilo.trajectory_tasks.trajectory_rng',side_effect=AssertionError('cold task RNG')), \
+                     patch('rilo.generators.child_rng',side_effect=AssertionError('cold RNG')):
+                    self.assertEqual(module.validate_results_first_authorization(ref,config=config),value)
+                    self.assertEqual(read_receipt(ref)[0],value)
+                    self.assertEqual(validate_protocol(protocol),protocol)
+                    direct=EvidenceClosure();direct.walk(ref);expected=direct.result()
+                    with _ReportReadScope() as reader:
+                        self.assertEqual(module.validate_results_first_authorization(ref,config=config,report_read=reader),value)
+                        self.assertEqual(reader.receipt_payload(ref),value)
+                        self.assertEqual(reader.protocol(pref),protocol)
+                        owned=EvidenceClosure(_report_read=reader);owned.walk(ref)
+                        self.assertEqual(owned.result(),expected);reader.barrier(expected)
+            for later in ('hold','high_rss','lower_free','missing_registry'):
+                with self.subTest(later=later),ExitStack() as stack:
+                    if later=='hold':
+                        hold.touch();stack.callback(hold.unlink)
+                    elif later=='high_rss':
+                        high=provision['memory']['allowance_bytes']+1
+                        stack.enter_context(patch('rilo.resource_provision._peak_rss',return_value=high))
+                        stack.enter_context(patch('rilo.resource_inventory._peak_rss',return_value=high))
+                    elif later=='lower_free':
+                        reserve=min(fs['free_bytes']-fs['permitted_growth_bytes'] for fs in provision['filesystems'])
+                        self.assertGreater(reserve,2*67108864)
+                        stack.enter_context(patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=reserve//2)))
+                    else:
+                        registry.unlink();stack.callback(registry.write_bytes,registry_bytes)
+                    cold_reads()
+                    with self.assertRaises(ValueError):module.validate_results_first_authorization(ref,config=config,live=True)
+            self.assertEqual(module.validate_results_first_authorization(ref,config=config,live=True),value)
+            # Cold work uses its own current read budget; it does not waive real
+            # scratch shortages or integrity checks on retained inventory bytes.
+            with patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=0)):
+                with self.assertRaises(InventoryResourceError):module.validate_results_first_authorization(ref,config=config)
+                with _ReportReadScope() as reader,self.assertRaises(InventoryResourceError):
+                    module.validate_results_first_authorization(ref,config=config,report_read=reader)
+            descriptor=json.loads(Path(provision['inventory']['path']).read_text())
+            backing=Path(descriptor['records']['path']);before=backing.read_bytes()
+            try:
+                backing.write_bytes(before+b' ')
+                with self.assertRaises(ValueError):read_receipt(ref)
+                with _ReportReadScope() as reader,self.assertRaises(ValueError):
+                    module.validate_results_first_authorization(ref,config=config,report_read=reader)
+            finally:backing.write_bytes(before)
+            self.assertEqual(module.validate_results_first_authorization(ref,config=config,live=True),value)
+
+    def test_initial_provision_v1_rejects_before_legacy_inventory_read(self):
+        from tests.test_resource_provision import literal_v1
+        from rilo.trajectory_report_read import _ReportReadScope
+        module=self.module()
+        with tempfile.TemporaryDirectory() as tmp:
+            config,args,_=authority_inputs(tmp);ref=module.prepare_results_first_authorization(config,**args)
+            value=module.validate_results_first_authorization(ref,config=config)
+            legacy,raw=literal_v1(config)
+            change=json.loads(Path(args['amendment']['path']).read_text())
+            change['initial_resource_provision']=legacy
+            value['amendment']=put(Path(tmp)/'bad-amendment.json',change)
+            value['initial_resource_provision']=legacy
+            bad=publish_receipt(Path(tmp)/'bad-authority',KIND,value)
+            original=Path.open
+            def opened(path,*a,**kw):
+                if path==Path(raw['inventory']['path']):raise AssertionError('legacy inventory dereferenced')
+                return original(path,*a,**kw)
+            with patch.object(Path,'open',opened):
+                with self.assertRaisesRegex(ValueError,'v2'):read_receipt(bad)
+                with _ReportReadScope() as reader,self.assertRaisesRegex(ValueError,'v2'):
+                    module.validate_results_first_authorization(bad,config=config,report_read=reader)
+
     def test_rehashed_authority_substitutions_and_missing_second_stop_reject(self):
         module=self.module()
         with tempfile.TemporaryDirectory() as tmp:

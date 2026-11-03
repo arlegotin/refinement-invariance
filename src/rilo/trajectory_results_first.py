@@ -191,8 +191,11 @@ def _validate_payload(value,*,config,live=False,reader=None):
         raise IntegrityError('amendment source/dependency/environment differs from authority')
     if any(h['source']==value['provenance']['source_tree_hash'] for h in histories):raise IntegrityError('fresh source must differ from stopped source')
     if value['initial_resource_provision']!=change['initial_resource_provision']:raise IntegrityError('initial provision differs from reviewed amendment')
-    from .resource_provision import _read_resource_provision
-    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=reader is None,report_read=reader)
+    from .resource_provision import _read_resource_provision, _small_reference, _v2_shape
+    # Version discrimination must precede inventory dispatch on both cold paths.
+    # require_v2 selects acquisition limits/holds, not just a schema filter.
+    _v2_shape(_small_reference(value['initial_resource_provision']))
+    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=live,report_read=reader)
     if provision['schema_version']!=2 or provision['source_tree_hash']!=value['provenance']['source_tree_hash'] or provision['previous'] is not None:
         raise IntegrityError('initial provision requires exact fresh source and initial chain')
     coverage=[_path(p) for p in provision['storage_roots']]
