@@ -1,0 +1,28 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_results_first_authorization.AuthorityClosureBoundaryTests",
+    "tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_invalid_production_requests_do_not_start_or_poison_admission",
+    "tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests",
+    "tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_calibration_interrupt_has_pre_collection_boundary_and_no_retry",
+    "tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache",
+    "tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_eta_output_extension_and_lower_bound_calibration_final_seal",
+    "-v"
+  ],
+  "digest": "7453b752ceac5685b0937f1c33a567c7c88f7db162c004b1f77510479a695021",
+  "elapsed_seconds": 40.57183095801156,
+  "exit": 1,
+  "files": 95,
+  "flags": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "head": "d314fb46c3a077e50e03c44a7e2af05b2556b275",
+  "source_tests_stable": true
+}

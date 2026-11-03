@@ -1,0 +1,1135 @@
+{
+  "all_copy_and_source_hashes_match": true,
+  "all_other_staged_files_format_clean": true,
+  "authored_links_verified": 32,
+  "copied_bytes": 7729399,
+  "copied_files": 403,
+  "expected_final_staged_docs": 410,
+  "head": "16b40808a1c894183d9a9a965522fdd85471066b",
+  "only_literal_copy_format_cases": [
+    {
+      "line": 78,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 91,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 114,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 125,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 196,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 215,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 236,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 324,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 325,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 353,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 377,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 378,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 397,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 885,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1344,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1372,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1381,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1382,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1440,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1441,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1465,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1529,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1539,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1540,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1564,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1597,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1622,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1665,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1666,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1691,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1768,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1774,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 1813,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc"
+    },
+    {
+      "line": 78,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 91,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 114,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 125,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 196,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 215,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 236,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 324,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 325,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 353,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 377,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 378,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 397,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 885,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1344,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1372,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1401,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1405,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1451,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1460,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1522,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1523,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1581,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1582,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1606,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1670,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1680,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1681,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1705,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1738,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1763,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1806,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1807,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1832,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1909,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1915,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1954,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 1963,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/final-candidate.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27"
+    },
+    {
+      "line": 37,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/green-focused.log",
+      "reason": "trailing whitespace.",
+      "sha256": "8884c7c0a2b70cfdc1ea5b88edb1cdd0c171d8e452a91e8b9e7e05f331319bb5"
+    },
+    {
+      "line": 26,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/i1-fix.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "4bda90f0a5dd6dadcf6a286f15ae4075c055b94e6c3e82bde17493c9a2fd2be0"
+    },
+    {
+      "line": 1,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/i1-red.log",
+      "reason": "trailing whitespace.",
+      "sha256": "31e0f6d9947a30b19cd2569c2fdc4521c19c2990ab400b8323af718326261b20"
+    },
+    {
+      "line": 27,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/r89-r90-tests.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "f6d788f3310b4f987bba8c2c75218673b3b0cd4603fcad751b3a24de86c06a6c"
+    },
+    {
+      "line": 31,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/r89-r90-tests.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "f6d788f3310b4f987bba8c2c75218673b3b0cd4603fcad751b3a24de86c06a6c"
+    },
+    {
+      "line": 77,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/r89-r90-tests.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "f6d788f3310b4f987bba8c2c75218673b3b0cd4603fcad751b3a24de86c06a6c"
+    },
+    {
+      "line": 86,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/r89-r90-tests.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "f6d788f3310b4f987bba8c2c75218673b3b0cd4603fcad751b3a24de86c06a6c"
+    },
+    {
+      "line": 148,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/r89-r90-tests.patch",
+      "reason": "trailing whitespace.",
+      "sha256": "f6d788f3310b4f987bba8c2c75218673b3b0cd4603fcad751b3a24de86c06a6c"
+    },
+    {
+      "line": 3,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/red-02.log",
+      "reason": "trailing whitespace.",
+      "sha256": "a0b81b420011843c1b0b1343ec31a25c0705883895d872af3c1d098ea971c544"
+    },
+    {
+      "line": 3,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/raw/red-hardening.log",
+      "reason": "trailing whitespace.",
+      "sha256": "85a70399ffc84a85c70ab711427c32a20923709c52f7abc60a724854691cf6e0"
+    },
+    {
+      "line": 52,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 161,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 188,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 206,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 252,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 274,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 319,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 330,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 347,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 348,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 365,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 387,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-fix1-5599-to-11dc.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c"
+    },
+    {
+      "line": 34,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 35,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 73,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 76,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 107,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 108,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 119,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 120,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 132,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 133,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 136,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 159,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 160,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 186,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 187,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 205,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 206,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 209,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 231,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 232,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 242,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 243,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 251,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 252,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 256,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 257,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 273,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 276,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 307,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 333,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 334,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 337,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 338,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 378,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 379,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 384,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 385,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 404,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 405,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 417,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 418,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 429,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 430,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 453,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 459,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 460,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 468,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 529,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 615,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 616,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 620,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 621,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 641,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 642,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 660,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 661,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 687,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 688,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 698,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 699,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 708,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 709,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 754,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 755,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 795,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 801,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 802,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 884,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1345,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1346,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1360,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1361,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1819,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1856,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1879,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1880,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1938,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1939,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 1963,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2027,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2038,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2051,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2052,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2076,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2092,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2100,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2127,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2152,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2219,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2220,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2273,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2350,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2370,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    },
+    {
+      "line": 2409,
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7a/review-rf7a-staged-5599e0e0.diff",
+      "reason": "trailing whitespace.",
+      "sha256": "4264de3c8d374858c6a0297a63a90f3c6d2cf0f0a4a78bd881a4c208448b2bdd"
+    }
+  ],
+  "source95_unchanged": true,
+  "staged_docs_at_check": 409
+}

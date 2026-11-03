@@ -1,0 +1,25 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_results_first_authorization",
+    "tests.test_trajectory_execution_recovery",
+    "tests.test_trajectory_protocol",
+    "-v"
+  ],
+  "digest": "2a9d698fccefcea15c92b7397309973c4a836069af172b4c95b2c37da2ee75fe",
+  "elapsed_seconds": 583.2545327499975,
+  "exit": 1,
+  "files": 95,
+  "flags": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "head": "d314fb46c3a077e50e03c44a7e2af05b2556b275",
+  "source_tests_stable": true
+}

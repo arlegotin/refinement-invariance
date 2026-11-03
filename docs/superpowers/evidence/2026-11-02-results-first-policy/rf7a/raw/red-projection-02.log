@@ -1,0 +1,39 @@
+test_exact_fixture_projection_capacity_and_seed_stage_identity (tests.test_results_first_authorization.AuthorityProjectionTests.test_exact_fixture_projection_capacity_and_seed_stage_identity) ... FAIL
+test_fresh_markers_partial_publication_and_omitted_storage_reject (tests.test_results_first_authorization.AuthorityProjectionTests.test_fresh_markers_partial_publication_and_omitted_storage_reject) ... FAIL
+test_real_child_membership_snapshot_is_independent_of_parent (tests.test_results_first_authorization.AuthorityProjectionTests.test_real_child_membership_snapshot_is_independent_of_parent) ... ok
+
+======================================================================
+FAIL: test_exact_fixture_projection_capacity_and_seed_stage_identity (tests.test_results_first_authorization.AuthorityProjectionTests.test_exact_fixture_projection_capacity_and_seed_stage_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 189, in test_exact_fixture_projection_capacity_and_seed_stage_identity
+    self.assertTrue(hasattr(module,'_role_suite_ids'),'exact role suite projection is missing')
+AssertionError: False is not true : exact role suite projection is missing
+
+======================================================================
+FAIL: test_fresh_markers_partial_publication_and_omitted_storage_reject (tests.test_results_first_authorization.AuthorityProjectionTests.test_fresh_markers_partial_publication_and_omitted_storage_reject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 230, in test_fresh_markers_partial_publication_and_omitted_storage_reject
+    with self.assertRaisesRegex(IntegrityError,'coverage'):prepare_results_first_authorization(config,**dict(args,amendment=bad))
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 241, in prepare_results_first_authorization
+    provenance,evidence=build_provenance(config)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 46, in build_provenance
+    record=discover(Path(tmp)/'environment.json',**({'execution_policy':config['execution_policy']} if config.get('schema_version')==2 else {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: discovery before storage coverage
+
+----------------------------------------------------------------------
+Ran 3 tests in 16.077s
+
+FAILED (failures=2)

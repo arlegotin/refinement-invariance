@@ -1,0 +1,6 @@
+test_new_field_operation_closure_is_required_and_guarded (tests.test_trajectory_report_read.ReportReadScopeTests.test_new_field_operation_closure_is_required_and_guarded) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.486s
+
+OK

@@ -1,0 +1,30 @@
+test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery) ... ok
+test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed) ... ok
+test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) ... ok
+test_rehashed_authority_substitutions_and_missing_second_stop_reject (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_rehashed_authority_substitutions_and_missing_second_stop_reject) ... ok
+test_two_stopped_source_distinct_histories_validate_without_live_producers (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_two_stopped_source_distinct_histories_validate_without_live_producers) ... ok
+test_every_public_v2_producer_rejects_before_discovery_or_start (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_every_public_v2_producer_rejects_before_discovery_or_start) ... ok
+test_recovery_rejects_changed_cap_audit_and_inventory_arithmetic (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_recovery_rejects_changed_cap_audit_and_inventory_arithmetic) ... ok
+test_typed_authorization_v2_cap_lineage_and_closed_protected_routes (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_typed_authorization_v2_cap_lineage_and_closed_protected_routes) ... ok
+test_exact_standalone_storage_file_does_not_freeze_its_broad_parent (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_exact_standalone_storage_file_does_not_freeze_its_broad_parent) ... ok
+test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer) ... ERROR
+test_selection_cannot_omit_fresh_calibration_and_eta_prefix (tests.test_trajectory_execution_recovery.RecoveryPrefixTests.test_selection_cannot_omit_fresh_calibration_and_eta_prefix) ... ok
+test_same_amendment_cannot_authorize_second_corrected_run (tests.test_trajectory_execution_recovery.RecoverySingleAttemptTests.test_same_amendment_cannot_authorize_second_corrected_run) ... ok
+test_resolved_admission_survives_document_changes_through_report_and_audit (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_resolved_admission_survives_document_changes_through_report_and_audit) ... ok
+
+======================================================================
+ERROR: test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_execution_recovery.py", line 372, in test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer
+    target=Path(tmp)/'corrected-input';build_trajectory_report_input(target/'report-input.json',stages=stages,controls_reason='not run')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 670, in build_trajectory_report_input
+    if output.exists() or output.is_symlink():raise IntegrityError('report input is immutable; use a new index/root')
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rilo.artifacts.IntegrityError: report input is immutable; use a new index/root
+
+----------------------------------------------------------------------
+Ran 13 tests in 125.636s
+
+FAILED (errors=1)

@@ -1,0 +1,28 @@
+test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery) ... FAIL
+
+======================================================================
+FAIL: test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 151, in test_decision_context_storage_and_role_substitutions_reject_before_discovery
+    prepare_trajectory_protocol(eta,purpose='selection',allocation=args['allocation'],results_first_authorization=ref,resource_provision=provision)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 162, in prepare_trajectory_protocol
+    prov,evidence=build_provenance(config);root=Path(config['artifact_root']);root.mkdir(parents=True,exist_ok=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 46, in build_provenance
+    record=discover(Path(tmp)/'environment.json',**({'execution_policy':config['execution_policy']} if config.get('schema_version')==2 else {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError: discovery before predecessor proof
+
+----------------------------------------------------------------------
+Ran 1 test in 25.754s
+
+FAILED (failures=1)

@@ -1,0 +1,71 @@
+test_context_bytes_are_opaque_in_flat_order_and_owned_barrier_rechecks (tests.test_results_first_authorization.AuthorityClosureBoundaryTests.test_context_bytes_are_opaque_in_flat_order_and_owned_barrier_rechecks) ... ERROR
+test_direct_legacy_publication_seams_reject_before_mutation (tests.test_results_first_authorization.AuthorityClosureBoundaryTests.test_direct_legacy_publication_seams_reject_before_mutation) ... FAIL
+test_invalid_production_requests_do_not_start_or_poison_admission (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_invalid_production_requests_do_not_start_or_poison_admission) ... 
+  test_invalid_production_requests_do_not_start_or_poison_admission (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_invalid_production_requests_do_not_start_or_poison_admission) (operation='twins') ... ERROR
+
+======================================================================
+ERROR: test_context_bytes_are_opaque_in_flat_order_and_owned_barrier_rechecks (tests.test_results_first_authorization.AuthorityClosureBoundaryTests.test_context_bytes_are_opaque_in_flat_order_and_owned_barrier_rechecks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 253, in test_context_bytes_are_opaque_in_flat_order_and_owned_barrier_rechecks
+    closure=EvidenceClosure(_report_read=reader);closure.walk([context,authority]);refs=closure.result()
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 368, in walk
+    for child in value:self.walk(child,root)
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 348, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 304, in file
+    self.walk(value,namespace_root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 366, in walk
+    for child in value.values():self.walk(child,root)
+                                ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 348, in walk
+    self.file(value,root)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 203, in file
+    path,seen=self._retain(ref,root)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 176, in _retain
+    if self._report_read is not None:self._report_read.bytes(plain)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 146, in bytes
+    raw,sha,inode=self._raw(path,ref['sha256']);self._record(path,sha,inode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 119, in _raw
+    before=self._stat(path)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 107, in _stat
+    raise IntegrityError('missing or symlinked report evidence')
+rilo.artifacts.IntegrityError: missing or symlinked report evidence
+
+======================================================================
+ERROR: test_invalid_production_requests_do_not_start_or_poison_admission (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_invalid_production_requests_do_not_start_or_poison_admission) (operation='twins')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_execution_recovery.py", line 500, in test_invalid_production_requests_do_not_start_or_poison_admission
+    else:run_twins(data.task,req,store)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectories.py", line 518, in run_twins
+    _,suite=_cheap_twin_identity(task,config,store)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectories.py", line 193, in _cheap_twin_identity
+    raise ValueError('descriptor is outside configured task set')
+ValueError: descriptor is outside configured task set
+
+======================================================================
+FAIL: test_direct_legacy_publication_seams_reject_before_mutation (tests.test_results_first_authorization.AuthorityClosureBoundaryTests.test_direct_legacy_publication_seams_reject_before_mutation)
+----------------------------------------------------------------------
+rilo.artifacts.IntegrityError: calibration identity/coverage differs
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 268, in test_direct_legacy_publication_seams_reject_before_mutation
+    with self.assertRaisesRegex(IntegrityError,'legacy production'):operation()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "legacy production" does not match "calibration identity/coverage differs"
+
+----------------------------------------------------------------------
+Ran 3 tests in 18.556s
+
+FAILED (failures=1, errors=2)

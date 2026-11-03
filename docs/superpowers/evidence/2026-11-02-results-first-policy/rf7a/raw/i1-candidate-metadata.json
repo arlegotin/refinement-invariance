@@ -1,0 +1,13 @@
+{
+  "all_other_source_tests_identical": true,
+  "changed_since_fix_base": [
+    "src/rilo/trajectory_results_first.py",
+    "tests/test_results_first_authorization.py"
+  ],
+  "digest": "11dc8df2611bbbad22fa0ff2a04b3f28373dd3194afba5c4d5bcb13421f0ac49",
+  "files": 95,
+  "fix_base": "754cc3849b69b6eb51331a7fdeae36f69249f1e6",
+  "head": "754cc3849b69b6eb51331a7fdeae36f69249f1e6",
+  "patch_sha256": "4bda90f0a5dd6dadcf6a286f15ae4075c055b94e6c3e82bde17493c9a2fd2be0",
+  "status": "VERIFICATION_PENDING"
+}

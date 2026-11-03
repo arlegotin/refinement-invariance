@@ -1,0 +1,26 @@
+{
+  "all_other_90_identical": true,
+  "combined_delta": [
+    "src/rilo/trajectory_results_first.py",
+    "tests/test_results_first_authorization.py",
+    "tests/test_trajectories.py",
+    "tests/test_trajectory_analysis.py",
+    "tests/test_trajectory_report_read.py"
+  ],
+  "fix_delta": [
+    "src/rilo/trajectory_results_first.py",
+    "tests/test_results_first_authorization.py"
+  ],
+  "new_digest": "11dc8df2611bbbad22fa0ff2a04b3f28373dd3194afba5c4d5bcb13421f0ac49",
+  "old_reviewed_digest": "5599e0e09bb75e6902807b0cebb6c082b3861c8ea53db6b99baf991bfcbe39b7",
+  "package": ".superpowers/sdd/2026-11-01-paired-training/review-rf7a-fix1-5599-to-11dc.diff",
+  "package_bytes": 28490,
+  "package_sha256": "cd83de5e2482c531505eba5b34669bdb765269c927dc27b36823f9570ee3f18c",
+  "snapshots_all_95_hashes_verified": true,
+  "status": "VERIFICATION_PENDING",
+  "test_migrations": [
+    "tests/test_trajectories.py",
+    "tests/test_trajectory_analysis.py",
+    "tests/test_trajectory_report_read.py"
+  ]
+}

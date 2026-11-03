@@ -1,0 +1,36 @@
+{
+  "kind": "results_first_scoped_source_history_check_v1",
+  "passed": true,
+  "source_commit": "754cc3849b69b6eb51331a7fdeae36f69249f1e6",
+  "source_manifest": ".superpowers/sdd/2026-11-01-paired-training/rf7a-logs/final-source-manifest.json",
+  "source_files": 95,
+  "source_hash": "32d2f2053a0fb4e8de38058013232e7168353efaa8a9362a6a8ab3965aa3bf72",
+  "old_preservation_count": 85,
+  "preservation_mode": "84live+originalblueprintarchive",
+  "current_blueprint_revision_preserved": true,
+  "old_summary": true,
+  "frozen_input": true,
+  "frozen_snapshot": true,
+  "registry_only_old_run2_append": true,
+  "unchanged_math_and_seed_paths": [
+    "src/rilo/trajectory_engine.py",
+    "src/rilo/trajectory_steps.py",
+    "src/rilo/trajectory_native.py",
+    "src/rilo/trajectory_state.py",
+    "data/manifests/seed_maps.json",
+    "data/manifests/trajectory_seed_maps.json"
+  ],
+  "task_generator_preservation": {
+    "path": "src/rilo/trajectory_tasks.py",
+    "whole_file_unchanged": false,
+    "module_outside_draw_prefix_unchanged": true,
+    "generator_body_unchanged": true,
+    "approved_admission_prefix": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-approved-draw-prefix.txt",
+    "approved_admission_prefix_sha256": "6101f9083cfbd4dcb61b219c9a71e3cee14d7ac9108485cb19aa935af1d08971",
+    "original_admission_prefix_sha256": "5f3710e0d68f080ccafa621abedf83c19fab06379d4619b2547bf3774fa523b6",
+    "ruling": 79
+  },
+  "full_old_inventory_recheck": false,
+  "full_inventory_gate": "RF7 integrated freeze and RF8 actual publication",
+  "elapsed_seconds": 0.8466877080500126
+}

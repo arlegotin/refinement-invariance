@@ -1,0 +1,12 @@
+{
+  "all95_current_and_git_verified": true,
+  "commit": "16b40808a1c894183d9a9a965522fdd85471066b",
+  "exact_committed_fix_patch_sha256": "4bda90f0a5dd6dadcf6a286f15ae4075c055b94e6c3e82bde17493c9a2fd2be0",
+  "fix_base": "754cc3849b69b6eb51331a7fdeae36f69249f1e6",
+  "full_old_inventory_recheck": false,
+  "index_empty": true,
+  "old_inputs_blueprint_and_math_preserved": true,
+  "review_acceptance": "pending",
+  "source_tests_clean": true,
+  "unchanged_other93": true
+}

@@ -1,0 +1,61 @@
+test_context_bytes_are_opaque_in_flat_order_and_owned_barrier_rechecks (tests.test_results_first_authorization.AuthorityClosureBoundaryTests.test_context_bytes_are_opaque_in_flat_order_and_owned_barrier_rechecks) ... ok
+test_direct_legacy_publication_seams_reject_before_mutation (tests.test_results_first_authorization.AuthorityClosureBoundaryTests.test_direct_legacy_publication_seams_reject_before_mutation) ... ok
+test_invalid_production_requests_do_not_start_or_poison_admission (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_invalid_production_requests_do_not_start_or_poison_admission) ... ok
+test_exact_standalone_storage_file_does_not_freeze_its_broad_parent (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_exact_standalone_storage_file_does_not_freeze_its_broad_parent) ... ok
+test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer) ... ok
+test_calibration_interrupt_has_pre_collection_boundary_and_no_retry (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_calibration_interrupt_has_pre_collection_boundary_and_no_retry) ... ERROR
+test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache) ... ERROR
+test_eta_output_extension_and_lower_bound_calibration_final_seal (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_eta_output_extension_and_lower_bound_calibration_final_seal) ... ERROR
+
+======================================================================
+ERROR: test_calibration_interrupt_has_pre_collection_boundary_and_no_retry (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_calibration_interrupt_has_pre_collection_boundary_and_no_retry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 619, in test_calibration_interrupt_has_pre_collection_boundary_and_no_retry
+    with self.assertRaises(RuntimeError):collect_trajectory_profiles(config)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_profiles.py", line 171, in collect_trajectory_profiles
+    with _open_stage_execution(config,purpose="calibration",operation_kind="calibration") as execution:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 248, in _open_stage_execution
+    return _StageExecution(config,purpose=purpose,operation_kind=operation_kind,store=store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 22, in __init__
+    self.config=validate_trajectory_config(config)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 276, in validate_trajectory_config
+    raise ValueError('profiling is an explicit development calibration mode; legacy requires production')
+ValueError: profiling is an explicit development calibration mode; legacy requires production
+
+======================================================================
+ERROR: test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 637, in test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache
+    authorize_trajectory_protocol(prepare_trajectory_protocol(config,purpose='calibration'),config['protocol_path'])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 128, in prepare_trajectory_protocol
+    config=validate_trajectory_config(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 276, in validate_trajectory_config
+    raise ValueError('profiling is an explicit development calibration mode; legacy requires production')
+ValueError: profiling is an explicit development calibration mode; legacy requires production
+
+======================================================================
+ERROR: test_eta_output_extension_and_lower_bound_calibration_final_seal (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_eta_output_extension_and_lower_bound_calibration_final_seal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_protocol.py", line 722, in test_eta_output_extension_and_lower_bound_calibration_final_seal
+    attempt=begin_producer_attempt(config,pointer,'trajectory_calibration_v1')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 375, in begin_producer_attempt
+    config=validate_trajectory_config(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_config.py", line 276, in validate_trajectory_config
+    raise ValueError('profiling is an explicit development calibration mode; legacy requires production')
+ValueError: profiling is an explicit development calibration mode; legacy requires production
+
+----------------------------------------------------------------------
+Ran 8 tests in 39.896s
+
+FAILED (errors=3)

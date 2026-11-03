@@ -1,0 +1,168 @@
+test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery) ... FAIL
+test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed) ... FAIL
+test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) ... ERROR
+test_rehashed_authority_substitutions_and_missing_second_stop_reject (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_rehashed_authority_substitutions_and_missing_second_stop_reject) ... FAIL
+test_two_stopped_source_distinct_histories_validate_without_live_producers (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_two_stopped_source_distinct_histories_validate_without_live_producers) ... ERROR
+test_real_188_setting_closure_is_read_twice_per_suite_and_cold_on_cache (tests.test_trajectory_execution_recovery.ArchiveAndBudgetTests.test_real_188_setting_closure_is_read_twice_per_suite_and_cold_on_cache) ... ok
+test_storage_and_fake_clock_stop_before_rows_without_committing_suite (tests.test_trajectory_execution_recovery.ArchiveAndBudgetTests.test_storage_and_fake_clock_stop_before_rows_without_committing_suite) ... ok
+test_controlled_training_matches_pure_engine_and_stops_before_work (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_controlled_training_matches_pure_engine_and_stops_before_work) ... ok
+test_frozen_four_partial_rows_journals_and_pure_report (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_frozen_four_partial_rows_journals_and_pure_report) ... ok
+test_incomplete_without_affirmative_accounting_is_not_exact (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_incomplete_without_affirmative_accounting_is_not_exact) ... ok
+test_private_owner_rejects_configuration_protocol_store_and_closed_reuse (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_private_owner_rejects_configuration_protocol_store_and_closed_reuse) ... ok
+test_resource_boundary_prevents_data_and_partial_suite (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_resource_boundary_prevents_data_and_partial_suite) ... ok
+test_suite_admission_archive_cost_is_constant_in_rows (tests.test_trajectory_execution_recovery.ExecutionRecoveryTests.test_suite_admission_archive_cost_is_constant_in_rows) ... ok
+test_contextual_citation_cannot_supply_an_otherwise_unreachable_owner (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_contextual_citation_cannot_supply_an_otherwise_unreachable_owner) ... ok
+test_deferred_order_keeps_the_already_retained_relative_namespace (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_deferred_order_keeps_the_already_retained_relative_namespace) ... ok
+test_field_conflicting_exact_member_roles_reject_in_either_order (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_conflicting_exact_member_roles_reject_in_either_order) ... ok
+test_field_declared_graph_is_pure_order_independent_and_protects_outputs (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_declared_graph_is_pure_order_independent_and_protects_outputs) ... ok
+test_field_manifest_hashes_every_declared_member_and_output (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_manifest_hashes_every_declared_member_and_output) ... ok
+test_field_missing_edges_and_unsafe_namespaces_reject_even_when_rehashed (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_missing_edges_and_unsafe_namespaces_reject_even_when_rehashed) ... ok
+test_field_owner_reached_through_jsonl_precedes_ledger_in_both_orders (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_field_owner_reached_through_jsonl_precedes_ledger_in_both_orders) ... ok
+test_missing_or_inconsistent_document_resolution_rejects (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_missing_or_inconsistent_document_resolution_rejects) ... ok
+test_nested_deferred_wrappers_retain_complete_graph_and_real_dependencies (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_nested_deferred_wrappers_retain_complete_graph_and_real_dependencies) ... ok
+test_record_order_is_irrelevant_and_unowned_json_keeps_dependencies (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_record_order_is_irrelevant_and_unowned_json_keeps_dependencies) ... ok
+test_resolved_admission_survives_document_changes_through_report_and_audit (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_resolved_admission_survives_document_changes_through_report_and_audit) ... ok
+test_shared_raw_record_rejects_conflicting_verified_resolutions (tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_shared_raw_record_rejects_conflicting_verified_resolutions) ... ok
+test_every_public_v2_producer_charges_admission_and_starts_before_it (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_every_public_v2_producer_charges_admission_and_starts_before_it) ... ok
+test_recovery_rejects_changed_cap_audit_and_inventory_arithmetic (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_recovery_rejects_changed_cap_audit_and_inventory_arithmetic) ... ok
+test_typed_authorization_v2_cap_lineage_and_closed_protected_routes (tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests.test_typed_authorization_v2_cap_lineage_and_closed_protected_routes) ... ok
+test_exact_standalone_storage_file_does_not_freeze_its_broad_parent (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_exact_standalone_storage_file_does_not_freeze_its_broad_parent) ... ok
+test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer (tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests.test_later_orphan_space_changes_do_not_change_history_but_block_cold_producer) ... ok
+test_selection_cannot_omit_fresh_calibration_and_eta_prefix (tests.test_trajectory_execution_recovery.RecoveryPrefixTests.test_selection_cannot_omit_fresh_calibration_and_eta_prefix) ... ok
+test_same_amendment_cannot_authorize_second_corrected_run (tests.test_trajectory_execution_recovery.RecoverySingleAttemptTests.test_same_amendment_cannot_authorize_second_corrected_run) ... ok
+test_completed_cached_owner_time_is_added_once_and_frozen (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_completed_cached_owner_time_is_added_once_and_frozen) ... ok
+test_invalid_production_requests_do_not_start_or_poison_admission (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_invalid_production_requests_do_not_start_or_poison_admission) ... ok
+test_post_seal_owner_stop_is_frozen_unknown_without_live_journal_reads (tests.test_trajectory_execution_recovery.ReviewBoundaryRegressions.test_post_seal_owner_stop_is_frozen_unknown_without_live_journal_reads) ... ok
+test_stop_after_transaction_retains_checkpoint_without_terminal_or_suite (tests.test_trajectory_execution_recovery.TransactionStopTests.test_stop_after_transaction_retains_checkpoint_without_terminal_or_suite) ... ok
+test_unfinished_operation_prefix_cannot_certify_exact_prior_cost (tests.test_trajectory_execution_recovery.TransactionStopTests.test_unfinished_operation_prefix_cannot_certify_exact_prior_cost) ... ok
+test_calibration_interrupt_has_pre_collection_boundary_and_no_retry (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_calibration_interrupt_has_pre_collection_boundary_and_no_retry) ... ok
+test_eta_interrupted_real_control_cannot_replay_as_exact (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_eta_interrupted_real_control_cannot_replay_as_exact) ... ok
+test_eta_output_extension_and_lower_bound_calibration_final_seal (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_eta_output_extension_and_lower_bound_calibration_final_seal) ... ok
+test_independent_quadratic_risk_and_signal_noncommuting_anisotropic (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_independent_quadratic_risk_and_signal_noncommuting_anisotropic) ... ok
+test_interrupted_child_oracle_keeps_numeric_outcome_in_historical_snapshot (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_interrupted_child_oracle_keeps_numeric_outcome_in_historical_snapshot) ... ok
+test_oracle_checks_non_diagonal_risk_signal_and_reassociated_product (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_oracle_checks_non_diagonal_risk_signal_and_reassociated_product) ... ok
+test_oracle_interruption_blocks_replay_and_joint_qualification (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_oracle_interruption_blocks_replay_and_joint_qualification) ... ok
+test_public_oracle_collector_and_eta_cache_are_reusable_and_attempt_bound (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_public_oracle_collector_and_eta_cache_are_reusable_and_attempt_bound) ... ok
+test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache (tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache) ... ok
+test_direct_suite_pair_and_calibration_fail_before_discovery_or_draw (tests.test_trajectory_protocol.ProductionPreflightTests.test_direct_suite_pair_and_calibration_fail_before_discovery_or_draw) ... ok
+test_live_protocol_rejects_source_matching_v1_before_inventory (tests.test_trajectory_protocol.ProvisionV2AdmissionTests.test_live_protocol_rejects_source_matching_v1_before_inventory) ... ok
+test_recovery_config2_rejects_before_recovery_reader_or_live_inventory (tests.test_trajectory_protocol.ResultsFirstDispatchOrderingTests.test_recovery_config2_rejects_before_recovery_reader_or_live_inventory) ... ok
+test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_inference_receipt_reader_binds_samples_and_rejects_legacy_wrap) ... ok
+test_new_receipt_summary_flags_must_match_numeric_payload (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_new_receipt_summary_flags_must_match_numeric_payload) ... ok
+test_owned_new_receipt_finalizes_and_reads_without_rng (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_owned_new_receipt_finalizes_and_reads_without_rng) ... ok
+test_retained_writer_rejects_foreign_protocol_before_rng (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_retained_writer_rejects_foreign_protocol_before_rng) ... ok
+test_typed_reader_binds_missing_endpoint_vectors (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_binds_missing_endpoint_vectors) ... ok
+test_typed_reader_rejects_rehashed_confidence_and_denominator_changes (tests.test_trajectory_protocol.ResultsFirstInferenceReceiptTests.test_typed_reader_rejects_rehashed_confidence_and_denominator_changes) ... ok
+test_cli_seals_authorized_protocol_in_place_and_never_replaces_a_seal (tests.test_trajectory_protocol.StageFinalizationTests.test_cli_seals_authorized_protocol_in_place_and_never_replaces_a_seal) ... ok
+test_completed_last_trial_overrun_cannot_be_resolved_tuning (tests.test_trajectory_protocol.StageFinalizationTests.test_completed_last_trial_overrun_cannot_be_resolved_tuning) ... ok
+test_historical_parent_join_preserves_unfinished_children_without_bootstrap (tests.test_trajectory_protocol.StageFinalizationTests.test_historical_parent_join_preserves_unfinished_children_without_bootstrap) ... ok
+test_interruption_before_or_after_final_seal_has_explicit_cache_boundary (tests.test_trajectory_protocol.StageFinalizationTests.test_interruption_before_or_after_final_seal_has_explicit_cache_boundary) ... ok
+test_large_stage_publication_cost_is_carried_with_bounded_final_seal (tests.test_trajectory_protocol.StageFinalizationTests.test_large_stage_publication_cost_is_carried_with_bounded_final_seal) ... ok
+test_oracle_rejection_is_retained_for_later_joint_qualification (tests.test_trajectory_protocol.StageFinalizationTests.test_oracle_rejection_is_retained_for_later_joint_qualification) ... ok
+test_protocol_binds_prior_finalization_files_independently_of_raw_receipt (tests.test_trajectory_protocol.StageFinalizationTests.test_protocol_binds_prior_finalization_files_independently_of_raw_receipt) ... ok
+test_suite_reserve_dispatch_requires_exact_explicit_versions (tests.test_trajectory_protocol.StageFinalizationTests.test_suite_reserve_dispatch_requires_exact_explicit_versions) ... ok
+test_suite_storage_forecast_uses_unequal_increments_excluding_external_prior (tests.test_trajectory_protocol.StageFinalizationTests.test_suite_storage_forecast_uses_unequal_increments_excluding_external_prior) ... ok
+test_all_linked_failures_prevent_favorable_replica_selection (tests.test_trajectory_protocol.TrajectoryEndToEndTests.test_all_linked_failures_prevent_favorable_replica_selection) ... ok
+test_cli_explicit_kind_unknown_fields_and_negative_exit (tests.test_trajectory_protocol.TrajectoryEndToEndTests.test_cli_explicit_kind_unknown_fields_and_negative_exit) ... ok
+test_fixed_two_suites_historical_cache_oracle_and_replication_scope (tests.test_trajectory_protocol.TrajectoryEndToEndTests.test_fixed_two_suites_historical_cache_oracle_and_replication_scope) ... ok
+test_eta_collector_retains_literal_fixture_and_no_data_rng (tests.test_trajectory_protocol.TrajectoryOracleTests.test_eta_collector_retains_literal_fixture_and_no_data_rng) ... ok
+test_fixture_insufficient_bootstrap_budget_rejects_before_discovery_or_draws (tests.test_trajectory_protocol.TrajectoryProtocolTests.test_fixture_insufficient_bootstrap_budget_rejects_before_discovery_or_draws) ... ok
+test_fixture_protocol_is_sealed_nonclaimable_and_source_bound (tests.test_trajectory_protocol.TrajectoryProtocolTests.test_fixture_protocol_is_sealed_nonclaimable_and_source_bound) ... ok
+test_unknown_config_or_protocol_rejects_before_discovery (tests.test_trajectory_protocol.TrajectoryProtocolTests.test_unknown_config_or_protocol_rejects_before_discovery) ... ok
+test_admission_snapshot_preserves_order_and_mixed_historical_link_encodings (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_admission_snapshot_preserves_order_and_mixed_historical_link_encodings) ... ok
+test_analysis_rerun_after_run_result_returns_cached_inference (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_analysis_rerun_after_run_result_returns_cached_inference) ... ok
+test_calibration_retention_rejects_ordinary_study_config (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_calibration_retention_rejects_ordinary_study_config) ... ok
+test_cli_pilot_reads_retained_sd_plan_without_new_bootstrap (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_cli_pilot_reads_retained_sd_plan_without_new_bootstrap) ... ok
+test_forecast_reserves_confirmation_replication_and_fixed_allowances (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_forecast_reserves_confirmation_replication_and_fixed_allowances) ... ok
+test_frozen_reservation_arithmetic_cannot_be_relabelled_feasible (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_frozen_reservation_arithmetic_cannot_be_relabelled_feasible) ... ok
+test_full_fixture_search_is_immutable_and_selected_store_is_separate (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_full_fixture_search_is_immutable_and_selected_store_is_separate) ... ok
+test_intervals_are_retained_before_final_admission_and_reader_limits_do_not_rewrite (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_intervals_are_retained_before_final_admission_and_reader_limits_do_not_rewrite) ... ok
+test_pilot_resource_failure_cannot_authorize_sd_expansion (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_pilot_resource_failure_cannot_authorize_sd_expansion) ... ok
+test_real_training_trial_retains_costs_and_never_consults_oracle (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_real_training_trial_retains_costs_and_never_consults_oracle) ... ok
+test_replication_accounts_parent_execution_and_inference_before_new_draw (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_replication_accounts_parent_execution_and_inference_before_new_draw) ... ok
+test_saved_pilot_plan_rejects_fixture_promotion_or_rate_change (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_saved_pilot_plan_rejects_fixture_promotion_or_rate_change) ... ok
+test_source_mismatched_selection_fails_before_discovery (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_source_mismatched_selection_fails_before_discovery) ... ok
+test_stage_plus_inference_costs_same_root_count_storage_once (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_stage_plus_inference_costs_same_root_count_storage_once) ... ok
+test_stage_receipt_includes_nonoverlapping_controller_time_and_seal_reserve (tests.test_trajectory_protocol.TrajectoryResourceAndSelectionTests.test_stage_receipt_includes_nonoverlapping_controller_time_and_seal_reserve) ... ok
+test_full_denominator_null_order_and_tie_costs (tests.test_trajectory_protocol.TrajectoryTuningTests.test_full_denominator_null_order_and_tie_costs) ... ok
+test_grid_expansion_refinement_and_boundary_unresolved (tests.test_trajectory_protocol.TrajectoryTuningTests.test_grid_expansion_refinement_and_boundary_unresolved) ... ok
+
+======================================================================
+ERROR: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 158, in test_legacy_producers_reject_before_discovery_or_rng
+    archive=historical_archive(tmp);config=archive['config'];protocol=json.loads(Path(config['protocol_path']).read_text())
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/results_first_history.py", line 139, in historical_archive
+    second=stopped_input(config,tmp/'corrected-input')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/results_first_history.py", line 63, in stopped_input
+    ref=build_trajectory_report_input(Path(root)/'report-input.json',stages=stages,controls_reason='never run')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 688, in build_trajectory_report_input
+    _validate_index(index)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 580, in _validate_index
+    _validate_stages(index['stages'],report_read=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 80, in _validate_stages
+    raise IntegrityError('unfinished stage requires matching stage and explicit protocol')
+rilo.artifacts.IntegrityError: unfinished stage requires matching stage and explicit protocol
+
+======================================================================
+ERROR: test_two_stopped_source_distinct_histories_validate_without_live_producers (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_two_stopped_source_distinct_histories_validate_without_live_producers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 62, in test_two_stopped_source_distinct_histories_validate_without_live_producers
+    archive=historical_archive(tmp)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/results_first_history.py", line 139, in historical_archive
+    second=stopped_input(config,tmp/'corrected-input')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/results_first_history.py", line 63, in stopped_input
+    ref=build_trajectory_report_input(Path(root)/'report-input.json',stages=stages,controls_reason='never run')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 688, in build_trajectory_report_input
+    _validate_index(index)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 580, in _validate_index
+    _validate_stages(index['stages'],report_read=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 80, in _validate_stages
+    raise IntegrityError('unfinished stage requires matching stage and explicit protocol')
+rilo.artifacts.IntegrityError: unfinished stage requires matching stage and explicit protocol
+
+======================================================================
+FAIL: test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 131, in test_decision_context_storage_and_role_substitutions_reject_before_discovery
+    module=self.module()
+           ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 53, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.trajectory_results_first'),'fresh immutable authority module is missing')
+AssertionError: unexpectedly None : fresh immutable authority module is missing
+
+======================================================================
+FAIL: test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 74, in test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed
+    module=self.module()
+           ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 53, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.trajectory_results_first'),'fresh immutable authority module is missing')
+AssertionError: unexpectedly None : fresh immutable authority module is missing
+
+======================================================================
+FAIL: test_rehashed_authority_substitutions_and_missing_second_stop_reject (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_rehashed_authority_substitutions_and_missing_second_stop_reject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 108, in test_rehashed_authority_substitutions_and_missing_second_stop_reject
+    module=self.module()
+           ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 53, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.trajectory_results_first'),'fresh immutable authority module is missing')
+AssertionError: unexpectedly None : fresh immutable authority module is missing
+
+----------------------------------------------------------------------
+Ran 88 tests in 270.863s
+
+FAILED (failures=3, errors=2)

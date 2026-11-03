@@ -1,0 +1,217 @@
+test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) ... 
+  test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) (later='hold') ... ERROR
+  test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) (later='high_rss') ... ERROR
+  test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) (later='lower_free') ... ERROR
+  test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) (later='missing_registry') ... ERROR
+test_initial_provision_v1_rejects_before_legacy_inventory_read (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_initial_provision_v1_rejects_before_legacy_inventory_read) ... FAIL
+
+======================================================================
+ERROR: test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) (later='hold')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 160, in test_cold_authority_ignores_later_admission_state_but_live_rechecks
+    cold_reads()
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 136, in cold_reads
+    self.assertEqual(module.validate_results_first_authorization(ref,config=config),value)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 215, in validate_results_first_authorization
+    value=_receipt(ref,KIND,report_read)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 52, in _receipt
+    return read_receipt(ref,kind)[0] if reader is None else reader.receipt_payload(ref,kind=kind)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 63, in _read_receipt
+    _validate_payload(payload,config=payload.get('initial_config'),reader=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 195, in _validate_payload
+    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=reader is None,report_read=reader)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 449, in _read_resource_provision
+    _v2_outer(ref,value,admission=admission)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 347, in _v2_outer
+    raise ValueError(f'provision pending publication hold: {_hold_path(descriptor)}')
+ValueError: provision pending publication hold: /private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpkff15vvm/fresh/.provision.inventory.json.provision-pending
+
+======================================================================
+ERROR: test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) (later='high_rss')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 160, in test_cold_authority_ignores_later_admission_state_but_live_rechecks
+    cold_reads()
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 136, in cold_reads
+    self.assertEqual(module.validate_results_first_authorization(ref,config=config),value)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 215, in validate_results_first_authorization
+    value=_receipt(ref,KIND,report_read)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 52, in _receipt
+    return read_receipt(ref,kind)[0] if reader is None else reader.receipt_payload(ref,kind=kind)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 63, in _read_receipt
+    _validate_payload(payload,config=payload.get('initial_config'),reader=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 195, in _validate_payload
+    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=reader is None,report_read=reader)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 453, in _read_resource_provision
+    work=_workspace(roots,guards=_guards(roots,provision=value),allowance=value['memory']['allowance_bytes'])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 374, in _workspace
+    if working<=0:raise InventoryResourceError('inventory memory shortage: no working allowance')
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rilo.resource_inventory.InventoryResourceError: inventory memory shortage: no working allowance
+
+======================================================================
+ERROR: test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) (later='lower_free')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 160, in test_cold_authority_ignores_later_admission_state_but_live_rechecks
+    cold_reads()
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 136, in cold_reads
+    self.assertEqual(module.validate_results_first_authorization(ref,config=config),value)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 215, in validate_results_first_authorization
+    value=_receipt(ref,KIND,report_read)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 52, in _receipt
+    return read_receipt(ref,kind)[0] if reader is None else reader.receipt_payload(ref,kind=kind)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 63, in _read_receipt
+    _validate_payload(payload,config=payload.get('initial_config'),reader=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 195, in _validate_payload
+    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=reader is None,report_read=reader)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 455, in _read_resource_provision
+    with work as workspace:
+         ^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 244, in __enter__
+    self.check(retained_bytes={}, next_growth_bytes=4096)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 376, in check
+    raise InventoryResourceError('inventory storage shortage on declared device')
+rilo.resource_inventory.InventoryResourceError: inventory storage shortage on declared device
+
+======================================================================
+ERROR: test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) (later='missing_registry')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 709, in _read_inventory
+    with _opened(observed):
+         ^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 129, in _opened
+    before = path.stat(follow_symlinks=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpkff15vvm/history/new/data/manifests/registry.json'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 160, in test_cold_authority_ignores_later_admission_state_but_live_rechecks
+    cold_reads()
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 136, in cold_reads
+    self.assertEqual(module.validate_results_first_authorization(ref,config=config),value)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 215, in validate_results_first_authorization
+    value=_receipt(ref,KIND,report_read)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 52, in _receipt
+    return read_receipt(ref,kind)[0] if reader is None else reader.receipt_payload(ref,kind=kind)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 63, in _read_receipt
+    _validate_payload(payload,config=payload.get('initial_config'),reader=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 195, in _validate_payload
+    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=reader is None,report_read=reader)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 457, in _read_resource_provision
+    result=_read_v2_chain(ref,config=config,workspace=workspace,admission=admission,retain_paths=admission)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 419, in _read_v2_chain
+    summary=_read_inventory(value['inventory'],roots=roots,workspace=workspace,retain_paths=retain_paths)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 170, in run
+    raise exception(f'inventory filesystem operation failed: {error}') from error
+ValueError: inventory filesystem operation failed: [Errno 2] No such file or directory: '/private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/tmpkff15vvm/history/new/data/manifests/registry.json'
+
+======================================================================
+FAIL: test_initial_provision_v1_rejects_before_legacy_inventory_read (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_initial_provision_v1_rejects_before_legacy_inventory_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 199, in test_initial_provision_v1_rejects_before_legacy_inventory_read
+    module.validate_results_first_authorization(bad,config=config,report_read=reader)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 215, in validate_results_first_authorization
+    value=_receipt(ref,KIND,report_read)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 52, in _receipt
+    return read_receipt(ref,kind)[0] if reader is None else reader.receipt_payload(ref,kind=kind)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 400, in receipt_payload
+    return self._validated(self._key(ref,'receipt',kind),lambda:_read_receipt_payload(ref,kind,report_read=self))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 344, in _validated
+    result=loader()
+           ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 400, in <lambda>
+    return self._validated(self._key(ref,'receipt',kind),lambda:_read_receipt_payload(ref,kind,report_read=self))
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 43, in _read_receipt_payload
+    return _read_receipt(ref,kind,report_read=report_read)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 63, in _read_receipt
+    _validate_payload(payload,config=payload.get('initial_config'),reader=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 195, in _validate_payload
+    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=reader is None,report_read=reader)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 442, in _read_resource_provision
+    return report_read.resource_provision(ref,config=config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 248, in resource_provision
+    return self._resource_provision(ref,config=config,memory_bytes=memory_bytes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 257, in _resource_provision
+    return _read_resource_provision(ref,config=config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 448, in _read_resource_provision
+    return _validate_resource_provision_v1(ref,config=config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 206, in _validate_resource_provision_v1
+    inventory=_read_reference(value['inventory']);occupied=_validate_inventory(inventory,roots)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 52, in _read_reference
+    if str(path)!=ref['path'] or not path.is_file() or file_hash(path)!=ref['sha256']:
+                                                       ^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/provenance.py", line 23, in file_hash
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 194, in opened
+    if path==Path(raw['inventory']['path']):raise AssertionError('legacy inventory dereferenced')
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: legacy inventory dereferenced
+
+----------------------------------------------------------------------
+Ran 2 tests in 45.525s
+
+FAILED (failures=1, errors=4)

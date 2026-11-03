@@ -1,0 +1,25 @@
+test_exact_fixture_projection_capacity_and_seed_stage_identity (tests.test_results_first_authorization.AuthorityProjectionTests.test_exact_fixture_projection_capacity_and_seed_stage_identity) ... FAIL
+test_fresh_markers_partial_publication_and_omitted_storage_reject (tests.test_results_first_authorization.AuthorityProjectionTests.test_fresh_markers_partial_publication_and_omitted_storage_reject) ... ok
+test_real_child_membership_snapshot_is_independent_of_parent (tests.test_results_first_authorization.AuthorityProjectionTests.test_real_child_membership_snapshot_is_independent_of_parent) ... ERROR
+
+======================================================================
+ERROR: test_real_child_membership_snapshot_is_independent_of_parent (tests.test_results_first_authorization.AuthorityProjectionTests.test_real_child_membership_snapshot_is_independent_of_parent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 206, in test_real_child_membership_snapshot_is_independent_of_parent
+    child['run_id'],child['replication_id']=allocate_ids(Path(config['registry_path']),replicate_run=config['run_id'])
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: allocate_ids() got an unexpected keyword argument 'replicate_run'
+
+======================================================================
+FAIL: test_exact_fixture_projection_capacity_and_seed_stage_identity (tests.test_results_first_authorization.AuthorityProjectionTests.test_exact_fixture_projection_capacity_and_seed_stage_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 189, in test_exact_fixture_projection_capacity_and_seed_stage_identity
+    self.assertTrue(hasattr(module,'_role_suite_ids'),'exact role suite projection is missing')
+AssertionError: False is not true : exact role suite projection is missing
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.377s
+
+FAILED (failures=1, errors=1)

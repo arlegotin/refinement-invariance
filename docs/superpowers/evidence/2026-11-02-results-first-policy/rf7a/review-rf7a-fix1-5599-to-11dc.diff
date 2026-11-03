@@ -1,0 +1,388 @@
+# RF7A fix round1 scoped review package
+Original reviewed candidate: immutable source95 5599e0e09bb75e6902807b0cebb6c082b3861c8ea53db6b99baf991bfcbe39b7; taskBASEd314fb46c3a077e50e03c44a7e2af05b2556b275.
+Fix BASE754cc3849b69b6eb51331a7fdeae36f69249f1e6 initial source95 32d2f2053a0fb4e8de38058013232e7168353efaa8a9362a6a8ab3965aa3bf72. Production identical to original reviewed candidate, three test migrations pending review.
+New immutable source95 11dc8df2611bbbad22fa0ff2a04b3f28373dd3194afba5c4d5bcb13421f0ac49; HEAD held754 during actual final gate; VERIFICATION_PENDING, no acceptance inferred.
+Full delta from original reviewed snapshot to new snapshot: I1 production/test fix + three R89/R90 test migrations. All other90 source/test paths byte-identical.
+Files: src/rilo/trajectory_results_first.py, tests/test_results_first_authorization.py, tests/test_trajectories.py, tests/test_trajectory_analysis.py, tests/test_trajectory_report_read.py
+
+diff --git a/src/rilo/trajectory_results_first.py b/src/rilo/trajectory_results_first.py
+--- a/src/rilo/trajectory_results_first.py
++++ b/src/rilo/trajectory_results_first.py
+@@ -184,22 +184,25 @@
+     if any(type(value[k]) is not type(v) or value[k]!=v for k,v in fixed.items()):raise IntegrityError('fresh authority identity/policy/root changed')
+     change,histories=_amendment(value['amendment'],initial,value['allocation'],value['historical_inputs'],value['prior_storage_roots'],reader=reader)
+     from .trajectory_protocol import _verify_provenance
+     from .artifacts import _provenance
+     _provenance(value['provenance']);_verify_provenance(value,live=live,report_read=reader)
+     if value['provenance']['configuration_hash']!=digest(initial):raise IntegrityError('authority initial provenance/config mismatch')
+     if any(change[k]!=value['provenance'][k] for k in ('source_tree_hash','generator_hash','dependencies_hash','environment_hash')):
+         raise IntegrityError('amendment source/dependency/environment differs from authority')
+     if any(h['source']==value['provenance']['source_tree_hash'] for h in histories):raise IntegrityError('fresh source must differ from stopped source')
+     if value['initial_resource_provision']!=change['initial_resource_provision']:raise IntegrityError('initial provision differs from reviewed amendment')
+-    from .resource_provision import _read_resource_provision
+-    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=reader is None,report_read=reader)
++    from .resource_provision import _read_resource_provision, _small_reference, _v2_shape
++    # Version discrimination must precede inventory dispatch on both cold paths.
++    # require_v2 selects acquisition limits/holds, not just a schema filter.
++    _v2_shape(_small_reference(value['initial_resource_provision']))
++    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=live,report_read=reader)
+     if provision['schema_version']!=2 or provision['source_tree_hash']!=value['provenance']['source_tree_hash'] or provision['previous'] is not None:
+         raise IntegrityError('initial provision requires exact fresh source and initial chain')
+     coverage=[_path(p) for p in provision['storage_roots']]
+     required=[fresh,*map(_path,value['prior_storage_roots']),_path(value['provenance_evidence']['path']),_path(value['allocation']['path']),
+         _path(value['amendment']['path']),_path(change['source_manifest']['path'])]
+     required += [_path(r['path']) for r in change['decision_records']+value['historical_inputs']+[c['reference'] for c in change['contextual_documents']]]
+     required += [_path(ref['path']) for history in histories for ref in history['index']['references']]
+     required += [_path(path) for history in histories for path in history.get('storage_paths',[])]
+     if any(not any(p.is_relative_to(root) for root in coverage) for p in required):raise IntegrityError('initial provision omitted retained historical/admin/fresh storage coverage')
+     _validate_role_config(value,config,reader=reader)
+diff --git a/tests/test_results_first_authorization.py b/tests/test_results_first_authorization.py
+--- a/tests/test_results_first_authorization.py
++++ b/tests/test_results_first_authorization.py
+@@ -98,20 +98,113 @@
+                 for journal in history['journals']:
+                     with Path(journal).open('ab') as stream:stream.write(b'{"later":"context"}\n')
+                 (Path(tmp)/'mutable-design.md').write_text('later review revision')
+                 self.assertEqual(module.validate_results_first_authorization(ref,config=config),value)
+                 again=EvidenceClosure();again.walk(ref);self.assertEqual(again.result(),before)
+                 with self.assertRaisesRegex((IntegrityError,ValueError,RuntimeError),'RF7|lifecycle|closed'):
+                     _open_stage_execution(config,purpose='calibration',operation_kind='calibration')
+             with _ReportReadScope() as reader,self.assertRaises((IntegrityError,ValueError)):
+                 module.validate_results_first_authorization(ref,config=config,live=True,report_read=reader)
+ 
++    def test_cold_authority_ignores_later_admission_state_but_live_rechecks(self):
++        from contextlib import ExitStack
++        from types import SimpleNamespace
++        from rilo.trajectory_protocol import prepare_trajectory_protocol,authorize_trajectory_protocol,validate_protocol
++        from rilo.trajectory_report_read import _ReportReadScope
++        from rilo.trajectory_report_inputs import EvidenceClosure
++        from rilo.resource_inventory import InventoryResourceError
++        module=self.module()
++        with tempfile.TemporaryDirectory() as tmp:
++            config,args,history=authority_inputs(tmp)
++            ref=module.prepare_results_first_authorization(config,**args)
++            value=module.validate_results_first_authorization(ref,config=config,live=True)
++            provision=json.loads(Path(value['initial_resource_provision']['path']).read_text())
++            protocol=prepare_trajectory_protocol(config,purpose='calibration',allocation=args['allocation'],
++                results_first_authorization=ref,resource_provision=value['initial_resource_provision'])
++            authorize_trajectory_protocol(protocol,config['protocol_path'])
++            pref=file_reference(config['protocol_path'])
++            hold=Path(provision['inventory']['path']).with_name('.'+Path(provision['inventory']['path']).name+'.provision-pending')
++            registry=Path(config['registry_path']);registry_bytes=registry.read_bytes()
++            forbidden={registry,*map(Path,history['journals'])};original_open=Path.open
++            def opened(path,*a,**kw):
++                if path in forbidden:raise AssertionError('cold read consulted mutable registry or current journal')
++                return original_open(path,*a,**kw)
++            def cold_reads():
++                with patch.object(Path,'open',opened), \
++                     patch('rilo.provenance.discover',side_effect=AssertionError('cold discovery')), \
++                     patch('rilo.trajectory_tasks.trajectory_rng',side_effect=AssertionError('cold task RNG')), \
++                     patch('rilo.generators.child_rng',side_effect=AssertionError('cold RNG')):
++                    self.assertEqual(module.validate_results_first_authorization(ref,config=config),value)
++                    self.assertEqual(read_receipt(ref)[0],value)
++                    self.assertEqual(validate_protocol(protocol),protocol)
++                    direct=EvidenceClosure();direct.walk(ref);expected=direct.result()
++                    with _ReportReadScope() as reader:
++                        self.assertEqual(module.validate_results_first_authorization(ref,config=config,report_read=reader),value)
++                        self.assertEqual(reader.receipt_payload(ref),value)
++                        self.assertEqual(reader.protocol(pref),protocol)
++                        owned=EvidenceClosure(_report_read=reader);owned.walk(ref)
++                        self.assertEqual(owned.result(),expected);reader.barrier(expected)
++            for later in ('hold','high_rss','lower_free','missing_registry'):
++                with self.subTest(later=later),ExitStack() as stack:
++                    if later=='hold':
++                        hold.touch();stack.callback(hold.unlink)
++                    elif later=='high_rss':
++                        high=provision['memory']['allowance_bytes']+1
++                        stack.enter_context(patch('rilo.resource_provision._peak_rss',return_value=high))
++                        stack.enter_context(patch('rilo.resource_inventory._peak_rss',return_value=high))
++                    elif later=='lower_free':
++                        reserve=min(fs['free_bytes']-fs['permitted_growth_bytes'] for fs in provision['filesystems'])
++                        self.assertGreater(reserve,2*67108864)
++                        stack.enter_context(patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=reserve//2)))
++                    else:
++                        registry.unlink();stack.callback(registry.write_bytes,registry_bytes)
++                    cold_reads()
++                    with self.assertRaises(ValueError):module.validate_results_first_authorization(ref,config=config,live=True)
++            self.assertEqual(module.validate_results_first_authorization(ref,config=config,live=True),value)
++            # Cold work uses its own current read budget; it does not waive real
++            # scratch shortages or integrity checks on retained inventory bytes.
++            with patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=0)):
++                with self.assertRaises(InventoryResourceError):module.validate_results_first_authorization(ref,config=config)
++                with _ReportReadScope() as reader,self.assertRaises(InventoryResourceError):
++                    module.validate_results_first_authorization(ref,config=config,report_read=reader)
++            descriptor=json.loads(Path(provision['inventory']['path']).read_text())
++            backing=Path(descriptor['records']['path']);before=backing.read_bytes()
++            try:
++                backing.write_bytes(before+b' ')
++                with self.assertRaises(ValueError):read_receipt(ref)
++                with _ReportReadScope() as reader,self.assertRaises(ValueError):
++                    module.validate_results_first_authorization(ref,config=config,report_read=reader)
++            finally:backing.write_bytes(before)
++            self.assertEqual(module.validate_results_first_authorization(ref,config=config,live=True),value)
++
++    def test_initial_provision_v1_rejects_before_legacy_inventory_read(self):
++        from tests.test_resource_provision import literal_v1
++        from rilo.trajectory_report_read import _ReportReadScope
++        module=self.module()
++        with tempfile.TemporaryDirectory() as tmp:
++            config,args,_=authority_inputs(tmp);ref=module.prepare_results_first_authorization(config,**args)
++            value=module.validate_results_first_authorization(ref,config=config)
++            legacy,raw=literal_v1(config)
++            change=json.loads(Path(args['amendment']['path']).read_text())
++            change['initial_resource_provision']=legacy
++            value['amendment']=put(Path(tmp)/'bad-amendment.json',change)
++            value['initial_resource_provision']=legacy
++            bad=publish_receipt(Path(tmp)/'bad-authority',KIND,value)
++            original=Path.open
++            def opened(path,*a,**kw):
++                if path==Path(raw['inventory']['path']):raise AssertionError('legacy inventory dereferenced')
++                return original(path,*a,**kw)
++            with patch.object(Path,'open',opened):
++                with self.assertRaisesRegex(ValueError,'v2'):read_receipt(bad)
++                with _ReportReadScope() as reader,self.assertRaisesRegex(ValueError,'v2'):
++                    module.validate_results_first_authorization(bad,config=config,report_read=reader)
++
+     def test_rehashed_authority_substitutions_and_missing_second_stop_reject(self):
+         module=self.module()
+         with tempfile.TemporaryDirectory() as tmp:
+             config,args,history=authority_inputs(tmp);ref=module.prepare_results_first_authorization(config,**args)
+             value=module.validate_results_first_authorization(ref,config=config)
+             variants=[('replication_id',True),('run_id',11),('resource_update_rule','unknown'),('historical_inputs',list(reversed(args['historical_inputs']))),
+                 ('historical_inputs',[args['historical_inputs'][0]]*2),('prior_storage_roots',[]),('execution_scope','production'),
+                 ('initial_config',dict(config,horizon=dict(config['horizon'],gradient_evaluations=16))),
+                 ('provenance',dict(value['provenance'],source_tree_hash='0'*64)),('stage_roots',dict(value['stage_roots'],selection=value['stage_roots']['development']))]
+             for key,replacement in variants:
+diff --git a/tests/test_trajectories.py b/tests/test_trajectories.py
+--- a/tests/test_trajectories.py
++++ b/tests/test_trajectories.py
+@@ -374,26 +374,32 @@
+                 self.assertEqual(receipt['status'],'resource_blocked')
+ 
+     def test_production_and_profiling_admission_fail_before_any_draw(self):
+         from rilo.trajectory_config import default_config
+         from rilo.trajectories import admit_execution
+         from rilo.trajectory_profiles import collect_trajectory_profiles
+         with tempfile.TemporaryDirectory() as tmp:
+             c=default_config(Path(tmp),'development', policy='legacy_capped');c.update(run_id=12,replication_id=0)
+             for m in c['method_configs']:
+                 if 'rate' in m:m['rate']=.01
+-            with patch('rilo.runner._registry_admits',return_value=None):
+-                with self.assertRaisesRegex(ValueError,'verifier'):admit_execution(c,suite_id=6000000)
+-            c['resources']['profiling']['enabled']=True;c['suite_ids']=[10000000]
+-            for purpose in ('study','selection','freeze','report'):
+-                with self.assertRaisesRegex(ValueError,'profiling'):admit_execution(c,purpose=purpose,suite_id=10000000)
+-            with self.assertRaises(ValueError):collect_trajectory_profiles(settings(tmp))
++            before=list(Path(tmp).rglob('*'))
++            with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
++                 patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')), \
++                 patch('rilo.runner._registry_admits',side_effect=AssertionError('registry')):
++                with self.assertRaisesRegex(ValueError,'legacy production is historical only'):
++                    admit_execution(c,suite_id=6000000)
++                c['resources']['profiling']['enabled']=True;c['suite_ids']=[10000000]
++                for purpose in ('study','selection','freeze','report'):
++                    with self.assertRaisesRegex(ValueError,'legacy production is historical only'):
++                        admit_execution(c,purpose=purpose,suite_id=10000000)
++                with self.assertRaises(ValueError):collect_trajectory_profiles(settings(tmp))
++            self.assertEqual(list(Path(tmp).rglob('*')),before)
+ 
+     def test_native_sham_at_acceptance_crossing_final_milestone(self):
+         from rilo.trajectory_engine import initial_pair,advance_pair
+         with tempfile.TemporaryDirectory() as tmp:
+             c=settings(tmp);X=np.tile(np.eye(2),4);batch=BatchView(X,.7*X)
+             m=next(m for m in c['method_configs'] if m['method_id']=='dense_lbfgs')
+             state=initial_pair(batch,m,c['numerics'])
+             list(advance_pair(batch,m,c['numerics'],2,[1],((np.eye(2),{}),),state))
+             for arm in ('rewritten','unrewritten'):
+                 self.assertEqual(state['progress'][arm]['event_index'],1)
+@@ -447,45 +453,43 @@
+             with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                 with patch('rilo.trajectories.population_excess_risk',side_effect=FloatingPointError('oracle overflow')):
+                     row=run_twins(task,request(c,data,'dense_lbfgs'),store)
+                 for arm in ('rewritten','unrewritten'):
+                     self.assertEqual(row['arms'][arm]['status'],'numerical_unresolved')
+                     self.assertEqual(row['arms'][arm]['curve_points'],row['arms'][arm]['gradient_evaluations'])
+                     self.assertLess(row['arms'][arm]['gradient_evaluations'],8)
+ 
+     def test_calibration_child_failure_retains_planned_profiles_and_cost(self):
+         import subprocess
+-        from rilo.trajectory_config import default_config
+-        from rilo.trajectory_profiles import collect_trajectory_profiles
+-        with tempfile.TemporaryDirectory() as tmp:
+-            fixture=settings(tmp);data=case(fixture)
+-            c=default_config(Path(tmp),'development', policy='legacy_capped');c.update(run_id=12,replication_id=0,suite_ids=[10000000])
+-            c['resources']['profiling']['enabled']=True
+-            for m in c['method_configs']:
+-                if 'rate' in m:m['rate']=.01
+-            prov,evidence=build_provenance(c)
++        from rilo.trajectory_profiles import collect_trajectory_profiles,_worker
++        from rilo.trajectory_execution_scope import TrajectoryResourceStop,_operation_accounting
++        from tests.test_results_first_execution import operational_fixture
++        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp,calibration=True) as (c,protocol):
+             count=[]
+             def child(req,timeout):
+                 count.append(1)
++                self.assertIsNone(timeout)
+                 if len(count)==2:raise subprocess.CalledProcessError(1,['fixture-child'],stderr='fixture failure')
+-                return dict(pid=len(count),dimension=2,peak_rss_bytes=1000,baseline_rss_bytes=1000,
+-                    elapsed_ns=1,outer_elapsed_ns=2,collector='fixture',costs=None)
+-            with patch('rilo.trajectory_protocol.preflight_execution'), \
+-                 patch('rilo.trajectories.admit_execution',return_value=(c,prov,evidence,{})), \
+-                 patch('rilo.trajectory_tasks.generate_regression_case',return_value=data), \
+-                 patch('rilo.trajectory_profiles._fresh_child',side_effect=child), \
+-                 patch('rilo.trajectory_execution_scope._StageExecution.fresh'):
+-                from rilo.trajectory_execution_scope import TrajectoryResourceStop
+-                with self.assertRaises(TrajectoryResourceStop):collect_trajectory_profiles(c)
++                result=_worker(req);result['outer_elapsed_ns']=result['elapsed_ns']
++                return result
++            with patch('rilo.trajectory_profiles._fresh_child',side_effect=child):
++                with self.assertRaisesRegex(TrajectoryResourceStop,'cost remains lower bound'):
++                    collect_trajectory_profiles(c)
+             self.assertEqual(len(count),2)
+-            self.assertFalse((Path(c['artifact_root'])/'calibration.json').exists())
+-            self.assertTrue((Path(c['artifact_root'])/'calibration-attempt.json').exists())
++            root=Path(c['artifact_root'])
++            self.assertFalse((root/'calibration.json').exists())
++            self.assertTrue((root/'calibration-attempt.json').exists())
++            accounting=_operation_accounting(root)
++            self.assertFalse(accounting['accounting_complete'])
++            # No successful owner end exists: retain unknown work, never invent
++            # an exact partial duration from the first child observation.
++            self.assertEqual(accounting['known_elapsed_ns'],0)
+ 
+     def test_published_receipt_without_successful_finalization_is_never_admitted(self):
+         from rilo import trajectories as driver
+         with tempfile.TemporaryDirectory() as tmp:
+             c=settings(tmp);prov,_=build_provenance(c)
+             with SuiteStore(Path(c['artifact_root']),prov,row_schema='trajectory_v1') as store:
+                 original=driver._atomic_write
+                 def crash(path,*args,**kwargs):
+                     result=original(path,*args,**kwargs)
+                     if Path(path).name.startswith('completed-admission-'):
+diff --git a/tests/test_trajectory_analysis.py b/tests/test_trajectory_analysis.py
+--- a/tests/test_trajectory_analysis.py
++++ b/tests/test_trajectory_analysis.py
+@@ -21,32 +21,56 @@
+         values=np.array([-.03,-.01]);saved=[]
+         ordinary=bootstrap_interval(values,rng_spec=spec,h=.02,budget=budget)
+         retained=bootstrap_interval(values,rng_spec=spec,h=.02,budget=budget,samples_sink=saved.append)
+         self.assertEqual(ordinary,retained)
+         self.assertFalse(saved[0].flags.writeable)
+         rng=np.random.Generator(np.random.PCG64(np.random.SeedSequence([20261031,7,11,0,3,0,0,0,0,0,10])))
+         self.assertEqual(saved[0][0],float(np.mean(values[rng.integers(0,2,size=2)])))
+         np.testing.assert_allclose(np.quantile(saved[0],[.025,.975]),[ordinary['lower'],ordinary['upper']])
+ 
+     def test_pilot_uses_sd_only_and_retains_draws_without_stream14(self):
+-        config=fixture_config('/tmp/not-drawn','pilot')
+-        config['statistics']['pilot'].update(initial_suites=14,max_suites=28,bootstrap_resamples=2000)
++        from rilo.trajectory_config import default_config,validate_trajectory_config
++        from rilo.analysis import choose_suite_count
++        fixture=fixture_config('/tmp/not-drawn','pilot')
++        fixture['statistics']['pilot']['bootstrap_resamples']=2000
++        self.assertEqual(validate_trajectory_config(fixture),fixture)
++        values=np.array([-.01,.01])
++        a,draws=pilot_sd(values,fixture)
++        b,_=pilot_sd(values+10,fixture)
++        self.assertEqual(a['sd_precision_satisfied'],b['sd_precision_satisfied'])
++        self.assertEqual(a['used_suites'],2)
++        self.assertEqual(a['rng_spec']['stream_id'],13)
++        self.assertEqual(a['rng_spec']['phase'],'pilot')
++        self.assertEqual(len(draws),2000)
++        self.assertFalse(a['expand_for_sd'])
++        flat,_=pilot_sd(np.ones(2),fixture)
++        self.assertFalse(flat['sd_precision_satisfied'])
++        self.assertFalse(flat['expand_for_sd'])
++        self.assertIsNone(flat['required_n'])
++        # The production-shaped pure planning contract retains literal N14;
++        # no task, store, registry or scientific receipt is produced here.
++        config=default_config(Path('/tmp/pure-production-sd'),'pilot')
++        config.update(run_id=11,replication_id=0)
++        for method in config['method_configs']:method['rate']=.01
++        config['selection_binding']=dict(receipt_path='/tmp/selection.json',receipt_sha256='a'*64,selected_rates_hash='b'*64)
++        self.assertEqual(validate_trajectory_config(config),config)
+         values=np.linspace(-.01,.01,14)
+         a,draws=pilot_sd(values,config)
+         b,_=pilot_sd(values+10,config)
+         self.assertEqual(a['sd_precision_satisfied'],b['sd_precision_satisfied'])
+         self.assertEqual(a['used_suites'],14)
+         self.assertEqual(a['rng_spec']['stream_id'],13)
+         self.assertEqual(a['rng_spec']['phase'],'pilot')
+         self.assertEqual(len(draws),2000)
+         self.assertEqual(a['sd_upper'],max(a['sd'],float(np.quantile(draws,.975))))
+-        self.assertEqual(a['required_n'],3)
++        self.assertEqual(a['required_n'],8)
++        self.assertEqual(choose_suite_count(a['sd_upper'],.02,minimum=2),3)
+         flat,_=pilot_sd(np.ones(14),config)
+         self.assertFalse(flat['sd_precision_satisfied'])
+         self.assertTrue(flat['expand_for_sd'])
+         self.assertIsNone(flat['required_n'])
+ 
+     def test_both_intervals_guardrails_and_degeneracy_persist(self):
+         config=fixture_config('/tmp/not-drawn','confirmatory')
+         result,arrays=infer_endpoints({'primary':[-.031,-.029], 'final_risk':[.1,.11], 'D':[-.01,-.02]},config)
+         self.assertTrue(result['primary_positive'])
+         self.assertTrue(result['material'])
+@@ -82,22 +106,25 @@
+         self.assertTrue(result['primary_positive'])
+         self.assertTrue(result['endpoints']['D']['student_t']['degenerate'])
+         self.assertFalse(result['reduced_rewrite_penalty_support'])
+         self.assertFalse(result['guardrails_resolved'])
+ 
+     def test_negative_is_resolved_and_mc_budget_failures_remain_unresolved(self):
+         c=fixture_config('/tmp/not-drawn','confirmatory')
+         negative,_=infer_endpoints({'primary':[.03,.031],'final_risk':[.1,.11],'D':[.01,.02]},c)
+         self.assertEqual(negative['claim_status'],'nonpositive')
+         self.assertFalse(negative['primary_positive'])
+-        c['statistics']['bootstrap']['memory_bytes']=1
+-        unresolved,draws=infer_endpoints({'primary':[-.03,-.031],'final_risk':[.1,.11],'D':[.01,.02]},c)
++        from rilo.trajectory_analysis import bootstrap_budget
++        budget=bootstrap_budget(c);budget['max_memory_bytes']=1
++        self.assertEqual(c['statistics']['bootstrap']['memory_bytes'],64*2**20)
++        with patch('rilo.trajectory_analysis.bootstrap_budget',return_value=budget):
++            unresolved,draws=infer_endpoints({'primary':[-.03,-.031],'final_risk':[.1,.11],'D':[.01,.02]},c)
+         self.assertEqual(unresolved['claim_status'],'mc_precision_unresolved')
+         self.assertTrue(all(len(a)==0 for a in draws.values()))
+         self.assertIsNotNone(unresolved['endpoints']['primary']['student_t'])
+         self.assertEqual(unresolved['endpoints']['primary']['bootstrap']['resource_reason'],'memory_budget')
+ 
+ 
+ class ResultsFirstTrajectoryAnalysisTests(unittest.TestCase):
+     def test_results_first_endpoints_have_typed_samples_and_independent_audit(self):
+         from tests.test_execution_policy import results_first_fixture
+         from rilo.provenance import digest
+diff --git a/tests/test_trajectory_report_read.py b/tests/test_trajectory_report_read.py
+--- a/tests/test_trajectory_report_read.py
++++ b/tests/test_trajectory_report_read.py
+@@ -536,29 +536,26 @@
+         with tempfile.TemporaryDirectory() as tmp:
+             folder,ref,_,_,_=frozen_fixture(tmp)
+             with patch.object(unfinished,'_validate',wraps=unfinished._validate) as calls:
+                 tables,_,_=assemble_trajectory_report([folder])
+             self.assertEqual(len(tables['resources']['unfinished_stages']),1)
+             self.assertEqual(calls.call_count,1)
+             self.assertIsNone(tables['primary']['qualification_snapshot'])
+             self.assertFalse(read_unfinished_stage(ref)['observation_eligible'])
+ 
+     def test_shared_historical_prefix_does_not_repeat_semantics(self):
+-        from tests.test_trajectory_execution_recovery import recovery_fixture
++        from tests.results_first_history import historical_archive
+         import rilo.trajectory_unfinished as unfinished
+         import rilo.trajectory_recovery as recovery
+         with tempfile.TemporaryDirectory() as tmp:
+-            root=Path(tmp).resolve();config,recovery_ref=recovery_fixture(root)
+-            value=recovery.read_execution_recovery(recovery_ref)
+-            protocol=prepare_trajectory_protocol(config,purpose='calibration',allocation=value['allocation'],
+-                admission=value['original_admission'],execution_recovery=recovery_ref)
+-            folder,ref,_,_,_=frozen_fixture(root/'current',config=config,protocol=protocol)
++            archive=historical_archive(Path(tmp).resolve())
++            folder=Path(archive['historical_inputs'][1]['path']).parent
+             cold=_assemble_trajectory_report([folder])
+             with patch.object(unfinished,'_validate',wraps=unfinished._validate) as calls, \
+                     patch.object(recovery,'_read_execution_recovery',wraps=recovery._read_execution_recovery) as recovery_calls:
+                 owned=assemble_trajectory_report([folder])
+             self.assertEqual(canonical(cold),canonical(owned))
+             self.assertEqual(calls.call_count,2)
+             self.assertEqual(recovery_calls.call_count,1)
+             self.assertEqual(len(owned[0]['resources']['unfinished_stages']),2)
+ 
+     def test_owned_tables_equal_cold_tables(self):

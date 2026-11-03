@@ -1,0 +1,82 @@
+test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery) ... ERROR
+test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed) ... ERROR
+test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) ... ok
+test_rehashed_authority_substitutions_and_missing_second_stop_reject (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_rehashed_authority_substitutions_and_missing_second_stop_reject) ... ERROR
+test_two_stopped_source_distinct_histories_validate_without_live_producers (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_two_stopped_source_distinct_histories_validate_without_live_producers) ... ok
+
+======================================================================
+ERROR: test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 143, in test_decision_context_storage_and_role_substitutions_reject_before_discovery
+    ref=module.prepare_results_first_authorization(config,**args)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 218, in prepare_results_first_authorization
+    change,_=_amendment(amendment,config,allocation,historical_inputs,prior_storage_roots)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 164, in _amendment
+    histories,recoveries=_history(inputs,change['original_admission'],reader=reader)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 101, in _history
+    attempts=[read_unfinished_stage(r) if reader is None else reader.unfinished(r).payload_copy()
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_unfinished.py", line 192, in read_unfinished_stage
+    return _read_unfinished_stage(ref)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_unfinished.py", line 197, in _read_unfinished_stage
+    if 'kind' in ref and ref['kind']!=KIND:raise IntegrityError('unfinished reference kind changed')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rilo.artifacts.IntegrityError: unfinished reference kind changed
+
+======================================================================
+ERROR: test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 81, in test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed
+    ref=module.prepare_results_first_authorization(config,**args)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 218, in prepare_results_first_authorization
+    change,_=_amendment(amendment,config,allocation,historical_inputs,prior_storage_roots)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 164, in _amendment
+    histories,recoveries=_history(inputs,change['original_admission'],reader=reader)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 101, in _history
+    attempts=[read_unfinished_stage(r) if reader is None else reader.unfinished(r).payload_copy()
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_unfinished.py", line 192, in read_unfinished_stage
+    return _read_unfinished_stage(ref)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_unfinished.py", line 197, in _read_unfinished_stage
+    if 'kind' in ref and ref['kind']!=KIND:raise IntegrityError('unfinished reference kind changed')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rilo.artifacts.IntegrityError: unfinished reference kind changed
+
+======================================================================
+ERROR: test_rehashed_authority_substitutions_and_missing_second_stop_reject (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_rehashed_authority_substitutions_and_missing_second_stop_reject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 110, in test_rehashed_authority_substitutions_and_missing_second_stop_reject
+    config,args,history=authority_inputs(tmp);ref=module.prepare_results_first_authorization(config,**args)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 218, in prepare_results_first_authorization
+    change,_=_amendment(amendment,config,allocation,historical_inputs,prior_storage_roots)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 164, in _amendment
+    histories,recoveries=_history(inputs,change['original_admission'],reader=reader)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 101, in _history
+    attempts=[read_unfinished_stage(r) if reader is None else reader.unfinished(r).payload_copy()
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_unfinished.py", line 192, in read_unfinished_stage
+    return _read_unfinished_stage(ref)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_unfinished.py", line 197, in _read_unfinished_stage
+    if 'kind' in ref and ref['kind']!=KIND:raise IntegrityError('unfinished reference kind changed')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rilo.artifacts.IntegrityError: unfinished reference kind changed
+
+----------------------------------------------------------------------
+Ran 5 tests in 26.853s
+
+FAILED (errors=3)

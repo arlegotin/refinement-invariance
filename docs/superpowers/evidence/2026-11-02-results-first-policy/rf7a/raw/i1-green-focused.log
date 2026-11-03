@@ -1,0 +1,7 @@
+test_cold_authority_ignores_later_admission_state_but_live_rechecks (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_cold_authority_ignores_later_admission_state_but_live_rechecks) ... ok
+test_initial_provision_v1_rejects_before_legacy_inventory_read (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_initial_provision_v1_rejects_before_legacy_inventory_read) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 173.604s
+
+OK

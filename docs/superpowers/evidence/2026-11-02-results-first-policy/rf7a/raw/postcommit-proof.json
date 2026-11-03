@@ -1,0 +1,11 @@
+{
+  "commit": "754cc3849b69b6eb51331a7fdeae36f69249f1e6",
+  "committed_matches_frozen": true,
+  "committed_patch_matches_final_candidate": true,
+  "current_matches_frozen": true,
+  "digest": "32d2f2053a0fb4e8de38058013232e7168353efaa8a9362a6a8ab3965aa3bf72",
+  "files": 95,
+  "root_documents_left_unstaged": true,
+  "source_test_worktree_clean": true,
+  "true_base": "d314fb46c3a077e50e03c44a7e2af05b2556b275"
+}

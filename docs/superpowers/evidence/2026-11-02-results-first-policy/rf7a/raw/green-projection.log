@@ -1,0 +1,17 @@
+test_exact_fixture_projection_capacity_and_seed_stage_identity (tests.test_results_first_authorization.AuthorityProjectionTests.test_exact_fixture_projection_capacity_and_seed_stage_identity) ... ERROR
+test_fresh_markers_partial_publication_and_omitted_storage_reject (tests.test_results_first_authorization.AuthorityProjectionTests.test_fresh_markers_partial_publication_and_omitted_storage_reject) ... ok
+test_real_child_membership_snapshot_is_independent_of_parent (tests.test_results_first_authorization.AuthorityProjectionTests.test_real_child_membership_snapshot_is_independent_of_parent) ... ok
+
+======================================================================
+ERROR: test_exact_fixture_projection_capacity_and_seed_stage_identity (tests.test_results_first_authorization.AuthorityProjectionTests.test_exact_fixture_projection_capacity_and_seed_stage_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 197, in test_exact_fixture_projection_capacity_and_seed_stage_identity
+    self.assertNotEqual(trajectory_rng(dict(base,stage='development')).random(),trajectory_rng(dict(base,stage='pilot')).random())
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'tuple' object has no attribute 'random'
+
+----------------------------------------------------------------------
+Ran 3 tests in 16.599s
+
+FAILED (errors=1)

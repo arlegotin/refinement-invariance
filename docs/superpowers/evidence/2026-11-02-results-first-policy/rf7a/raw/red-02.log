@@ -1,0 +1,169 @@
+test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery) ... FAIL
+test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed) ... FAIL
+test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) ... 
+  test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10da2dbc0>) ... FAIL
+  test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc32020>) ... FAIL
+  test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc32200>) ... FAIL
+  test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc30fe0>) ... FAIL
+  test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc31e40>) ... ERROR
+  test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc323e0>) ... ERROR
+  test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc309a0>) ... FAIL
+  test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc304a0>) ... FAIL
+test_rehashed_authority_substitutions_and_missing_second_stop_reject (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_rehashed_authority_substitutions_and_missing_second_stop_reject) ... FAIL
+test_two_stopped_source_distinct_histories_validate_without_live_producers (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_two_stopped_source_distinct_histories_validate_without_live_producers) ... ok
+
+======================================================================
+ERROR: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc31e40>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 167, in test_legacy_producers_reject_before_discovery_or_rng
+    with self.assertRaisesRegex((IntegrityError,ValueError),'legacy production'):operation()
+                                                                                 ^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 162, in <lambda>
+    lambda:collect_trajectory_profiles(config),lambda:collect_trajectory_calibration(config),lambda:admit_execution(config,purpose='calibration'),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_profiles.py", line 171, in collect_trajectory_profiles
+    with _open_stage_execution(config,purpose="calibration",operation_kind="calibration") as execution:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 242, in _open_stage_execution
+    return _StageExecution(config,purpose=purpose,operation_kind=operation_kind,store=store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 84, in __init__
+    raise GateError('unfinished operation has unknown work; no automatic resume')
+rilo.runner.GateError: unfinished operation has unknown work; no automatic resume
+
+======================================================================
+ERROR: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc323e0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 167, in test_legacy_producers_reject_before_discovery_or_rng
+    with self.assertRaisesRegex((IntegrityError,ValueError),'legacy production'):operation()
+                                                                                 ^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 162, in <lambda>
+    lambda:collect_trajectory_profiles(config),lambda:collect_trajectory_calibration(config),lambda:admit_execution(config,purpose='calibration'),
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 388, in collect_trajectory_calibration
+    with _open_stage_execution(config,purpose="calibration",operation_kind="calibration") as execution:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 242, in _open_stage_execution
+    return _StageExecution(config,purpose=purpose,operation_kind=operation_kind,store=store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_execution_scope.py", line 84, in __init__
+    raise GateError('unfinished operation has unknown work; no automatic resume')
+rilo.runner.GateError: unfinished operation has unknown work; no automatic resume
+
+======================================================================
+FAIL: test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 131, in test_decision_context_storage_and_role_substitutions_reject_before_discovery
+    module=self.module()
+           ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 53, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.trajectory_results_first'),'fresh immutable authority module is missing')
+AssertionError: unexpectedly None : fresh immutable authority module is missing
+
+======================================================================
+FAIL: test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 74, in test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed
+    module=self.module()
+           ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 53, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.trajectory_results_first'),'fresh immutable authority module is missing')
+AssertionError: unexpectedly None : fresh immutable authority module is missing
+
+======================================================================
+FAIL: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10da2dbc0>)
+----------------------------------------------------------------------
+ValueError: profiling is calibration only
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 167, in test_legacy_producers_reject_before_discovery_or_rng
+    with self.assertRaisesRegex((IntegrityError,ValueError),'legacy production'):operation()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "legacy production" does not match "profiling is calibration only"
+
+======================================================================
+FAIL: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc32020>)
+----------------------------------------------------------------------
+rilo.artifacts.IntegrityError: frozen stopped storage membership/size changed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 167, in test_legacy_producers_reject_before_discovery_or_rng
+    with self.assertRaisesRegex((IntegrityError,ValueError),'legacy production'):operation()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "legacy production" does not match "frozen stopped storage membership/size changed"
+
+======================================================================
+FAIL: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc32200>)
+----------------------------------------------------------------------
+rilo.artifacts.IntegrityError: frozen stopped storage membership/size changed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 167, in test_legacy_producers_reject_before_discovery_or_rng
+    with self.assertRaisesRegex((IntegrityError,ValueError),'legacy production'):operation()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "legacy production" does not match "frozen stopped storage membership/size changed"
+
+======================================================================
+FAIL: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc30fe0>)
+----------------------------------------------------------------------
+ValueError: profiling is calibration only
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 167, in test_legacy_producers_reject_before_discovery_or_rng
+    with self.assertRaisesRegex((IntegrityError,ValueError),'legacy production'):operation()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "legacy production" does not match "profiling is calibration only"
+
+======================================================================
+FAIL: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc309a0>)
+----------------------------------------------------------------------
+rilo.artifacts.IntegrityError: frozen stopped storage membership/size changed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 167, in test_legacy_producers_reject_before_discovery_or_rng
+    with self.assertRaisesRegex((IntegrityError,ValueError),'legacy production'):operation()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "legacy production" does not match "frozen stopped storage membership/size changed"
+
+======================================================================
+FAIL: test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) (operation=<function ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng.<locals>.<lambda> at 0x10dc304a0>)
+----------------------------------------------------------------------
+rilo.artifacts.IntegrityError: require exact actual TRAJ-005/006 records
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 167, in test_legacy_producers_reject_before_discovery_or_rng
+    with self.assertRaisesRegex((IntegrityError,ValueError),'legacy production'):operation()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "legacy production" does not match "require exact actual TRAJ-005/006 records"
+
+======================================================================
+FAIL: test_rehashed_authority_substitutions_and_missing_second_stop_reject (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_rehashed_authority_substitutions_and_missing_second_stop_reject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 108, in test_rehashed_authority_substitutions_and_missing_second_stop_reject
+    module=self.module()
+           ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 53, in module
+    self.assertIsNotNone(importlib.util.find_spec('rilo.trajectory_results_first'),'fresh immutable authority module is missing')
+AssertionError: unexpectedly None : fresh immutable authority module is missing
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.320s
+
+FAILED (failures=9, errors=2)

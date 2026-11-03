@@ -1,0 +1,27 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_results_first_authorization",
+    "tests.test_trajectory_execution_recovery",
+    "tests.test_trajectory_protocol",
+    "tests.test_results_first_execution.ResultsFirstExecutionTests.test_calibration_interruption_is_owned_and_cannot_retry",
+    "tests.test_results_first_execution.ResultsFirstExecutionTests.test_calibration_child_has_memory_limit_but_no_elapsed_slice",
+    "-v"
+  ],
+  "digest": "5599e0e09bb75e6902807b0cebb6c082b3861c8ea53db6b99baf991bfcbe39b7",
+  "elapsed_seconds": 352.7824897499522,
+  "exit": 0,
+  "files": 95,
+  "flags": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "head": "d314fb46c3a077e50e03c44a7e2af05b2556b275",
+  "source_tests_stable": true
+}

@@ -1,0 +1,28 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_results_first_authorization",
+    "tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests",
+    "tests.test_trajectory_execution_recovery.RecoveryInventoryPurityTests",
+    "tests.test_trajectory_execution_recovery.RecoveryPrefixTests",
+    "tests.test_trajectory_execution_recovery.RecoverySingleAttemptTests",
+    "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests.test_resolved_admission_survives_document_changes_through_report_and_audit",
+    "-v"
+  ],
+  "digest": "55fe35c0d8a6a6404827c7179a1113ed944a38003e676d98112a810c808fc1e0",
+  "elapsed_seconds": 126.6150593329221,
+  "exit": 1,
+  "files": 95,
+  "flags": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "head": "d314fb46c3a077e50e03c44a7e2af05b2556b275",
+  "source_tests_stable": true
+}

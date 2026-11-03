@@ -1,0 +1,21 @@
+{
+  "affected_status": "affected-01 running; failures observed; no passing claim",
+  "digest": "5599e0e09bb75e6902807b0cebb6c082b3861c8ea53db6b99baf991bfcbe39b7",
+  "files": 95,
+  "head": "d314fb46c3a077e50e03c44a7e2af05b2556b275",
+  "patch_sha256": "43d99d698de85e4a011ca80f699ce5e953940003540340adea707381bf0ec0dc",
+  "protected_bytes_unchanged": {
+    "data/manifests/main_population.json": true,
+    "data/manifests/seed_maps.json": true,
+    "data/manifests/trajectory_population.json": true,
+    "data/manifests/trajectory_seed_maps.json": true,
+    "src/rilo/generators.py": true,
+    "src/rilo/trajectory_config.py": true,
+    "src/rilo/trajectory_engine.py": true,
+    "src/rilo/trajectory_native.py": true,
+    "src/rilo/trajectory_steps.py": true,
+    "src/rilo/trajectory_tasks.py": true
+  },
+  "status": "VERIFICATION_PENDING",
+  "true_base": "d314fb46c3a077e50e03c44a7e2af05b2556b275"
+}

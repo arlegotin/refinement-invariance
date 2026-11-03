@@ -170,6 +170,8 @@ RF6's not-yet-produced qualification2 contract currently names future inference2
 
 This is a focused RF7 handoff requirement, not a second audit of authorization, qualification or report implementation.
 
+Ruling87's [child ancestry contract](2026-11-02-results-first-authority-field-contracts.md) is part of the RF7B handoff: validate the parent's six fresh anchors plus exact finalized protected stage/inference3/oracle1 as the child's ordered nine-reference ancestry. Parent protected/inference/oracle seals can contain overlapping cumulative prefixes; derive each owned duration once from its immutable operation identity. Preserve the child's separate clock and never add those parent totals again. RF7A keeps completed child admission closed until these strict new-kind joins exist.
+
 ## 7. Required pre-release evidence and practical limits
 
 Required focused tests:

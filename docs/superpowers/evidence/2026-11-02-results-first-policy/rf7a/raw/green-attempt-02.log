@@ -1,0 +1,45 @@
+test_decision_context_storage_and_role_substitutions_reject_before_discovery (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_decision_context_storage_and_role_substitutions_reject_before_discovery) ... ok
+test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed) ... ERROR
+test_legacy_producers_reject_before_discovery_or_rng (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_legacy_producers_reject_before_discovery_or_rng) ... ok
+test_rehashed_authority_substitutions_and_missing_second_stop_reject (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_rehashed_authority_substitutions_and_missing_second_stop_reject) ... ok
+test_two_stopped_source_distinct_histories_validate_without_live_producers (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_two_stopped_source_distinct_histories_validate_without_live_producers) ... ok
+
+======================================================================
+ERROR: test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed (tests.test_results_first_authorization.ResultsFirstAuthorizationTests.test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_results_first_authorization.py", line 95, in test_genuine_authority_and_explicit_fixture_protocol_remain_cold_and_lifecycle_closed
+    self.assertEqual(module.validate_results_first_authorization(ref,config=config,report_read=reader),value)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 212, in validate_results_first_authorization
+    value=_receipt(ref,KIND,report_read)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 52, in _receipt
+    return read_receipt(ref,kind)[0] if reader is None else reader.receipt_payload(ref,kind=kind)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 400, in receipt_payload
+    return self._validated(self._key(ref,'receipt',kind),lambda:_read_receipt_payload(ref,kind,report_read=self))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 344, in _validated
+    result=loader()
+           ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_read.py", line 400, in <lambda>
+    return self._validated(self._key(ref,'receipt',kind),lambda:_read_receipt_payload(ref,kind,report_read=self))
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 43, in _read_receipt_payload
+    return _read_receipt(ref,kind,report_read=report_read)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 63, in _read_receipt
+    _validate_payload(payload,config=payload['initial_config'],reader=report_read)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_results_first.py", line 194, in _validate_payload
+    provision=_read_resource_provision(value['initial_resource_provision'],config=initial,live=live,require_v2=True,report_read=reader)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 441, in _read_resource_provision
+    if live or require_v2:raise ValueError('report resource acquisition must be cold')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: report resource acquisition must be cold
+
+----------------------------------------------------------------------
+Ran 5 tests in 74.676s
+
+FAILED (errors=1)

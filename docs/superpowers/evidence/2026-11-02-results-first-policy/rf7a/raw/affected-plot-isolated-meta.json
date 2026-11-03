@@ -1,0 +1,23 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_trajectory_report_read.ReportReadScopeTests.test_new_field_operation_closure_is_required_and_guarded",
+    "-v"
+  ],
+  "digest": "87e91cb38feb0642a283fc6b63790c507cbd8ed1a69dc8577a3c2eacff82dcf7",
+  "elapsed_seconds": 3.100666582933627,
+  "exit": 0,
+  "files": 95,
+  "flags": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "head": "d314fb46c3a077e50e03c44a7e2af05b2556b275",
+  "source_tests_stable": true
+}

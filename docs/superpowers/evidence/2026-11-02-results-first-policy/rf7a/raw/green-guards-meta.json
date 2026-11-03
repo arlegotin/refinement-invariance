@@ -1,0 +1,27 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "unittest",
+    "tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_legacy_calibration_interruption_is_cold_and_cannot_retry",
+    "tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_legacy_calibration_cache_miss_rejects_before_attempt_or_collection",
+    "tests.test_trajectory_protocol.ProducerAttemptAndIndependentOracleTests.test_eta_output_extension_and_cold_lower_bound_calibration",
+    "tests.test_results_first_authorization.AuthorityClosureBoundaryTests",
+    "tests.test_trajectory_execution_recovery.RecoveryAuthorizationTests",
+    "-v"
+  ],
+  "digest": "2fc05affbf97d1a087eab874909e59bb3e498b2e7c265ebe640067b5462abce7",
+  "elapsed_seconds": 48.986300333053805,
+  "exit": 0,
+  "files": 95,
+  "flags": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "head": "d314fb46c3a077e50e03c44a7e2af05b2556b275",
+  "source_tests_stable": true
+}

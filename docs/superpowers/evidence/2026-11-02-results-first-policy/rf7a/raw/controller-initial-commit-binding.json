@@ -1,0 +1,18 @@
+{
+  "kind": "rf7a_controller_initial_commit_binding_v1",
+  "source_commit": "754cc3849b69b6eb51331a7fdeae36f69249f1e6",
+  "true_base": "d314fb46c3a077e50e03c44a7e2af05b2556b275",
+  "source_files": 95,
+  "source_hash": "32d2f2053a0fb4e8de38058013232e7168353efaa8a9362a6a8ab3965aa3bf72",
+  "all_current_git_and_snapshot_match": true,
+  "source_patch_sha256": "8907b525457a1add960dde958823e4914d986b0ada72addd95e51b5e3b5cab27",
+  "only_test_changes_since_reviewed_candidate": [
+    "tests/test_trajectories.py",
+    "tests/test_trajectory_analysis.py",
+    "tests/test_trajectory_report_read.py"
+  ],
+  "production_source_identical_to_reviewed_candidate": true,
+  "acceptance": false,
+  "open_review_finding": "I1 cold authority wrongly requests admission; originalactorfix required",
+  "r89_r90_test_delta_review": "PENDING with fixdelta"
+}

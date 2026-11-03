@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `666da3b2f96ce7200b93cbb4edd5946f500d149071ba52245a21fd0ef7aeb516`. The 85 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `69c65dffa9b4d838a408003737e2fcc0d781ffe90fe3a3234f50dd9155a3cfb1`. The 90 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -1277,6 +1277,81 @@ Split only the authorization call to require its actual missing-provision error,
 
 ```text
 - Ruling: extend RF6 test-only scope to split the fourth call in ExecutionPolicyTests.test_null_authorized_v3_fixture_is_constructible_but_not_production: preserve the first three closed/integration assertions exactly, require the existing explicit missing-resource-provision error for authorize_trajectory_protocol on the unprovisioned null-authority fixture, and retain all discovery/RNG/journal/claim/production/tamper/legacy guards. No production source change. Accept the full affected142 log as141passes plus1obsolete assertion failure, never as a passing gate; require the corrected complete policy test module GREEN on frozen final bytes, exact proof that this one test file is the only delta from reviewed d03, and scoped review of that delta instead of repeating unchanged142tests. Reason: the completed affected run proves the live provision guard acts before work, while this RF1-era blanket pending-integration message no longer describes implemented fixture paths; repeating unrelated scientific/closure tests adds no coverage. Cost if wrong: a relaxed expected error could hide admission or alter an unrelated check; use the narrow exact assertion, preserve all before-work sentinels and142raw failures, verify everyother production/test byte unchanged, run the entire amended policy module and review its exact delta before source acceptance.
+```
+
+</details>
+
+## 86. Project explicit fixture roles within existing invariants
+
+Use deterministic two-suite role lists and an unchanged common pilot interval; calibration draws only its first suite, and distinct PCG stage words separate pilot/frontier/protected data despite numeric overlap.
+
+**Cost if wrong:** A wrong role or seed map could pool data or reject fixtures; test exact projections/capacity/seed identities and genuine authority, preserving production ranges and all old/null-authority behavior.
+
+<details>
+<summary>Original ruling, ledger line 897</summary>
+
+```text
+- Ruling: pin explicit-authority fixture role suites from initial calibration pair[s,s+1] and unchanged common pilot interval[p,q], exactintegers0<=p<=s ands+7<=q<=6000000: calibrationcollectoronlys; eta/selection/development[s+1,s+2]; frontier[s+3,s+4]; pilotbase[p,p+1]withunchangedinterval; confirmatory[s+5,s+6]/fixedN2. Preserve existing two-suite fixture configs for every stage, productionfour-frontier/dedicatedranges and all old/null-authority behavior. Numeric pilot overlap is permitted only across distinct immutable stage words, so seeds/data are distinct; development roles intentionally share their pair and actual calibrationseed is separate. Reason: audit shows the proposed one-suite calibration/four-suite fixture frontier and numerically disjoint pilot range contradict the existing validator, which requires two suites and one interval containing every fixture role; stage-word separation resolves this without schema/validator/math changes. Cost if wrong: incorrect role/seed projection could pool data or reject valid fixtures; require exact config/range/capacity/rejection and seed-identity tests, genuine ordinary authority validation and independent source review before release, with no production promotion.
+```
+
+</details>
+
+## 87. Bind completed child ancestry without double charging
+
+Require the parent six fresh anchors plus exact protected stage/inference3/oracle1, preserving parent operation identities and an independent child clock; completed child admission stays closed until RF7B strict readers exist.
+
+**Cost if wrong:** Foreign outcomes or overlapping cumulative charges could corrupt lineage and cost; require ordered parent bindings, full kind joins and deduplicated clocks, with genuine membership and independent review before release.
+
+<details>
+<summary>Original ruling, ledger line 899</summary>
+
+```text
+- Ruling: require new explicit-authority child prior_stages to be exactly the parent six ordered fresh pre-confirmatory anchors followed by that exact parent finalized protected stage1, inference3 and numerical oracle1, all same parent protocol/config/source/N/settings with complete finalization3/index2/operation evidence. Deduplicate overlapping parent cumulative prefixes by owned operation identity and keep the child clock independent; no double charge. RF7A proves child membership/config projection but keeps completed child-protocol admission closed until RF7B strict new-kind readers exist; no placeholder future-kind acceptance or six-only child escape. Legacy/null-authority paths unchanged. Reason: the existing legacy replication extension accounts for parent protected/inference/oracle work, whereas applying only the six-anchor role rule to children would reject correct future accounting or omit parent evidence; pinning the exact forward contract avoids guessing schemas. Cost if wrong: a foreign outcome or overlapping cumulative charge could corrupt lineage/cost; test exact order/parent membership/full kind joins/nonoverlap and fresh child clocks in RF7B, plus genuine allocation/projection/rejection and explicit closure in RF7A, with independent source review before actual release.
+```
+
+</details>
+
+## 88. Preserve calibration coverage without a legacy production exception
+
+Reject the three patched legacy production paths before work and exercise interruption/cache/attempt integrity through genuine admitted schema2 fixture calibration, keeping historical incomplete flags and eta checks.
+
+**Cost if wrong:** Migration could lose a failure or cache invariant; require corresponding genuine fixture regressions and exact legacy guards without fabricated completed owners or relaxed validators.
+
+<details>
+<summary>Original ruling, ledger line 903</summary>
+
+```text
+- Ruling: migrate the three patched live legacy-production calibration tests to before-discovery/write rejection without changing the validator that prohibits legacy fixture profiling. Preserve interrupt/no-retry and finalized-cache/attempt-integrity coverage using genuine admitted schema2 null-authority calibration fixtures and actual worker/readback; interrupt only the child-collection boundary, never source/admission validators. Keep eta extension assertions and historical lower-bound/cap readback on valid cold incomplete histories; do not fabricate completed legacy calibration/owner receipts to keep patched success cases. Reason: required91gate exposed three incompatible legacy-production test paths, while the existing genuine new calibration test covers38profiles/resource/elapsed but not these additional lifetime/caching assertions. Cost if wrong: migration could silently lose a useful failure/cache invariant or introduce a production exemption; preserve explicit corresponding new-policy regressions, legacy before-work sentinels/cold flags and independent source review before release.
+```
+
+</details>
+
+## 89. Keep pure numerical conformance valid under producer guards
+
+Migrate only malformed legacy pilot/memory and admission tests to valid fixtures or existing pure planning, preserving stream/draw/degeneracy and memory-failure assertions without validator or math edits.
+
+**Cost if wrong:** A migration could hide an invariant; require both full amended modules, byte-identical production, raw failed gates and independent exact delta review, with no false whole-suite pass.
+
+<details>
+<summary>Original ruling, ledger line 905</summary>
+
+```text
+- Ruling: permit only tests/test_trajectories.py legacy-admission expectation and tests/test_trajectory_analysis.py invalid pure-fixture examples to migrate after affected01 exits: early historical-only legacy rejection retains no-work sentinels; valid legacy pilot initial/max2 preserves stream13/2000draws/shift-sign/degeneracy with no beyond2 expansion; retain14-value SD-only/flat expansion via accepted results-first production-shaped pure planning, respecting productionmin8 and independent minimum2 arithmetic3 without claiming fixtureN3. Memory-unresolved inference keeps frozen valid64MiB config and injects only the numeric bootstrap_budget working allowance downward, otherfieldsunchanged, no source/admission/provisionvalidator patch or publishedfake receipt. Require both amended fullmodules GREEN and exact production/other-test byte identity; no unrelated95/allaffected rerun solelytestchanges. Source17filefrozencandidate may receive staticreview while affected completes, with final tinytestdelta review/currentGitidentity beforeacceptance; anynewproductionfix invalidates that assumption. Reason: closed-config validation correctly rejects the formerly malformed test inputs and legacyproduction, while useful numerical conformance can remain under valid scopes without modifying kernels/validators/APIs. Cost if wrong: testmigration could lose an invariant or disguise a policy bypass; retain exact SD/seed/count/degeneracy/memorymapping checks and all raw failures, independent delta review and honest split-source coverage before release.
+```
+
+</details>
+
+## 90. Migrate the remaining calibration and shared-history tests honestly
+
+Use real schema2 child failure and published cold recovery input, preserving exact call/count/unknown-time assertions; keep plotting unchanged and retain its isolated and module results plus order concern.
+
+**Cost if wrong:** A migration could lose failure, prefix or figure coverage; retain real owners/exact counters/full amended module evidence and raw failed gates, with independent delta review and RF7C full release checks.
+
+<details>
+<summary>Original ruling, ledger line 909</summary>
+
+```text
+- Ruling: extend the approved test-only migration to the remaining child-calibration failure test and shared historical-prefix test: use a genuine admitted schema2 calibration fixture/real first worker/second child exception, exactly2 calls/attempt/no completedcache/incomplete accounting and known0 for an unclosed first owner; replace live legacy recovery preparation with the already published corrected cold input, retaining exactly2 unfinished validations/1recovery/2unfinishedrows/cold-owned equality. Add tests/test_trajectory_report_read.py scope alongside the two R89modules. Keep plotting source/test unchanged after its isolatedpass; preserve originalplotfailure and full-modulepass evidence and carry unreproduced order concern into RF7Cfull. Require amendedthree fullmodules and targetedlast trajectories rerun for the new incorrect partial-elapsed assertion, with allproduction/othertests byte-identical; never label original120 or77failedgates passing. Reason: new legacy guards correctly expose two more patched live-production fixtures, while the saved graph and supported fixture preserve their actual invariants without exceptions or fake elapsed. Cost if wrong: migration could lose partial-failure/caching/prefix or figure coverage; retain exact assertions/real owner checks/unchanged plotting/full module evidence, rawfailures and independent exact test-delta review before sourceacceptance, with fullintegratedrelease stillmandatory.
 ```
 
 </details>
