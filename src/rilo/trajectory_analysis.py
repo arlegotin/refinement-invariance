@@ -47,6 +47,8 @@ def pilot_sd(differences, config):
     n enters the suite slot to distinguish the initial/expanded checks; each
     check starts repetition0. No sign, mean, coverage simulation or stream14.
     """
+    from .execution_policy import require_trajectory_producer
+    require_trajectory_producer(config)
     if config['schema_version']==2:return _pilot_sd_v2(differences,config)
     a=_differences(differences);settings=config['statistics']['pilot'];n=len(a)
     if config['stage']!='pilot' or n not in (settings['initial_suites'],settings['max_suites']):
@@ -142,6 +144,8 @@ def _failed_pilot_sd_v2(config,n,*,reason=None,resource=False):
 
 def infer_endpoints(values,config,*,samples_root=None,source_tree_hash=None,protocol_hash=None,boundary=None):
     """Compute all three prespecified intervals; never select a favorable subset."""
+    from .execution_policy import require_trajectory_producer
+    require_trajectory_producer(config)
     if set(values)!={'primary','final_risk','D'}:
         raise ValueError('requires primary, final risk and D planned suite vectors')
     n=config['statistics']['fixed_n']

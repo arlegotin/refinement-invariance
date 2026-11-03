@@ -543,15 +543,12 @@ class ReportReadScopeTests(unittest.TestCase):
             self.assertFalse(read_unfinished_stage(ref)['observation_eligible'])
 
     def test_shared_historical_prefix_does_not_repeat_semantics(self):
-        from tests.test_trajectory_execution_recovery import recovery_fixture
+        from tests.results_first_history import historical_archive
         import rilo.trajectory_unfinished as unfinished
         import rilo.trajectory_recovery as recovery
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp).resolve();config,recovery_ref=recovery_fixture(root)
-            value=recovery.read_execution_recovery(recovery_ref)
-            protocol=prepare_trajectory_protocol(config,purpose='calibration',allocation=value['allocation'],
-                admission=value['original_admission'],execution_recovery=recovery_ref)
-            folder,ref,_,_,_=frozen_fixture(root/'current',config=config,protocol=protocol)
+            archive=historical_archive(Path(tmp).resolve())
+            folder=Path(archive['historical_inputs'][1]['path']).parent
             cold=_assemble_trajectory_report([folder])
             with patch.object(unfinished,'_validate',wraps=unfinished._validate) as calls, \
                     patch.object(recovery,'_read_execution_recovery',wraps=recovery._read_execution_recovery) as recovery_calls:

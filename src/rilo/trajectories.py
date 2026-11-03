@@ -33,12 +33,15 @@ def admit_execution(config, store=None, *, purpose='study', suite_id=None):
     Fixture admission does not create a claim-eligible production receipt.
     """
     config = validate_trajectory_config(config)
+    from .execution_policy import require_trajectory_producer
+    require_trajectory_producer(config)
     new=config['schema_version']==2
     if new and config['execution_scope']=='fixture':
         from .trajectory_protocol import validate_protocol
         path=Path(config['protocol_path'])
         if not path.is_file():raise ValueError('results-first operation closed without provisioned protocol; pending integration')
         protocol=validate_protocol(json.loads(path.read_text()),live=True)
+        if protocol['results_first_authorization'] is not None:raise ValueError('explicit authority lifecycle closed pending RF7B integration')
         if protocol['config']!=config or protocol['purpose']!=purpose:raise IntegrityError('execution differs from exact protocol')
     else:require_execution_supported(config)
     profiling = config['resources']['profiling']['enabled']
@@ -162,6 +165,8 @@ def _cheap_suite_identity(config,suite_id,store):
     if store is None:raise ValueError('public trajectory suite/twins require a SuiteStore')
     from .trajectory_execution_scope import _cheap_store_identity
     config=validate_trajectory_config(config)
+    from .execution_policy import require_trajectory_producer
+    require_trajectory_producer(config)
     from .trajectory_planning import _pilot_membership
     _pilot_membership(config,suite_id)
     _cheap_store_identity(config,store)

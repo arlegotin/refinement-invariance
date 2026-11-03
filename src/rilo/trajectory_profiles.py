@@ -167,6 +167,11 @@ def _fresh_child(request,timeout):
 
 def collect_trajectory_profiles(config):
     """Dedicated calibration only; never a statistical suite observation."""
+    from .trajectory_config import validate_trajectory_config
+    config=validate_trajectory_config(config)
+    from .trajectory_evidence import _legacy_cached_stage
+    cached=_legacy_cached_stage(config,Path(config['artifact_root'])/'calibration.json','trajectory_calibration_v1')
+    if cached is not None:return cached[1]
     from .trajectory_execution_scope import _open_stage_execution
     with _open_stage_execution(config,purpose="calibration",operation_kind="calibration") as execution:
         return _collect_trajectory_profiles_in_execution(config,execution)

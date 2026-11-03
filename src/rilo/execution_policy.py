@@ -87,3 +87,29 @@ def operation_policy(value=None) -> ExecutionPolicy:
     if isinstance(value,dict):return validate_execution_policy(value)
     elapsed_gate(value,elapsed_ns=0,legacy_limit_ns=600*10**9)
     return value
+
+
+def require_trajectory_producer(config):
+    """Prospective trajectory boundary; historical parsers never call this."""
+    from pathlib import Path
+    from .artifacts import IntegrityError, _read
+    from .trajectory_config import validate_trajectory_config
+    from .provenance import ROOT, digest
+    from .configuration import read_json
+    config=validate_trajectory_config(config)
+    if config['schema_version']==1 and config['execution_scope']=='production':
+        raise IntegrityError('legacy production is historical only; fresh execution requires results-first authority')
+    if config['execution_scope']=='fixture':
+        registry=Path(config['registry_path']).resolve();root=Path(config['artifact_root']).resolve()
+        if registry==ROOT/'data/manifests/registry.json' or root.is_relative_to(ROOT/'runs'):
+            raise IntegrityError('fixture conformance cannot bind actual registry/scientific roots')
+        path=Path(config['protocol_path'])
+        if path.exists() and read_json(path).get('config')!=config:
+            raise IntegrityError('fixture configuration differs from retained protocol identity')
+        for name in ('config.json','configuration.json'):
+            path=root/name
+            if path.exists() and read_json(path)!=config:raise IntegrityError('fixture differs from retained configuration')
+        path=root/'manifest.json'
+        if path.exists() and _read(path,'manifest')['provenance']['configuration_hash']!=digest(config):
+            raise IntegrityError('fixture configuration differs from retained manifest identity')
+    return config

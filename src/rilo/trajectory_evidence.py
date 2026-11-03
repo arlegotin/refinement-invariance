@@ -57,6 +57,10 @@ def _decode_receipt(ref,kind=None,*,report_read=None):
 
 def _read_receipt(ref,kind=None,*,report_read=None):
     payload,arrays=_decode_receipt(ref,kind,report_read=report_read)
+    if ref['kind']=='trajectory_results_first_authorization_v1':
+        from .trajectory_results_first import _validate_payload
+        if arrays:raise IntegrityError('authority cannot contain numerical arrays')
+        _validate_payload(payload,config=payload.get('initial_config'),reader=report_read)
     if ref['kind']=='trajectory_inference_v2':_validate_inference_v2_payload(payload,arrays,report_read=report_read)
     if ref['kind']=='trajectory_selection_v2':
         from .trajectory_oracle import _audit_selection_v2
@@ -368,7 +372,10 @@ def begin_producer_attempt(config,pointer,kind):
     """
     from .artifacts import _locked
     from .runner import GateError
-    config=validate_trajectory_config(config);pointer=Path(pointer).resolve()
+    config=validate_trajectory_config(config)
+    from .execution_policy import require_trajectory_producer
+    require_trajectory_producer(config)
+    pointer=Path(pointer).resolve()
     if kind not in ATTEMPT_KINDS:raise ValueError('unknown scientific producer attempt')
     pointer.parent.mkdir(parents=True,exist_ok=True)
     path=pointer.with_name(pointer.stem+'-attempt.json')
@@ -384,6 +391,10 @@ def begin_producer_attempt(config,pointer,kind):
 
 def collect_trajectory_calibration(config):
     """Task8 safe producer: bracket Task5 collection and finalize its exact costs."""
+    from .trajectory_config import validate_trajectory_config
+    config=validate_trajectory_config(config)
+    cached=_legacy_cached_stage(config,Path(config['artifact_root'])/'calibration.json','trajectory_calibration_v1')
+    if cached is not None:return cached[0]
     from .trajectory_execution_scope import _open_stage_execution
     with _open_stage_execution(config,purpose="calibration",operation_kind="calibration") as execution:
         return _collect_calibration_in_execution(config,execution)
@@ -407,6 +418,8 @@ def retain_trajectory_calibration(config,result):
 
 def _retain_calibration(config,result,execution=None):
     config=validate_trajectory_config(config)
+    from .execution_policy import require_trajectory_producer
+    require_trajectory_producer(config)
     if not config['resources']['profiling']['enabled']:
         raise ValueError('only explicit calibration can publish a profiling cost receipt')
     calibration_suite=config['suite_ids'][0] if config['execution_scope']=='fixture' else 10000000
@@ -442,10 +455,17 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
     import os
     from time import perf_counter_ns
     from .runner import _whole_peak,_storage_bytes,GateError
-    config=validate_trajectory_config(config);root=Path(root);root.mkdir(parents=True,exist_ok=True);pointer=Path(pointer)
+    config=validate_trajectory_config(config);root=Path(root);pointer=Path(pointer)
+    if not pointer.exists():
+        from .execution_policy import require_trajectory_producer
+        require_trajectory_producer(config)
+    root.mkdir(parents=True,exist_ok=True)
     if pointer.parent.resolve()!=root.resolve() or kind not in FINALIZED_KINDS:raise ValueError('invalid finalized stage destination/kind')
     if config['schema_version']==2:return _finalize_stage_v2(root,kind,value,pointer,config,execution,arrays)
-    if pointer.exists():return read_stage_receipt(read_json(pointer),kind)[0]
+    if pointer.exists():
+        cached=read_stage_receipt(read_json(pointer),kind)[0]
+        if cached['provenance']['configuration_hash']!=digest(config):raise IntegrityError('cached finalization configuration changed')
+        return cached
     journal=root/(pointer.stem+'-finalization.jsonl')
     if journal.exists():raise GateError('interrupted stage finalization has unknown work; no orphan adoption')
     if execution is not None:
@@ -833,3 +853,13 @@ def _validate_inference_v2_payload(payload,arrays,*,report_read=None):
     if (payload['claim_eligible'] is not False or payload['passed']!=expected or
             payload['claim_status']!=payload['inference']['claim_status']):raise IntegrityError('inference receipt summary differs from numeric payload')
     validate_inference_samples(payload,arrays,report_read=report_read)
+
+
+def _legacy_cached_stage(config,pointer,kind):
+    """Historical production cache only; a miss grants no producer admission."""
+    config=validate_trajectory_config(config);pointer=Path(pointer)
+    if config['schema_version']!=1 or config['execution_scope']!='production' or not pointer.exists():return None
+    ref=read_json(pointer);value=read_stage_receipt(ref,kind)[0]
+    if value['provenance']['configuration_hash']!=digest(config) or value.get('config',value.get('search_config',config))!=config:
+        raise IntegrityError('historical cache configuration differs from request')
+    return ref,value

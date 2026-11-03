@@ -381,12 +381,18 @@ class RecoveryAndResourcesTests(unittest.TestCase):
             c=default_config(Path(tmp),'development', policy='legacy_capped');c.update(run_id=12,replication_id=0)
             for m in c['method_configs']:
                 if 'rate' in m:m['rate']=.01
-            with patch('rilo.runner._registry_admits',return_value=None):
-                with self.assertRaisesRegex(ValueError,'verifier'):admit_execution(c,suite_id=6000000)
-            c['resources']['profiling']['enabled']=True;c['suite_ids']=[10000000]
-            for purpose in ('study','selection','freeze','report'):
-                with self.assertRaisesRegex(ValueError,'profiling'):admit_execution(c,purpose=purpose,suite_id=10000000)
-            with self.assertRaises(ValueError):collect_trajectory_profiles(settings(tmp))
+            before=list(Path(tmp).rglob('*'))
+            with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+                 patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')), \
+                 patch('rilo.runner._registry_admits',side_effect=AssertionError('registry')):
+                with self.assertRaisesRegex(ValueError,'legacy production is historical only'):
+                    admit_execution(c,suite_id=6000000)
+                c['resources']['profiling']['enabled']=True;c['suite_ids']=[10000000]
+                for purpose in ('study','selection','freeze','report'):
+                    with self.assertRaisesRegex(ValueError,'legacy production is historical only'):
+                        admit_execution(c,purpose=purpose,suite_id=10000000)
+                with self.assertRaises(ValueError):collect_trajectory_profiles(settings(tmp))
+            self.assertEqual(list(Path(tmp).rglob('*')),before)
 
     def test_native_sham_at_acceptance_crossing_final_milestone(self):
         from rilo.trajectory_engine import initial_pair,advance_pair
@@ -454,31 +460,29 @@ class RecoveryAndResourcesTests(unittest.TestCase):
 
     def test_calibration_child_failure_retains_planned_profiles_and_cost(self):
         import subprocess
-        from rilo.trajectory_config import default_config
-        from rilo.trajectory_profiles import collect_trajectory_profiles
-        with tempfile.TemporaryDirectory() as tmp:
-            fixture=settings(tmp);data=case(fixture)
-            c=default_config(Path(tmp),'development', policy='legacy_capped');c.update(run_id=12,replication_id=0,suite_ids=[10000000])
-            c['resources']['profiling']['enabled']=True
-            for m in c['method_configs']:
-                if 'rate' in m:m['rate']=.01
-            prov,evidence=build_provenance(c)
+        from rilo.trajectory_profiles import collect_trajectory_profiles,_worker
+        from rilo.trajectory_execution_scope import TrajectoryResourceStop,_operation_accounting
+        from tests.test_results_first_execution import operational_fixture
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp,calibration=True) as (c,protocol):
             count=[]
             def child(req,timeout):
                 count.append(1)
+                self.assertIsNone(timeout)
                 if len(count)==2:raise subprocess.CalledProcessError(1,['fixture-child'],stderr='fixture failure')
-                return dict(pid=len(count),dimension=2,peak_rss_bytes=1000,baseline_rss_bytes=1000,
-                    elapsed_ns=1,outer_elapsed_ns=2,collector='fixture',costs=None)
-            with patch('rilo.trajectory_protocol.preflight_execution'), \
-                 patch('rilo.trajectories.admit_execution',return_value=(c,prov,evidence,{})), \
-                 patch('rilo.trajectory_tasks.generate_regression_case',return_value=data), \
-                 patch('rilo.trajectory_profiles._fresh_child',side_effect=child), \
-                 patch('rilo.trajectory_execution_scope._StageExecution.fresh'):
-                from rilo.trajectory_execution_scope import TrajectoryResourceStop
-                with self.assertRaises(TrajectoryResourceStop):collect_trajectory_profiles(c)
+                result=_worker(req);result['outer_elapsed_ns']=result['elapsed_ns']
+                return result
+            with patch('rilo.trajectory_profiles._fresh_child',side_effect=child):
+                with self.assertRaisesRegex(TrajectoryResourceStop,'cost remains lower bound'):
+                    collect_trajectory_profiles(c)
             self.assertEqual(len(count),2)
-            self.assertFalse((Path(c['artifact_root'])/'calibration.json').exists())
-            self.assertTrue((Path(c['artifact_root'])/'calibration-attempt.json').exists())
+            root=Path(c['artifact_root'])
+            self.assertFalse((root/'calibration.json').exists())
+            self.assertTrue((root/'calibration-attempt.json').exists())
+            accounting=_operation_accounting(root)
+            self.assertFalse(accounting['accounting_complete'])
+            # No successful owner end exists: retain unknown work, never invent
+            # an exact partial duration from the first child observation.
+            self.assertEqual(accounting['known_elapsed_ns'],0)
 
     def test_published_receipt_without_successful_finalization_is_never_admitted(self):
         from rilo import trajectories as driver

@@ -90,7 +90,10 @@ def _roots(paths):
 
 def prepare_execution_recovery(config, *, original_admission, previous_report_input,
         actual_decision_records, allocation, prior_storage_roots, amendment):
-    config=validate_trajectory_config(config);check_recovery_purpose(config,'calibration')
+    config=validate_trajectory_config(config)
+    from .execution_policy import require_trajectory_producer
+    require_trajectory_producer(config)
+    check_recovery_purpose(config,'calibration')
     if Path(config['artifact_root']).name!='calibration':raise IntegrityError('initial recovery config must use calibration child root')
     verify_admission_snapshot(original_admission)
     original,_=read_receipt(original_admission,'trajectory_admission_v1')

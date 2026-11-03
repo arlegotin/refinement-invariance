@@ -15,7 +15,7 @@ from .trajectory_evidence import (publish_receipt,read_receipt,write_pointer,ver
     finalized_suites,suite_endpoints,resource_totals,read_stage_receipt,finalize_stage_receipt,FINALIZED_KINDS,finalization_references,suite_resource_measurements,begin_producer_attempt,verify_producer_attempt)
 from .trajectory_analysis import pilot_sd,infer_endpoints,bootstrap_budget
 from .runner import GateError
-from .execution_policy import require_execution_supported
+from .execution_policy import require_execution_supported, require_trajectory_producer
 
 PROTOCOL_FIELDS={'schema_version','kind','state','seal_hash','claim_eligible','purpose','config','provenance',
     'provenance_evidence','allocation','admission','selection','pilot','prior_stages','reservation','parent','finalization_evidence'}
@@ -126,14 +126,25 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
     deliberately have no production eligibility or synthetic allocation receipt.
     """
     config=validate_trajectory_config(config)
+    require_trajectory_producer(config)
     new=config['schema_version']==2
     if new:
         if execution_recovery is not None:raise ValueError('results-first cannot wrap capped recovery')
         _new_planning_references([] if prior_stages is None else prior_stages,pilot)
-        if any(v is not None for v in (allocation,admission)):
-            raise ValueError('results-first operational evidence is closed pending RF7 integration')
-        if config['execution_scope']=='production' or results_first_authorization is not None:
-            require_execution_supported(config)
+        if results_first_authorization is None:
+            if any(v is not None for v in (allocation,admission)):
+                raise ValueError('results-first explicit authority required for allocation; pending RF7 integration')
+            if config['execution_scope']=='production':require_execution_supported(config)
+        else:
+            from .trajectory_results_first import validate_results_first_authorization,_allocation
+            authority=validate_results_first_authorization(results_first_authorization,config=config,live=True)
+            _allocation(allocation,config)
+            if admission is not None:raise IntegrityError('new authority requires null admission')
+            from .trajectory_results_first import _validate_authority_protocol
+            _validate_authority_protocol(dict(config=config,results_first_authorization=results_first_authorization,
+                provenance=authority['provenance'],allocation=allocation,admission=admission,resource_provision=resource_provision,
+                parent=parent,purpose=purpose,prior_stages=[] if prior_stages is None else prior_stages,
+                selection=_selection_ref(config),pilot=pilot))
         if resource_provision is not None:
             from .resource_provision import _require_resource_provision_v2
             _require_resource_provision_v2(resource_provision,config=config,live=True)
@@ -160,7 +171,7 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
         allocation=allocation,admission=admission,selection=_selection_ref(config),pilot=pilot,
         prior_stages=[] if prior_stages is None else copy.deepcopy(prior_stages),reservation=None,parent=parent)
     if new:
-        protocol.update(schema_version=3,kind='trajectory_protocol_v3',results_first_authorization=None,resource_provision=resource_provision)
+        protocol.update(schema_version=3,kind='trajectory_protocol_v3',results_first_authorization=copy.deepcopy(results_first_authorization),resource_provision=resource_provision)
     if execution_recovery is not None:
         protocol.update(schema_version=2,kind='trajectory_protocol_v2',execution_recovery=copy.deepcopy(execution_recovery))
     # Fixture config helpers carry placeholder selection hashes; no claim can use them.
@@ -195,9 +206,9 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
         _validate_recovery_binding(protocol,live=live,report_read=report_read)
     if new:
         if type(protocol['claim_eligible']) is not bool:raise ValueError('claim eligibility must be boolean')
-        if production or protocol['results_first_authorization'] is not None:
-            require_execution_supported(config)
-        if protocol['claim_eligible']:raise ValueError('fixture is never claim eligible')
+        explicit=protocol['results_first_authorization'] is not None
+        if production and not explicit:require_execution_supported(config)
+        if not production and protocol['claim_eligible']:raise ValueError('fixture is never claim eligible')
         if protocol['resource_provision'] is None:
             if live or sealed or protocol['state']=='sealed':raise ValueError('results-first operations/seals require a resource provision')
         else:
@@ -206,8 +217,11 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
             if provision['source_tree_hash']!=protocol['provenance']['source_tree_hash']:
                 raise IntegrityError('protocol/provision source mismatch')
             if report_read is not None:report_read.mark_nonreusable('results-first physical provision cold validation')
-        if any(protocol[k] is not None for k in ('allocation','admission')):
-            raise ValueError('results-first operational evidence is closed pending RF7 integration')
+        if not explicit and any(protocol[k] is not None for k in ('allocation','admission')):
+            raise ValueError('results-first explicit authority required for allocation; pending RF7 integration')
+        if explicit:
+            from .trajectory_results_first import _validate_authority_protocol
+            _validate_authority_protocol(protocol,live=live,reader=report_read)
         _new_planning_references(protocol['prior_stages'],protocol['pilot'])
         if protocol['reservation'] is not None and (protocol['state']!='sealed' or protocol['pilot'] is None):
             raise ValueError('reservation requires a sealed SD-derived protected plan')
@@ -247,7 +261,7 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
         if protocol['state']=='sealed':
             _validate_frozen_plan_v2(config,planning,provision)
             if protocol['reservation'] is not None:_validate_reservation_v2(protocol['reservation'],config,planning,report_read=report_read)
-    if production:
+    if production and not new:
         allocation=(read_receipt(protocol['allocation'],'trajectory_allocation_v1')[0] if report_read is None else report_read.receipt_payload(protocol['allocation'],kind='trajectory_allocation_v1'))
         if allocation['run_id']!=config['run_id'] or allocation['replication_id']!=config['replication_id'] or config['replication_id'] not in allocation['allocated_replication_ids']:
             raise IntegrityError('immutable allocation does not admit this identity')
@@ -263,7 +277,7 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
             planning=verify_pilot_plan(protocol['pilot'],config,protocol['provenance'])
             validate_reservation(protocol['reservation'],config,planning)
             if protocol['reservation']['status']!='feasible':raise GateError('confirmation and equal-N replication not reserved')
-    elif protocol['allocation'] is not None or protocol['admission'] is not None:
+    elif not (new and protocol['results_first_authorization'] is not None) and (protocol['allocation'] is not None or protocol['admission'] is not None):
         raise ValueError('fixtures cannot carry production allocation/admission')
     for ref in protocol['prior_stages']:
         prior=((read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))[0] if report_read is None else
@@ -384,6 +398,8 @@ def math_ceil(value):
 
 
 def freeze_trajectory_protocol(protocol,output):
+    validate_trajectory_config(protocol['config']);require_trajectory_producer(protocol['config'])
+    if protocol.get('results_first_authorization') is not None:raise GateError('explicit authority protected freeze closed pending RF7B integration')
     if protocol.get('kind')=='trajectory_protocol_v3':
         if protocol['config']['stage']!='confirmatory':raise ValueError('only confirmation is frozen')
         if protocol['config']['execution_scope']!='fixture':raise GateError('results-first production freeze closed pending RF7 integration')
@@ -448,6 +464,7 @@ def _admit_pilot_expansion(config,provenance,suite_id):
 def preflight_execution(config,*,purpose='study',suite_id=None):
     """Static production gate before environment discovery on every driver route."""
     config=validate_trajectory_config(config)
+    require_trajectory_producer(config)
     if config['schema_version']==1:bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown execution purpose')
     path=Path(config['protocol_path'])
@@ -466,9 +483,11 @@ def preflight_execution(config,*,purpose='study',suite_id=None):
 def admit_execution(config,provenance,*,purpose='study',suite_id=None):
     """Exact Task5 production seam; no discovery or draw is performed here."""
     config=validate_trajectory_config(config)
+    require_trajectory_producer(config)
     if config['schema_version']==1:bootstrap_budget(config)
     if purpose not in ('study','selection','calibration'):raise ValueError('unknown execution purpose')
     protocol=read_json(Path(config['protocol_path']))
+    if protocol.get('results_first_authorization') is not None:raise GateError('explicit authority lifecycle closed pending RF7B integration')
     validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
     if protocol['config']!=config or protocol['provenance']!=provenance or protocol['purpose']!=purpose:
         raise IntegrityError('execution differs from exact authorized configuration/provenance/purpose')
@@ -505,6 +524,7 @@ def admit_execution(config,provenance,*,purpose='study',suite_id=None):
 
 def authorize_trajectory_protocol(protocol,output):
     """Publish nonprotected exact-stage authorization before scientific work."""
+    validate_trajectory_config(protocol['config']);require_trajectory_producer(protocol['config'])
     validate_protocol(protocol,live=True)
     if protocol['config']['stage']=='confirmatory':raise ValueError('protected authorization requires freeze')
     if Path(output).resolve()!=Path(protocol['config']['protocol_path']).resolve():raise ValueError('authorization path differs')
@@ -532,6 +552,7 @@ def _stage_receipt(config,prov,snapshot,*,extra_elapsed_ns=0):
 def _pilot_check(config,prov,n):
     root=Path(config['artifact_root']);root.mkdir(parents=True,exist_ok=True);pointer=root/f'pilot-check-{n}.json'
     if pointer.exists():return read_receipt(read_json(pointer),'trajectory_pilot_check_v1')[0]
+    require_trajectory_producer(config)
     marker=root/f'pilot-check-{n}-start.json'
     if marker.exists():raise GateError('interrupted pilot SD check has unknown physical cost; no redraw')
     _atomic_write(marker,canonical(dict(configuration_hash=digest(config),n=n)),immutable=True)
@@ -666,6 +687,7 @@ def analyze_trajectories(protocol):
     if protocol['purpose']!='study':raise ValueError('only study inference')
     cached=_cached_inference(protocol)
     if cached is not None:return _join_linked_inference(protocol,cached)
+    require_trajectory_producer(protocol['config'])
     if not (Path(protocol['config']['artifact_root'])/'run-result.json').exists():
         raise GateError('fixed-N execution must finish before inference')
     began=perf_counter_ns();config=protocol['config'];root=Path(config['artifact_root'])
@@ -728,6 +750,7 @@ def replication_consensus(parent,children):
 
 
 def replicate_trajectories(protocol):
+    validate_trajectory_config(protocol['config']);require_trajectory_producer(protocol['config'])
     if protocol.get('kind')=='trajectory_protocol_v3':raise GateError('results-first protected replication closed pending RF7 integration')
     if protocol.get("kind")=="trajectory_protocol_v2":raise GateError("descriptive recovery forbids replication")
     validate_protocol(protocol,sealed=True,live=True)
@@ -796,6 +819,7 @@ def _retain_oracle(config,*,operation_policy=None):
         if not policy.wall_clock_termination:
             publish_oracle_operation(config,read_json(pointer),mode='cached_receipt_readback',started=began,clock=perf_counter_ns)
         return result
+    require_trajectory_producer(config)
     protocol=read_json(Path(config['protocol_path']));validate_protocol(protocol,sealed=True,live=True)
     if protocol['config']!=config:raise IntegrityError('oracle protocol/config mismatch')
     attempt=begin_producer_attempt(config,pointer,'trajectory_oracle_v1')

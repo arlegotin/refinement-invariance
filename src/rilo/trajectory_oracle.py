@@ -140,6 +140,14 @@ ETA_FIXTURE=dict(schema_version=1,name='well_conditioned_eta_v1',
 
 def collect_eta_controls(config,output):
     """Explicit producer of fixed-fixture controls; never called by report/audit."""
+    from .trajectory_config import validate_trajectory_config
+    from .execution_policy import require_trajectory_producer
+    config=validate_trajectory_config(config)
+    if config['schema_version']==1 and config['execution_scope']=='production' and Path(output).exists():
+        cached=load_eta_controls(output)
+        if cached['provenance']['configuration_hash']!=digest(config):raise IntegrityError('eta cache configuration changed')
+        return cached
+    require_trajectory_producer(config)
     from .trajectory_execution_scope import _open_stage_execution
     # V1 permits the historical standalone output root. V2 binds the root.
     from .configuration import read_json

@@ -606,57 +606,33 @@ class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
             historical=load_trajectory_inference(protocol,qualification_snapshot=result['replication_snapshot'])
             self.assertEqual(historical,result)
 
-    def test_calibration_interrupt_has_pre_collection_boundary_and_no_retry(self):
+    def test_legacy_calibration_interruption_is_cold_and_cannot_retry(self):
         from rilo.trajectory_profiles import collect_trajectory_profiles
-        from rilo.trajectory_config import default_config
-        from rilo.runner import GateError
+        from tests.results_first_history import historical_archive
+        from rilo.trajectory_unfinished import read_unfinished_stage
+        from rilo.configuration import read_json
         with tempfile.TemporaryDirectory() as tmp:
-            config=default_config(Path(tmp),'development', policy='legacy_capped')
-            config.update(run_id=12,replication_id=0,suite_ids=[10000000])
-            config['resources']['profiling']['enabled']=True
-            for method in config['method_configs']:
-                if 'rate' in method:method['rate']=.01
-            with patch('rilo.trajectory_protocol.preflight_execution'), \
-                 patch('rilo.trajectories.admit_execution',side_effect=RuntimeError('after start, before collection')):
-                with self.assertRaises(RuntimeError):collect_trajectory_profiles(config)
-            with patch('rilo.trajectory_protocol.preflight_execution'), \
-                 patch('rilo.trajectories.admit_execution',side_effect=AssertionError('readmission/recollection')):
-                with self.assertRaisesRegex(GateError,'lower.bound|unknown'):collect_trajectory_profiles(config)
-            self.assertTrue((Path(config['artifact_root'])/'calibration-attempt.json').exists())
+            archive=historical_archive(tmp);config=archive['config']
+            index=read_json(Path(archive['historical_inputs'][1]['path']))
+            attempts=[r for entry in index['stages'].values() for r in entry['attempts'] if r['kind']=='trajectory_unfinished_stage_v1']
+            self.assertEqual(read_unfinished_stage(attempts[0])['accounting_status'],'lower_bound')
+            before={p:p.read_bytes() for p in Path(config['artifact_root']).glob('*.jsonl')}
+            with patch('rilo.provenance.discover',side_effect=AssertionError('legacy discovery')),patch('rilo.trajectory_profiles._fresh_child',side_effect=AssertionError('legacy child')):
+                for _ in range(2):
+                    with self.assertRaisesRegex(IntegrityError,'legacy production'):collect_trajectory_profiles(config)
+            self.assertEqual({p:p.read_bytes() for p in Path(config['artifact_root']).glob('*.jsonl')},before)
 
-    def test_safe_calibration_wrapper_binds_attempt_and_reuses_finalized_cache(self):
-        import numpy as np
-        from rilo.trajectory_config import default_config
-        from rilo.trajectory_evidence import collect_trajectory_calibration,read_stage_receipt,retain_trajectory_calibration
-        from rilo.provenance import build_provenance
-        from tests.test_trajectories import settings,case
+    def test_legacy_calibration_cache_miss_rejects_before_attempt_or_collection(self):
+        from rilo.trajectory_evidence import collect_trajectory_calibration,retain_trajectory_calibration
+        from tests.results_first_history import historical_archive
         with tempfile.TemporaryDirectory() as tmp:
-            data=case(settings(tmp));config=default_config(Path(tmp),'development', policy='legacy_capped')
-            config.update(run_id=12,replication_id=0,suite_ids=[10000000])
-            config['resources']['profiling']['enabled']=True
-            for method in config['method_configs']:
-                if 'rate' in method:method['rate']=.01
-            prov,evidence=build_provenance(config)
-            protocol=Path(config['protocol_path']);protocol.parent.mkdir(parents=True,exist_ok=True);protocol.write_text('{}')
-            admission=dict(prior_scientific_elapsed_ns=0,prior_retained_artifact_bytes=0,prior_peak_rss_bytes=0)
-            child=dict(pid=123,dimension=2,peak_rss_bytes=1000,baseline_rss_bytes=1000,
-                       elapsed_ns=1,outer_elapsed_ns=2,collector='fixture',costs=None)
-            with patch('rilo.trajectory_protocol.preflight_execution'), \
-                 patch('rilo.trajectories.admit_execution',return_value=(config,prov,evidence,admission)), \
-                 patch('rilo.trajectory_tasks.generate_regression_case',return_value=data), \
-                 patch('rilo.trajectory_profiles._fresh_child',return_value=child), \
-                 patch('rilo.trajectory_execution_scope._StageExecution.fresh'), \
-                 patch('rilo.trajectory_protocol.validate_protocol'):
-                reference=collect_trajectory_calibration(config)
-            receipt,_=read_stage_receipt(reference)
-            self.assertEqual(receipt['accounting_status'],'exact');self.assertTrue(receipt['resource_passed'])
-            self.assertIn('attempt',receipt)
-            with patch('rilo.trajectory_profiles.collect_trajectory_profiles',side_effect=AssertionError('recollection')), \
-                 patch('rilo.trajectories.admit_execution',return_value=(config,prov,evidence,admission)):
-                self.assertEqual(collect_trajectory_calibration(config),reference)
-            unbracketed=copy.deepcopy(receipt);unbracketed.pop('attempt')
-            with self.assertRaisesRegex((ValueError,IntegrityError),'attempt'):
-                retain_trajectory_calibration(config,unbracketed)
+            archive=historical_archive(tmp);config=archive['config'];root=Path(config['artifact_root'])
+            self.assertFalse((root/'calibration.json').exists())
+            with patch('rilo.provenance.discover',side_effect=AssertionError('legacy discovery')),patch('rilo.trajectory_profiles._fresh_child',side_effect=AssertionError('legacy child')):
+                with self.assertRaisesRegex(IntegrityError,'legacy production'):collect_trajectory_calibration(config)
+                with self.assertRaisesRegex(IntegrityError,'legacy production'):retain_trajectory_calibration(config,{})
+            self.assertFalse((root/'calibration-attempt.json').exists())
+            self.assertFalse((root/'calibration.json').exists())
 
     def test_oracle_checks_non_diagonal_risk_signal_and_reassociated_product(self):
         from types import SimpleNamespace
@@ -710,33 +686,22 @@ class ProducerAttemptAndIndependentOracleTests(unittest.TestCase):
             Path(eta['attempt']['path']).write_text('{}')
             with self.assertRaises(IntegrityError):load_eta_controls(output)
 
-    def test_eta_output_extension_and_lower_bound_calibration_final_seal(self):
+    def test_eta_output_extension_and_cold_lower_bound_calibration(self):
         from rilo.trajectory_oracle import collect_eta_controls,load_eta_controls
-        from rilo.trajectory_evidence import (begin_producer_attempt,retain_trajectory_calibration,
-            read_stage_receipt,resource_totals)
-        from rilo.trajectory_config import default_config
-        from rilo.provenance import digest
+        from tests.results_first_history import historical_archive
+        from rilo.trajectory_unfinished import read_unfinished_stage
+        from rilo.trajectory_reporting import assemble_trajectory_report
+        from rilo.configuration import read_json
         with tempfile.TemporaryDirectory() as tmp:
             eta=collect_eta_controls(fixture_config(tmp),Path(tmp)/'controls.receipt')
             self.assertEqual(load_eta_controls(Path(tmp)/'controls.receipt'),eta)
-            config=default_config(Path(tmp)/'calibration','development', policy='legacy_capped')
-            config.update(run_id=12,replication_id=0,suite_ids=[10000000])
-            config['resources']['profiling']['enabled']=True
-            for method in config['method_configs']:
-                if 'rate' in method:method['rate']=.01
-            pointer=Path(config['artifact_root'])/'calibration.json'
-            attempt=begin_producer_attempt(config,pointer,'trajectory_calibration_v1')
-            path=Path(config['protocol_path']);path.parent.mkdir(parents=True,exist_ok=True);path.write_text('{}')
-            raw=dict(kind='trajectory_calibration_v1',claim_eligible=False,
-                provenance={'configuration_hash':digest(config)},suite_id=10000000,profiles=[{}]*38,
-                resource_gate=dict(accounting_complete=False,status='resource_blocked',peak_rss_bytes=0),
-                admission=dict(prior_scientific_elapsed_ns=0,prior_retained_artifact_bytes=0,prior_peak_rss_bytes=0),
-                elapsed_ns=42,attempt=attempt)
-            ref=retain_trajectory_calibration(config,raw);value,_=read_stage_receipt(ref)
+            archive=historical_archive(Path(tmp)/'history')
+            index=read_json(Path(archive['historical_inputs'][1]['path']))
+            attempts=[r for entry in index['stages'].values() for r in entry['attempts'] if r['kind']=='trajectory_unfinished_stage_v1']
+            value=read_unfinished_stage(attempts[0])
             self.assertEqual(value['accounting_status'],'lower_bound')
-            self.assertEqual(value['finalization']['accounting_status'],'lower_bound')
-            self.assertFalse(value['resource_passed'])
-            self.assertFalse(resource_totals([ref])['accounting_complete'])
+            self.assertFalse(value['accounting_complete']);self.assertFalse(value['resource_ceiling_certified'])
+            self.assertFalse(assemble_trajectory_report([Path(archive['historical_inputs'][1]['path']).parent])[0]['resources']['accounting_complete'])
 
     def test_interrupted_child_oracle_keeps_numeric_outcome_in_historical_snapshot(self):
         from rilo.trajectory_protocol import collect_trajectory_oracle,replicate_trajectories,load_trajectory_inference

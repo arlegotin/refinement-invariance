@@ -158,6 +158,13 @@ class EvidenceClosure:
                 if not isinstance(declaration,dict):return
                 if declaration.get('kind')=='resource_inventory_v2':
                     self._resource_read.resource_inventory(ref)
+                elif declaration.get('kind')=='trajectory_results_first_authorization_v1':
+                    # A complete tentative typed owner installs contextual byte
+                    # semantics before a flat reference list visits documents.
+                    # Reuse BI's atomic closure adoption; no path-only aliases.
+                    candidate=EvidenceClosure()
+                    candidate.file(dict(ref,kind=declaration['kind']))
+                    self._adopt_view(candidate._validated_view())
                 elif declaration.get('kind')=='trajectory_protocol_v3':
                     self._prebind_resources(declaration,root)
                 return
@@ -268,6 +275,10 @@ class EvidenceClosure:
             if path!=Path(raw['path']).parent.parent/stage['finalization_pointer'] or value['payload']!=stage['finalization']:
                 raise IntegrityError('new stage seal closure must own its exact canonical file/payload')
             self._retain(ref,root)
+        if isinstance(value,dict) and value.get('kind')=='trajectory_results_first_authorization_v1':
+            from .trajectory_results_first import _retain_authority_closure
+            _retain_authority_closure(self,dict(path=str(path),sha256=ref['sha256'],kind=value['kind']))
+            return
         if isinstance(value,dict) and value.get('kind')=='trajectory_admission_v1':
             from .trajectory_evidence import _admission_closure
             contextual,documents=_admission_closure(dict(path=str(path),sha256=ref['sha256'],kind='trajectory_admission_v1'),report_read=self._report_read)
@@ -302,7 +313,7 @@ class EvidenceClosure:
     def walk(self,value,root=None):
         # New planning graphs validate in a tentative closure. Only a complete
         # graph may install resource registrations or seen references here.
-        planning_kinds={'trajectory_selection_v2','trajectory_pilot_v2','trajectory_pilot_check_v2',
+        planning_kinds={'trajectory_results_first_authorization_v1','trajectory_selection_v2','trajectory_pilot_v2','trajectory_pilot_check_v2',
                         'trajectory_pilot_extension_v1','trajectory_replication_links_v1','trajectory_qualification_snapshot_v2'}
         typed=isinstance(value,dict) and {'path','sha256','kind'}<=set(value) and value['kind'] in planning_kinds
         snapshot=isinstance(value,dict) and value.get('kind')=='trajectory_qualification_snapshot_v2' and 'parent_protocol' in value

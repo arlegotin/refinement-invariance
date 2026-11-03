@@ -20,6 +20,8 @@ class TrajectoryResourceStop(GateError):
 class _StageExecution:
     def __init__(self, config, *, purpose, operation_kind, store=None):
         self.config=validate_trajectory_config(config)
+        from .execution_policy import require_trajectory_producer
+        require_trajectory_producer(self.config)
         _cheap_store_identity(self.config,store)
         from .trajectory_analysis import bootstrap_budget
         self.results_first=self.config['schema_version']==2
@@ -35,6 +37,10 @@ class _StageExecution:
             path=Path(self.config['protocol_path'])
             if not path.is_file():raise ValueError('results-first execution closed without provisioned protocol; pending integration')
             prepared=validate_protocol(json.loads(path.read_text()),live=True)
+            if prepared['results_first_authorization'] is not None:
+                from .trajectory_results_first import _validate_authority_protocol
+                _validate_authority_protocol(prepared,operation_kind=operation_kind)
+                raise GateError('explicit authority lifecycle closed pending RF7B integration')
             if prepared['config']!=self.config or prepared['purpose']!=purpose:raise IntegrityError('execution differs from authorization')
         if purpose not in ('study','selection','calibration'):
             raise ValueError('unknown execution purpose')

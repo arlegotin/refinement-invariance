@@ -112,6 +112,14 @@ def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline,exec
 
 def select_trajectory_rates(config,store):
     """Immutable development search store; never mutate its configuration per rate."""
+    from .trajectory_config import validate_trajectory_config
+    config=validate_trajectory_config(config)
+    from pathlib import Path
+    from .trajectory_evidence import _legacy_cached_stage
+    from .trajectory_execution_scope import _cheap_store_identity
+    _cheap_store_identity(config,store)
+    cached=_legacy_cached_stage(config,Path(config['artifact_root'])/'selection.json','trajectory_selection_v1')
+    if cached is not None:return cached[1]
     from .trajectory_execution_scope import _open_stage_execution
     with _open_stage_execution(config,purpose="selection",operation_kind="selection",store=store) as execution:
         return _select_trajectory_rates_in_execution(config,store,execution)

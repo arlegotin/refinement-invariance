@@ -150,6 +150,17 @@ class ResultsFirstExecutionTests(unittest.TestCase):
             seal.write_bytes(canonical(wrapper))
             with self.assertRaises((ValueError,IntegrityError)):load_completed_admission(root,key,protocol['provenance'])
 
+    def test_calibration_interruption_is_owned_and_cannot_retry(self):
+        from rilo.trajectory_evidence import collect_trajectory_calibration
+        with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp,calibration=True) as (config,protocol):
+            root=Path(config['artifact_root'])
+            with patch('rilo.trajectory_profiles._fresh_child',side_effect=RuntimeError('interrupted real admitted child boundary')):
+                with self.assertRaises(RuntimeError):collect_trajectory_calibration(config)
+            self.assertTrue((root/'calibration-attempt.json').exists())
+            self.assertFalse((root/'calibration.json').exists())
+            with patch('rilo.trajectory_profiles._fresh_child',side_effect=AssertionError('recollection')):
+                with self.assertRaisesRegex(GateError,'unknown|unfinished'):collect_trajectory_calibration(config)
+
     def test_calibration_child_has_memory_limit_but_no_elapsed_slice(self):
         from rilo.trajectory_evidence import collect_trajectory_calibration, read_stage_receipt
         from rilo.trajectory_profiles import _worker
@@ -166,6 +177,15 @@ class ResultsFirstExecutionTests(unittest.TestCase):
             self.assertTrue(result['resource_passed'])
             self.assertEqual(result['suite_id'],21)
             self.assertEqual(result['elapsed_ns'],760000*10**9)
+            with patch('rilo.trajectory_profiles._fresh_child',side_effect=AssertionError('cached recollection')):
+                self.assertEqual(collect_trajectory_calibration(config),ref)
+            from rilo.trajectory_evidence import retain_trajectory_calibration
+            unbracketed=copy.deepcopy(result);unbracketed.pop('attempt')
+            with self.assertRaisesRegex((ValueError,IntegrityError),'attempt'):
+                retain_trajectory_calibration(config,unbracketed)
+            with self.assertRaisesRegex(ValueError,'admitted operation owner'):
+                retain_trajectory_calibration(config,result)
+
 
     def test_live_capacity_never_rehashes_retained_payloads(self):
         from rilo.resource_provision import observe_resources,validate_resource_provision

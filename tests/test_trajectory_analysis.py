@@ -28,8 +28,31 @@ class TrajectoryAnalysisTests(unittest.TestCase):
         np.testing.assert_allclose(np.quantile(saved[0],[.025,.975]),[ordinary['lower'],ordinary['upper']])
 
     def test_pilot_uses_sd_only_and_retains_draws_without_stream14(self):
-        config=fixture_config('/tmp/not-drawn','pilot')
-        config['statistics']['pilot'].update(initial_suites=14,max_suites=28,bootstrap_resamples=2000)
+        from rilo.trajectory_config import default_config,validate_trajectory_config
+        from rilo.analysis import choose_suite_count
+        fixture=fixture_config('/tmp/not-drawn','pilot')
+        fixture['statistics']['pilot']['bootstrap_resamples']=2000
+        self.assertEqual(validate_trajectory_config(fixture),fixture)
+        values=np.array([-.01,.01])
+        a,draws=pilot_sd(values,fixture)
+        b,_=pilot_sd(values+10,fixture)
+        self.assertEqual(a['sd_precision_satisfied'],b['sd_precision_satisfied'])
+        self.assertEqual(a['used_suites'],2)
+        self.assertEqual(a['rng_spec']['stream_id'],13)
+        self.assertEqual(a['rng_spec']['phase'],'pilot')
+        self.assertEqual(len(draws),2000)
+        self.assertFalse(a['expand_for_sd'])
+        flat,_=pilot_sd(np.ones(2),fixture)
+        self.assertFalse(flat['sd_precision_satisfied'])
+        self.assertFalse(flat['expand_for_sd'])
+        self.assertIsNone(flat['required_n'])
+        # The production-shaped pure planning contract retains literal N14;
+        # no task, store, registry or scientific receipt is produced here.
+        config=default_config(Path('/tmp/pure-production-sd'),'pilot')
+        config.update(run_id=11,replication_id=0)
+        for method in config['method_configs']:method['rate']=.01
+        config['selection_binding']=dict(receipt_path='/tmp/selection.json',receipt_sha256='a'*64,selected_rates_hash='b'*64)
+        self.assertEqual(validate_trajectory_config(config),config)
         values=np.linspace(-.01,.01,14)
         a,draws=pilot_sd(values,config)
         b,_=pilot_sd(values+10,config)
@@ -39,7 +62,8 @@ class TrajectoryAnalysisTests(unittest.TestCase):
         self.assertEqual(a['rng_spec']['phase'],'pilot')
         self.assertEqual(len(draws),2000)
         self.assertEqual(a['sd_upper'],max(a['sd'],float(np.quantile(draws,.975))))
-        self.assertEqual(a['required_n'],3)
+        self.assertEqual(a['required_n'],8)
+        self.assertEqual(choose_suite_count(a['sd_upper'],.02,minimum=2),3)
         flat,_=pilot_sd(np.ones(14),config)
         self.assertFalse(flat['sd_precision_satisfied'])
         self.assertTrue(flat['expand_for_sd'])
@@ -89,8 +113,11 @@ class TrajectoryAnalysisTests(unittest.TestCase):
         negative,_=infer_endpoints({'primary':[.03,.031],'final_risk':[.1,.11],'D':[.01,.02]},c)
         self.assertEqual(negative['claim_status'],'nonpositive')
         self.assertFalse(negative['primary_positive'])
-        c['statistics']['bootstrap']['memory_bytes']=1
-        unresolved,draws=infer_endpoints({'primary':[-.03,-.031],'final_risk':[.1,.11],'D':[.01,.02]},c)
+        from rilo.trajectory_analysis import bootstrap_budget
+        budget=bootstrap_budget(c);budget['max_memory_bytes']=1
+        self.assertEqual(c['statistics']['bootstrap']['memory_bytes'],64*2**20)
+        with patch('rilo.trajectory_analysis.bootstrap_budget',return_value=budget):
+            unresolved,draws=infer_endpoints({'primary':[-.03,-.031],'final_risk':[.1,.11],'D':[.01,.02]},c)
         self.assertEqual(unresolved['claim_status'],'mc_precision_unresolved')
         self.assertTrue(all(len(a)==0 for a in draws.values()))
         self.assertIsNotNone(unresolved['endpoints']['primary']['student_t'])
