@@ -1,0 +1,7 @@
+# RF7B focused proof-layering preflight
+
+RF7B remains incomplete. The source snapshot for this read-only feasibility check is the returned97-file candidate `c1236e3eae18fe115f21df32e092ab6e0fbe55958b19b470c9da900078953814`, before the resumed R92–95 changes. It is not a source acceptance or scientific result.
+
+The [full builder check](rf7b-proof-layering-builder-check.md) identifies repeated complete ancestor validation through protocol, suite, pilot/inference and owner-prefix readers, plus an owned-stage barrier gap. Ruling95 adopts a private call-bound protocol/anchor proof, streamed constituent/prefix validation and complete typed stage obligations across direct reads, atomic closure adoption and fresh publication barriers. Scientific semantics, source/adoption proof and existing nonreusable markers remain exact; no global or cross-call cache, public trust/skip parameter or wire-schema change is adopted.
+
+The [brief](rf7b-proof-layering-builder-brief.md) pins the narrow question. [Controller identity proof](rf7b-controller-handoff-identity.json) verifies all current and extracted snapshot bytes at handoff; its ownership/status fields describe that historical capture. The original actor has since resumed. [Copy proof](copy-proof.json) binds these three exact artifacts. No tests, imports, Git operations or source edits were performed by the builder. Complete genuine lifecycle, required final gates, meaningful source commit and independent task review remain mandatory.

@@ -1,0 +1,8 @@
+{
+  "all_current_and_snapshot_hashes_match": true,
+  "full_old_inventory_recheck": false,
+  "head": "394304e8a639a5edb96da5258791b6e6bd27f2b2",
+  "snapshot": ".superpowers/sdd/2026-11-01-paired-training/rf7b-controller-handoff-source",
+  "source97_digest": "c1236e3eae18fe115f21df32e092ab6e0fbe55958b19b470c9da900078953814",
+  "source_owned_by": "root; sole original implementer awaiting clarification"
+}

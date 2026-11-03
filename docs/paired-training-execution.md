@@ -1,4 +1,14 @@
-# Bounded paired-training execution
+# Paired-training execution and results-first continuation
+
+Current status, 3 November 2026: the learning-benefit question remains open. The completed original diagnostic study found no new rule; the two later capped training attempts did not complete the planned comparison. Their exact outcomes below remain historical evidence. Future completion follows the [results-first design](superpowers/specs/2026-11-02-results-first-execution-design.md) and [execution plan](superpowers/plans/2026-11-02-results-first-execution.md), without elapsed-time termination. Earlier attempt-specific ceilings and authorizations below do not govern the fresh continuation.
+
+Source work has completed the policy, physical resource/inventory, precision, finite-selection/SD-planning and immutable fresh-authority components. [RF7A evidence](superpowers/evidence/2026-11-02-results-first-policy/rf7a/README.md) records accepted source `16b4080` and documentation `394304e`, including the corrected distinction between historical reads and live resource admission. RF7B is integrating resource renewal and completed owned inference/oracle execution; RF7C still owns field/public integration and full verification. These software milestones add no scientific learning result.
+
+Targeted checks now demonstrate genuine resource renewal and corrected cost accounting, but the complete miniature protected/inference/oracle/child pipeline has not passed. Integration exposed repeated ancestor validation and missing proof propagation at final barriers; the adopted fix validates the exact ancestry once per call while preserving complete fresh barrier checks. This is ongoing implementation work, not completed experimental evidence.
+
+After source review and freeze, the remaining work is publication of the unchanged interrupted evidence, then a freshly allocated complete training comparison, SD-driven sample planning, fixed-N protected inference and independent audit, with an independently seeded equal-N replication if a positive claim is made. Negative or imprecise outcomes still proceed to publication. A completion estimate requires the actual pilot sample count and measured throughput.
+
+## Historical capped attempts
 
 The research question is whether resistance to factorization rewrites improves prediction risk within a fixed training budget. The mathematical obstruction and the earlier search recovering the existing right_raw rule are separate results. This follow-up has not established a learning benefit: tuning remained unresolved, and the single corrected attempt completed only one of its two planned development suites before a resource gate closed. No frontier or protected comparison was run. The one retained suite is not a replacement for the planned comparison.
 

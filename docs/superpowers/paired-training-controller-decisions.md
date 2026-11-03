@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `69c65dffa9b4d838a408003737e2fcc0d781ffe90fe3a3234f50dd9155a3cfb1`. The 90 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `18e9f3837133cae9620526c3882acc6cc7f4a0d7d8c751cd79e918c15aac2614`. The 96 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -1352,6 +1352,96 @@ Use real schema2 child failure and published cold recovery input, preserving exa
 
 ```text
 - Ruling: extend the approved test-only migration to the remaining child-calibration failure test and shared historical-prefix test: use a genuine admitted schema2 calibration fixture/real first worker/second child exception, exactly2 calls/attempt/no completedcache/incomplete accounting and known0 for an unclosed first owner; replace live legacy recovery preparation with the already published corrected cold input, retaining exactly2 unfinished validations/1recovery/2unfinishedrows/cold-owned equality. Add tests/test_trajectory_report_read.py scope alongside the two R89modules. Keep plotting source/test unchanged after its isolatedpass; preserve originalplotfailure and full-modulepass evidence and carry unreproduced order concern into RF7Cfull. Require amendedthree fullmodules and targetedlast trajectories rerun for the new incorrect partial-elapsed assertion, with allproduction/othertests byte-identical; never label original120 or77failedgates passing. Reason: new legacy guards correctly expose two more patched live-production fixtures, while the saved graph and supported fixture preserve their actual invariants without exceptions or fake elapsed. Cost if wrong: migration could lose partial-failure/caching/prefix or figure coverage; retain exact assertions/real owner checks/unchanged plotting/full module evidence, rawfailures and independent exact test-delta review before sourceacceptance, with fullintegratedrelease stillmandatory.
+```
+
+</details>
+
+## 91. Bind suite constituents to their actual owner adoption
+
+Preserve suite2 field sets with strict initial-chain proof, then require exact same-owner adopted-state validation at live consumption and complete stage/report/barrier closure; no standalone completion or reuse rights.
+
+**Cost if wrong:** A chain-only consumer could borrow unused or foreign capacity; require negative successor/owner regressions, bounded replay and independent task review while preserving old/null exact behavior.
+
+<details>
+<summary>Original ruling, ledger line 920</summary>
+
+```text
+- Ruling: keep the existing completed-suite admission2/finalization2 field sets for genuine rule-enabled execution, dispatching through its fully validated explicit authority. Their effective provision must be a strict homogeneous provision2 chain descending from the exact protocol initial ref, and all suite admission/resource/seal refs must agree. This constituent cold proof alone grants no stage completion, owner handoff, scientific eligibility or reuse. Before live consumption under the active owner, and during enclosing finalization3/index2 validation and cold/owned stage/report closure including final barriers, stream-verify every retained suite gate against an actually adopted state in that exact owner prefix; a valid but unadopted successor or another owner's state must reject. Capture the effective state before suite start and prohibit adoption inside the suite. Preserve standalone rule-enabled suite/twins rejection and exact legacy/null-authority initial-equality behavior; no new suite schema/checkpoint/trust flag or generic skip parameter. Reason: existing suite2 payloads have no owner-prefix field and the adopted resource contract deliberately binds completion through finalization3/index2, so chain validation can establish only the constituent resource proof while actual adoption remains an enclosing-owner obligation. Cost if wrong: a chain-only reader or cache consumer could borrow unadopted capacity; require genuine adoption and forged-unused-successor/foreign-owner rejection through live consumption, cold/owned stage/report and final barriers, plus independent task review, with bounded replay and no current-tail reads.
+```
+
+</details>
+
+## 92. Retain terminal failure acknowledgment
+
+Use the existing overrun marker on terminal exceptions and preserve exact successful E/J/S; propagate failure if storage also cannot record that guard.
+
+**Cost if wrong:** A failed filesystem may leave uncertain visible bytes; never claim durable completion or automatic retry, and test negative guards and failure propagation.
+
+<details>
+<summary>Original ruling, ledger line 924</summary>
+
+```text
+- Ruling: use the existing finalization-pointer .overrun marker on every rule-enabled terminal publication exception, including a visible S followed by failed directory fsync, without adding a success-path write or changing E/J/S schemas. Completed reads and direct/merged owned barriers must reject the marker; failures poison the owner and forbid success or automatic retry. If the filesystem also rejects the failure-marker write, preserve the original exception with the explicit fencing failure and require controller resolution; no durable-fence guarantee is claimed for a filesystem that cannot record either operation. Reason: the existing negative completion guard is the smallest compatible acknowledgment of a reported terminal failure, while a second success marker or pending-token protocol would change the adopted terminal boundary. Cost if wrong: unrecorded catastrophic storage failure can leave visible but unacknowledged bytes; test reported-failure/no-success behavior, retained-marker/direct-owned/merged rejection and marker-write failure propagation, and never promote uncertain work as completed.
+```
+
+</details>
+
+## 93. Renew before complete selection trials
+
+Add a private complete-trial-start boundary with controlled forecasts, immutable resource context and durable adoption before next work; preserve learner isolation and scientific settings.
+
+**Cost if wrong:** An unsafe boundary or underestimated growth can mask shortage; test before-draw ordering, failed-current no-hook and exact trial completion.
+
+<details>
+<summary>Original ruling, ledger line 925</summary>
+
+```text
+- Ruling: require a private complete-trial-start resource boundary for rule-enabled selection before any next trial marker, allocation or numeric work, after the previous complete trial is durably published. Use controlled full-trial retained geometry/declared provision forecast and existing current-gate→immutable hook→direct-successor adoption→next-unit gate ordering. No callback occurs inside learner steps, an open suite/batch or partial trial; legacy/null-authority behavior and the callback field set stay exact. Reason: a tuning trial is a complete predictable work unit under the adopted including language; exposing only initial/final selection hooks would make renewal unreachable during the largest stage. Cost if wrong: a boundary inside incomplete work or an underestimated forecast could hide exhaustion; test two-trial prospective renewal, failed-current no-hook/no-draw, durable adoption before next trial and unchanged settings/denominators/math.
+```
+
+</details>
+
+## 94. Count each completed owner once in reports
+
+Allow the narrow trajectory report cost join to use immutable prefix operation identities and separate parent/child clocks rather than summing cumulative seals.
+
+**Cost if wrong:** Bad dedup could hide or double-charge work; require genuine complete-owner sums, fork/duration checks and cold/owned/legacy regressions.
+
+<details>
+<summary>Original ruling, ledger line 926</summary>
+
+```text
+- Ruling: extend RF7B scope narrowly to trajectory_reporting.py cumulative scientific-cost joins and its affected tests. Consume the accepted full immutable owner-prefix/operation-identity duration proof so phase/inference/oracle cumulative seals from the same root are charged once, including exact parent/child separation, with no scalar max used as a substitute for lineage. Preserve old report/capped histories, cost-window semantics and all source/numeric identities. Reason: the mandatory new report-input/qualification closure otherwise feeds cumulative new3 receipts into an old per-stage sum and can double-charge real work; this is necessary integration, not an unrelated renderer redesign. Cost if wrong: incorrect dedup can hide work or double-charge it; assert exact identity/duration sums, fork/disagreement rejection, cold/owned equality and legacy cost regression using genuine new completed owners.
+```
+
+</details>
+
+## 95. Validate exact ancestry once per call with full constituent obligations
+
+Adopt private active-call protocol/anchor capabilities and streamed owner/check-prefix witnesses, plus complete typed stage obligations across direct reads, closure adoption, atomic rollback and fresh barriers.
+
+**Cost if wrong:** An invalid capability or dropped negative/typed obligation could authorize wrong evidence; require exact identity/mode/owner and tamper/rollback tests, bounded streaming and complete genuine lifecycle before reviewed release.
+
+<details>
+<summary>Original ruling, ledger line 928</summary>
+
+```text
+- Ruling: adopt the focused RF7B builder's explicit single-validation-call frame, internally issued exact protocol/authority/closed-anchor capabilities, streamed adjacent owner/check-prefix witnesses and constituent-versus-completed-owner validation. Preserve every predicate and all ordinary/contextual/typed inventory/provision/bootstrap/stream/absence/location obligations; direct cold returns finish their ephemeral proof, while direct owned-stage reads register complete typed stage/prefix roots that survive atomic closure adoption and fresh final barriers. Bound anchor state to the exact closed graph (at most nine); stream arbitrary suite/check/event/provision/child histories and store no unbounded payload cache. Handles require active issuing-call identity/exact ref/config/mode/completed status; caller dictionaries, fake/stale/cross-call/in-progress handles, generic trusted/skip flags, globals/contextvars/LRU or disabled nonreusable markers grant nothing. Cold as-of proof and genuine current read-workspace safeguards stay distinct from live source/registry/durable-close/effective-resource admission. Allow narrow propagation through trajectory_planning.py binding/check/extension and trajectory_report_inputs.py view/result/merge/rollback seams, without numerical/planning/seed/wire-schema changes. Reason: full code inspection confirms same-call duplicate deletion alone leaves per-suite/pilot/inference and prior-END recursive graph expansion, and flat closure transfer misses suite-overrun absence; the explicit complete-protocol/constituent/prefix/full-owner separation removes the repeated semantics without weakening proof. Cost if wrong: a forged capability, wrong producing owner or lost rollback/barrier obligation could authorize invalid science; require call-count/identity/mode/cycle/retry tests, direct-owned and merged tamper/absence/atomicity tests, bounded streaming and the complete genuine protected-child-report lifecycle plus final required gates and independent task review before release.
+```
+
+</details>
+
+## 96. Stop only the obsolete pre-trial conformance traversal
+
+Conditionally interrupt the exact still-active RED19 child for the independently proven repeated-ancestry setup, preserving actual exit and frozen evidence before implementing the adopted proof layer.
+
+**Cost if wrong:** Partial baseline could be misreported; require real corrected regressions/full lifecycle and final gates, with no elapsed threshold, pass inference or scientific stop.
+
+<details>
+<summary>Original ruling, ledger line 930</summary>
+
+```text
+- Ruling: if temporary RF7B RED19 is still inside its pre-trial repeated ancestry setup, administratively interrupt only that exact conformance child after confirming its command/process identity; retain actual signal exit, full raw output and stable before/after manifests, and make no completed-second-test claim. Do not signal a completed or replaced process. Hold source/tests/HEAD until confirmed child exit, then prioritize R95 proof layering with focused regressions before the combined R93/R94 GREEN. Reason: the independent builder has now proven the current protocol/constituent path repeatedly expands already validated ancestry before reaching the trial hook; the first RED19 cost regression already failed as expected and continuing this obsolete setup cannot validate the newly adopted architecture. This is a correctness-driven diagnostic interruption, never an elapsed threshold, watchdog or scientific stopping rule. Cost if wrong: partial baseline could be mistaken for a completed gate or hide a test defect; preserve exact interruption/source identity and require real corrected focused/lifecycle/final gate exits, with no pass or actual-science release inferred.
 ```
 
 </details>

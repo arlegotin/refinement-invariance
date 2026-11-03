@@ -1,0 +1,23 @@
+{
+  "files": [
+    {
+      "bytes": 4312,
+      "copy": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7b-preflight/rf7b-proof-layering-builder-brief.md",
+      "sha256": "b8bcb6aed16d7f66da11b4eda8d167343f04a92d90927be9c6848a174559b057",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf7b-proof-layering-builder-brief.md"
+    },
+    {
+      "bytes": 31126,
+      "copy": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7b-preflight/rf7b-proof-layering-builder-check.md",
+      "sha256": "8e98f9a51d472d4fcd2c70ab83bdfe5b685e5d0075beb535382b043566789096",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf7b-proof-layering-builder-check.md"
+    },
+    {
+      "bytes": 405,
+      "copy": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7b-preflight/rf7b-controller-handoff-identity.json",
+      "sha256": "5d9aea1ec3d0f096854da3b3880864212755b4901f36a5e952ae5006ca89273f",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf7b-controller-handoff-identity.json"
+    }
+  ],
+  "kind": "rf7b_focused_proof_layering_preflight_copy_v1"
+}
