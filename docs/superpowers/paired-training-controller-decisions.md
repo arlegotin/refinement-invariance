@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `6559ed27d2aaa21a43c6f4552ff96fd687d740ac448df96e290e4a427b3d39f8`. The 77 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `666da3b2f96ce7200b93cbb4edd5946f500d149071ba52245a21fd0ef7aeb516`. The 85 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -1157,6 +1157,126 @@ Reuse the exact hash-bound protection-only chain walk to reject typed children b
 
 ```text
 - Ruling: permit BI3 I1's FIELD pre-read rejection pass to reuse the existing hash-bound protection-only resource declaration/whole-chain walker and bounded member lookup before declared input/config metadata reads. Retain only explicit root refs and their full immutable child-identity aggregate; later strict exact-config validation must match that fingerprint before typed authority is installed. config=None grants only rejection/protection, never closure/admission/cache proof or resource-root authority. Preserve rollback/preexisting roots and exact legacy metadata behavior; introduce no W/16 rejection ceiling on ordinary FIELD metadata. Reason: a forged run-role can point to a known predecessor backing before the genuine config is available; early small-file decoding alone either materializes it or imposes a new legacy size ceiling. Cost if wrong: protection recognition could accidentally grant authority or refresh identities; require forged-role/child-first/cold-owned/failure rollback tests plus matching-fingerprint enforcement and fresh scoped source review, without per-ancestor maps or generic trust flags.
+```
+
+</details>
+
+## 78. Bind pilot extensions to their live phase
+
+Keep the public extension signature and use a private context-local real phase owner for strict freshness/physical publication checks, resetting the binding on exit.
+
+**Cost if wrong:** A leaked or stale context could authorize the wrong phase; require genuine owner/config/protocol checks, mismatch/nesting/error-reset regressions and independent review, with no learner owner handle.
+
+<details>
+<summary>Original ruling, ledger line 860</summary>
+
+```text
+- Ruling: implement RF6 authorize_pilot_extension's fixed public signature through a private context-local binding to the sole real open pilot phase owner in trajectory_planning.py, installed/reset by trajectory_protocol.py only around that pilot loop. Use a context-manager/ContextVar with finally token reset; reject absent, nested, stale, foreign-config/protocol/source or non-phase/non-pilot owners before publication, preserving public signatures and no standalone extension rights. Run existing owner freshness/physical publication checks and charge validation/publication to that owner's one clock. Reason: the approved public signature has no execution argument yet extension must be published inside genuine ownership; a scoped internal binding supplies it without a global registry or test trust flag. Cost if wrong: leaked/stale context could authorize work outside the right phase; real-owner mismatch/nesting/exception-reset regressions and independent source review are required, and learners receive no owner handle or binding.
+```
+
+</details>
+
+## 79. Admit authorized pilot draws at the task boundary
+
+Allow only _draw admission to use the same strict immutable pilot prefix before RNG, preserving all generator and seed construction statements.
+
+**Cost if wrong:** Unauthorized draws or hidden mathematical changes would invalidate the study; require genuine expansion, early rejection, exact outside-prefix preservation and independent review.
+
+<details>
+<summary>Original ruling, ledger line 862</summary>
+
+```text
+- Ruling: extend RF6 only to the admission prefix of trajectory_tasks._draw: use the same strict config2 pilot admitted-prefix membership as the owner and top-level ingress, retaining exact nonpilot/legacy suite and stratum checks and validating seed identity/membership before the unchanged trajectory_rng call. Preserve public signatures, original config, every seed-construction statement and the full generator body; no alternate generator or bypass. Replace the old whole-file task-generator preservation assertion only with an exact outside-prefix/body preservation proof, keeping seed-map and four other mathematical files byte-identical. Reason: genuine 2-to-4 pilot execution passed authorized ownership then failed the unconditional base-suite check in _draw, so the existing scope cannot execute its required pilot expansion. Cost if wrong: an overbroad predicate could admit unauthorized draws or a preservation exception could hide mathematical changes; require real 2-to-4-to-8 fixture execution, absent/tampered-prefix rejection before RNG, exact preserved-body proof and independent task review.
+```
+
+</details>
+
+## 80. Distinguish fixture seals from SD planning
+
+Preserve null-authority no-pilot N2 conformance with genuine provision/source checks; supplied pilot evidence must fully derive feasible N2 and explicit-authority routes retain complete upstream proof.
+
+**Cost if wrong:** Conformance could be confused with scientific admission; pin false eligibility, missing-provision/invalid-pilot rejection, honest evidence labels and independent review.
+
+<details>
+<summary>Original ruling, ledger line 864</summary>
+
+```text
+- Ruling: preserve the existing null-authority no-pilot fixedN2 fixture seal as nonclaimable conformance, requiring genuine unchanged config/source, released provision2 and the protected resource forecast; this is not a completed SD-derived plan. If any pilot2 ref is supplied, strictly validate its full saved SD chain and derived feasible N2 before sealing, never ignore malformed or infeasible present evidence. RF7 explicit-authority fixtures and production still require their complete upstream role/pilot proofs. Reason: RF6 explicitly permits genuine sealed but unfinished fixture parent/children for incomplete qualification and preserves old null-authority conformance; the derived-N wording governs supplied planning evidence rather than manufacturing a new mandatory completed pilot for every conformance seal. Cost if wrong: a fixture shortcut could be mistaken for scientific admission; pin null-authority/fixedN2/false-eligibility boundaries, missing-provision and invalid-present-pilot rejection, label the evidence honestly and independently review it; no production/protected release is granted by RF6.
+```
+
+</details>
+
+## 81. Update the implemented stage boundary test
+
+Replace only the obsolete all-statistics-closed assertion with exact missing-provision and wrong-stage/protected-production rejection checks after RF6 fixture selection/pilot becomes available.
+
+**Cost if wrong:** A migration could erase a guard; retain explicit before-work negative regressions, failed raw logs, affected coverage and independent review.
+
+<details>
+<summary>Original ruling, ledger line 866</summary>
+
+```text
+- Ruling: permit the single obsolete RF3 all-new-statistics-closed assertion in tests/test_results_first_execution.py to migrate to exact missing-provision and mismatched-stage/unsupported protected-production rejection coverage now that RF6 fixture selection and pilot are implemented. Retain the real negative checks and every unrelated operational assertion; no blanket removal or permissive validation. Reason: affected68 gate failed only because a non-confirmation freeze now correctly reports its stage error rather than the former pending-integration message; the subsequent focused RED additionally exposes real present-pilot/forecast/oracle/stage-binding gaps that must be fixed in allowed source files. Cost if wrong: test migration could erase a protection; require explicit before-work rejection regressions and affected covering GREEN, retained failed logs and independent scoped task review.
+```
+
+</details>
+
+## 82. Overlap RF6 frozen review and final validation
+
+Reuse the exact frozen staged-candidate workflow for RF6, holding HEAD stable and requiring both final gate exits plus eventual patch/source identity before acceptance.
+
+**Cost if wrong:** A late failure or candidate drift invalidates acceptance; retain raw evidence, review fixes independently and release no downstream or actual work while unresolved.
+
+<details>
+<summary>Original ruling, ledger line 868</summary>
+
+```text
+- Ruling: overlap RF6 static task review with its two final required gates once the implementer provides a complete provisional VERIFICATION_PENDING report, full frozen source manifest and exact staged source patch. Hold HEAD22142a5 and all source/tests fixed throughout both gates; reviewer is read-only and cannot run duplicate tests. After both actual gate exits and scoped source commit, require patch bytes and every committed/current source blob to equal the reviewed candidate before applying its verdict; any failure/fix or identity mismatch invalidates provisional acceptance and routes new evidence/re-review. Reason: the already proven BI3 frozen-staged workflow avoids serializing independent static review behind unchanged-source validation, while HEAD stability prevents provenance races. Cost if wrong: a late failure can invalidate the candidate or review; retain all pending/failed evidence and allow no task completion, fix edits, downstream release or actual science before both gates and review resolve.
+```
+
+</details>
+
+## 83. Stop the proven recursive conformance test
+
+Administratively terminate the temporary evidence-readback loop after its real pilot owner has closed; preserve the interrupted gate and require the narrow cycle/transaction fix, fresh validation and exact delta review.
+
+**Cost if wrong:** An interruption could be mistaken for success or a time cap; retain actual signal/source identities and never accept the failed candidate or release science from it.
+
+<details>
+<summary>Original ruling, ledger line 872</summary>
+
+```text
+- Ruling: terminate only the temporary green-base conformance process for the proven new closure recursion, preserving its partial raw stdout, complete static before/after manifests and actual signal exit; invalidate the RF6 staged candidate acceptance. The pilot owner has genuinely closed and test is looping in finalized pilot-to-seal-to-raw evidence traversal because walk creates a fresh tentative closure before consulting seen refs. Root read exact walk302–320/_retain170–184 and fresh static reviewer independently confirmed the same cycle. After process exit, original actor fixes only the in-scope cycle/transaction regression, retains failed-candidate rollback and typed-finalization obligations even for earlier plain refs, and reruns required base/affected under new labels on corrected frozen bytes. Reason: this is a concrete correctness failure, not an elapsed/time/scientific cap; leaving an identified recursive test running produces no useful validation. Cost if wrong: administrative interruption could be confused with a passing or completed experiment; retain interruption identity and all old artifacts, require exact corrected source/delta review and real final gate exits, never accept the interrupted gate or release actual science from it.
+```
+
+</details>
+
+## 84. Verify the narrow relative-reference fix without repeating unchanged science
+
+Keep the genuine base03 result bound to candidate3, then require final-source focused relative/absolute and full affected closure tests plus exact scoped delta review.
+
+**Cost if wrong:** A namespace or reuse regression could be missed; test root/hash/kind/context/rollback/finalization, retain distinct source identities and require RF7 full integrated discovery without claiming a final-source whole-base rerun.
+
+<details>
+<summary>Original ruling, ledger line 882</summary>
+
+```text
+- Ruling: let the current frozen candidate3 required four-module base03 run finish because it validates the main completed I1/I2 and absolute-reference routes; after its actual exit, correct only the new repeated rooted-relative semantic-reference normalization and its tests, then require focused direct/owned relative-plus-absolute repeat/rejection/rollback/finalization regressions and the full affected owner/report/task modules on the final corrected bytes. Preserve the original base source identity/result and final-source manifests separately; do not claim one all-final-source whole-base pass or repeat unchanged finite-search/scientific execution solely to update a hash. If the fix changes planning, numerical producers, source guards or another concrete shared behavior, reassess coverage. Reason: this is a narrow path-normalization regression inside the correction, and the fix-loop explicitly calls for tests covering amended code rather than a ritual full-suite repetition; the user prioritizes real outcomes. Cost if wrong: a namespace or reused proof could be missed; require strict same-root/hash/kind/context/late-child checks, all affected closure regressions, exact candidate3-to-final delta review and current git/source proof before acceptance, retaining failed/interrupted evidence and mandatory RF7 integrated full discovery.
+```
+
+</details>
+
+## 85. Keep the null-authority policy test aligned with live provisioning
+
+Split only the authorization call to require its actual missing-provision error, retaining the firstthree closure assertions and every negative guard; verify the whole amended module and unchanged production bytes.
+
+**Cost if wrong:** An overly broad error assertion could hide admission; retain sentinels, all142raw results and exact one-test-file delta proof plus scoped review rather than rerun unrelated tests.
+
+<details>
+<summary>Original ruling, ledger line 888</summary>
+
+```text
+- Ruling: extend RF6 test-only scope to split the fourth call in ExecutionPolicyTests.test_null_authorized_v3_fixture_is_constructible_but_not_production: preserve the first three closed/integration assertions exactly, require the existing explicit missing-resource-provision error for authorize_trajectory_protocol on the unprovisioned null-authority fixture, and retain all discovery/RNG/journal/claim/production/tamper/legacy guards. No production source change. Accept the full affected142 log as141passes plus1obsolete assertion failure, never as a passing gate; require the corrected complete policy test module GREEN on frozen final bytes, exact proof that this one test file is the only delta from reviewed d03, and scoped review of that delta instead of repeating unchanged142tests. Reason: the completed affected run proves the live provision guard acts before work, while this RF1-era blanket pending-integration message no longer describes implemented fixture paths; repeating unrelated scientific/closure tests adds no coverage. Cost if wrong: a relaxed expected error could hide admission or alter an unrelated check; use the narrow exact assertion, preserve all before-work sentinels and142raw failures, verify everyother production/test byte unchanged, run the entire amended policy module and review its exact delta before source acceptance.
 ```
 
 </details>

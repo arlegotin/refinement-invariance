@@ -1,0 +1,589 @@
+[
+  {
+    "label": "green-01",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 10.756365124951117,
+    "tests": 5,
+    "unittest_seconds": 10.107,
+    "stable": true,
+    "digest": "c9a0a8a789b5c4339883ca7d861cb050a56785806103dcb031dc1ac593a4f126",
+    "classification": "attempted GREEN failure"
+  },
+  {
+    "label": "green-02",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_pilot_chain_is_immutable_and_cold",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 126.32775616599247,
+    "tests": 1,
+    "unittest_seconds": 125.422,
+    "stable": true,
+    "digest": "a740acb39eafc90b8b27fd021943f5ac9831465d4d6221b5ab9985737017e189",
+    "classification": "passed"
+  },
+  {
+    "label": "green-03",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 9.617028833017685,
+    "tests": 2,
+    "unittest_seconds": 8.265,
+    "stable": true,
+    "digest": "630377253d5540cf1122afb381da15d4b5318366993bc631566109b03cce3151",
+    "classification": "passed"
+  },
+  {
+    "label": "green-04",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_protocol.ProvisionV2AdmissionTests",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic",
+      "tests.test_results_first_execution",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 153.5121177919209,
+    "tests": 68,
+    "unittest_seconds": 152.752,
+    "stable": true,
+    "digest": "898b64575595c1822f37e5da897aaf6fc63eefbfd9de18af116f7221fc973288",
+    "classification": "attempted GREEN failure"
+  },
+  {
+    "label": "green-05",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary",
+      "tests.test_results_first_execution.ResultsFirstExecutionTests.test_null_provision_and_mismatched_stage_authority_remain_closed",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent",
+      "tests.test_trajectory_protocol.ProvisionV2AdmissionTests",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 8.445602499996312,
+    "tests": 4,
+    "unittest_seconds": 7.803,
+    "stable": true,
+    "digest": "b3de089070a8942b79bb4f2cdb736be40f595d8a33fa3882fa782601d5d90daa",
+    "classification": "passed"
+  },
+  {
+    "label": "green-06",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 22.9053087499924,
+    "tests": 2,
+    "unittest_seconds": 22.213,
+    "stable": true,
+    "digest": "d957178093ad86e8376521c4306d0b38126c3a6be862ccabd76babf46231e26d",
+    "classification": "passed"
+  },
+  {
+    "label": "green-07",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 291.0622613329906,
+    "tests": 3,
+    "unittest_seconds": 290.235,
+    "stable": true,
+    "digest": "e7b70c7a2d2066a65e798d4308323d5b4d2dff7014883594e3d096772f5ddb32",
+    "classification": "passed"
+  },
+  {
+    "label": "green-08",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 54.719146999996156,
+    "tests": 3,
+    "unittest_seconds": 54.007,
+    "stable": true,
+    "digest": "d03afefad53c0bcba661ca8448f36b8ca8eefd81673826cccbeba779b5842c12",
+    "classification": "passed"
+  },
+  {
+    "label": "green-affected-02",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_results_first_execution",
+      "tests.test_trajectory_report_read",
+      "tests.test_trajectory_execution_recovery.HistoricalAdmissionClosureTests",
+      "tests.test_trajectories",
+      "tests.test_trajectory_tasks",
+      "tests.test_execution_policy",
+      "tests.test_trajectory_reporting",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 295.1015234589577,
+    "tests": 142,
+    "unittest_seconds": 294.368,
+    "stable": true,
+    "digest": "d03afefad53c0bcba661ca8448f36b8ca8eefd81673826cccbeba779b5842c12",
+    "classification": "attempted GREEN failure"
+  },
+  {
+    "label": "green-base-02",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning",
+      "tests.test_trajectory_config",
+      "tests.test_trajectory_protocol",
+      "tests.test_trajectory_analysis",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": -2,
+    "wall_seconds": 50.469317040988244,
+    "tests": null,
+    "unittest_seconds": null,
+    "stable": true,
+    "digest": "d957178093ad86e8376521c4306d0b38126c3a6be862ccabd76babf46231e26d",
+    "classification": "administratively interrupted"
+  },
+  {
+    "label": "green-base-03",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning",
+      "tests.test_trajectory_config",
+      "tests.test_trajectory_protocol",
+      "tests.test_trajectory_analysis",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 546.5483005829155,
+    "tests": 80,
+    "unittest_seconds": 545.801,
+    "stable": true,
+    "digest": "e7b70c7a2d2066a65e798d4308323d5b4d2dff7014883594e3d096772f5ddb32",
+    "classification": "passed"
+  },
+  {
+    "label": "green-base",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning",
+      "tests.test_trajectory_config",
+      "tests.test_trajectory_protocol",
+      "tests.test_trajectory_analysis",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": -2,
+    "wall_seconds": 414.83428804192226,
+    "tests": null,
+    "unittest_seconds": null,
+    "stable": true,
+    "digest": "233b96c1a5c31f03ccbc21409cc1e51bbc96caa69719ba22e0fa5dcf26df12f1",
+    "classification": "administratively interrupted"
+  },
+  {
+    "label": "green-policy-01",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_execution_policy",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 1.4027637920808047,
+    "tests": 10,
+    "unittest_seconds": 1.188,
+    "stable": true,
+    "digest": "b065cff35179488f8b3d3dbad47098b53d7eb29456ebed25cb39e7ed79a547c9",
+    "classification": "passed"
+  },
+  {
+    "label": "red-01",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning",
+      "tests.test_trajectory_config",
+      "tests.test_trajectory_protocol",
+      "tests.test_trajectory_analysis",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 68.65532104100566,
+    "tests": 74,
+    "unittest_seconds": 68.042,
+    "stable": true,
+    "digest": "422090a9f1ffbf901782046dd92fe8a6271f418c8e0c08c5bf9456bf08964ef3",
+    "classification": "expected RED failure"
+  },
+  {
+    "label": "red-02",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_pilot_owner_binding_rejects_nested_foreign_and_resets",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 0,
+    "wall_seconds": 249.87813533295412,
+    "tests": 3,
+    "unittest_seconds": 248.547,
+    "stable": true,
+    "digest": "a113bc0b45cfba8b58c21b5f1a23c51ecd2b21a31a753ec1395d9c77a1ad8393",
+    "classification": "passed supplementary coverage (historical red filename)"
+  },
+  {
+    "label": "red-03",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_unadmitted_or_tampered_expansion_rejects_before_rng",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 0.9116982079576701,
+    "tests": 2,
+    "unittest_seconds": 0.246,
+    "stable": true,
+    "digest": "4294c7716230c12e9e53e2cd6a4f1f71dd52da5f688cc705af2ab6dbc67ec183",
+    "classification": "expected RED failure"
+  },
+  {
+    "label": "red-04",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 1.2519302919972688,
+    "tests": 1,
+    "unittest_seconds": 0.566,
+    "stable": true,
+    "digest": "16fea3e540ce63e12fe161f7ebe829971597a7dc670f4e7201f414a6de4ef2c8",
+    "classification": "expected RED failure"
+  },
+  {
+    "label": "red-05",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_protocol.ProvisionV2AdmissionTests",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 0.7687514160061255,
+    "tests": 1,
+    "unittest_seconds": 0.102,
+    "stable": true,
+    "digest": "e6ba3b30abd9ec7a211f85587160d76117b00ce19ccaeeec108d5679702b711c",
+    "classification": "expected RED failure"
+  },
+  {
+    "label": "red-06",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary",
+      "tests.test_results_first_execution.ResultsFirstExecutionTests.test_null_provision_and_mismatched_stage_authority_remain_closed",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 1.314509458024986,
+    "tests": 2,
+    "unittest_seconds": 0.663,
+    "stable": true,
+    "digest": "0a3886903c89fcdadf5af249b419ba7ffe84f8db6a848828ac178d739407b49f",
+    "classification": "expected RED failure"
+  },
+  {
+    "label": "red-07",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 31.227674374938942,
+    "tests": 1,
+    "unittest_seconds": 30.419,
+    "stable": true,
+    "digest": "0deaa34a51cc0700c370b5e8d79ae04998d74f1b1e5b1702d57b4797a9644883",
+    "classification": "expected RED failure"
+  },
+  {
+    "label": "red-08",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 248.79997437505517,
+    "tests": 1,
+    "unittest_seconds": 247.384,
+    "stable": true,
+    "digest": "b287c3f1e381d330175c551884df8be1b0745a27ffd55bdc519c2e91b88574ee",
+    "classification": "expected RED failure"
+  },
+  {
+    "label": "red-09",
+    "command": [
+      ".venv/bin/python",
+      "-m",
+      "unittest",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal",
+      "tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "exit": 1,
+    "wall_seconds": 49.32478212506976,
+    "tests": 2,
+    "unittest_seconds": 48.484,
+    "stable": true,
+    "digest": "b23ef4166b00197d67fae1c18cf328df7369a685ea25d245aab8a5299915fd77",
+    "classification": "expected RED failure"
+  }
+]

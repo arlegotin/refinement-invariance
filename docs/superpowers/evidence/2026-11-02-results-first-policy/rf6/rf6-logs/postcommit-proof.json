@@ -1,0 +1,28 @@
+{
+  "base": "22142a546d43095bd1f94a422361e8c9bab8ce49",
+  "commit": "a29410c5ba7314f918d2f32084daf9eacac3c473",
+  "source_digest": "b065cff35179488f8b3d3dbad47098b53d7eb29456ebed25cb39e7ed79a547c9",
+  "source_count": 92,
+  "all_committed_and_current_blobs_equal": true,
+  "patch_sha256": "dabecd280ddc552e98b007d2d7a240d253a0aee71c1c398c3665eabee42f50ed",
+  "patch_matches_reviewed_candidate5": true,
+  "committed_paths": [
+    "src/rilo/trajectories.py",
+    "src/rilo/trajectory_analysis.py",
+    "src/rilo/trajectory_config.py",
+    "src/rilo/trajectory_evidence.py",
+    "src/rilo/trajectory_execution_scope.py",
+    "src/rilo/trajectory_oracle.py",
+    "src/rilo/trajectory_planning.py",
+    "src/rilo/trajectory_protocol.py",
+    "src/rilo/trajectory_report_inputs.py",
+    "src/rilo/trajectory_tasks.py",
+    "src/rilo/trajectory_tuning.py",
+    "tests/test_execution_policy.py",
+    "tests/test_results_first_execution.py",
+    "tests/test_trajectory_planning.py",
+    "tests/test_trajectory_protocol.py"
+  ],
+  "index_empty": true,
+  "status": " M docs/superpowers/paired-training-controller-decisions.md\n M docs/superpowers/plans/2026-11-02-results-first-execution.md\n M docs/superpowers/specs/2026-11-02-results-first-planning-contracts.md\n"
+}

@@ -1,0 +1,1993 @@
+diff --git a/src/rilo/trajectories.py b/src/rilo/trajectories.py
+index ed2be11..debe987 100644
+--- a/src/rilo/trajectories.py
++++ b/src/rilo/trajectories.py
+@@ -46,8 +46,9 @@ def admit_execution(config, store=None, *, purpose='study', suite_id=None):
+         raise ValueError('profiling is admitted only through dedicated calibration')
+     if purpose not in ('study','selection','calibration'):
+         raise ValueError('unknown trajectory execution purpose')
+-    if suite_id is not None and suite_id not in config['suite_ids']:
+-        raise ValueError('suite is outside configured membership')
++    if suite_id is not None:
++        from .trajectory_planning import _pilot_membership
++        _pilot_membership(config,suite_id)
+     if purpose == 'selection' and config['stage'] != 'development':
+         raise ValueError('rate selection is development only')
+     if config['execution_scope'] == 'production':
+@@ -161,8 +162,8 @@ def _cheap_suite_identity(config,suite_id,store):
+     if store is None:raise ValueError('public trajectory suite/twins require a SuiteStore')
+     from .trajectory_execution_scope import _cheap_store_identity
+     config=validate_trajectory_config(config)
+-    if type(suite_id) is not int or suite_id not in config['suite_ids']:
+-        raise ValueError('suite is outside configured membership')
++    from .trajectory_planning import _pilot_membership
++    _pilot_membership(config,suite_id)
+     _cheap_store_identity(config,store)
+     return config
+ 
+diff --git a/src/rilo/trajectory_analysis.py b/src/rilo/trajectory_analysis.py
+index c625e91..35cb191 100644
+--- a/src/rilo/trajectory_analysis.py
++++ b/src/rilo/trajectory_analysis.py
+@@ -47,6 +47,7 @@ def pilot_sd(differences, config):
+     n enters the suite slot to distinguish the initial/expanded checks; each
+     check starts repetition0. No sign, mean, coverage simulation or stream14.
+     """
++    if config['schema_version']==2:return _pilot_sd_v2(differences,config)
+     a=_differences(differences);settings=config['statistics']['pilot'];n=len(a)
+     if config['stage']!='pilot' or n not in (settings['initial_suites'],settings['max_suites']):
+         raise ValueError('pilot requires an exact initial or maximum prefix')
+@@ -81,6 +82,64 @@ def pilot_sd(differences, config):
+         resamples=len(draws),elapsed_ns=perf_counter_ns()-began),draws
+ 
+ 
++def _pilot_sd_v2(differences,config,*,boundary=None):
++    """Complete one reachable SD work unit; physical failure yields no authority."""
++    from .trajectory_config import validate_trajectory_config
++    from .trajectory_planning import next_pilot_prefix
++    validate_trajectory_config(config,expected_stage='pilot')
++    a=_differences(differences);n=len(a);settings=config['statistics']['pilot']
++    count=settings['initial_suites'];interval=tuple(settings['suite_range'])
++    while count<n:
++        following=next_pilot_prefix(count,precision_satisfied=False,suite_range=interval)
++        if following is None:break
++        count=following
++    if n!=count:raise ValueError('pilot requires a reachable complete prefix')
++    began=perf_counter_ns();spec=bootstrap_spec(config,'pilotSD',suite_id=n)
++    _,sd,degenerate=_moments(a);scale=max(float(np.max(np.abs(a))),1e-300)
++    total=settings['bootstrap_resamples'];reason=None
++    samples=np.empty(0,dtype=np.float64)
++    if 32*n+32*total>config['statistics']['bootstrap']['memory_bytes']:
++        reason='memory_budget'
++    else:
++        from .trajectory_execution_scope import TrajectoryResourceStop
++        samples=np.empty(total,dtype=np.float64)
++        try:
++            for repetition in range(total):
++                if boundary is not None:boundary('pilot_sd_repetition')
++                rng,_=child_rng('bootstrap',**spec,repetition_id=repetition)
++                samples[repetition]=float(np.std((a/scale)[rng.integers(0,n,size=n)],ddof=1))*scale
++        except TrajectoryResourceStop as error:
++            reason=str(error);samples=np.empty(0,dtype=np.float64)
++    if reason is not None:
++        result=_failed_pilot_sd_v2(config,n,reason=reason,resource=True)
++    else:
++        bounds=np.quantile(samples,[.025,.975]).tolist()
++        relative=(bounds[1]-bounds[0])/(2*sd) if sd>0 else None
++        precise=bool(not degenerate and relative<=settings['relative_sd_half_width'])
++        upper=max(sd,bounds[1]);required=None
++        if precise:
++            try:required=choose_suite_count(upper,config['statistics']['h'],minimum=2 if config['execution_scope']=='fixture' else 8)
++            except ValueError:reason='required_n_outside_seed_capacity'
++        following=next_pilot_prefix(n,precision_satisfied=precise,suite_range=interval)
++        capacity=2 if config['execution_scope']=='fixture' else 1000000
++        status=('resource_limited' if reason else 'confirmation_namespace_exhausted' if precise and required>capacity else
++                'feasible' if precise else 'sd_precision_unresolved' if following is not None else 'pilot_namespace_exhausted')
++        result=dict(schema_version=2,used_suites=n,prefix_complete=True,sd_samples_complete=True,sd=sd,
++            sd_interval=bounds,sd_upper=upper,degenerate=degenerate,relative_half_width=relative,
++            sd_precision_satisfied=precise,expand_for_sd=following is not None,required_n=required,
++            planning_status=status,resource_reason=reason,rng_spec=spec,repetition_range=[0,total-1],resamples=total)
++    samples.setflags(write=False);result['elapsed_ns']=perf_counter_ns()-began
++    return result,samples
++
++
++def _failed_pilot_sd_v2(config,n,*,reason=None,resource=False):
++    return dict(schema_version=2,used_suites=n,prefix_complete=False,sd_samples_complete=False,
++        sd=None,sd_interval=[None,None],sd_upper=None,degenerate=None,relative_half_width=None,
++        sd_precision_satisfied=False,expand_for_sd=False,required_n=None,
++        planning_status='resource_limited' if resource else 'missing_or_failed_primary_rows',resource_reason=reason,
++        rng_spec=bootstrap_spec(config,'pilotSD',suite_id=n),repetition_range=None,resamples=0,elapsed_ns=0)
++
++
+ def infer_endpoints(values,config,*,samples_root=None,source_tree_hash=None,protocol_hash=None,boundary=None):
+     """Compute all three prespecified intervals; never select a favorable subset."""
+     if set(values)!={'primary','final_risk','D'}:
+diff --git a/src/rilo/trajectory_config.py b/src/rilo/trajectory_config.py
+index ec27762..84ae44d 100644
+--- a/src/rilo/trajectory_config.py
++++ b/src/rilo/trajectory_config.py
+@@ -335,6 +335,8 @@ def validate_trajectory_config(config: JsonObject, *, expected_stage=None,
+                     any(type(v) is not int for v in interval) or not 0<=interval[0]<interval[1]<=6000000 or
+                     any(not interval[0]<=v<interval[1] for v in suites)):
+                 raise ValueError('fixture pilot suite range must contain its suites wholly below6000000')
++            if stage=='pilot' and suites!=list(range(interval[0],interval[0]+pilot['initial_suites'])):
++                raise ValueError('pilot initial suites must be the exact contiguous prefix')
+             for value,name in ((pilot['bootstrap_resamples'],'pilot bootstrap'),(boot['resamples_per_batch'],'bootstrap batch')):
+                 _integer(value,name)
+                 if value>2000:raise ValueError('fixture bootstrap work unit exceeds production')
+diff --git a/src/rilo/trajectory_evidence.py b/src/rilo/trajectory_evidence.py
+index 3c84cff..9c7c184 100644
+--- a/src/rilo/trajectory_evidence.py
++++ b/src/rilo/trajectory_evidence.py
+@@ -43,7 +43,7 @@ def _read_receipt_payload(ref,kind=None,*,report_read=None):
+     return _read_receipt(ref,kind,report_read=report_read)[0]
+ 
+ 
+-def _read_receipt(ref,kind=None,*,report_read=None):
++def _decode_receipt(ref,kind=None,*,report_read=None):
+     fields(ref,{'path','sha256','kind'},'receipt reference')
+     if kind is not None and ref['kind']!=kind:raise IntegrityError('receipt kind mismatch')
+     path=verify_file({k:ref[k] for k in ('path','sha256')})
+@@ -52,7 +52,35 @@ def _read_receipt(ref,kind=None,*,report_read=None):
+                          'trajectory_evidence',ref['kind'],report_read=report_read)
+     payload={k:v for k,v in payload.items() if k not in ('arrays','durability')}
+     for array in arrays.values():array.setflags(write=False)
++    return payload,arrays
++
++
++def _read_receipt(ref,kind=None,*,report_read=None):
++    payload,arrays=_decode_receipt(ref,kind,report_read=report_read)
+     if ref['kind']=='trajectory_inference_v2':_validate_inference_v2_payload(payload,arrays,report_read=report_read)
++    if ref['kind']=='trajectory_selection_v2':
++        from .trajectory_oracle import _audit_selection_v2
++        if arrays:raise IntegrityError('selection2 has no numerical arrays')
++        _audit_selection_v2(payload,report_read=report_read)
++    if ref['kind']=='trajectory_pilot_v2':
++        from .trajectory_protocol import _validate_pilot_v2_payload
++        if arrays:raise IntegrityError('pilot2 has no embedded numerical arrays')
++        _validate_pilot_v2_payload(payload,report_read=report_read)
++    if ref['kind']=='trajectory_replication_links_v1':
++        from .trajectory_protocol import _qualification_protocol,_read_replication_links_v1
++        _read_replication_links_v1(ref,parent=_qualification_protocol(payload['parent_protocol'],report_read=report_read),report_read=report_read)
++    if ref['kind']=='trajectory_qualification_snapshot_v2':
++        from .trajectory_protocol import _qualification_protocol,_validate_qualification_v2
++        if arrays:raise IntegrityError('qualification2 has no numerical arrays')
++        _validate_qualification_v2(_qualification_protocol(payload['parent_protocol'],report_read=report_read),payload,report_read=report_read)
++    if ref['kind'] in ('trajectory_pilot_check_v2','trajectory_pilot_extension_v1'):
++        from .trajectory_planning import _validate_check,_validate_extension
++        from .trajectory_protocol import _validate_protocol
++        protocol=(_validate_protocol(read_json(verify_file(payload['protocol']))) if report_read is None else report_read.protocol(payload['protocol']))
++        if ref['kind']=='trajectory_pilot_check_v2':_validate_check(payload,arrays,config=protocol['config'],report_read=report_read)
++        else:
++            if arrays:raise IntegrityError('extension has no numerical arrays')
++            _validate_extension(payload,config=protocol['config'],report_read=report_read)
+     return payload,arrays
+ 
+ 
+@@ -201,13 +229,22 @@ def expected_keys(config,suite_id):
+             for s in config['stratum_ids'] for m in config['method_configs']}
+ 
+ 
+-def finalized_suites(config,provenance,*,suite_ids=None):
++def finalized_suites(config,provenance,*,suite_ids=None,pilot_extensions=None):
+     """Read complete planned suites without mutating SuiteStore or live discovery."""
+     validate_trajectory_config(config)
+     if provenance['configuration_hash']!=digest(config):raise IntegrityError('historical configuration changed')
+     ids=config['suite_ids'] if suite_ids is None else suite_ids
+-    if any(s not in config['suite_ids'] for s in ids) or len(ids)!=len(set(ids)):
++    admitted=config['suite_ids']
++    if pilot_extensions is not None:
++        from .trajectory_planning import admitted_pilot_ids
++        admitted=admitted_pilot_ids(config,pilot_extensions)
++    if any(type(s) is not int or s not in admitted for s in ids) or len(ids)!=len(set(ids)):
+         raise ValueError('suite subset outside configured plan')
++    return _finalized_suites(config,provenance,ids)
++
++
++def _finalized_suites(config,provenance,ids):
++    # Callers validate either the base membership or immutable extension chain.
+     root=Path(config['artifact_root']);result=[];missing=[]
+     manifest=_read(root/'manifest.json','manifest') if (root/'manifest.json').exists() else None
+     if manifest and manifest['provenance']!=provenance:raise IntegrityError('historical store provenance changed')
+@@ -267,7 +304,7 @@ def resource_totals(refs,*,exclude_root=None):
+         seen.add(ref['sha256']);value,_=(read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))
+         root=str(Path(value['artifact_root']).resolve())
+         if exclude_root is not None and root==str(Path(exclude_root).resolve()):continue
+-        category='execution' if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1') else ref['kind']
++        category='execution' if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1','trajectory_pilot_v2') else ref['kind']
+         if (root,category) in work:raise IntegrityError('overlapping stage accounting work')
+         work.add((root,category))
+         for field in ('elapsed_ns','peak_rss_bytes'):
+@@ -392,7 +429,7 @@ def _retain_calibration(config,result,execution=None):
+     return read_json(pointer)
+ 
+ 
+-FINALIZED_KINDS={'trajectory_stage_v1','trajectory_pilot_v1','trajectory_selection_v1',
++FINALIZED_KINDS={'trajectory_selection_v2','trajectory_pilot_v2','trajectory_stage_v1','trajectory_pilot_v1','trajectory_selection_v1',
+                  'trajectory_calibration_v1','trajectory_inference_v1','trajectory_inference_v2','trajectory_eta_controls_v1','trajectory_oracle_v1'}
+ 
+ 
+@@ -452,11 +489,17 @@ def finalize_stage_receipt(root,kind,value,pointer,*,config,prior=None,arrays=No
+     return read_stage_receipt(ref,kind)[0]
+ 
+ 
+-def _validate_stage_policy_payload(payload,config,kind):
+-    version=2 if kind=='trajectory_inference_v2' else 1
++def _validate_stage_policy_payload(payload,config,kind,*,report_read=None):
++    version=2 if kind in ('trajectory_inference_v2','trajectory_selection_v2','trajectory_pilot_v2') else 1
+     if type(payload.get('schema_version')) is not int or payload['schema_version']!=version:
+         raise IntegrityError('generic stage numerical payload version changed')
+     if kind=='trajectory_inference_v2':_validate_inference_v2_payload(payload,{})
++    if kind=='trajectory_selection_v2':
++        from .trajectory_oracle import _audit_selection_v2
++        _audit_selection_v2(payload,report_read=report_read)
++    if kind=='trajectory_pilot_v2':
++        from .trajectory_protocol import _validate_pilot_v2_payload
++        _validate_pilot_v2_payload(payload,report_read=report_read)
+     if payload.get('kind',kind)!=kind:raise IntegrityError('mixed stage payload kind')
+     for key in ('config','search_config'):
+         if key in payload and payload[key]!=config:raise IntegrityError('new stage cannot wrap capped or foreign configuration')
+@@ -545,7 +588,7 @@ def _read_stage_v2(ref,payload,seal,root,*,report_read=None):
+     root=root.resolve() if report_read is None else report_read.location(root)
+     if root!=Path(owner['artifact_root']) or root!=Path(config['artifact_root']).resolve():
+         raise IntegrityError('stage receipt root differs from owner/provisioned root')
+-    _validate_stage_policy_payload(payload,config,ref['kind'])
++    _validate_stage_policy_payload(payload,config,ref['kind'],report_read=report_read)
+     if (config['schema_version']!=2 or type(seal['schema_version']) is not int or seal['schema_version']!=2 or
+         seal['configuration_hash']!=digest(config) or seal['execution_policy']!=config['execution_policy'] or
+         seal['terminal_exclusion']!=TERMINAL_EXCLUSION or type(seal['terminal_reserve_bytes']) is not int or seal['terminal_reserve_bytes']!=65536 or
+diff --git a/src/rilo/trajectory_execution_scope.py b/src/rilo/trajectory_execution_scope.py
+index c3b2fa0..1690be2 100644
+--- a/src/rilo/trajectory_execution_scope.py
++++ b/src/rilo/trajectory_execution_scope.py
+@@ -25,8 +25,8 @@ class _StageExecution:
+         self.results_first=self.config['schema_version']==2
+         if self.results_first:self.started=perf_counter_ns()
+         if not self.results_first:bootstrap_budget(self.config)
+-        elif (purpose=='selection' and operation_kind!='eta_controls') or self.config['stage'] in ('pilot','confirmatory'):
+-            raise ValueError('results-first statistical/selection execution closed pending RF5/RF6 integration')
++        elif self.config['stage']=='confirmatory':
++            raise GateError('results-first protected execution closed pending RF7 integration')
+         if self.results_first:
+             from .trajectory_protocol import validate_protocol
+             if self.config['execution_scope']=='production':
+@@ -202,7 +202,8 @@ class _StageExecution:
+ 
+     def suite(self,suite_id,store):
+         self.fresh(self.config,store)
+-        if suite_id not in self.config['suite_ids']:raise ValueError('unplanned suite')
++        from .trajectory_planning import _pilot_membership
++        _pilot_membership(self.config,suite_id)
+         if self.config['execution_scope']=='production':
+             from .trajectory_protocol import _admit_pilot_expansion
+             _admit_pilot_expansion(self.config,self.provenance,suite_id)
+diff --git a/src/rilo/trajectory_oracle.py b/src/rilo/trajectory_oracle.py
+index e9d0bf8..bc9f43a 100644
+--- a/src/rilo/trajectory_oracle.py
++++ b/src/rilo/trajectory_oracle.py
+@@ -115,6 +115,7 @@ def audit_resamples(inference,arrays,values=None):
+ 
+ 
+ def audit_pilot_samples(check,samples,config):
++    if config['schema_version']==2:return _audit_pilot_samples_v2(check,samples,config)
+     from .analysis import choose_suite_count,_moments
+     if len(samples)!=check['resamples']:raise IntegrityError('pilot retained SD count differs')
+     if len(samples):_close(np.quantile(samples,[.025,.975]),check['sd_interval'],'pilot SD quantiles')
+@@ -366,3 +367,199 @@ def _audit_results_first_resamples(inference,arrays,values):
+         reduced_rewrite_penalty_support=bool(positive_claim and not d['student_t']['degenerate'] and d['bootstrap']['mc_precision_satisfied'] and d['student_t']['upper']<0 and d['bootstrap']['upper']<0))
+     if any(inference[k]!=v for k,v in expected.items()):raise IntegrityError('inference claim differs from retained endpoints')
+     return dict(passed=True,resampling_repeated=False)
++
++
++def _audit_pilot_samples_v2(check,samples,config):
++    """Independent retained-draw algebra. This never authenticates draws by RNG."""
++    import math
++    from .analysis import choose_suite_count
++    from .trajectory_analysis import bootstrap_spec
++    from .configuration import fields
++    from .trajectory_planning import _reachable
++    n=check['used_suites'];_reachable(config,n)
++    fields(check['values'],{'primary','final_risk','D'},'pilot endpoint vectors')
++    for vector in check['values'].values():
++        if type(vector) is not list or len(vector)!=n or any(v is not None and (type(v) not in (int,float) or not math.isfinite(v)) for v in vector):
++            raise IntegrityError('pilot values must retain the whole finite/null denominator')
++    for key in ('prefix_complete','sd_samples_complete','sd_precision_satisfied','expand_for_sd'):
++        if type(check[key]) is not bool:raise IntegrityError('pilot flags must be exact booleans')
++    if (type(check['resamples']) is not int or type(check['elapsed_ns']) is not int or check['elapsed_ns']<0 or
++        check['rng_spec']!=bootstrap_spec(config,'pilotSD',suite_id=n) or type(samples) is not np.ndarray or
++        samples.dtype!=np.dtype('float64') or samples.ndim!=1 or not np.all(np.isfinite(samples)) or np.any(samples<0)):
++        raise IntegrityError('pilot draw type/count/RNG identity changed')
++    if check['resource_reason'] is not None and (type(check['resource_reason']) is not str or not check['resource_reason']):
++        raise IntegrityError('invalid pilot physical failure classification')
++    if not check['prefix_complete']:
++        if (len(samples) or check['resamples']!=0 or check['repetition_range'] is not None or check['sd_samples_complete'] or
++            any(check[k] is not None for k in ('sd','sd_upper','degenerate','relative_half_width','required_n')) or check['sd_interval']!=[None,None] or
++            check['sd_precision_satisfied'] or check['expand_for_sd'] or check['planning_status'] not in ('missing_or_failed_primary_rows','resource_limited') or
++            (check['planning_status']=='resource_limited')!=(check['resource_reason'] is not None)):
++            raise IntegrityError('failed pilot prefix acquired SD or expansion authority')
++        return dict(passed=True,resampling_repeated=False)
++    total=config['statistics']['pilot']['bootstrap_resamples']
++    if (not check['sd_samples_complete'] or len(samples)!=total or check['resamples']!=total or
++        check['repetition_range']!=[0,total-1] or any(type(v) is not int for v in check['repetition_range']) or
++        any(v is None for v in check['values']['primary'])):raise IntegrityError('pilot SD work unit is incomplete')
++    a=np.array(check['values']['primary'],dtype=np.float64);scale=max(float(np.max(np.abs(a))),1e-300)
++    degenerate=bool(np.all(a==a[0]));sd=0. if degenerate else float(np.std(a/scale,ddof=1))*scale
++    bounds=np.quantile(samples,[.025,.975]);upper=max(sd,float(bounds[1]))
++    relative=float((bounds[1]-bounds[0])/(2*sd)) if sd>0 else None
++    precise=bool(not degenerate and relative<=config['statistics']['pilot']['relative_sd_half_width'])
++    for key,expected in (('sd',sd),('sd_upper',upper),('relative_half_width',relative)):
++        if expected is None:
++            if check[key] is not None:raise IntegrityError('unavailable pilot quantity changed')
++        elif type(check[key]) not in (int,float) or not math.isfinite(check[key]):raise IntegrityError('nonfinite pilot quantity')
++        else:_close(check[key],expected,'pilot '+key)
++    _close(check['sd_interval'],bounds,'pilot SD quantiles')
++    if type(check['degenerate']) is not bool or check['degenerate']!=degenerate or check['sd_precision_satisfied']!=precise:
++        raise IntegrityError('pilot degeneracy/precision changed')
++    required=None;reason=None
++    if precise:
++        try:required=choose_suite_count(upper,config['statistics']['h'],minimum=2 if config['execution_scope']=='fixture' else 8)
++        except ValueError:reason='required_n_outside_seed_capacity'
++    capacity=config['statistics']['pilot']['suite_range'][1]-config['statistics']['pilot']['suite_range'][0]
++    expand=not precise and n<capacity
++    maximum=2 if config['execution_scope']=='fixture' else 1000000
++    status=('resource_limited' if reason else 'confirmation_namespace_exhausted' if precise and required>maximum else
++            'feasible' if precise else 'sd_precision_unresolved' if expand else 'pilot_namespace_exhausted')
++    if (check['required_n']!=required or required is not None and type(check['required_n']) is not int or
++        check['expand_for_sd']!=expand or check['planning_status']!=status or check['resource_reason']!=reason):
++        raise IntegrityError('SD-only expansion/N/status changed')
++    return dict(passed=True,resampling_repeated=False)
++
++
++SELECTION_V2_FIELDS=set('schema_version kind provenance search_config objective incomplete_ordering profiles selected_methods selected_rates_hash primary_eligible statuses limitations claim_eligible artifact_root elapsed_ns peak_rss_bytes accounting_status evidence admission resource_gate resource_passed grammar_complete finite_primary_trial_available boundary_diagnostic comparison_scope'.split())
++
++
++def _audit_selection_v2(receipt,*,report_read=None):
++    """Replay the finite grammar from ordered retained training observations."""
++    import copy,math
++    from .configuration import fields
++    from .trajectory_config import validate_trajectory_config
++    from .trajectory_evidence import read_receipt
++    from .provenance import digest
++    from .trajectory_state import integer,scalar,validate_cost,terminal_status,validate_diagnostics
++    optional={'execution_owner','finalization_pointer'} if 'execution_owner' in receipt else set()
++    fields(receipt,SELECTION_V2_FIELDS|optional,'selection2')
++    config=validate_trajectory_config(receipt['search_config'],expected_stage='development');tuning=config['tuning']
++    if (config['schema_version']!=2 or type(receipt['schema_version']) is not int or receipt['schema_version']!=2 or
++        receipt['kind']!='trajectory_selection_v2' or receipt['comparison_scope']!='prespecified_finite_search_policy' or
++        receipt['objective']!='training_loss_auc' or receipt['incomplete_ordering']!='complete_finite_before_null;prespecified_tie_order' or
++        receipt['claim_eligible'] is not False or receipt['provenance']['configuration_hash']!=digest(config) or
++        receipt['artifact_root']!=str(Path(config['artifact_root']).resolve())):
++        raise IntegrityError('selection2 policy/configuration identity changed')
++    for key in ('primary_eligible','resource_passed','grammar_complete','finite_primary_trial_available'):
++        if type(receipt[key]) is not bool:raise IntegrityError('selection flags must be boolean')
++    for key in ('elapsed_ns','peak_rss_bytes'):
++        if type(receipt[key]) is not int or receipt[key]<0:raise IntegrityError('selection observation must be nonnegative integer')
++    roster=[]
++    for method in config['method_configs']:
++        if 'rate' not in method:continue
++        base={k:v for k,v in method.items() if k!='rate'}
++        if method['method_id']=='dense_adam':
++            for b1 in tuning['adam_beta1']:
++                for b2 in tuning['adam_beta2']:roster.append(dict(base,beta1=b1,beta2=b2))
++        else:roster.append(base)
++    if [p['profile'] for p in receipt['profiles']]!=roster:raise IntegrityError('selection profile roster/Adam competitors changed')
++    tol=tuning['tie_tolerance']
++    def choose(rows):
++        finite=[r for r in rows if r['score'] is not None]
++        candidates=[r for r in finite if r['score']<=min(x['score'] for x in finite)+tol] if finite else rows
++        return min(candidates,key=lambda r:(r['failed_runs'],r['loss_plus_gradient_evaluations'],r['rejected_trials'],r['rate'],tuple(r['moments'])))
++    diagnostic=[]
++    for index,profile in enumerate(receipt['profiles']):
++        fields(profile,set('profile selected trials status stop_reason elapsed_seconds grammar_complete finite_trial_available boundary_diagnostic'.split()),'selection profile')
++        if type(profile['elapsed_seconds']) not in (int,float) or not math.isfinite(profile['elapsed_seconds']) or profile['elapsed_seconds']<0:
++            raise IntegrityError('invalid profile duration')
++        observed=profile['trials'];used=[];visited=set();position=0
++        def consume(exponent):
++            nonlocal position
++            if exponent in visited:return
++            if position>=len(observed):raise IntegrityError('incomplete finite grammar')
++            row=observed[position];position+=1
++            fields(row,set('exponent rate score failed_runs loss_plus_gradient_evaluations rejected_trials moments elapsed_ns planned_pairs complete_pairs receipt'.split()),'training trial summary')
++            for key in ('failed_runs','loss_plus_gradient_evaluations','rejected_trials','elapsed_ns','planned_pairs','complete_pairs'):
++                integer(row[key],key)
++            scalar(row['score'],'trial score',nullable=True);scalar(row['rate'],'trial rate')
++            if type(row['exponent']) not in (int,float) or row['exponent']!=exponent or row['rate']!=2.**exponent:raise IntegrityError('finite grammar trace changed')
++            saved=(read_receipt(row['receipt'],'trajectory_trial_v1')[0] if report_read is None else report_read.receipt_payload(row['receipt'],kind='trajectory_trial_v1'))
++            fields(saved,{'schema_version','configuration_hash','method','objective','claim_eligible','runs','summary'},'training trial')
++            method=dict(profile['profile'],rate=row['rate'])
++            if (type(saved['schema_version']) is not int or saved['schema_version']!=1 or saved['configuration_hash']!=digest(config) or saved['method']!=method or
++                saved['objective']!='training_loss_auc' or saved['claim_eligible'] is not False or saved['summary']!={k:v for k,v in row.items() if k!='receipt'}):
++                raise IntegrityError('retained trial identity/summary changed')
++            expected=[dict(run_id=config['run_id'],replication_id=config['replication_id'],stage='development',suite_id=sid,stratum_id=s,data_repetition_id=0) for sid in config['suite_ids'] for s in config['stratum_ids']]
++            if [r['identity'] for r in saved['runs']]!=expected:raise IntegrityError('training trial lacks all planned pairs in order')
++            for run in saved['runs']:
++                fields(run,set('identity schema_version claim_eligible training_auc score failed_arms progress costs evaluation_elapsed_ns evaluation_objective_evaluations loss_plus_gradient_evaluations rejected_trials'.split()),'training pair')
++                if type(run['schema_version']) is not int or run['schema_version']!=1 or run['claim_eligible'] is not False:
++                    raise IntegrityError('training pair schema/claim changed')
++                for key in ('evaluation_elapsed_ns','evaluation_objective_evaluations','loss_plus_gradient_evaluations','rejected_trials'):
++                    integer(run[key],key)
++                for key in ('run_id','replication_id','suite_id','stratum_id','data_repetition_id'):
++                    integer(run['identity'][key],key)
++                scalar(run['score'],'pair score',nullable=True)
++                if set(run['training_auc'])!={'rewritten','unrewritten'} or set(run['progress'])!={'rewritten','unrewritten'} or set(run['costs'])!={'rewritten','unrewritten'}:raise IntegrityError('both prescribed arms must be attempted')
++                for arm in ('rewritten','unrewritten'):
++                    scalar(run['training_auc'][arm],'training AUC',nullable=True)
++                    cost=run['costs'][arm];progress=run['progress'][arm]
++                    validate_cost(cost)
++                    fields(progress,{'gradient_evaluations','curve_points','event_index','status','failure_reason','diagnostics'},'training progress')
++                    for key in ('gradient_evaluations','curve_points','event_index'):integer(progress[key],key)
++                    terminal_status(progress['status'],progress['failure_reason']);validate_diagnostics(progress['diagnostics'])
++                    if progress['gradient_evaluations']!=cost['gradient_evaluations']:
++                        raise IntegrityError('training progress/cost accounting changed')
++                evaluations=run['evaluation_objective_evaluations']+sum(c['objective_evaluations']+c['combined_evaluations'] for c in run['costs'].values())
++                if (run['evaluation_objective_evaluations']!=1+sum(p['curve_points'] for p in run['progress'].values()) or
++                    run['loss_plus_gradient_evaluations']!=evaluations or
++                    run['rejected_trials']!=sum(c['rejected_trials'] for c in run['costs'].values())):
++                    raise IntegrityError('training pair tie counters do not reconcile with retained arm work')
++                from .trajectory_engine import SUCCESS
++                failed=sum(run['progress'][arm]['status'] not in SUCCESS or run['training_auc'][arm] is None for arm in ('rewritten','unrewritten'))
++                auc=list(run['training_auc'].values())
++                if any(v is not None and (type(v) not in (int,float) or not math.isfinite(v)) for v in auc):raise IntegrityError('nonfinite training observation')
++                if type(run['failed_arms']) is not int or run['failed_arms']!=failed or run['score']!=(None if failed else sum(auc)/2):raise IntegrityError('training score/full-arm denominator changed')
++            complete=all(r['score'] is not None for r in saved['runs'])
++            expected_score=sum(r['score'] for r in saved['runs'])/len(expected) if complete else None
++            if row['score']!=expected_score or row['planned_pairs']!=len(expected) or row['complete_pairs']!=sum(r['score'] is not None for r in saved['runs']):raise IntegrityError('trial full denominator changed')
++            for key,runkey in (('failed_runs','failed_arms'),('loss_plus_gradient_evaluations','loss_plus_gradient_evaluations'),('rejected_trials','rejected_trials')):
++                if type(row[key]) is not int or row[key]!=sum(r[runkey] for r in saved['runs']):raise IntegrityError('trial tie accounting changed')
++            moments=[method['beta1'],method['beta2']] if method['method_id']=='dense_adam' else []
++            if row['moments']!=moments:raise IntegrityError('trial moment identity changed')
++            used.append(row);visited.add(exponent)
++        for exponent in tuning['initial_exponents']:consume(exponent)
++        def edge():
++            best=choose(used);others=[r['score'] for r in used if r is not best and r['score'] is not None]
++            return best['score'] is not None and best['exponent'] in (min(visited),max(visited)) and (not others or min(others)-best['score']>tol)
++        while edge():
++            winner=choose(used)['exponent'];outward=winner+(-tuning['expansion_step'] if winner==min(visited) else tuning['expansion_step'])
++            if not tuning['exponent_bounds'][0]<=outward<=tuning['exponent_bounds'][1]:break
++            consume(outward)
++        if choose(used)['score'] is not None:
++            for _ in range(tuning['refinement_rounds']):
++                winner=choose(used)['exponent'];ordered=sorted(visited);i=ordered.index(winner)
++                neighbors=([ordered[i-1]] if i else [])+([ordered[i+1]] if i+1<len(ordered) else [])
++                for neighbor in neighbors:consume((winner+neighbor)/2)
++        winner=choose(used);finite=winner['score'] is not None
++        boundary=('lower_domain_edge' if winner['exponent']==tuning['exponent_bounds'][0] else 'upper_domain_edge' if winner['exponent']==tuning['exponent_bounds'][1] else 'none') if finite else 'none'
++        if (position!=len(observed) or len(visited)>15 or profile['selected']!=winner or profile['grammar_complete'] is not True or
++            type(profile['finite_trial_available']) is not bool or profile['finite_trial_available']!=finite or profile['boundary_diagnostic']!=boundary or
++            profile['status']!=('resolved' if finite else 'all_incomplete') or profile['stop_reason'] is not None):raise IntegrityError('finite grammar selection/qualification changed')
++        if boundary!='none':diagnostic.append(dict(profile_index=index,diagnostic=boundary))
++    selected=copy.deepcopy(config['method_configs']);statuses={};limits=[]
++    for method in selected:
++        if 'rate' not in method:continue
++        matches=[p for p in receipt['profiles'] if p['profile']['method_id']==method['method_id']];chosen=choose([p['selected'] for p in matches])
++        method['rate']=chosen['rate']
++        if chosen['moments']:method.update(beta1=chosen['moments'][0],beta2=chosen['moments'][1])
++        status=next(p['status'] for p in matches if p['selected'] is chosen)
++        if status=='resolved' and any(p['status']!='resolved' for p in matches):status='profile_unresolved'
++        statuses[method['method_id']]=status
++        if status!='resolved':limits.append(dict(method_id=method['method_id'],status=status,role='primary' if method['method_id'] in ('right_raw','gd_raw') else 'descriptive_control'))
++    primary=all(statuses[m]=='resolved' for m in ('right_raw','gd_raw'))
++    finite=all(any(p['finite_trial_available'] for p in receipt['profiles'] if p['profile']['method_id']==m) for m in ('right_raw','gd_raw'))
++    if (receipt['selected_methods']!=selected or receipt['selected_rates_hash']!=digest(selected) or receipt['statuses']!=statuses or receipt['limitations']!=limits or
++        receipt['grammar_complete'] is not True or receipt['finite_primary_trial_available']!=finite or receipt['boundary_diagnostic']!=diagnostic or
++        receipt['primary_eligible']!=bool(primary and receipt['resource_passed']) or receipt['resource_passed']!=(receipt['resource_gate']['status']=='passed')):
++        raise IntegrityError('selection2 aggregate qualification changed')
++    return dict(passed=True,grammar_complete=True,resampling_repeated=False)
+diff --git a/src/rilo/trajectory_planning.py b/src/rilo/trajectory_planning.py
+new file mode 100644
+index 0000000..43f47f2
+--- /dev/null
++++ b/src/rilo/trajectory_planning.py
+@@ -0,0 +1,210 @@
++"""Immutable SD-only pilot prefix authority; no configuration mutation or resume."""
++from contextlib import contextmanager
++from contextvars import ContextVar
++from pathlib import Path
++
++from .artifacts import IntegrityError
++from .configuration import fields, read_json
++from .provenance import digest
++from .runner import GateError
++from .trajectory_config import validate_trajectory_config
++
++CHECK_KIND='trajectory_pilot_check_v2'
++EXTENSION_KIND='trajectory_pilot_extension_v1'
++CHECK_FIELDS=set('schema_version kind configuration_hash provenance protocol previous_extension used_suites suite_range suite_ids values details evidence prefix_complete sd_samples_complete sd sd_interval sd_upper degenerate relative_half_width sd_precision_satisfied expand_for_sd required_n planning_status resource_reason rng_spec repetition_range resamples elapsed_ns'.split())
++EXTENSION_FIELDS=set('schema_version kind configuration_hash provenance protocol prior_check previous_extension suite_range previous_count next_count next_interval reason claim_eligible'.split())
++_owner=ContextVar('trajectory_pilot_owner',default=None)
++
++
++def next_pilot_prefix(used_suites: int,*,precision_satisfied: bool,suite_range: tuple[int,int]) -> int | None:
++    if (type(used_suites) is not int or used_suites<=0 or type(precision_satisfied) is not bool or
++        type(suite_range) is not tuple or len(suite_range)!=2 or any(type(v) is not int for v in suite_range) or
++        not 0<=suite_range[0]<suite_range[1]<=2**32 or used_suites>suite_range[1]-suite_range[0]):
++        raise ValueError('requires an exact positive prefix, boolean decision and half-open UInt32 interval')
++    return None if precision_satisfied or used_suites==suite_range[1]-suite_range[0] else min(2*used_suites,suite_range[1]-suite_range[0])
++
++
++def _config(config):
++    config=validate_trajectory_config(config,expected_stage='pilot')
++    if config['schema_version']!=2:raise ValueError('extensions require results-first pilot')
++    return config
++
++
++def _reachable(config,n):
++    if type(n) is not int:raise IntegrityError('pilot count must be an exact integer')
++    count=config['statistics']['pilot']['initial_suites'];interval=tuple(config['statistics']['pilot']['suite_range'])
++    while count<n:
++        following=next_pilot_prefix(count,precision_satisfied=False,suite_range=interval)
++        if following is None:break
++        count=following
++    if count!=n:raise IntegrityError('pilot prefix is not reachable from the initial count')
++
++
++def _read_raw(ref,kind,report_read):
++    from .trajectory_evidence import _decode_receipt
++    fields(ref,{'path','sha256','kind'},'pilot typed reference')
++    if ref['kind']!=kind:raise IntegrityError('pilot reference kind mismatch')
++    # The generic codec dispatches these kinds through the same validators.
++    return _decode_receipt(ref,kind,report_read=report_read)
++
++
++def _binding(value,config,report_read):
++    from .trajectory_protocol import _validate_protocol
++    from .trajectory_evidence import verify_file
++    _config(config)
++    protocol=(_validate_protocol(read_json(verify_file(value['protocol']))) if report_read is None else report_read.protocol(value['protocol']))
++    if (protocol['config']!=config or protocol['purpose']!='study' or protocol['state']!='authorized' or
++        value['configuration_hash']!=digest(config) or value['provenance']!=protocol['provenance'] or
++        value['suite_range']!=config['statistics']['pilot']['suite_range'] or
++        value['protocol']['path']!=str(Path(config['protocol_path']).resolve())):
++        raise IntegrityError('pilot original configuration/source/protocol binding changed')
++    if report_read is not None:report_read.mark_nonreusable('retained pilot completed-suite closure')
++
++
++def _validate_check(value,arrays,*,config,report_read=None):
++    from .trajectory_evidence import _finalized_suites,suite_endpoints
++    from .trajectory_oracle import _audit_pilot_samples_v2
++    fields(value,CHECK_FIELDS,'pilot check2');fields(arrays,{'sd_samples'},'pilot check arrays')
++    if type(value['schema_version']) is not int or value['schema_version']!=2 or value['kind']!=CHECK_KIND:
++        raise IntegrityError('unknown pilot check kind/version')
++    _binding(value,config,report_read);n=value['used_suites'];_reachable(config,n)
++    initial=config['statistics']['pilot']['initial_suites'];previous=value['previous_extension']
++    if n==initial:
++        if previous is not None:raise IntegrityError('initial check has a predecessor')
++    else:
++        if previous is None:raise IntegrityError('expanded check lacks prospective extension')
++        extension=_read_pilot_extension(previous,config=config,report_read=report_read)
++        if extension['next_count']!=n or extension['protocol']!=value['protocol']:
++            raise IntegrityError('check predecessor does not admit this prefix')
++    start=value['suite_range'][0]
++    if value['suite_ids']!=list(range(start,start+n)) or any(type(v) is not int for v in value['suite_ids']):
++        raise IntegrityError('check suite IDs are not the exact admitted prefix')
++    snapshot=_finalized_suites(config,value['provenance'],value['suite_ids'])
++    values,details=suite_endpoints(snapshot,config)
++    evidence=[ref for suite in snapshot['suites'] for ref in suite['evidence']]
++    if value['values']!=values or value['details']!=details or value['evidence']!=evidence:
++        raise IntegrityError('pilot check differs from full retained prefix/denominator')
++    complete=not snapshot['missing_suite_ids'] and all(s['receipt']['status']=='passed' for s in snapshot['suites']) and all(v is not None for v in values['primary'])
++    if value['prefix_complete'] and not complete:raise IntegrityError('failed primary prefix labelled complete')
++    if not value['prefix_complete'] and complete and value['planning_status']!='resource_limited':
++        raise IntegrityError('complete prefix suppressed without physical failure')
++    _audit_pilot_samples_v2(value,arrays['sd_samples'],config)
++    if report_read is not None:
++        for ref in evidence:report_read.bytes(ref)
++    return value
++
++
++def _read_pilot_check(ref,*,config,report_read=None):
++    value,arrays=_read_raw(ref,CHECK_KIND,report_read)
++    if Path(ref['path']).parent.parent!=Path(config['artifact_root']).resolve():raise IntegrityError('pilot check outside its source root')
++    return _validate_check(value,arrays,config=config,report_read=report_read)
++
++
++def _validate_extension(value,*,config,report_read=None):
++    fields(value,EXTENSION_FIELDS,'pilot extension1')
++    if (type(value['schema_version']) is not int or value['schema_version']!=1 or value['kind']!=EXTENSION_KIND or
++        value['reason']!='SD_precision_only' or value['claim_eligible'] is not False):raise IntegrityError('unknown pilot extension contract')
++    _binding(value,config,report_read)
++    previous=value['previous_count'];following=value['next_count'];_reachable(config,previous);_reachable(config,following)
++    if following!=next_pilot_prefix(previous,precision_satisfied=False,suite_range=tuple(value['suite_range'])):
++        raise IntegrityError('extension must be contiguous clamped doubling')
++    if value['next_interval']!=[value['suite_range'][0]+previous,value['suite_range'][0]+following] or any(type(v) is not int for v in value['next_interval']):
++        raise IntegrityError('extension interval differs from the next prefix')
++    check=_read_pilot_check(value['prior_check'],config=config,report_read=report_read)
++    if (check['used_suites']!=previous or check['protocol']!=value['protocol'] or check['previous_extension']!=value['previous_extension'] or
++        not check['prefix_complete'] or not check['sd_samples_complete'] or not check['expand_for_sd'] or check['sd_precision_satisfied']):
++        raise IntegrityError('extension requires prior complete unresolved SD evidence')
++    return value
++
++
++def _read_pilot_extension(ref,*,config,report_read=None):
++    value,arrays=_read_raw(ref,EXTENSION_KIND,report_read)
++    if arrays or Path(ref['path']).parent.parent!=Path(config['artifact_root']).resolve():raise IntegrityError('extension arrays/root changed')
++    return _validate_extension(value,config=config,report_read=report_read)
++
++
++def _admitted_pilot_ids(config,extensions,*,report_read=None):
++    _config(config)
++    if type(extensions) is not list:raise ValueError('ordered immutable extension references required')
++    count=config['statistics']['pilot']['initial_suites'];previous=None
++    for ref in extensions:
++        value=_read_pilot_extension(ref,config=config,report_read=report_read)
++        if value['previous_count']!=count or value['previous_extension']!=previous:
++            raise IntegrityError('pilot extension chain skipped, repeated, reordered or forked')
++        count=value['next_count'];previous=ref
++    start=config['statistics']['pilot']['suite_range'][0]
++    return range(start,start+count)
++
++
++def admitted_pilot_ids(config: dict,extensions: list[dict]) -> range:
++    return _admitted_pilot_ids(config,extensions)
++
++
++def _pilot_extension_refs(config):
++    _config(config);refs=[];gap=False;count=config['statistics']['pilot']['initial_suites']
++    while True:
++        count=next_pilot_prefix(count,precision_satisfied=False,suite_range=tuple(config['statistics']['pilot']['suite_range']))
++        if count is None:break
++        path=Path(config['artifact_root'])/f'pilot-extension-{count}.json'
++        if path.is_symlink():raise IntegrityError('pilot extension pointer cannot be a symlink')
++        if path.exists():
++            if gap:raise IntegrityError('pilot extension pointer after a gap')
++            refs.append(read_json(path))
++        else:gap=True
++    admitted_pilot_ids(config,refs)
++    return refs
++
++
++def _pilot_membership(config,suite_id):
++    if type(suite_id) is not int:raise ValueError('suite identity must be an integer')
++    ids=(admitted_pilot_ids(config,_pilot_extension_refs(config)) if config['schema_version']==2 and config['stage']=='pilot' else config['suite_ids'])
++    if suite_id not in ids:raise ValueError('suite is outside configured/admitted membership')
++
++
++def _require_owner(config):
++    from .trajectory_execution_scope import _StageExecution
++    from .trajectory_evidence import file_reference
++    owner=_owner.get()
++    if (type(owner) is not _StageExecution or owner.closed or owner.operation_kind!='phase' or owner.purpose!='study' or
++        not owner.results_first or owner.config['stage']!='pilot' or owner.config!=config):
++        raise GateError('pilot extension requires the live bound pilot phase owner')
++    owner.fresh(config,owner.store)
++    protocol=read_json(owner.protocol_path)
++    if protocol['provenance']!=owner.provenance or protocol['config']!=config:
++        raise IntegrityError('pilot owner protocol/source identity changed')
++    return owner,file_reference(owner.protocol_path)
++
++
++@contextmanager
++def _pilot_owner(execution):
++    from .trajectory_execution_scope import _StageExecution
++    if type(execution) is not _StageExecution:raise GateError('pilot binding requires an actual phase owner')
++    if _owner.get() is not None:raise GateError('nested pilot phase binding is forbidden')
++    token=_owner.set(execution)
++    try:
++        _require_owner(execution.config)
++        yield
++    finally:_owner.reset(token)
++
++
++def authorize_pilot_extension(config: dict,prior_check: dict,output: Path) -> dict:
++    from .trajectory_evidence import publish_receipt,write_pointer
++    owner,protocol=_require_owner(config)
++    check=_read_pilot_check(prior_check,config=config)
++    following=next_pilot_prefix(check['used_suites'],precision_satisfied=check['sd_precision_satisfied'],suite_range=tuple(check['suite_range']))
++    if following is None or not check['expand_for_sd']:raise GateError('pilot prefix cannot expand')
++    if check['protocol']!=protocol:raise IntegrityError('check belongs to a foreign phase protocol')
++    expected=Path(config['artifact_root']).resolve()/f'pilot-extension-{following}.json'
++    if Path(output).absolute()!=expected:raise ValueError('pilot extension requires its canonical pointer')
++    refs=_pilot_extension_refs(config)
++    if len(admitted_pilot_ids(config,refs))!=check['used_suites'] or (refs[-1] if refs else None)!=check['previous_extension']:
++        raise IntegrityError('extension prior check is not the current admitted prefix')
++    value=dict(schema_version=1,kind=EXTENSION_KIND,configuration_hash=digest(config),provenance=owner.provenance,
++        protocol=protocol,prior_check=prior_check,previous_extension=check['previous_extension'],suite_range=check['suite_range'],
++        previous_count=check['used_suites'],next_count=following,next_interval=[check['suite_range'][0]+check['used_suites'],check['suite_range'][0]+following],
++        reason='SD_precision_only',claim_eligible=False)
++    _validate_extension(value,config=config)
++    owner.publication()
++    ref=publish_receipt(owner.root,EXTENSION_KIND,value)
++    owner.check_boundary('pilot_extension_pointer');write_pointer(expected,ref)
++    return ref
+diff --git a/src/rilo/trajectory_protocol.py b/src/rilo/trajectory_protocol.py
+index 342a211..eadbc0e 100644
+--- a/src/rilo/trajectory_protocol.py
++++ b/src/rilo/trajectory_protocol.py
+@@ -27,7 +27,7 @@ RESERVATION_FIELDS={'status','fixed_n','prior_elapsed_ns','suite_elapsed_ns','su
+ def _selection_ref(config):
+     binding=config['selection_binding']
+     if binding['receipt_path'] is None:return None
+-    return dict(path=binding['receipt_path'],sha256=binding['receipt_sha256'],kind='trajectory_selection_v1')
++    return dict(path=binding['receipt_path'],sha256=binding['receipt_sha256'],kind='trajectory_selection_v2' if config['schema_version']==2 else 'trajectory_selection_v1')
+ 
+ 
+ def _hash_protocol(protocol):
+@@ -36,7 +36,8 @@ def _hash_protocol(protocol):
+ 
+ def _verify_selection(config,ref,*,report_read=None):
+     if ref is None:raise ValueError('selected-stage execution requires immutable training selection')
+-    receipt=(read_stage_receipt(ref,'trajectory_selection_v1')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_selection_v1'));source=receipt['search_config']
++    kind='trajectory_selection_v2' if config['schema_version']==2 else 'trajectory_selection_v1'
++    receipt=(read_stage_receipt(ref,kind)[0] if report_read is None else report_read.stage_payload(ref,kind=kind));source=receipt['search_config']
+     validate_trajectory_config(source,expected_stage='development')
+     if config['run_id']!=source['run_id'] or (not config['replication']['is_replication'] and config['replication_id']!=source['replication_id']):
+         raise IntegrityError('selection belongs to a different study identity')
+@@ -65,7 +66,7 @@ def _verify_stage_source(value,provenance):
+ 
+ def verify_pilot_plan(ref,config,provenance,*,require_feasible=True):
+     """Read SD draws and exact finalized prefix; verify planning without new RNG."""
+-    if config["schema_version"]==2:raise ValueError("results-first pilot verification closed pending RF6 integration")
++    if config['schema_version']==2:return _verify_pilot_plan_v2(ref,config,provenance,require_feasible=require_feasible)
+     planning,_=read_stage_receipt(ref,'trajectory_pilot_v1');pilot=validate_trajectory_config(planning['config'],expected_stage='pilot')
+     _verify_stage_source(planning,provenance)
+     for key in ('run_id','population','execution_scope','stratum_ids','method_configs','numerics','seed_maps','horizon','rewrites','selection_binding'):
+@@ -128,10 +129,24 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
+     new=config['schema_version']==2
+     if new:
+         if execution_recovery is not None:raise ValueError('results-first cannot wrap capped recovery')
+-        if prior_stages not in (None,[]) or any(v is not None for v in (allocation,admission,pilot,parent)):
++        _new_planning_references([] if prior_stages is None else prior_stages,pilot)
++        if any(v is not None for v in (allocation,admission)):
+             raise ValueError('results-first operational evidence is closed pending RF7 integration')
+         if config['execution_scope']=='production' or results_first_authorization is not None:
+             require_execution_supported(config)
++        if resource_provision is not None:
++            from .resource_provision import _require_resource_provision_v2
++            _require_resource_provision_v2(resource_provision,config=config,live=True)
++        # Validate any present upstream science before environment discovery.
++        # Exact new kinds cannot be wrappers around capped payloads or sources.
++        upstream=([] if prior_stages is None else prior_stages)+([] if pilot is None else [pilot])
++        selection_ref=_selection_ref(config)
++        if selection_ref is not None and Path(selection_ref['path']).exists():upstream=upstream+[selection_ref]
++        for ref in upstream:
++            stage=read_stage_receipt(ref)[0]
++            stage_config=stage.get('config',stage.get('search_config',stage.get('execution_owner',{}).get('config',{})))
++            if stage_config.get('schema_version')!=2:raise IntegrityError('results-first cannot adopt capped upstream science')
++            _validate_protocol(read_json(verify_file(stage['finalization']['protocol'])),live=True)
+     else:
+         if results_first_authorization is not None or resource_provision is not None:raise ValueError('legacy protocol cannot carry results-first authorization/provision')
+         bootstrap_budget(config)
+@@ -142,7 +157,7 @@ def prepare_trajectory_protocol(config,*,purpose='study',allocation=None,admissi
+     evidence_ref=file_reference(write_evidence(root,evidence))
+     protocol=dict(schema_version=1,kind='trajectory_protocol_v1',state='authorized',seal_hash=None,
+         claim_eligible=False,purpose=purpose,config=config,provenance=prov,provenance_evidence=evidence_ref,
+-        allocation=allocation,admission=admission,selection=None if new else _selection_ref(config),pilot=pilot,
++        allocation=allocation,admission=admission,selection=_selection_ref(config),pilot=pilot,
+         prior_stages=[] if prior_stages is None else copy.deepcopy(prior_stages),reservation=None,parent=parent)
+     if new:
+         protocol.update(schema_version=3,kind='trajectory_protocol_v3',results_first_authorization=None,resource_provision=resource_provision)
+@@ -184,16 +199,25 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
+             require_execution_supported(config)
+         if protocol['claim_eligible']:raise ValueError('fixture is never claim eligible')
+         if protocol['resource_provision'] is None:
+-            if live:raise ValueError('results-first operations closed without resource provision; pending integration')
++            if live or sealed or protocol['state']=='sealed':raise ValueError('results-first operations/seals require a resource provision')
+         else:
+             from .resource_provision import _read_resource_provision
+             provision=_read_resource_provision(protocol['resource_provision'],config=config,live=live,require_v2=live,report_read=report_read)
+             if provision['source_tree_hash']!=protocol['provenance']['source_tree_hash']:
+                 raise IntegrityError('protocol/provision source mismatch')
+             if report_read is not None:report_read.mark_nonreusable('results-first physical provision cold validation')
+-        if (protocol['prior_stages']!=[] or protocol['finalization_evidence']!=[] or
+-                any(protocol[k] is not None for k in ('allocation','admission','selection','pilot','reservation','parent'))):
++        if any(protocol[k] is not None for k in ('allocation','admission')):
+             raise ValueError('results-first operational evidence is closed pending RF7 integration')
++        _new_planning_references(protocol['prior_stages'],protocol['pilot'])
++        if protocol['reservation'] is not None and (protocol['state']!='sealed' or protocol['pilot'] is None):
++            raise ValueError('reservation requires a sealed SD-derived protected plan')
++        if protocol['state']=='sealed' and (config['stage']!='confirmatory' or protocol['purpose']!='study'):
++            raise ValueError('only protected fixture study can seal')
++        if protocol['state']=='sealed':
++            if provision['schema_version']!=2:raise ValueError('new fixture seal requires released provision2')
++            _validate_protected_forecast(config,provision)
++        if config['replication']['is_replication']!=(protocol['parent'] is not None):
++            raise IntegrityError('replication parent protocol binding required exactly for a child')
+     else:bootstrap_budget(config)
+     if protocol['state'] not in ('authorized','sealed') or sealed and protocol['state']!='sealed':raise ValueError('fixed-N execution requires sealed protocol')
+     if protocol['purpose'] not in ('study','selection','calibration'):raise ValueError('unknown protocol purpose')
+@@ -214,6 +238,15 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
+     if protocol['finalization_evidence']!=_finalization_references(protocol['prior_stages']+[protocol['selection'],protocol['pilot']],report_read=report_read):
+         raise IntegrityError('frozen stage finalization closure changed')
+     selection=_verify_selection(config,protocol['selection'],report_read=report_read) if protocol['selection'] is not None else None
++    if new and selection is not None:
++        _verify_stage_source(selection,protocol['provenance'])
++        if config['stage'] in ('pilot','confirmatory') and not selection['primary_eligible']:
++            raise GateError('primary development tuning unresolved')
++    if new and protocol['pilot'] is not None:
++        planning=_verify_pilot_plan_v2(protocol['pilot'],config,protocol['provenance'],require_feasible=protocol['state']=='sealed',report_read=report_read)
++        if protocol['state']=='sealed':
++            _validate_frozen_plan_v2(config,planning,provision)
++            if protocol['reservation'] is not None:_validate_reservation_v2(protocol['reservation'],config,planning,report_read=report_read)
+     if production:
+         allocation=(read_receipt(protocol['allocation'],'trajectory_allocation_v1')[0] if report_read is None else report_read.receipt_payload(protocol['allocation'],kind='trajectory_allocation_v1'))
+         if allocation['run_id']!=config['run_id'] or allocation['replication_id']!=config['replication_id'] or config['replication_id'] not in allocation['allocated_replication_ids']:
+@@ -235,12 +268,15 @@ def _validate_protocol(protocol,*,sealed=False,live=False,report_read=None):
+     for ref in protocol['prior_stages']:
+         prior=((read_stage_receipt(ref) if ref['kind'] in FINALIZED_KINDS else read_receipt(ref))[0] if report_read is None else
+                report_read.stage_payload(ref) if ref['kind'] in FINALIZED_KINDS else report_read.receipt_payload(ref))
+-        if production:_verify_stage_source(prior,protocol['provenance'])
++        if production or new:_verify_stage_source(prior,protocol['provenance'])
++        if new and prior.get('config',prior.get('search_config',prior.get('execution_owner',{}).get('config',{}))).get('schema_version')!=2:
++            raise IntegrityError('results-first predecessor cannot wrap capped source/config')
+         for evidence in prior.get('evidence',[]):
+             verify_file(evidence) if report_read is None else report_read.bytes(evidence)
+     if protocol['parent'] is not None:
+         parent=(validate_protocol(read_json(verify_file(protocol['parent'])),sealed=True) if report_read is None else report_read.protocol(protocol['parent'],sealed=True))
+         _validate_replication_config(config,parent['config'])
++        if new:_verify_stage_source(protocol,parent['provenance'])
+     _verify_provenance(protocol,live=live,report_read=report_read)
+     return protocol
+ 
+@@ -309,9 +345,9 @@ def _reservation_v2(protocol):
+     return value
+ 
+ 
+-def _reservation_v2_status(value,config,pilot):
+-    from .resource_provision import validate_resource_provision
+-    provision=validate_resource_provision(value['resource_provision'],config=config)
++def _reservation_v2_status(value,config,pilot,*,report_read=None):
++    from .resource_provision import _read_resource_provision
++    provision=_read_resource_provision(value['resource_provision'],config=config,report_read=report_read)
+     plan=provision['planned_bytes'];n=config['statistics']['fixed_n']
+     if plan['stage']!='protected' or plan['fixed_n']!=n:raise IntegrityError('reservation requires complete fixed-N provision')
+     if provision['source_tree_hash']!=value['source_tree_hash']:raise IntegrityError('reservation/provision source mismatch')
+@@ -322,7 +358,7 @@ def _reservation_v2_status(value,config,pilot):
+     return 'feasible' if value['accounting_complete'] and storage and memory else 'resource_limited'
+ 
+ 
+-def _validate_reservation_v2(value,config,pilot):
++def _validate_reservation_v2(value,config,pilot,*,report_read=None):
+     from .resource_provision import _integer
+     config=validate_trajectory_config(config)
+     fields(value,RESERVATION_V2_FIELDS,'results-first reservation')
+@@ -330,16 +366,14 @@ def _validate_reservation_v2(value,config,pilot):
+         value['kind']!='trajectory_reservation_v2' or value['configuration_hash']!=digest(config) or
+         value['execution_policy']!=config['execution_policy']):raise IntegrityError('reservation cannot promote capped policy/config')
+     if value['pilot'].get('kind')!='trajectory_pilot_v2':raise IntegrityError('reservation requires results-first pilot')
+-    # RF6 supplies the actual v2 pilot producer/reader. Until then this exact
+-    # scientific dependency remains explicitly unsupported.
+-    verified=verify_pilot_plan(value['pilot'],config,value['provenance'])
++    verified=_verify_pilot_plan_v2(value['pilot'],config,value['provenance'],report_read=report_read)
+     if verified!=pilot:raise IntegrityError('reservation pilot payload differs from immutable evidence')
+     for key in ('fixed_n','protected_batches','prior_elapsed_ns','suite_elapsed_ns','suite_bytes','prior_retained_bytes','peak_rss_bytes','reserved_suite_bytes'):_integer(value[key],key)
+     n=config['statistics']['fixed_n'];batches=1 if config['replication']['is_replication'] else 2
+     if (value['fixed_n']!=n or value['protected_batches']!=batches or value['multiplier']!=1.5 or value['equal_n_replication'] is not True or
+         type(value['accounting_complete']) is not bool or value['suite_elapsed_ns']!=pilot['measured_suite_elapsed_ns'] or
+         value['suite_bytes']!=pilot['measured_suite_bytes'] or value['reserved_suite_bytes']!=math_ceil(batches*n*1.5*value['suite_bytes']) or
+-        value['status']!=_reservation_v2_status(value,config,pilot)):
++        value['status']!=_reservation_v2_status(value,config,pilot,report_read=report_read)):
+         raise IntegrityError('reservation exact N/resource arithmetic changed')
+     return value
+ 
+@@ -350,7 +384,15 @@ def math_ceil(value):
+ 
+ 
+ def freeze_trajectory_protocol(protocol,output):
+-    if protocol.get('kind')=='trajectory_protocol_v3':raise ValueError('results-first protected freeze closed pending RF6/RF7 integration')
++    if protocol.get('kind')=='trajectory_protocol_v3':
++        if protocol['config']['stage']!='confirmatory':raise ValueError('only confirmation is frozen')
++        if protocol['config']['execution_scope']!='fixture':raise GateError('results-first production freeze closed pending RF7 integration')
++        from .resource_provision import _require_resource_provision_v2
++        provision=_require_resource_provision_v2(protocol['resource_provision'],config=protocol['config'],live=True)
++        _validate_protected_forecast(protocol['config'],provision)
++        if protocol['pilot'] is not None:
++            planning=_verify_pilot_plan_v2(protocol['pilot'],protocol['config'],protocol['provenance'])
++            _validate_frozen_plan_v2(protocol['config'],planning,provision)
+     if protocol.get('kind')=='trajectory_protocol_v2':raise GateError('recovery forbids protected freeze')
+     validate_protocol(protocol,live=True);result=copy.deepcopy(protocol);config=result['config']
+     actual,_=build_provenance(config)
+@@ -385,6 +427,9 @@ def freeze_trajectory_protocol(protocol,output):
+ 
+ def _admit_pilot_expansion(config,provenance,suite_id):
+     if config['stage']!='pilot' or suite_id is None:return
++    if config['schema_version']==2:
++        from .trajectory_planning import _pilot_membership
++        _pilot_membership(config,suite_id);return
+     initial=config['statistics']['pilot']['initial_suites']
+     if suite_id in config['suite_ids'][:initial]:return
+     pointer=Path(config['artifact_root'])/f'pilot-check-{initial}.json'
+@@ -411,7 +456,9 @@ def preflight_execution(config,*,purpose='study',suite_id=None):
+     validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
+     if protocol['config']!=config or protocol['purpose']!=purpose:
+         raise IntegrityError('execution differs from exact authorization')
+-    if suite_id is not None and suite_id not in config['suite_ids']:raise ValueError('unplanned suite')
++    if suite_id is not None:
++        from .trajectory_planning import _pilot_membership
++        _pilot_membership(config,suite_id)
+     _admit_pilot_expansion(config,protocol['provenance'],suite_id)
+     return protocol
+ 
+@@ -425,7 +472,9 @@ def admit_execution(config,provenance,*,purpose='study',suite_id=None):
+     validate_protocol(protocol,sealed=config['stage']=='confirmatory',live=True)
+     if protocol['config']!=config or protocol['provenance']!=provenance or protocol['purpose']!=purpose:
+         raise IntegrityError('execution differs from exact authorized configuration/provenance/purpose')
+-    if suite_id is not None and suite_id not in config['suite_ids']:raise ValueError('unplanned suite')
++    if suite_id is not None:
++        from .trajectory_planning import _pilot_membership
++        _pilot_membership(config,suite_id)
+     from .runner import _registry_admits
+     _registry_admits(config)
+     totals=resource_totals(protocol['prior_stages'],exclude_root=config['artifact_root'])
+@@ -508,8 +557,8 @@ def run_trajectory_phase(config,*,protocol=None):
+ 
+ def _run_phase_in_execution(config,protocol,execution):
+     controller_started=execution.started;executing_ns=0
+-    if config['schema_version']==2 and (config['stage'] in ('pilot','confirmatory') or config['selection_binding']['receipt_path'] is None):
+-        raise ValueError('results-first statistical/selection execution closed pending RF5/RF6 integration')
++    if config['schema_version']==2 and config['stage']=='confirmatory':
++        raise GateError('results-first protected execution closed pending RF7 integration')
+     config=validate_trajectory_config(config)
+     if config['schema_version']==1:bootstrap_budget(config)
+     if config['resources']['profiling']['enabled']:raise ValueError('ordinary run rejects calibration profiling')
+@@ -546,11 +595,13 @@ def _run_phase_in_execution(config,protocol,execution):
+             return receipt
+         ids=config['suite_ids'];initial=config['statistics']['pilot']['initial_suites']
+         if stage=='pilot':ids=ids[:initial]
+-        for sid in ids:
++        for sid in ([] if stage=='pilot' and config['schema_version']==2 else ids):
+             receipt=execute(sid)
+             if receipt['status']!='passed':break
+         checks=[]
+-        if stage=='pilot':
++        if stage=='pilot' and config['schema_version']==2:
++            result,snapshot=_run_pilot_v2(config,prov,execution,execute)
++        elif stage=='pilot':
+             check=_pilot_check(config,prov,initial);checks.append(check)
+             if check['expand_for_sd']:
+                 for sid in config['suite_ids'][initial:]:
+@@ -611,6 +662,7 @@ def analyze_trajectories(protocol):
+         config=protocol['config'];ref=read_json(Path(config['artifact_root'])/'run-result.json')
+         return verify_pilot_plan(ref,config,protocol['provenance'],require_feasible=False)
+     validate_protocol(protocol,sealed=True)
++    if protocol['config']['schema_version']==2:raise GateError('results-first protected inference closed pending RF7 integration')
+     if protocol['purpose']!='study':raise ValueError('only study inference')
+     cached=_cached_inference(protocol)
+     if cached is not None:return _join_linked_inference(protocol,cached)
+@@ -676,6 +728,7 @@ def replication_consensus(parent,children):
+ 
+ 
+ def replicate_trajectories(protocol):
++    if protocol.get('kind')=='trajectory_protocol_v3':raise GateError('results-first protected replication closed pending RF7 integration')
+     if protocol.get("kind")=="trajectory_protocol_v2":raise GateError("descriptive recovery forbids replication")
+     validate_protocol(protocol,sealed=True,live=True)
+     if protocol['config']['replication']['is_replication']:raise ValueError('replication children link from original parent')
+@@ -728,6 +781,7 @@ def collect_trajectory_oracle(config):
+ 
+ 
+ def _retain_oracle(config,*,operation_policy=None):
++    if config.get('schema_version')==2:raise GateError('results-first protected oracle execution closed pending RF7 integration')
+     from .execution_policy import operation_policy as normalize_operation_policy, elapsed_gate
+     from .trajectory_oracle_operations import publish_oracle_operation
+     policy=normalize_operation_policy(operation_policy)
+@@ -773,6 +827,14 @@ def load_trajectory_inference(protocol,*,linked_children=None,qualification_snap
+     No cold bootstrap, oracle execution, live discovery or mutable-head lookup.
+     """
+     validate_protocol(protocol,sealed=True)
++    if protocol['config']['schema_version']==2:
++        if linked_children is not None:raise ValueError('results-first qualification requires complete immutable capture')
++        if qualification_snapshot is None:
++            qualification_snapshot=_capture_qualification_v2(protocol,output=Path(protocol['config']['artifact_root'])/'qualification.json',operation_references=[])
++        if qualification_snapshot['parent_inference'] is None:raise GateError('no completed retained parent inference')
++        consensus=_validate_qualification_v2(protocol,qualification_snapshot)
++        result=_cached_inference(protocol,reference=qualification_snapshot['parent_inference'])
++        return dict(result,replication_links=[c['link'] for c in qualification_snapshot['children']],replication_snapshot=qualification_snapshot,replication=consensus)
+     reference=None if qualification_snapshot is None else qualification_snapshot['parent_inference']
+     result=_cached_inference(protocol,reference=reference)
+     if result is None:raise GateError('no completed retained inference; historical readers do not bootstrap')
+@@ -886,3 +948,313 @@ def retain_results_first_inference(protocol,*,values,details,execution,resource_
+         peak_rss_bytes=0,accounting_status='exact',resource_passed=resource_passed)
+     return finalize_stage_receipt(root,'trajectory_inference_v2',value,root/'inference.json',config=config,
+                                   arrays=arrays,execution=execution)
++
++
++PILOT_V2_FIELDS=set('schema_version kind config provenance stage artifact_root elapsed_ns peak_rss_bytes accounting_status evidence planned_suite_ids missing_suite_ids resource_passed claim_eligible passed status controller_elapsed_ns publication_reserve_ns planning_status required_n sd_precision_satisfied checks extensions admitted_prefix measured_suite_bytes measured_suite_elapsed_ns memory_allowance_bytes suite_storage_increments'.split())
++
++
++def _pilot_check_v2(config,provenance,n,*,extensions,execution):
++    from .trajectory_analysis import _pilot_sd_v2,_failed_pilot_sd_v2
++    from .trajectory_planning import admitted_pilot_ids,_read_pilot_check,CHECK_KIND
++    from .trajectory_execution_scope import _StageExecution
++    if type(execution) is not _StageExecution:raise GateError('pilot check requires an actual phase owner')
++    execution.fresh(config,execution.store)
++    if execution.operation_kind!='phase' or execution.config['stage']!='pilot' or execution.provenance!=provenance:
++        raise IntegrityError('pilot check requires its genuine phase owner')
++    ids=admitted_pilot_ids(config,extensions)
++    if n!=len(ids):raise IntegrityError('pilot check must use the full admitted prefix')
++    root=execution.root;pointer=root/f'pilot-check-{n}.json';marker=root/f'pilot-check-{n}-start.json'
++    if pointer.exists():
++        ref=read_json(pointer);_read_pilot_check(ref,config=config);return ref
++    if marker.exists():raise GateError('interrupted pilot SD check has unknown work; no redraw')
++    execution.check_boundary('pilot_sd_start')
++    _atomic_write(marker,canonical(dict(configuration_hash=digest(config),n=n)),immutable=True)
++    snapshot=finalized_suites(config,provenance,suite_ids=list(ids),pilot_extensions=extensions)
++    values,details=suite_endpoints(snapshot,config)
++    failed=any(s['receipt']['status']!='passed' for s in snapshot['suites'])
++    if snapshot['missing_suite_ids'] or failed or any(v is None for v in values['primary']):
++        value=_failed_pilot_sd_v2(config,n,reason='completed_suite_resource_failure' if failed else None,resource=failed)
++        samples=np.empty(0,dtype=np.float64)
++    else:value,samples=_pilot_sd_v2(values['primary'],config,boundary=execution.check_boundary)
++    value.update(kind=CHECK_KIND,configuration_hash=digest(config),provenance=provenance,protocol=file_reference(execution.protocol_path),
++        previous_extension=extensions[-1] if extensions else None,suite_range=config['statistics']['pilot']['suite_range'],suite_ids=list(ids),
++        values=values,details=details,evidence=[r for s in snapshot['suites'] for r in s['evidence']])
++    execution.publication();ref=publish_receipt(root,CHECK_KIND,value,{'sd_samples':samples})
++    execution.check_boundary('pilot_check_pointer');write_pointer(pointer,ref)
++    return ref
++
++
++def _run_pilot_v2(config,provenance,execution,execute):
++    from .trajectory_planning import _pilot_owner,authorize_pilot_extension,admitted_pilot_ids,_read_pilot_check
++    extensions=[];checks=[];executed=0
++    with _pilot_owner(execution):
++        while True:
++            ids=admitted_pilot_ids(config,extensions)
++            for sid in list(ids)[executed:]:
++                receipt=execute(sid)
++                if receipt['status']!='passed':break
++            ref=_pilot_check_v2(config,provenance,len(ids),extensions=extensions,execution=execution)
++            checks.append(ref);check=_read_pilot_check(ref,config=config)
++            if not check['expand_for_sd']:break
++            from .trajectory_planning import next_pilot_prefix
++            following=next_pilot_prefix(len(ids),precision_satisfied=False,suite_range=tuple(config['statistics']['pilot']['suite_range']))
++            extensions.append(authorize_pilot_extension(config,ref,execution.root/f'pilot-extension-{following}.json'))
++            executed=len(ids)
++    snapshot=finalized_suites(config,provenance,suite_ids=list(ids),pilot_extensions=extensions)
++    result=_stage_receipt(config,provenance,snapshot)
++    result.update(schema_version=2,kind='trajectory_pilot_v2',planning_status=check['planning_status'],required_n=check['required_n'],
++        sd_precision_satisfied=check['sd_precision_satisfied'],checks=checks,extensions=extensions,admitted_prefix=len(ids),
++        **suite_resource_measurements(snapshot,memory_budget=execution.memory))
++    result['passed']=result['resource_passed'] and check['planning_status']=='feasible'
++    return result,snapshot
++
++
++def _validate_pilot_v2_payload(value,*,report_read=None):
++    from .trajectory_planning import _admitted_pilot_ids,_read_pilot_check,_read_pilot_extension
++    optional={'execution_owner','finalization_pointer'} if 'execution_owner' in value else set()
++    fields(value,PILOT_V2_FIELDS|optional,'pilot2')
++    config=validate_trajectory_config(value['config'],expected_stage='pilot')
++    if (config['schema_version']!=2 or type(value['schema_version']) is not int or value['schema_version']!=2 or value['kind']!='trajectory_pilot_v2' or
++        value['stage']!='pilot' or value['artifact_root']!=str(Path(config['artifact_root']).resolve()) or value['claim_eligible'] is not False):
++        raise IntegrityError('pilot2 policy/root changed')
++    for key in ('passed','resource_passed','sd_precision_satisfied'):
++        if type(value[key]) is not bool:raise IntegrityError('pilot2 flags must be boolean')
++    for key in ('elapsed_ns','peak_rss_bytes','controller_elapsed_ns','publication_reserve_ns','admitted_prefix','measured_suite_bytes','measured_suite_elapsed_ns','memory_allowance_bytes'):
++        if type(value[key]) is not int or value[key]<0:raise IntegrityError('pilot2 observation/count changed')
++    if value['publication_reserve_ns']!=0:raise IntegrityError('results-first has no elapsed publication reserve')
++    ids=_admitted_pilot_ids(config,value['extensions'],report_read=report_read)
++    if value['admitted_prefix']!=len(ids) or value['planned_suite_ids']!=list(ids):raise IntegrityError('pilot2 admitted prefix changed')
++    if type(value['checks']) is not list or len(value['checks'])!=len(value['extensions'])+1:raise IntegrityError('pilot2 must retain every complete or failed check')
++    count=config['statistics']['pilot']['initial_suites'];previous=None;last=None
++    for index,ref in enumerate(value['checks']):
++        check=_read_pilot_check(ref,config=config,report_read=report_read)
++        if check['used_suites']!=count or check['previous_extension']!=previous or check['provenance']!=value['provenance']:
++            raise IntegrityError('pilot2 check chain changed')
++        if index<len(value['extensions']):
++            extension=_read_pilot_extension(value['extensions'][index],config=config,report_read=report_read)
++            if extension['prior_check']!=ref:raise IntegrityError('pilot2 hides the extension-authorizing check')
++            count=extension['next_count'];previous=value['extensions'][index]
++        last=check
++    from .trajectory_evidence import _finalized_suites
++    snapshot=_finalized_suites(config,value['provenance'],list(ids))
++    # Use the check's immutable protocol/provision, never the live resource head.
++    protocol=(_validate_protocol(read_json(verify_file(last['protocol']))) if report_read is None else report_read.protocol(last['protocol']))
++    from .resource_provision import _read_resource_provision
++    provision=_read_resource_provision(protocol['resource_provision'],config=config,report_read=report_read)
++    measured=suite_resource_measurements(snapshot,memory_budget=provision['memory']['allowance_bytes'])
++    expected=_stage_receipt(config,value['provenance'],snapshot)
++    for key in ('evidence','missing_suite_ids','resource_passed','accounting_status','status'):
++        if value[key]!=expected[key]:raise IntegrityError('pilot2 completed suite summary changed')
++    for key,number in measured.items():
++        if value[key]!=number:raise IntegrityError('pilot2 measured physical forecast changed')
++    for key in ('planning_status','required_n','sd_precision_satisfied'):
++        if value[key]!=last[key]:raise IntegrityError('pilot2 final SD planning decision changed')
++    if value['passed']!=bool(expected['resource_passed'] and last['planning_status']=='feasible'):
++        raise IntegrityError('pilot2 physical pass cannot replace precision pass')
++    return value
++
++
++def _verify_pilot_plan_v2(ref,config,provenance,*,require_feasible=True,report_read=None):
++    planning=(read_stage_receipt(ref,'trajectory_pilot_v2')[0] if report_read is None else report_read.stage_payload(ref,kind='trajectory_pilot_v2'))
++    pilot=planning['config'];_verify_stage_source(planning,provenance)
++    for key in ('run_id','population','execution_scope','stratum_ids','method_configs','numerics','seed_maps','horizon','rewrites','selection_binding'):
++        if pilot[key]!=config[key]:raise IntegrityError('pilot settings/population/selection differ from protected plan')
++    if not config['replication']['is_replication'] and pilot['replication_id']!=config['replication_id']:
++        raise IntegrityError('pilot belongs to another replication identity')
++    if require_feasible and (planning['planning_status']!='feasible' or not planning['resource_passed'] or planning['required_n']!=config['statistics']['fixed_n']):
++        raise GateError('pilot precision/fixed N unresolved')
++    return planning
++
++
++def _validate_frozen_plan_v2(config,planning,provision):
++    """Pure already-validated SD/forecast join; no authority or live promotion."""
++    config=validate_trajectory_config(config,expected_stage='confirmatory');n=config['statistics']['fixed_n']
++    if (config['schema_version']!=2 or type(planning['required_n']) is not int or n!=planning['required_n'] or
++        planning['planning_status']!='feasible' or planning['sd_precision_satisfied'] is not True or planning['resource_passed'] is not True):
++        raise GateError('fixed N must equal the complete feasible SD-only plan')
++    if config['execution_scope']=='fixture' and n!=2:raise IntegrityError('fixture protected N remains two')
++    estimates=_validate_protected_forecast(config,provision)
++    required=math_ceil(1.5*n*planning['measured_suite_bytes'])
++    if any(type(b) is not int or b<=0 for b in estimates.values()) or min(estimates['confirmation'],estimates['equal_n_replication'])<required:
++        raise GateError('protected and equal-N replication storage forecast is insufficient')
++    if min(provision['memory']['allowance_bytes'],planning['memory_allowance_bytes'])<=0:raise GateError('protected memory allowance unavailable')
++
++
++QUALIFICATION_V2_FIELDS=set('schema_version kind parent_protocol parent_inference parent_oracle parent_oracle_operation parent_error link_set children finalizations attempt_evidence'.split())
++LINK_SET_FIELDS={'schema_version','kind','parent_protocol','links','policy'}
++
++
++def _qualification_protocol(ref,*,report_read=None):
++    return (_validate_protocol(read_json(verify_file(ref)),sealed=True) if report_read is None else report_read.protocol(ref,sealed=True))
++
++
++def _qualification_link(ref,parent,*,report_read=None):
++    path=verify_file(ref) if report_read is None else report_read.location(ref['path'])
++    link=read_json(path) if report_read is None else report_read.json(ref,retain=True)
++    fields(link,{'schema_version','replication_id','protocol'},'replication link')
++    rid=link['replication_id']
++    if (type(link['schema_version']) is not int or link['schema_version']!=1 or type(rid) is not int or not 0<=rid<2**32 or
++        path.parent!=Path(parent['config']['artifact_root']).resolve()/'replications' or path.name!=f'link-{rid}.json'):
++        raise IntegrityError('replication link namespace/identity changed')
++    child=_qualification_protocol(link['protocol'],report_read=report_read)
++    _validate_replication_config(child['config'],parent['config'])
++    parent_ref=file_reference(parent['config']['protocol_path']) if report_read is None else report_read.pin(parent['config']['protocol_path'])
++    if child['config']['replication_id']!=rid or child['parent']!=parent_ref or child['kind']!=parent['kind']:
++        raise IntegrityError('linked child protocol parent/identity changed')
++    _verify_stage_source(child,parent['provenance'])
++    return child
++
++
++def _read_replication_links_v1(ref,*,parent,report_read=None):
++    from .trajectory_evidence import _decode_receipt
++    value,arrays=_decode_receipt(ref,'trajectory_replication_links_v1',report_read=report_read)
++    if parent['kind']!='trajectory_protocol_v3':raise IntegrityError('new link set requires a results-first parent')
++    fields(value,LINK_SET_FIELDS,'replication link set')
++    if (arrays or type(value['schema_version']) is not int or value['schema_version']!=1 or value['kind']!='trajectory_replication_links_v1' or
++        value['policy']!='all_registered_parent_links_at_capture_v1' or type(value['links']) is not list):
++        raise IntegrityError('unknown immutable replication link set')
++    if _qualification_protocol(value['parent_protocol'],report_read=report_read)!=parent:
++        raise IntegrityError('link set belongs to another parent protocol')
++    if Path(ref['path']).parent.parent!=Path(parent['config']['artifact_root']).resolve():raise IntegrityError('link set outside parent root')
++    children=[_qualification_link(link,parent,report_read=report_read) for link in value['links']]
++    ids=[p['config']['replication_id'] for p in children]
++    if ids!=sorted(set(ids)):raise IntegrityError('replication link set must be unique in numeric identity order')
++    return value,children
++
++
++def _qualification_science(protocol,inference_ref,oracle_ref,operation_ref,*,report_read=None):
++    """Exact RF6 dispatch. RF7 adds inference3/owned operation3 explicitly here."""
++    cached=None;oracle=None;operation=None
++    if inference_ref is not None:
++        fields(inference_ref,{'path','sha256','kind'},'qualification inference')
++        if inference_ref['kind']!='trajectory_inference_v2':raise IntegrityError('unsupported qualification inference kind')
++        if report_read is not None:report_read.stage_payload(inference_ref,kind='trajectory_inference_v2')
++        cached=_cached_inference(protocol,reference=inference_ref)
++        if cached['config']!=protocol['config'] or cached['provenance']!=protocol['provenance']:
++            raise IntegrityError('qualification inference N/rates/source/identity mismatch')
++    if oracle_ref is not None:
++        oracle=(read_stage_receipt(oracle_ref,'trajectory_oracle_v1')[0] if report_read is None else report_read.stage_payload(oracle_ref,kind='trajectory_oracle_v1'))
++        if oracle['configuration_hash']!=digest(protocol['config']) or oracle['provenance']!=protocol['provenance']:
++            raise IntegrityError('qualification oracle source/config mismatch')
++    if operation_ref is not None:
++        from .trajectory_oracle_operations import read_oracle_operation
++        if operation_ref.get('kind')!='trajectory_oracle_operation_v2':raise IntegrityError('unsupported qualification oracle operation kind')
++        operation=read_oracle_operation(operation_ref,report_read=report_read)
++        if operation['oracle']!=oracle_ref or operation['config']!=protocol['config'] or _qualification_protocol(operation['protocol'],report_read=report_read)!=protocol:
++            raise IntegrityError('qualification operation differs from exact science/protocol')
++    fresh=bool(operation and operation['mode']=='fresh_independent_audit')
++    result=dict(replication_id=protocol['config']['replication_id'],eligible=bool(cached and protocol['claim_eligible'] and cached['passed']),
++        primary_positive=bool(cached and cached['inference']['primary_positive']),oracle_passed=bool(oracle and oracle['passed'] and oracle['resource_passed'] and fresh),
++        status=cached['claim_status'] if cached else 'unfinished_or_ineligible')
++    error=('inference_not_retained' if cached is None else 'oracle_not_retained' if oracle is None else
++           'oracle_operation_not_retained' if operation is None else 'oracle_not_independently_executed' if not fresh else None)
++    return result,error
++
++
++def _capture_qualification_v2(protocol,*,output,operation_references):
++    validate_protocol(protocol,sealed=True)
++    if protocol['kind']!='trajectory_protocol_v3' or protocol['config']['replication']['is_replication']:
++        raise ValueError('qualification2 requires an original results-first protected parent')
++    if type(operation_references) is not list:raise ValueError('qualification operations must be explicit references')
++    root=Path(protocol['config']['artifact_root']).resolve();parent_ref=file_reference(protocol['config']['protocol_path'])
++    links=[]
++    for path in (root/'replications').glob('link-*.json'):
++        if path.is_symlink():raise IntegrityError('replication link cannot be a symlink')
++        ref=file_reference(path);child=_qualification_link(ref,protocol)
++        links.append((child['config']['replication_id'],ref,child))
++    links.sort(key=lambda entry:entry[0])
++    if len({entry[0] for entry in links})!=len(links):raise IntegrityError('duplicate replication identity')
++    link_value=dict(schema_version=1,kind='trajectory_replication_links_v1',parent_protocol=parent_ref,
++        links=[entry[1] for entry in links],policy='all_registered_parent_links_at_capture_v1')
++    link_ref=publish_receipt(root,'trajectory_replication_links_v1',link_value)
++    snapshot=dict(schema_version=2,kind='trajectory_qualification_snapshot_v2',parent_protocol=parent_ref,
++        parent_inference=None,parent_oracle=None,parent_oracle_operation=None,parent_error=None,link_set=link_ref,
++        children=[],finalizations=[],attempt_evidence=[])
++    operations=[]
++    from .trajectory_oracle_operations import read_oracle_operation
++    for ref in operation_references:
++        if ref in [r for r,_ in operations]:raise IntegrityError('duplicate qualification operation')
++        operations.append((ref,read_oracle_operation(ref)))
++    consumed=[];scientific=[]
++    def capture(p):
++        config=p['config'];directory=Path(config['artifact_root'])
++        def pointer(name):
++            path=directory/name
++            if path.is_symlink():raise IntegrityError('qualification science pointer cannot be a symlink')
++            return read_json(path) if path.exists() else None
++        inference=pointer('inference.json');oracle=pointer('oracle.json')
++        matching=[ref for ref,value in operations if value['config']==config]
++        if len(matching)>1:raise IntegrityError('ambiguous qualification oracle operations')
++        operation=matching[0] if matching else None
++        if operation is not None:consumed.append(operation)
++        _,error=_qualification_science(p,inference,oracle,operation)
++        marker=directory/'oracle-attempt.json'
++        if marker.exists():
++            attempt=file_reference(marker);verify_producer_attempt(attempt,digest(config),'trajectory_oracle_v1',directory/'oracle.json')
++            snapshot['attempt_evidence'].append(attempt)
++        scientific.extend([inference,oracle])
++        return dict(inference=inference,oracle=oracle,oracle_operation=operation,error=error)
++    parent=capture(protocol)
++    for key,val in parent.items():snapshot['parent_'+key]=val
++    for _,link,child in links:snapshot['children'].append(dict(link=link,**capture(child)))
++    if len(consumed)!=len(operations):raise IntegrityError('qualification operation has no declared parent/child')
++    snapshot['finalizations']=finalization_references(scientific)
++    _validate_qualification_v2(protocol,snapshot)
++    if Path(output).resolve().parent!=root:raise ValueError('qualification output must belong to the parent root')
++    ref=publish_receipt(root,'trajectory_qualification_snapshot_v2',snapshot);write_pointer(output,ref)
++    return snapshot
++
++
++def _validate_qualification_v2(protocol,snapshot,*,report_read=None):
++    _validate_protocol(protocol,sealed=True,report_read=report_read)
++    if protocol['kind']!='trajectory_protocol_v3' or protocol['config']['replication']['is_replication']:
++        raise IntegrityError('qualification2 requires an original results-first parent')
++    fields(snapshot,QUALIFICATION_V2_FIELDS,'qualification2')
++    if type(snapshot['schema_version']) is not int or snapshot['schema_version']!=2 or snapshot['kind']!='trajectory_qualification_snapshot_v2':
++        raise IntegrityError('qualification kind/version changed')
++    if _qualification_protocol(snapshot['parent_protocol'],report_read=report_read)!=protocol:
++        raise IntegrityError('qualification parent protocol changed')
++    link_set,children=_read_replication_links_v1(snapshot['link_set'],parent=protocol,report_read=report_read)
++    if type(snapshot['children']) is not list:raise IntegrityError('qualification requires every linked child')
++    for row in snapshot['children']:fields(row,{'link','inference','oracle','oracle_operation','error'},'child qualification2')
++    if [r['link'] for r in snapshot['children']]!=link_set['links']:
++        raise IntegrityError('qualification omitted, duplicated or reordered frozen children')
++    outcomes=[];refs=[]
++    rows=[dict(inference=snapshot['parent_inference'],oracle=snapshot['parent_oracle'],oracle_operation=snapshot['parent_oracle_operation'],error=snapshot['parent_error'])]+snapshot['children']
++    for p,row in zip([protocol]+children,rows):
++        outcome,error=_qualification_science(p,row['inference'],row['oracle'],row['oracle_operation'],report_read=report_read)
++        if row['error']!=error:raise IntegrityError('qualification error is not derived from retained evidence')
++        outcomes.append(outcome);refs.extend([row['inference'],row['oracle']])
++    from .trajectory_evidence import _finalization_references,_verify_producer_attempt
++    if snapshot['finalizations']!=_finalization_references(refs,report_read=report_read):raise IntegrityError('qualification finalization closure changed')
++    if type(snapshot['attempt_evidence']) is not list or len({r['path'] for r in snapshot['attempt_evidence']})!=len(snapshot['attempt_evidence']):
++        raise IntegrityError('qualification attempts must be unique')
++    for ref in snapshot['attempt_evidence']:
++        matched=[p for p in [protocol]+children if Path(ref['path'])==Path(p['config']['artifact_root'])/'oracle-attempt.json']
++        if len(matched)!=1:raise IntegrityError('qualification attempt has no exact parent/child')
++        config=matched[0]['config'];_verify_producer_attempt(ref,digest(config),'trajectory_oracle_v1',Path(config['artifact_root'])/'oracle.json',report_read=report_read)
++    for ref in snapshot['finalizations']:
++        verify_file(ref) if report_read is None else report_read.bytes(ref)
++    return replication_consensus(outcomes[0],outcomes[1:])
++
++
++def _new_planning_references(prior_stages,pilot):
++    if type(prior_stages) is not list:raise ValueError('prior stages require ordered references')
++    for ref in prior_stages:
++        fields(ref,{'path','sha256','kind'},'new prior stage reference')
++        if ref['kind'] not in ('trajectory_selection_v2','trajectory_pilot_v2','trajectory_stage_v1','trajectory_calibration_v1','trajectory_eta_controls_v1'):
++            raise ValueError('unsupported results-first predecessor stage')
++    if pilot is not None:
++        fields(pilot,{'path','sha256','kind'},'results-first pilot reference')
++        if pilot['kind']!='trajectory_pilot_v2':raise ValueError('results-first requires exact pilot2')
++
++
++def _validate_protected_forecast(config,provision):
++    plan=provision['planned_bytes'];n=config['statistics']['fixed_n']
++    if plan['stage']!='protected' or type(plan['fixed_n']) is not int or plan['fixed_n']!=n or plan['unknown']:
++        raise IntegrityError('fixed N requires a complete protected physical forecast')
++    estimates={r['purpose']:r['bytes'] for r in plan['estimates']}
++    if (set(estimates)!={'confirmation','equal_n_replication','inference','publication'} or len(estimates)!=len(plan['estimates']) or
++        any(type(b) is not int or b<=0 for b in estimates.values())):
++        raise IntegrityError('protected provision must estimate both batches and retained inference/publication')
++    return estimates
+diff --git a/src/rilo/trajectory_report_inputs.py b/src/rilo/trajectory_report_inputs.py
+index 1935efd..aff6acc 100644
+--- a/src/rilo/trajectory_report_inputs.py
++++ b/src/rilo/trajectory_report_inputs.py
+@@ -17,8 +17,8 @@ INPUT_KIND = 'trajectory_report_input_v1'
+ REPORT_STAGES = ('calibration','selection','development','pilot','confirmatory',
+                  'frontier','replication','inference','oracle','eta_controls')
+ STAGE_KINDS = {
+-    'calibration': {'trajectory_calibration_v1'}, 'selection': {'trajectory_selection_v1'},
+-    'development': {'trajectory_stage_v1'}, 'pilot': {'trajectory_pilot_v1'},
++    'calibration': {'trajectory_calibration_v1'}, 'selection': {'trajectory_selection_v1','trajectory_selection_v2'},
++    'development': {'trajectory_stage_v1'}, 'pilot': {'trajectory_pilot_v1','trajectory_pilot_v2'},
+     'confirmatory': {'trajectory_stage_v1'}, 'frontier': {'trajectory_stage_v1'},
+     'replication': {'trajectory_stage_v1'}, 'inference': {'trajectory_inference_v1','trajectory_inference_v2'},
+     'oracle': {'trajectory_oracle_v1'}, 'eta_controls': {'trajectory_eta_controls_v1'}}
+@@ -234,6 +234,9 @@ class EvidenceClosure:
+                 self.references.pop(str(path),None)
+                 raise
+             return
++        if isinstance(value,dict) and value.get('kind') in ('trajectory_selection_v2','trajectory_pilot_v2','trajectory_pilot_check_v2','trajectory_pilot_extension_v1','trajectory_replication_links_v1','trajectory_qualification_snapshot_v2'):
++            from .trajectory_evidence import _read_receipt
++            _read_receipt(dict(path=str(path),sha256=ref['sha256'],kind=value['kind']),report_read=self._report_read)
+         if isinstance(value,dict) and value.get('kind')=='trajectory_oracle_operation_v2':
+             from .trajectory_oracle_operations import read_oracle_operation
+             read_oracle_operation(dict(path=str(path),sha256=ref['sha256'],kind=value['kind']),report_read=self._report_read)
+@@ -252,7 +255,12 @@ class EvidenceClosure:
+             self.resource_provision(completed['resource_provision'],config=completed['config'])
+             self._retain(ref,root)  # Recheck these exact traversed bytes after typed validation.
+             if self._report_read is not None:self._report_read.mark_nonreusable('completed results-first suite cold validation')
+-            snapshot=finalized_suites(completed['config'],payload['provenance'],suite_ids=[payload['suite_key']['suite_id']])
++            if completed['config']['stage']=='pilot' and completed['config']['schema_version']==2:
++                # The containing typed check validates its immutable extension
++                # authority before walking these physical completed-suite bytes.
++                from .trajectory_evidence import _finalized_suites
++                snapshot=_finalized_suites(completed['config'],payload['provenance'],[payload['suite_key']['suite_id']])
++            else:snapshot=finalized_suites(completed['config'],payload['provenance'],suite_ids=[payload['suite_key']['suite_id']])
+             self.walk(snapshot['suites'][0]['evidence'])
+         if isinstance(value,dict) and value.get('kind')=='trajectory_stage_finalization_v2':
+             raw=value['payload']['raw']
+@@ -292,6 +300,38 @@ class EvidenceClosure:
+         self.walk(value,namespace_root)
+ 
+     def walk(self,value,root=None):
++        # New planning graphs validate in a tentative closure. Only a complete
++        # graph may install resource registrations or seen references here.
++        planning_kinds={'trajectory_selection_v2','trajectory_pilot_v2','trajectory_pilot_check_v2',
++                        'trajectory_pilot_extension_v1','trajectory_replication_links_v1','trajectory_qualification_snapshot_v2'}
++        typed=isinstance(value,dict) and {'path','sha256','kind'}<=set(value) and value['kind'] in planning_kinds
++        snapshot=isinstance(value,dict) and value.get('kind')=='trajectory_qualification_snapshot_v2' and 'parent_protocol' in value
++        if typed:
++            plain=_absolute_reference(value,root,report_read=self._report_read)
++            if plain['path'] in self.references:
++                # Preserve the ordinary same-reference cycle guard, while a
++                # plain-first reference must still acquire typed semantics and
++                # its finalized seal/journal obligations. Cold validation here
++                # installs no tentative resource authority in the caller.
++                self._retain(value,root)
++                from .trajectory_evidence import read_receipt
++                read_receipt(value)
++                if value['kind'] in FINALIZED_KINDS:
++                    for ref in finalization_references([value]):self.file(ref)
++                return
++        if typed or snapshot:
++            candidate=EvidenceClosure()
++            if typed:
++                candidate.file(value,root)
++                if value['kind'] in FINALIZED_KINDS:
++                    for ref in finalization_references([value]):candidate.file(ref)
++                    candidate.roots.add(str(Path(value['path']).parent.parent.resolve()))
++            else:
++                from .trajectory_protocol import _qualification_protocol,_validate_qualification_v2
++                _validate_qualification_v2(_qualification_protocol(value['parent_protocol']),value)
++                for child in value.values():candidate.walk(child,root)
++            self._adopt_view(candidate._validated_view())
++            return
+         self._prebind_resources(value,root)
+         if isinstance(value,dict):
+             if {'path','sha256'}<=set(value):
+@@ -482,7 +522,7 @@ def stage_snapshot(value):
+     config=value['config']
+     planned=value['planned_suite_ids'];missing=value['missing_suite_ids']
+     present=[sid for sid in planned if sid not in missing]
+-    snapshot=finalized_suites(config,value['provenance'],suite_ids=present)
++    snapshot=finalized_suites(config,value['provenance'],suite_ids=present,pilot_extensions=value.get('extensions'))
+     if snapshot['missing_suite_ids']:raise IntegrityError('retained completed suite disappeared')
+     snapshot.update(planned_suite_ids=planned,missing_suite_ids=missing)
+     return snapshot
+@@ -499,7 +539,7 @@ def _collect_closure(index,*,report_read=None):
+         closure.walk(entry)
+         for ref in entry['receipts']:
+             value=read_stage_receipt(ref)[0] if report_read is None else report_read.stage_payload(ref)
+-            if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1'):
++            if ref['kind'] in ('trajectory_stage_v1','trajectory_pilot_v1','trajectory_pilot_v2'):
+                 if report_read is not None:report_read.mark_nonreusable('opaque completed stage snapshot')
+                 for suite in stage_snapshot(value)['suites']:
+                     closure.walk(suite['evidence'])
+@@ -569,6 +609,10 @@ def _validate_index(index,*,report_read=None):
+                 raise IntegrityError('referenced prior stage is hidden from stage statuses')
+     qualification=index['qualification_snapshot']
+     if qualification is not None:
++        if qualification.get('kind')=='trajectory_qualification_snapshot_v2':
++            operations=[qualification['parent_oracle_operation']]+[child['oracle_operation'] for child in qualification['children']]
++            if any(ref is not None and ref not in index.get('operation_references',[]) for ref in operations):
++                raise IntegrityError('qualification operation omitted from report input')
+         retained=[qualification['parent_inference'],qualification['parent_oracle']]+[
+             child[k] for child in qualification['children'] for k in ('inference','oracle')]
+         for ref in retained:
+diff --git a/src/rilo/trajectory_tasks.py b/src/rilo/trajectory_tasks.py
+index a234dbb..e541aa5 100644
+--- a/src/rilo/trajectory_tasks.py
++++ b/src/rilo/trajectory_tasks.py
+@@ -224,12 +224,17 @@ def _draw(config, seed_spec) -> RegressionCase:
+     # Import locally to keep manifests/data types independent of runtime config.
+     from .trajectory_config import validate_trajectory_config
+     config = validate_trajectory_config(config)
+-    rng, words = trajectory_rng(seed_spec)
+     for key in ('run_id','replication_id','stage'):
+         if config[key] != seed_spec[key]:
+             raise ValueError(f'seed/config {key} mismatch')
+-    if seed_spec['suite_id'] not in config['suite_ids'] or seed_spec['stratum_id'] not in config['stratum_ids']:
++    if config['schema_version']==2 and config['stage']=='pilot':
++        from .trajectory_planning import _pilot_membership
++        _pilot_membership(config,seed_spec['suite_id'])
++    elif seed_spec['suite_id'] not in config['suite_ids']:
++        raise ValueError('seed identity is outside the admitted task set')
++    if seed_spec['stratum_id'] not in config['stratum_ids']:
+         raise ValueError('seed identity is outside the admitted task set')
++    rng, words = trajectory_rng(seed_spec)
+     stratum = trajectory_population_manifest()['strata'][seed_spec['stratum_id']]
+     n = stratum['n']; redraws = {'gaussian': 0, 'qr': 0}
+     before = copy.deepcopy(rng.bit_generator.state)
+diff --git a/src/rilo/trajectory_tuning.py b/src/rilo/trajectory_tuning.py
+index 6c5baaa..0bd0c22 100644
+--- a/src/rilo/trajectory_tuning.py
++++ b/src/rilo/trajectory_tuning.py
+@@ -38,11 +38,12 @@ def search_profile(evaluate, tuning):
+     Limits stop between indivisible paired trials; actual overruns remain visible.
+     """
+     began=perf_counter();trials=[];visited=set();stop=None
++    new=tuning.get("completion_policy")=="complete_prespecified_grammar_v1"
+     def run(e):
+         nonlocal stop
+         if e in visited:return True
+-        if len(trials)>=tuning['max_settings_per_profile']:stop='settings_budget';return False
+-        if perf_counter()-began>=tuning['max_seconds_per_profile']:stop='runtime_budget';return False
++        if not new and len(trials)>=tuning['max_settings_per_profile']:stop='settings_budget';return False
++        if not new and perf_counter()-began>=tuning['max_seconds_per_profile']:stop='runtime_budget';return False
+         row=evaluate(e)
+         if row['exponent']!=e or row['rate']!=2.**e:raise ValueError('trial rate identity changed')
+         if row['score'] is not None and not math.isfinite(row['score']):raise ValueError('nonfinite training score')
+@@ -66,12 +67,18 @@ def search_profile(evaluate, tuning):
+             for neighbor in neighbors:
+                 if not run((e+neighbor)/2):break
+             if stop:break
+-    if perf_counter()-began>=tuning['max_seconds_per_profile']:stop='runtime_budget'
++    if not new and perf_counter()-began>=tuning['max_seconds_per_profile']:stop='runtime_budget'
+     selected=choose_trial(trials,tol) if trials else None
+     status=('all_incomplete' if selected is None or selected['score'] is None else
+             'unresolved_boundary' if meaningful_boundary() else 'resource_unresolved' if stop else 'resolved')
+-    return dict(selected=selected,trials=trials,status=status,stop_reason=stop,
++    result=dict(selected=selected,trials=trials,status=status,stop_reason=stop,
+                 elapsed_seconds=perf_counter()-began)
++    if new:
++        finite=selected is not None and selected['score'] is not None
++        result.update(status='resolved' if finite else 'all_incomplete',grammar_complete=True,
++            finite_trial_available=finite,boundary_diagnostic=('lower_domain_edge' if selected['exponent']==bounds[0] else
++                'upper_domain_edge' if selected['exponent']==bounds[1] else 'none') if finite else 'none')
++    return result
+ 
+ 
+ def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline,execution=None):
+@@ -81,7 +88,7 @@ def _evaluate_setting(config,cases,method,exponent,root,provenance,deadline,exec
+     from .trajectory_evidence import publish_receipt
+     start=perf_counter_ns();method=dict(method,rate=2.**exponent);runs=[];products={}
+     for index,(identity,batch,rewrites) in enumerate(cases):
+-        if perf_counter()>=deadline:
++        if deadline is not None and perf_counter()>=deadline:
+             runs.append(dict(identity=identity,status='not_executed_budget',score=None,failed_arms=2,
+                              loss_plus_gradient_evaluations=0,rejected_trials=0));continue
+         args=(batch,method,config['numerics'],config['horizon']['gradient_evaluations'],config['rewrites']['milestones'],rewrites)
+@@ -126,9 +133,10 @@ def _select_trajectory_rates_in_execution(config,store,execution):
+         raise ValueError('selected development is not a search configuration')
+     execution.fresh(config,store)
+     config=execution.config;prov=execution.provenance;evidence=execution.evidence;admission=execution.admission
++    kind='trajectory_selection_v2' if config['schema_version']==2 else 'trajectory_selection_v1'
+     pointer=store.root/'selection.json'
+     if pointer.exists():
+-        saved,_=read_stage_receipt(read_json(pointer),'trajectory_selection_v1')
++        saved,_=read_stage_receipt(read_json(pointer),kind)
+         if saved['provenance']!=prov:raise IntegrityError('selection provenance changed')
+         return saved
+     start_marker=store.root/'selection-start.json'
+@@ -146,7 +154,7 @@ def _select_trajectory_rates_in_execution(config,store,execution):
+     results=[];selected=copy.deepcopy(config['method_configs'])
+     for profile in profiles(config):
+         execution.fresh(config,store);execution.check_boundary('profile')
+-        deadline=min(perf_counter()+config['tuning']['max_seconds_per_profile'],
++        deadline=None if execution.results_first else min(perf_counter()+config['tuning']['max_seconds_per_profile'],
+                      perf_counter()+execution.remaining_ns/1e9)
+         result=search_profile(lambda e:_evaluate_setting(config,cases,profile,e,store.root,prov,deadline,execution),config['tuning'])
+         results.append(dict(profile={k:v for k,v in profile.items() if k!='rate'},**result))
+@@ -168,21 +176,28 @@ def _select_trajectory_rates_in_execution(config,store,execution):
+             role='primary' if method['method_id'] in ('right_raw','gd_raw') else 'descriptive_control'))
+     elapsed=perf_counter_ns()-began
+     primary=all(statuses[m]=='resolved' for m in ('right_raw','gd_raw'))
+-    receipt=dict(schema_version=1,kind='trajectory_selection_v1',provenance=prov,search_config=config,
++    receipt=dict(schema_version=2 if execution.results_first else 1,kind=kind,provenance=prov,search_config=config,
+         objective='training_loss_auc',incomplete_ordering='complete_finite_before_null;prespecified_tie_order',
+         profiles=results,selected_methods=selected,selected_rates_hash=digest(selected),
+         primary_eligible=primary,statuses=statuses,limitations=limits,claim_eligible=False,
+         artifact_root=str(store.root.resolve()),elapsed_ns=elapsed,peak_rss_bytes=_whole_peak(),
+         accounting_status='exact',evidence=[],admission=admission)
++    if execution.results_first:
++        receipt.update(grammar_complete=all(p['grammar_complete'] for p in results),
++            finite_primary_trial_available=all(any(p['finite_trial_available'] for p in results if p['profile']['method_id']==m) for m in ('right_raw','gd_raw')),
++            boundary_diagnostic=[dict(profile_index=i,diagnostic=p['boundary_diagnostic']) for i,p in enumerate(results) if p['boundary_diagnostic']!='none'],
++            comparison_scope='prespecified_finite_search_policy')
+     from .trajectory_profiles import resource_receipt
+     receipt['resource_gate']=resource_receipt(config,store.root,evidence['discovery'],
+         elapsed_ns=elapsed+admission.get('prior_scientific_elapsed_ns',0),accounting_complete=True,
+         prior_storage_bytes=admission.get('prior_retained_artifact_bytes',0),
+-        prior_peak_rss_bytes=admission.get('prior_peak_rss_bytes',0))
++        prior_peak_rss_bytes=admission.get('prior_peak_rss_bytes',0),
++        **({'resource_provision':execution.admission['resource_provision']} if execution.results_first else {}))
+     receipt['primary_eligible']=primary and receipt['resource_gate']['status']=='passed'
++    if execution.results_first:receipt['resource_passed']=receipt['resource_gate']['status']=='passed'
+     prior={k:admission.get(k,0) for k in ('prior_scientific_elapsed_ns','prior_retained_artifact_bytes','prior_peak_rss_bytes')}
+     prior['accounting_complete']=True
+-    return finalize_stage_receipt(store.root,'trajectory_selection_v1',receipt,pointer,config=config,prior=prior,execution=execution)
++    return finalize_stage_receipt(store.root,kind,receipt,pointer,config=config,prior=prior,execution=execution)
+ 
+ 
+ def materialize_selected_config(config,selection_ref,*,artifact_root,protocol_path):
+@@ -191,7 +206,7 @@ def materialize_selected_config(config,selection_ref,*,artifact_root,protocol_pa
+     from .trajectory_evidence import read_stage_receipt
+     from .trajectory_config import validate_trajectory_config
+     from .provenance import digest
+-    selected,_=read_stage_receipt(selection_ref,'trajectory_selection_v1')
++    selected,_=read_stage_receipt(selection_ref,'trajectory_selection_v2' if config['schema_version']==2 else 'trajectory_selection_v1')
+     result=copy.deepcopy(config);source=selected['search_config']
+     if result['execution_scope']!=source['execution_scope'] or result['population']!=source['population']:
+         raise ValueError('selection population/scope differs; fixtures cannot promote')
+diff --git a/tests/test_results_first_execution.py b/tests/test_results_first_execution.py
+index cf0c3f0..a30a0ce 100644
+--- a/tests/test_results_first_execution.py
++++ b/tests/test_results_first_execution.py
+@@ -216,16 +216,20 @@ class ResultsFirstExecutionTests(unittest.TestCase):
+             value['journal_sha256']=file_hash(journal);seal.write_bytes(_envelope('trajectory_completed_finalization_v2',value))
+             with self.assertRaises(IntegrityError):load_completed_admission(root,key,protocol['provenance'])
+ 
+-    def test_null_provision_and_unfinished_statistics_remain_closed(self):
++    def test_null_provision_and_mismatched_stage_authority_remain_closed(self):
+         from rilo.trajectory_protocol import validate_protocol,prepare_trajectory_protocol,freeze_trajectory_protocol,run_trajectory_phase,_hash_protocol,validate_reservation
+         from rilo.trajectory_analysis import bootstrap_budget
+         with tempfile.TemporaryDirectory() as tmp,operational_fixture(tmp) as (config,protocol):
+             budget=bootstrap_budget(config)
+             self.assertEqual(budget,dict(completion_policy='endpoint_mc_precision_v1',batch_resamples=20,
+                 min_batches=4,max_memory_bytes=67108864))
+-            for operation in (lambda:freeze_trajectory_protocol(protocol,config['protocol_path']),
+-                              lambda:run_trajectory_phase(config)):
+-                with self.assertRaisesRegex(ValueError,'closed|integration'):operation()
++            # RF6 enables selection under its exact selection authorization.
++            # This ordinary development protocol cannot authorize that search
++            # or become a protected seal.
++            with self.assertRaisesRegex(ValueError,'confirmation'):
++                freeze_trajectory_protocol(protocol,config['protocol_path'])
++            with self.assertRaisesRegex(ValueError,'authorization'):
++                run_trajectory_phase(config)
+             self.assertFalse(list(Path(config['artifact_root']).glob('execution-*.jsonl')))
+             empty=copy.deepcopy(protocol);empty['resource_provision']=None;empty['seal_hash']=_hash_protocol(empty)
+             self.assertEqual(validate_protocol(empty),empty)
+diff --git a/tests/test_trajectory_planning.py b/tests/test_trajectory_planning.py
+new file mode 100644
+index 0000000..b8338bb
+--- /dev/null
++++ b/tests/test_trajectory_planning.py
+@@ -0,0 +1,397 @@
++"""RF6 finite policy, retained SD authority and honest incomplete qualification."""
++import copy
++from contextlib import contextmanager
++import importlib.util
++from pathlib import Path
++import tempfile
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++from rilo.artifacts import IntegrityError
++from rilo.configuration import read_json
++from rilo.provenance import canonical, digest
++from rilo.runner import GateError
++from rilo.trajectory_config import default_config, validate_trajectory_config
++from tests.test_execution_policy import results_first_fixture
++from tests.test_resource_provision import discovery, forecast
++from tests.test_trajectory_protocol import trial
++
++
++def planning_fixture(root, stage='pilot'):
++    config=results_first_fixture(root)
++    config['stage']=stage;config['stratum_ids']=[0]
++    if stage in ('pilot','confirmatory'):
++        config['method_configs']=[m for m in config['method_configs'] if m['method_id'] in ('right_raw','gd_raw')]
++        config['method_configs'].sort(key=lambda m:('right_raw','gd_raw').index(m['method_id']))
++        config['selection_binding']=dict(receipt_path=str(Path(root)/'unretained-selection.json'),
++            receipt_sha256='a'*64,selected_rates_hash=digest(config['method_configs']))
++    return validate_trajectory_config(config)
++
++
++@contextmanager
++def provisioned(config, *, parent=None):
++    from rilo.resource_provision import prepare_resource_provision
++    from rilo.trajectory_protocol import prepare_trajectory_protocol, authorize_trajectory_protocol, freeze_trajectory_protocol
++    root=Path(config['artifact_root']);root.mkdir(parents=True,exist_ok=True)
++    with patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=10**10)), \
++         patch('rilo.resource_provision._peak_rss',return_value=1000):
++        plan=forecast(root,fixed_n=2 if config['stage']=='confirmatory' else None)
++        for estimate in plan['estimates']:estimate['bytes']=10**7
++        ref=prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],planned_bytes=plan,output=root/'provision.json')
++        p=prepare_trajectory_protocol(config,purpose='selection' if config['selection_binding']['receipt_path'] is None else 'study',
++            resource_provision=ref,parent=parent)
++        p=(freeze_trajectory_protocol(p,config['protocol_path']) if config['stage']=='confirmatory' else
++           authorize_trajectory_protocol(p,config['protocol_path']))
++        yield p
++
++
++class TrajectoryPlanningTests(unittest.TestCase):
++    def require_planning(self):
++        self.assertIsNotNone(importlib.util.find_spec('rilo.trajectory_planning'),'RF6 planning module required')
++
++    def test_complete_finite_grammar_and_edge_qualification(self):
++        from rilo.trajectory_tuning import search_profile
++        tuning=results_first_fixture('/tmp/pure-finite')['tuning']
++        ticks=iter(range(0,10000000,200))
++        with patch('rilo.trajectory_tuning.perf_counter',side_effect=lambda:next(ticks)):
++            result=search_profile(lambda e:trial(e,(e+15.5)**2),tuning)
++        self.assertTrue(result['grammar_complete'])
++        self.assertEqual([r['exponent'] for r in result['trials']][:11],[-8,-6,-4,-2,0,2,4,-10,-12,-14,-16])
++        self.assertEqual(result['selected']['exponent'],-15.5)
++        self.assertLessEqual(len(result['trials']),15)
++        for sign,edge in ((1,'lower_domain_edge'),(-1,'upper_domain_edge')):
++            value=search_profile(lambda e:trial(e,sign*e),tuning)
++            self.assertEqual(value['boundary_diagnostic'],edge)
++            self.assertEqual(value['status'],'resolved');self.assertIsNone(value['stop_reason'])
++        failed=search_profile(lambda e:trial(e,None,2),tuning)
++        self.assertTrue(failed['grammar_complete']);self.assertFalse(failed['finite_trial_available'])
++        self.assertEqual(failed['status'],'all_incomplete')
++
++    def test_owned_selection_retains_every_competitor_and_pair(self):
++        from rilo.trajectory_protocol import run_trajectory_phase
++        from rilo.trajectory_evidence import read_receipt,read_stage_receipt
++        from rilo.trajectory_oracle import _audit_selection_v2
++        from rilo.trajectory_report_inputs import EvidenceClosure
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve(),'development')
++            original=digest(config)
++            with provisioned(config) as protocol:
++                tick=[0]
++                def clock():tick[0]+=200.;return tick[0]
++                with patch('rilo.trajectory_tuning.perf_counter',side_effect=clock), \
++                     patch('rilo.trajectories.population_excess_risk',side_effect=AssertionError('evaluator leaked into training')):
++                    result=run_trajectory_phase(config,protocol=protocol)
++                ref=result['selection'];raw,_=read_receipt(ref)
++                self.assertEqual(raw['comparison_scope'],'prespecified_finite_search_policy')
++                self.assertTrue(raw['grammar_complete']);self.assertEqual(digest(config),original)
++                self.assertEqual(len(raw['profiles']),18)
++                self.assertEqual(len([p for p in raw['profiles'] if p['profile']['method_id']=='dense_adam']),4)
++                for profile in raw['profiles']:
++                    self.assertLessEqual(len(profile['trials']),15)
++                    for setting in profile['trials']:self.assertEqual(setting['planned_pairs'],2)
++                with patch('rilo.trajectory_tuning.search_profile',side_effect=AssertionError('producer replay')),patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')):
++                    self.assertTrue(_audit_selection_v2(raw)['passed'])
++                    closure=EvidenceClosure();closure.walk(ref);cold=closure.result();closure.walk(ref)
++                    self.assertEqual(closure.result(),cold)
++                    from rilo.trajectory_report_read import _ReportReadScope
++                    with _ReportReadScope() as reader:
++                        owned=EvidenceClosure(_report_read=reader);owned.walk(ref);owned.walk(ref)
++                        self.assertEqual(owned.result(),cold)
++                    self.assertEqual(read_stage_receipt(ref)[0]['selected_methods'],raw['selected_methods'])
++                for mutate in (lambda v:v['profiles'].pop(),lambda v:v['profiles'][0]['trials'].pop(),lambda v:v.update(primary_eligible=1),lambda v:v.update(comparison_scope='global_optimum')):
++                    bad=copy.deepcopy(raw);mutate(bad)
++                    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
++                from rilo.trajectory_evidence import publish_receipt
++                bad=copy.deepcopy(raw);setting=bad['profiles'][0]['trials'][0]
++                saved,arrays=read_receipt(setting['receipt']);saved['runs'].pop()
++                setting['receipt']=publish_receipt(Path(config['artifact_root']),'trajectory_trial_v1',saved,arrays)
++                with self.assertRaises(IntegrityError):_audit_selection_v2(bad)
++                mutations={
++                    'pair_version':lambda pair:pair.update(schema_version=999),
++                    'boolean_version':lambda pair:pair.update(schema_version=True),
++                    'pair_claim':lambda pair:pair.update(claim_eligible=True),
++                    'boolean_counter':lambda pair:pair.update(rejected_trials=True),
++                    'negative_work':lambda pair:pair.update(loss_plus_gradient_evaluations=-1),
++                    'negative_rejections':lambda pair:pair.update(rejected_trials=-1),
++                    'negative_elapsed':lambda pair:pair.update(evaluation_elapsed_ns=-1),
++                    'nonfinite_elapsed':lambda pair:pair.update(evaluation_elapsed_ns=float('inf')),
++                    'inconsistent_work':lambda pair:pair.update(loss_plus_gradient_evaluations=pair['loss_plus_gradient_evaluations']+1),
++                    'inconsistent_rejections':lambda pair:pair.update(rejected_trials=pair['rejected_trials']+1),
++                    'arm_accounting':lambda pair:pair['costs']['rewritten'].update(objective_evaluations=-1),
++                    'unknown_progress':lambda pair:pair['progress']['rewritten'].update(status='invented_success'),
++                }
++                for name,mutate in mutations.items():
++                    with self.subTest(tamper=name):
++                        bad=copy.deepcopy(raw);profile=bad['profiles'][0];setting=profile['trials'][0]
++                        chosen=profile['selected']==setting
++                        saved,arrays=read_receipt(setting['receipt']);mutate(saved['runs'][0])
++                        for aggregate,pairkey in (('failed_runs','failed_arms'),('loss_plus_gradient_evaluations','loss_plus_gradient_evaluations'),('rejected_trials','rejected_trials')):
++                            setting[aggregate]=sum(pair[pairkey] for pair in saved['runs'])
++                        saved['summary']={k:v for k,v in setting.items() if k!='receipt'}
++                        # JSON itself correctly rejects nonfinite encodings;
++                        # all representable corruptions reach the cold audit.
++                        if name=='nonfinite_elapsed':
++                            with self.assertRaises(ValueError):publish_receipt(Path(config['artifact_root']),'trajectory_trial_v1',saved,arrays)
++                            continue
++                        setting['receipt']=publish_receipt(Path(config['artifact_root']),'trajectory_trial_v1',saved,arrays)
++                        if chosen:profile['selected']=copy.deepcopy(setting)
++                        with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
++
++    def test_pilot_owner_binding_rejects_nested_foreign_and_resets(self):
++        self.require_planning()
++        from rilo.trajectory_planning import _pilot_owner,_require_owner,authorize_pilot_extension
++        from rilo.trajectory_execution_scope import _open_stage_execution
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve())
++            with provisioned(config):
++                with self.assertRaises(GateError):authorize_pilot_extension(config,{},Path(config['artifact_root'])/'pilot-extension-4.json')
++                with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
++                    with self.assertRaisesRegex(RuntimeError,'scope failure'):
++                        with _pilot_owner(owner):
++                            with self.assertRaises(GateError):
++                                with _pilot_owner(owner):pass
++                            foreign=copy.deepcopy(config);foreign['method_configs'][0]['rate']*=2
++                            with self.assertRaises(GateError):_require_owner(foreign)
++                            raise RuntimeError('scope failure')
++                    with self.assertRaises(GateError):_require_owner(config)
++                    with _pilot_owner(owner):self.assertIs(_require_owner(config)[0],owner)
++                with self.assertRaises(GateError):
++                    with _pilot_owner(owner):pass
++
++    def test_third_prefix_and_large_frozen_n_are_sd_only(self):
++        self.require_planning()
++        from rilo.trajectory_planning import next_pilot_prefix
++        from rilo.trajectory_analysis import pilot_sd
++        from rilo.trajectory_protocol import _validate_frozen_plan_v2
++        from rilo.trajectory_oracle import audit_pilot_samples
++        config=default_config(Path('/tmp/pure-production'),'pilot');config.update(run_id=11,replication_id=0)
++        for method in config['method_configs']:method['rate']=.01
++        config['selection_binding']=dict(receipt_path='/tmp/selection.json',receipt_sha256='a'*64,selected_rates_hash='b'*64)
++        self.assertEqual(config['statistics']['pilot']['bootstrap_resamples'],2000)
++        for n in (14,28,56):
++            vector=np.zeros(n);vector[-1]=.01
++            checks=[]
++            for values in (vector,vector+1,-vector):
++                check,samples=pilot_sd(values,config);check['values']={'primary':values.tolist(),'final_risk':values.tolist(),'D':values.tolist()}
++                self.assertEqual(samples.shape,(2000,));self.assertFalse(samples.flags.writeable)
++                self.assertTrue(audit_pilot_samples(check,samples,config)['passed'])
++                checks.append(check)
++            self.assertEqual({c['expand_for_sd'] for c in checks},{True})
++            self.assertEqual({c['required_n'] for c in checks},{None})
++            self.assertEqual(next_pilot_prefix(n,precision_satisfied=False,suite_range=(7000000,8000000)),2*n)
++            with self.assertRaises(IntegrityError):audit_pilot_samples(checks[-1],samples[:-1],config)
++            with self.assertRaises(IntegrityError):audit_pilot_samples(checks[-1],samples.astype(np.float32),config)
++        self.assertEqual(next_pilot_prefix(28,precision_satisfied=False,suite_range=(0,40)),40)
++        self.assertIsNone(next_pilot_prefix(40,precision_satisfied=False,suite_range=(0,40)))
++        self.assertIsNone(next_pilot_prefix(14,precision_satisfied=True,suite_range=(0,100)))
++        for args in ((True,False,(0,100)),(14,1,(0,100)),(14,False,(0,10)),(14,False,(0,2**32+1))):
++            with self.subTest(args=args),self.assertRaises(ValueError):next_pilot_prefix(args[0],precision_satisfied=args[1],suite_range=args[2])
++        from rilo.analysis import choose_suite_count
++        upper=.0564
++        self.assertEqual(choose_suite_count(upper,.02,minimum=8),33)
++        protected=default_config(Path('/tmp/pure-protected'),'confirmatory');protected.update(run_id=11,replication_id=0)
++        protected['statistics']['fixed_n']=33;protected['suite_ids']=list(range(8000000,8000033))
++        for method in protected['method_configs']:method['rate']=.01
++        protected['selection_binding']=copy.deepcopy(config['selection_binding'])
++        planning=dict(required_n=33,planning_status='feasible',sd_precision_satisfied=True,resource_passed=True,
++                      measured_suite_bytes=100,memory_allowance_bytes=100000)
++        provision=dict(planned_bytes=forecast(Path(protected['artifact_root']),fixed_n=33),memory={'allowance_bytes':100000})
++        for estimate in provision['planned_bytes']['estimates']:estimate['bytes']=10000
++        _validate_frozen_plan_v2(protected,planning,provision)
++        bad=copy.deepcopy(protected);bad['statistics']['fixed_n']=34;bad['suite_ids'].append(8000033)
++        with self.assertRaises((ValueError,IntegrityError,GateError)):_validate_frozen_plan_v2(bad,planning,provision)
++        small=copy.deepcopy(provision);small['planned_bytes']['estimates'][1]['bytes']=1
++        with self.assertRaises(GateError):_validate_frozen_plan_v2(protected,planning,small)
++
++    def test_initial_prefix_and_fixture_n_remain_exact(self):
++        config=planning_fixture('/tmp/fixture-prefix')
++        for ids in ([22,23],[21,23]):
++            bad=copy.deepcopy(config);bad['suite_ids']=ids
++            with self.subTest(ids=ids),self.assertRaises(ValueError):validate_trajectory_config(bad)
++        for initial,n in ((14,2),(2,33)):
++            bad=copy.deepcopy(config);bad['statistics']['pilot']['initial_suites']=initial;bad['statistics']['fixed_n']=n
++            with self.assertRaises(ValueError):validate_trajectory_config(bad)
++
++    def test_unadmitted_or_tampered_expansion_rejects_before_rng(self):
++        from rilo.trajectory_tasks import generate_regression_case
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve());root=Path(config['artifact_root']);root.mkdir(parents=True)
++            identity=dict(run_id=11,replication_id=0,stage='pilot',suite_id=23,stratum_id=0,data_repetition_id=0)
++            with patch('rilo.trajectory_tasks.trajectory_rng',side_effect=AssertionError('unadmitted RNG')):
++                with self.assertRaises((ValueError,IntegrityError)):generate_regression_case(config,identity)
++                (root/'pilot-extension-4.json').write_text('{}')
++                with self.assertRaises((ValueError,IntegrityError)):generate_regression_case(config,identity)
++                (root/'pilot-extension-4.json').unlink();(root/'pilot-extension-8.json').write_text('{}')
++                with self.assertRaises((ValueError,IntegrityError)):generate_regression_case(config,identity)
++
++    def test_new_seal_requires_provision_and_rejected_closure_is_atomic(self):
++        from rilo import trajectory_protocol as protocols
++        from rilo.trajectory_report_inputs import EvidenceClosure
++        from rilo.trajectory_report_read import _ReportReadScope
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve(),'confirmatory')
++            with provisioned(config) as protocol:
++                bad=copy.deepcopy(protocol);bad['resource_provision']=None;bad['seal_hash']=protocols._hash_protocol(bad)
++                with self.subTest(check='seal provision'),self.assertRaises((ValueError,IntegrityError)):protocols.validate_protocol(bad,sealed=True)
++                snapshot=protocols._capture_qualification_v2(protocol,output=Path(config['artifact_root'])/'snapshot.json',operation_references=[])
++                bad=copy.deepcopy(snapshot);bad['parent_error']='suppressed'
++                with _ReportReadScope() as reader:
++                    closure=EvidenceClosure(_report_read=reader)
++                    with self.assertRaises(IntegrityError):closure.walk(bad)
++                    self.assertEqual(closure.references,{})
++                    self.assertEqual(reader._resource_provisions,{})
++                    closure.walk(snapshot);closure.result()
++                with _ReportReadScope() as reader:
++                    closure=EvidenceClosure(_report_read=reader)
++                    closure.resource_provision(protocol['resource_provision'],config=config)
++                    before_refs=dict(closure.references);before_roots=dict(reader._resource_provisions)
++                    original=closure._retain
++                    def reject(ref,root=None):
++                        if ref['path']==snapshot['link_set']['path']:raise IntegrityError('late adoption failure')
++                        return original(ref,root)
++                    with patch.object(closure,'_retain',side_effect=reject),self.assertRaises(IntegrityError):closure.walk(snapshot)
++                    self.assertEqual(closure.references,before_refs);self.assertEqual(reader._resource_provisions,before_roots)
++                    closure.walk(snapshot);closure.result()
++
++    def test_finalized_pilot_closure_cycle_and_plain_then_typed_seal(self):
++        from rilo.trajectory_protocol import run_trajectory_phase
++        from rilo.trajectory_report_inputs import EvidenceClosure
++        from rilo.trajectory_evidence import read_stage_receipt,file_reference
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve());config['statistics']['pilot']['suite_range']=[21,23]
++            with provisioned(config) as protocol:
++                run_trajectory_phase(config,protocol=protocol)
++                root=Path(config['artifact_root']);ref=read_json(root/'run-result.json')
++                value=read_stage_receipt(ref)[0];seal=root/value['finalization_pointer']
++                # Count traversal allocations, without replacing any owner,
++                # source/protocol/finalization/scientific validator. A cycle
++                # fails promptly instead of recursing through costly I/O.
++                original=EvidenceClosure.__init__;count=[0]
++                def init(instance,*args,**kwargs):
++                    count[0]+=1
++                    if count[0]>20:raise AssertionError('finalized raw/seal cycle lost its seen guard')
++                    original(instance,*args,**kwargs)
++                with patch.object(EvidenceClosure,'__init__',init):
++                    closure=EvidenceClosure();closure.walk(ref);closure.result()
++                cold=closure.result();closure.walk(ref);self.assertEqual(closure.result(),cold)
++                from rilo.trajectory_report_read import _ReportReadScope
++                with _ReportReadScope() as reader:
++                    owned=EvidenceClosure(_report_read=reader);owned.walk(ref);owned.walk(ref)
++                    self.assertEqual(owned.result(),cold)
++                plain={k:ref[k] for k in ('path','sha256')}
++                closure=EvidenceClosure();closure.file(plain)
++                saved=seal.read_bytes();seal.write_bytes(b'{}')
++                with self.assertRaises((ValueError,IntegrityError)):closure.walk(ref)
++                seal.write_bytes(saved);closure.walk(ref)
++                self.assertIn(file_reference(seal),closure.result())
++
++    def test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary(self):
++        from rilo import trajectory_protocol as protocols
++        from rilo.resource_provision import prepare_resource_provision
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve(),'confirmatory')
++            with provisioned(config) as protocol:
++                with self.subTest(check='oracle release'),patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=AssertionError('protected oracle released')):
++                    with self.assertRaises(GateError):protocols.collect_trajectory_oracle(config)
++                with self.subTest(check='present pilot'):
++                    bad=copy.deepcopy(protocol);bad['pilot']=dict(path='/tmp/capped.json',sha256='a'*64,kind='trajectory_pilot_v1')
++                    bad['seal_hash']=protocols._hash_protocol(bad)
++                    with self.assertRaises((ValueError,IntegrityError)):protocols.validate_protocol(bad,sealed=True)
++                    with patch('rilo.provenance.discover',side_effect=AssertionError('invalid pilot before discovery')):
++                        with self.assertRaises((ValueError,IntegrityError)):
++                            protocols.prepare_trajectory_protocol(config,resource_provision=protocol['resource_provision'],pilot=bad['pilot'])
++            # A real pre-pilot provision is source-bound but cannot stand in
++            # for the closed protected N2 forecast, even for conformance.
++            root=Path(config['artifact_root'])
++            with patch('rilo.resource_provision.shutil.disk_usage',return_value=SimpleNamespace(free=10**10)),patch('rilo.resource_provision._peak_rss',return_value=1000):
++                ref=prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],planned_bytes=forecast(root),output=root/'pre-pilot-provision.json')
++                bad=copy.deepcopy(protocol);bad['resource_provision']=ref;bad['seal_hash']=protocols._hash_protocol(bad)
++                with self.subTest(check='forecast'),self.assertRaises((ValueError,IntegrityError,GateError)):protocols.validate_protocol(bad,sealed=True)
++
++    def test_owned_pilot_chain_is_immutable_and_cold(self):
++        self.require_planning()
++        from rilo.trajectory_protocol import run_trajectory_phase,verify_pilot_plan
++        from rilo.trajectory_planning import admitted_pilot_ids,_pilot_extension_refs,_read_pilot_check,authorize_pilot_extension
++        from rilo.trajectory_evidence import read_receipt,finalized_suites
++        from rilo.trajectory_report_inputs import EvidenceClosure
++        # These deterministic genuine fixture suites retain unresolved SD at
++        # all three prefixes; no SD producer, completed suite or owner is mocked.
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve());config['statistics']['pilot']['suite_range']=[21,29]
++            before=digest(config)
++            with provisioned(config) as protocol:
++                result=run_trajectory_phase(config,protocol=protocol)
++                refs=_pilot_extension_refs(config)
++                self.assertEqual(result['admitted_prefix'],8)
++                self.assertEqual(len(refs),2);self.assertEqual(len(result['checks']),3)
++                self.assertEqual(list(admitted_pilot_ids(config,refs)),list(range(21,29)))
++                self.assertEqual(digest(config),before);self.assertEqual(config['suite_ids'],[21,22])
++                self.assertFalse(result['claim_eligible'])
++                self.assertEqual(result['planning_status'],'pilot_namespace_exhausted')
++                with self.assertRaises(ValueError):finalized_suites(config,protocol['provenance'],suite_ids=list(range(21,29)))
++                self.assertEqual(len(finalized_suites(config,protocol['provenance'],suite_ids=list(range(21,29)),pilot_extensions=refs)['suites']),8)
++                with self.assertRaises((ValueError,IntegrityError)):admitted_pilot_ids(config,list(reversed(refs)))
++                root=Path(config['artifact_root']);ref=read_json(root/'run-result.json')
++                with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')),patch('rilo.trajectory_analysis.child_rng',side_effect=AssertionError('new SD RNG')):
++                    self.assertEqual(verify_pilot_plan(ref,config,protocol['provenance'],require_feasible=False),result)
++                    closure=EvidenceClosure();closure.walk(ref);closure.result()
++                    check=_read_pilot_check(result['checks'][0],config=config)
++                    with self.assertRaises((ValueError,IntegrityError,GateError)):
++                        authorize_pilot_extension(config,check,root/'pilot-extension-4.json')
++                raw,arrays=read_receipt(result['checks'][0]);bad=copy.deepcopy(raw);bad['expand_for_sd']=False
++                from rilo.trajectory_evidence import publish_receipt
++                badref=publish_receipt(root,'trajectory_pilot_check_v2',bad,arrays)
++                with self.assertRaises((ValueError,IntegrityError)):_read_pilot_check(badref,config=config)
++
++    def test_every_linked_replica_qualifies_parent(self):
++        from rilo import trajectory_protocol as protocols
++        self.assertTrue(hasattr(protocols,'_capture_qualification_v2'),'immutable qualification2 capture required')
++        from rilo.trajectory_evidence import file_reference,read_receipt
++        from rilo.trajectory_report_inputs import EvidenceClosure
++        from rilo.trajectory_report_read import _ReportReadScope
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve()/'parent','confirmatory')
++            with provisioned(config) as parent:
++                root=Path(config['artifact_root']);links=root/'replications';links.mkdir()
++                empty=protocols._capture_qualification_v2(parent,output=root/'empty.json',operation_references=[])
++                self.assertFalse(protocols._validate_qualification_v2(parent,empty)['claim_eligible'])
++                for rid in (10,2):
++                    child=copy.deepcopy(config);child.update(replication_id=rid,artifact_root=str(Path(tmp).resolve()/f'child{rid}'),protocol_path=str(links/f'protocol-{rid}.json'),
++                        replication=dict(is_replication=True,parent_run_id=config['run_id'],parent_replication_id=0,parent_configuration_hash=digest(config)))
++                    with provisioned(child,parent=file_reference(config['protocol_path'])) as sealed:
++                        self.assertEqual(sealed['config']['statistics']['fixed_n'],2)
++                        link=dict(schema_version=1,replication_id=rid,protocol=file_reference(child['protocol_path']))
++                        (links/f'link-{rid}.json').write_bytes(canonical(link))
++                snapshot=protocols._capture_qualification_v2(parent,output=root/'qualification.json',operation_references=[])
++                self.assertIsNone(snapshot['parent_inference']);self.assertEqual(snapshot['parent_error'],'inference_not_retained')
++                with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')),patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')):
++                    result=protocols._validate_qualification_v2(parent,snapshot)
++                    self.assertEqual([r['replication_id'] for r in result['outcomes']],[0,2,10])
++                    self.assertFalse(result['claim_eligible']);self.assertFalse(result['passed'])
++                    closure=EvidenceClosure();closure.walk(snapshot);cold=closure.result()
++                    with _ReportReadScope() as reader:
++                        self.assertEqual(protocols._validate_qualification_v2(parent,snapshot,report_read=reader),result)
++                        owned=EvidenceClosure(_report_read=reader);owned.walk(snapshot);self.assertEqual(owned.result(),cold)
++                for children in (snapshot['children'][:-1],snapshot['children'][::-1],snapshot['children']*2):
++                    bad=copy.deepcopy(snapshot);bad['children']=children
++                    with self.assertRaises((ValueError,IntegrityError)):protocols._validate_qualification_v2(parent,bad)
++                bad=copy.deepcopy(snapshot);bad['parent_error']='favorable suppression'
++                with self.assertRaises((ValueError,IntegrityError)):protocols._validate_qualification_v2(parent,bad)
++                for key,kind in (('parent_inference','trajectory_inference_v3'),('parent_oracle_operation','trajectory_oracle_operation_v3')):
++                    bad=copy.deepcopy(snapshot);bad[key]=dict(path=str(root/'unsupported.json'),sha256='a'*64,kind=kind)
++                    with self.assertRaises((ValueError,IntegrityError)):protocols._validate_qualification_v2(parent,bad)
++                # A later immutable child requires a new capture; it cannot
++                # rewrite the membership authority of the historical snapshot.
++                child=copy.deepcopy(config);child.update(replication_id=3,artifact_root=str(Path(tmp).resolve()/'child3'),protocol_path=str(links/'protocol-3.json'),
++                    replication=dict(is_replication=True,parent_run_id=config['run_id'],parent_replication_id=0,parent_configuration_hash=digest(config)))
++                with provisioned(child,parent=file_reference(config['protocol_path'])):
++                    (links/'link-3.json').write_bytes(canonical(dict(schema_version=1,replication_id=3,protocol=file_reference(child['protocol_path']))))
++                self.assertEqual([r['replication_id'] for r in protocols._validate_qualification_v2(parent,snapshot)['outcomes']],[0,2,10])
++                fresh=protocols._capture_qualification_v2(parent,output=root/'qualification-later.json',operation_references=[])
++                self.assertEqual([r['replication_id'] for r in protocols._validate_qualification_v2(parent,fresh)['outcomes']],[0,2,3,10])
++                (root/'inference.json').write_text('{}')
++                with self.assertRaises((ValueError,IntegrityError)):protocols._capture_qualification_v2(parent,output=root/'invalid.json',operation_references=[])
++                with self.assertRaises((ValueError,IntegrityError,GateError)):protocols.load_trajectory_inference(parent,linked_children=[])
++                with self.assertRaises(GateError):protocols.run_trajectory_phase(config,protocol=parent)
+diff --git a/tests/test_trajectory_protocol.py b/tests/test_trajectory_protocol.py
+index 2b9d485..d370b5f 100644
+--- a/tests/test_trajectory_protocol.py
++++ b/tests/test_trajectory_protocol.py
+@@ -901,16 +901,22 @@ class ProvisionV2AdmissionTests(unittest.TestCase):
+         from tests.test_execution_policy import results_first_fixture
+         from tests.test_resource_provision import literal_v1
+         from rilo import resource_provision as resources
+-        from rilo.trajectory_protocol import prepare_trajectory_protocol,validate_protocol,_reservation_v2
++        from rilo.trajectory_protocol import prepare_trajectory_protocol,validate_protocol,_reservation_v2,_hash_protocol
+         from rilo.provenance import digest
+         with tempfile.TemporaryDirectory() as tmp:
+             config=results_first_fixture(Path(tmp).resolve());ref,value=literal_v1(config)
+             self.assertEqual(value['source_tree_hash'],digest(resources.source_manifest()))
+-            protocol=prepare_trajectory_protocol(config,resource_provision=ref)
+             original=resources._read_reference
+             def read(reference):
+                 if reference==value['inventory']:raise AssertionError('v1 inventory opened by live protocol')
+                 return original(reference)
++            with patch.object(resources,'_read_reference',side_effect=read),self.assertRaisesRegex(ValueError,'v2'):
++                prepare_trajectory_protocol(config,resource_provision=ref)
++            # Historical cold protocol reads retain the exact v1 provision
++            # dispatch even though new preparation cannot adopt it.
++            protocol=prepare_trajectory_protocol(config)
++            protocol['resource_provision']=ref;protocol['seal_hash']=_hash_protocol(protocol)
++            self.assertEqual(validate_protocol(protocol),protocol)
+             with patch.object(resources,'_read_reference',side_effect=read),self.assertRaisesRegex(ValueError,'v2'):
+                 validate_protocol(protocol,live=True)
+ 

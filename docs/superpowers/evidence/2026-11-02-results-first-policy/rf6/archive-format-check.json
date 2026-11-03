@@ -1,0 +1,2088 @@
+{
+  "kind": "rf6_literal_raw_archive_format_check_v1",
+  "unfiltered_exit": 2,
+  "literal_raw_exceptions": [
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/review-rf6-fix1-233b96c1-to-candidate3.diff",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/review-rf6-fix1-233b96c1-to-candidate3.diff",
+      "sha256": "2ed22c352a03b4afe3b8e66132431925f023f29197c79c68b8a0a583315e3c99",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 40,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 41,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 123,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 214,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 278,
+          "diagnostic": "trailing whitespace."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/review-rf6-fix2-candidate3-to-candidate4.diff",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/review-rf6-fix2-candidate3-to-candidate4.diff",
+      "sha256": "825cd9c78d7b20dd232188cb0a4598e5cc2ae7673f0e9ec3b893ec2157ed27ef",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 32,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 127,
+          "diagnostic": "trailing whitespace."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/review-rf6-staged-233b96c1.diff",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/review-rf6-staged-233b96c1.diff",
+      "sha256": "0a905e18dcd23ca77701062617a314afea3ed57135176f3a4f462ccb0541ea87",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 62,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 63,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 74,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 75,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 89,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 90,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 93,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 117,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 118,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 219,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 220,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 223,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 224,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 227,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 228,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 275,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 276,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 281,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 282,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 287,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 288,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 318,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 319,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 349,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 350,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 354,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 355,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 358,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 372,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 373,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 396,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 425,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 426,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 450,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 457,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 468,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 485,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 486,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 907,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 908,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 914,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 915,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 918,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 919,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 936,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 942,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 943,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 960,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1105,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1106,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1122,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1123,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1138,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1139,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1163,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1164,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1168,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1198,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1199,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1232,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1233,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1258,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1264,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1265,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1313,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1314,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1342,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1343,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1358,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1359,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1364,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1365,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1379,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1380,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1383,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1401,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1402,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1738,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1815,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1850,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1851,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1862,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1863,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1866,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1867,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1917,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1918,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1921,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1922,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1956,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1957,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1960,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2008,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2009,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2110,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2111,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2144,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2171,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2507,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2508,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2534,
+          "diagnostic": "trailing whitespace."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate-source.patch",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate-source.patch",
+      "sha256": "dc2283cd7069fe8706b129cd557ca0ce0657d3b16ed1882fe6ade1faabcb5b2d",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 27,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 42,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 43,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 124,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 125,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 165,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 166,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 170,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 203,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 204,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 208,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 209,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 212,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 213,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 255,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 677,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 678,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 681,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 691,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 795,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 798,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 799,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 811,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 812,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 836,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 838,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 839,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 855,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 874,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 887,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 922,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 923,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 930,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 931,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1307,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1421,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1422,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1483,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1484,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1502,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1878,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1878,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate2-source.patch",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate2-source.patch",
+      "sha256": "d1c9c56251078ba2960c5db0106829207ecd2c37cf1111c2a4524ec0a43437b2",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 27,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 42,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 43,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 124,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 125,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 165,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 166,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 170,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 203,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 204,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 208,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 209,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 212,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 213,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 255,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 677,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 678,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 681,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 691,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 795,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 798,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 799,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 811,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 812,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 836,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 838,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 839,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 855,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 874,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 887,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 922,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 923,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 930,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 931,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1307,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1434,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1435,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1496,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1497,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1515,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1928,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1928,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-controller-source.patch",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-controller-source.patch",
+      "sha256": "83e06965f5081cc414cad5ec037341145aa45077f4025a49185955fd3db225cc",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 27,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 42,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 43,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 124,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 125,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 165,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 166,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 170,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 203,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 204,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 208,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 209,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 212,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 213,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 255,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 702,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 703,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 706,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 716,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 820,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 823,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 824,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 836,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 837,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 861,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 863,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 864,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 880,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 899,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 912,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 947,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 948,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 955,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 956,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1332,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1459,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1460,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1521,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1522,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1540,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1993,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1993,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-source.patch",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-source.patch",
+      "sha256": "83e06965f5081cc414cad5ec037341145aa45077f4025a49185955fd3db225cc",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 27,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 42,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 43,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 124,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 125,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 165,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 166,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 170,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 203,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 204,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 208,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 209,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 212,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 213,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 255,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 702,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 703,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 706,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 716,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 820,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 823,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 824,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 836,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 837,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 861,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 863,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 864,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 880,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 899,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 912,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 947,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 948,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 955,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 956,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1332,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1459,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1460,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1521,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1522,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1540,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1993,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1993,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-controller-source.patch",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-controller-source.patch",
+      "sha256": "076fd88ff6a747c3e8c380b0dea5fe6c4a68e464e310cb5e357b68ec7736449f",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 27,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 42,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 43,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 124,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 125,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 165,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 166,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 170,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 203,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 204,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 208,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 209,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 212,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 213,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 255,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 702,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 703,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 706,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 716,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 820,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 823,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 824,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 836,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 837,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 861,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 863,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 864,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 880,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 899,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 912,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 947,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 948,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 955,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 956,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1332,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1461,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1462,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1523,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1524,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1542,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2019,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2019,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-source.patch",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-source.patch",
+      "sha256": "076fd88ff6a747c3e8c380b0dea5fe6c4a68e464e310cb5e357b68ec7736449f",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 27,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 42,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 43,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 124,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 125,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 165,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 166,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 170,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 203,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 204,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 208,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 209,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 212,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 213,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 255,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 702,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 703,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 706,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 716,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 820,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 823,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 824,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 836,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 837,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 861,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 863,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 864,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 880,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 899,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 912,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 947,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 948,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 955,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 956,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1332,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1461,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1462,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1523,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1524,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1542,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2019,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2019,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate5-source.patch",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate5-source.patch",
+      "sha256": "dabecd280ddc552e98b007d2d7a240d253a0aee71c1c398c3665eabee42f50ed",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 27,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 42,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 43,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 124,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 125,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 165,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 166,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 170,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 203,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 204,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 208,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 209,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 212,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 213,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 255,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 702,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 703,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 706,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 716,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 820,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 823,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 824,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 836,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 837,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 861,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 863,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 864,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 880,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 899,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 912,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 947,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 948,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 955,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 956,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1332,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1461,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1462,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1523,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1524,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1559,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2036,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2036,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/command-ledger.md",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/command-ledger.md",
+      "sha256": "aa98c43bb256976ab91eaeba78940d4e4d7ed6dbfd837a51480154da7266f4fc",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 134,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/final-source.patch",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/final-source.patch",
+      "sha256": "dabecd280ddc552e98b007d2d7a240d253a0aee71c1c398c3665eabee42f50ed",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 27,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 42,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 43,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 124,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 125,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 165,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 166,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 169,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 170,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 203,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 204,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 208,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 209,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 212,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 213,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 255,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 269,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 270,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 702,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 703,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 706,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 716,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 820,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 823,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 824,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 836,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 837,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 861,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 863,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 864,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 880,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 899,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 912,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 947,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 948,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 955,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 956,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1332,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1461,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1462,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1523,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1524,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 1559,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2036,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 2036,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-01.log",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-01.log",
+      "sha256": "24996235e1b25959ea3ab5cf5a21e58de961ae2402d3d6b04ea8335e3d715dd9",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 3,
+          "diagnostic": "trailing whitespace."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-04.log",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-04.log",
+      "sha256": "c20e502fe810fa36a98d651b749c530aeb5b1f75d9a0d29ebecc164d89e1c20a",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 1,
+          "diagnostic": "trailing whitespace."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-06.log",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-06.log",
+      "sha256": "b6011f449555c818cea2f068ffa18fdccdd30c7c167a4944e48a52a5f796006b",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 1,
+          "diagnostic": "trailing whitespace."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-08.log",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-08.log",
+      "sha256": "20ad457265eba862e4e2e3b1600f83e83f2275f4c2ebb6c8602d36e4104467d8",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 1,
+          "diagnostic": "trailing whitespace."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-09.log",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-09.log",
+      "sha256": "3faa8169951d60829c9c30a0f799049e3bcc48a71b2a047b4406ada24dea55b2",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 1,
+          "diagnostic": "trailing whitespace."
+        },
+        {
+          "line": 4,
+          "diagnostic": "trailing whitespace."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    },
+    {
+      "path": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/tests/test_trajectory_planning.py",
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/tests/test_trajectory_planning.py",
+      "sha256": "7f12fce4a22db079619ac86cfca8f08667abb7f2eb7fb6d5ca937b157687ebb5",
+      "bit_exact_copy_verified": true,
+      "issues": [
+        {
+          "line": 320,
+          "diagnostic": "new blank line at EOF."
+        }
+      ],
+      "exception": "literal raw archive only; preserve framework/diff/historical snapshot bytes; no source or authored-document waiver"
+    }
+  ],
+  "every_other_staged_file_exit": 0,
+  "no_normalization": true,
+  "no_global_attributes_or_whitespace_waiver": true,
+  "raw_copy_proof": "archive-copy-proof.json"
+}

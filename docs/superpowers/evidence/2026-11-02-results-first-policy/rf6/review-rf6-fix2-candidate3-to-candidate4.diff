@@ -1,0 +1,158 @@
+RF6 second correction wave — SCOPED delta only
+True task BASE/held HEAD: 22142a546d43095bd1f94a422361e8c9bab8ce49
+FIX_BASE: immutable staged source92 e7b70c7a2d2066a65e798d4308323d5b4d2dff7014883594e3d096772f5ddb32, not a commit
+Old source patch SHA256 83e06965f5081cc414cad5ec037341145aa45077f4025a49185955fd3db225cc; exact old files retained in rf6-snapshots/candidate3-e7b70c7a
+Corrected candidate: candidate4, source92 d03afefad53c0bcba661ca8448f36b8ca8eefd81673826cccbeba779b5842c12; source commit PENDING
+New complete staged task patch SHA256 076fd88ff6a747c3e8c380b0dea5fe6c4a68e464e310cb5e357b68ec7736449f
+Only new I3 rooted-relative typed normalization plus new breakage in THIS delta; original I1/I2/M1 are addressed. M2 inherited diagnostic remains deferred. Unchanged source outside delta was already reviewed.
+R84: required base03 actually passed80 on prior candidate3-e7; final-source focused and affected evidence pending. No all-final-source base rerun is claimed. STATIC ONLY; root later requires actual final affected exit and exact committed identity.
+
+Fix delta stats:
+[
+  {
+    "path": "src/rilo/trajectory_report_inputs.py",
+    "old_sha256": "c53bda860b2c2173c6c86520024b2b21a6a75b5a4ea1976b000c034e725e48dc",
+    "new_sha256": "52c539a5bd6d76bf21d634cd8fae4dfb7b7e274dae71abd065cb1667e7d9943d",
+    "added": 7,
+    "removed": 5
+  },
+  {
+    "path": "tests/test_trajectory_planning.py",
+    "old_sha256": "27af920bdf2b175650383e8d596e2900a2e03e652f325ef13bf88b0b44548786",
+    "new_sha256": "f9d1ca55e59760dbbbbbdca0b631ff1d347ad796ce9607a6d63ee24fdb3b1791",
+    "added": 24,
+    "removed": 0
+  }
+]
+
+diff --git a/src/rilo/trajectory_report_inputs.py b/src/rilo/trajectory_report_inputs.py
+--- a/src/rilo/trajectory_report_inputs.py
++++ b/src/rilo/trajectory_report_inputs.py
+@@ -301,30 +301,32 @@
+ 
+     def walk(self,value,root=None):
+         # New planning graphs validate in a tentative closure. Only a complete
+         # graph may install resource registrations or seen references here.
+         planning_kinds={'trajectory_selection_v2','trajectory_pilot_v2','trajectory_pilot_check_v2',
+                         'trajectory_pilot_extension_v1','trajectory_replication_links_v1','trajectory_qualification_snapshot_v2'}
+         typed=isinstance(value,dict) and {'path','sha256','kind'}<=set(value) and value['kind'] in planning_kinds
+         snapshot=isinstance(value,dict) and value.get('kind')=='trajectory_qualification_snapshot_v2' and 'parent_protocol' in value
+         if typed:
+             plain=_absolute_reference(value,root,report_read=self._report_read)
++            value=dict(value,path=plain['path'])
+             if plain['path'] in self.references:
+                 # Preserve the ordinary same-reference cycle guard, while a
+                 # plain-first reference must still acquire typed semantics and
+-                # its finalized seal/journal obligations. Cold validation here
+-                # installs no tentative resource authority in the caller.
++                # its finalized seal/journal obligations in the caller's read
++                # context, using the same resolved path as the seen lookup.
+                 self._retain(value,root)
+-                from .trajectory_evidence import read_receipt
+-                read_receipt(value)
++                from .trajectory_evidence import read_receipt,_finalization_references
++                if self._report_read is None:read_receipt(value)
++                else:self._report_read.receipt_payload(value)
+                 if value['kind'] in FINALIZED_KINDS:
+-                    for ref in finalization_references([value]):self.file(ref)
++                    for ref in _finalization_references([value],report_read=self._report_read):self.file(ref,root)
+                 return
+         if typed or snapshot:
+             candidate=EvidenceClosure()
+             if typed:
+                 candidate.file(value,root)
+                 if value['kind'] in FINALIZED_KINDS:
+                     for ref in finalization_references([value]):candidate.file(ref)
+                     candidate.roots.add(str(Path(value['path']).parent.parent.resolve()))
+             else:
+                 from .trajectory_protocol import _qualification_protocol,_validate_qualification_v2
+diff --git a/tests/test_trajectory_planning.py b/tests/test_trajectory_planning.py
+--- a/tests/test_trajectory_planning.py
++++ b/tests/test_trajectory_planning.py
+@@ -258,20 +258,21 @@
+     def test_finalized_pilot_closure_cycle_and_plain_then_typed_seal(self):
+         from rilo.trajectory_protocol import run_trajectory_phase
+         from rilo.trajectory_report_inputs import EvidenceClosure
+         from rilo.trajectory_evidence import read_stage_receipt,file_reference
+         with tempfile.TemporaryDirectory() as tmp:
+             config=planning_fixture(Path(tmp).resolve());config['statistics']['pilot']['suite_range']=[21,23]
+             with provisioned(config) as protocol:
+                 run_trajectory_phase(config,protocol=protocol)
+                 root=Path(config['artifact_root']);ref=read_json(root/'run-result.json')
+                 value=read_stage_receipt(ref)[0];seal=root/value['finalization_pointer']
++                self.assert_rooted_planning_repeats(value['checks'][0],root)
+                 # Count traversal allocations, without replacing any owner,
+                 # source/protocol/finalization/scientific validator. A cycle
+                 # fails promptly instead of recursing through costly I/O.
+                 original=EvidenceClosure.__init__;count=[0]
+                 def init(instance,*args,**kwargs):
+                     count[0]+=1
+                     if count[0]>20:raise AssertionError('finalized raw/seal cycle lost its seen guard')
+                     original(instance,*args,**kwargs)
+                 with patch.object(EvidenceClosure,'__init__',init):
+                     closure=EvidenceClosure();closure.walk(ref);closure.result()
+@@ -279,20 +280,42 @@
+                 from rilo.trajectory_report_read import _ReportReadScope
+                 with _ReportReadScope() as reader:
+                     owned=EvidenceClosure(_report_read=reader);owned.walk(ref);owned.walk(ref)
+                     self.assertEqual(owned.result(),cold)
+                 plain={k:ref[k] for k in ('path','sha256')}
+                 closure=EvidenceClosure();closure.file(plain)
+                 saved=seal.read_bytes();seal.write_bytes(b'{}')
+                 with self.assertRaises((ValueError,IntegrityError)):closure.walk(ref)
+                 seal.write_bytes(saved);closure.walk(ref)
+                 self.assertIn(file_reference(seal),closure.result())
++
++    def assert_rooted_planning_repeats(self,ref,root):
++        from contextlib import nullcontext
++        from rilo.trajectory_report_inputs import EvidenceClosure
++        from rilo.trajectory_report_read import _ReportReadScope
++        relative=dict(ref,path=str(Path(ref['path']).relative_to(root)))
++        for owned in (False,True):
++            with self.subTest(kind=ref['kind'],owned=owned):
++                with (_ReportReadScope() if owned else nullcontext()) as reader:
++                    closure=EvidenceClosure(_report_read=reader)
++                    closure.walk(relative,root);expected=closure.result()
++                    closure.walk(relative,root);closure.walk(ref)
++                    self.assertEqual(closure.result(),expected)
++                    for bad,anchor in ((dict(relative,kind='trajectory_pilot_extension_v1'),root),
++                                       (dict(relative,sha256='0'*64),root),
++                                       (relative,root/'foreign')):
++                        before=dict(closure.references)
++                        roots=None if reader is None else dict(reader._resource_provisions)
++                        with self.assertRaises((ValueError,IntegrityError,OSError)):closure.walk(bad,anchor)
++                        self.assertEqual(closure.references,before)
++                        if reader is not None:self.assertEqual(reader._resource_provisions,roots)
++                    closure.walk(relative,root);self.assertEqual(closure.result(),expected)
+ 
+     def test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary(self):
+         from rilo import trajectory_protocol as protocols
+         from rilo.resource_provision import prepare_resource_provision
+         with tempfile.TemporaryDirectory() as tmp:
+             config=planning_fixture(Path(tmp).resolve(),'confirmatory')
+             with provisioned(config) as protocol:
+                 with self.subTest(check='oracle release'),patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=AssertionError('protected oracle released')):
+                     with self.assertRaises(GateError):protocols.collect_trajectory_oracle(config)
+                 with self.subTest(check='present pilot'):
+@@ -358,20 +381,21 @@
+                 empty=protocols._capture_qualification_v2(parent,output=root/'empty.json',operation_references=[])
+                 self.assertFalse(protocols._validate_qualification_v2(parent,empty)['claim_eligible'])
+                 for rid in (10,2):
+                     child=copy.deepcopy(config);child.update(replication_id=rid,artifact_root=str(Path(tmp).resolve()/f'child{rid}'),protocol_path=str(links/f'protocol-{rid}.json'),
+                         replication=dict(is_replication=True,parent_run_id=config['run_id'],parent_replication_id=0,parent_configuration_hash=digest(config)))
+                     with provisioned(child,parent=file_reference(config['protocol_path'])) as sealed:
+                         self.assertEqual(sealed['config']['statistics']['fixed_n'],2)
+                         link=dict(schema_version=1,replication_id=rid,protocol=file_reference(child['protocol_path']))
+                         (links/f'link-{rid}.json').write_bytes(canonical(link))
+                 snapshot=protocols._capture_qualification_v2(parent,output=root/'qualification.json',operation_references=[])
++                self.assert_rooted_planning_repeats(snapshot['link_set'],root)
+                 self.assertIsNone(snapshot['parent_inference']);self.assertEqual(snapshot['parent_error'],'inference_not_retained')
+                 with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')),patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')):
+                     result=protocols._validate_qualification_v2(parent,snapshot)
+                     self.assertEqual([r['replication_id'] for r in result['outcomes']],[0,2,10])
+                     self.assertFalse(result['claim_eligible']);self.assertFalse(result['passed'])
+                     closure=EvidenceClosure();closure.walk(snapshot);cold=closure.result()
+                     with _ReportReadScope() as reader:
+                         self.assertEqual(protocols._validate_qualification_v2(parent,snapshot,report_read=reader),result)
+                         owned=EvidenceClosure(_report_read=reader);owned.walk(snapshot);self.assertEqual(owned.result(),cold)
+                 for children in (snapshot['children'][:-1],snapshot['children'][::-1],snapshot['children']*2):

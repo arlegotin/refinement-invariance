@@ -1,0 +1,23 @@
+{
+  "kind": "rf6_corrected_staged_identity_v1",
+  "source_commit": null,
+  "head_held": "22142a546d43095bd1f94a422361e8c9bab8ce49",
+  "label": "candidate4",
+  "source_files": 92,
+  "source_hash": "d03afefad53c0bcba661ca8448f36b8ca8eefd81673826cccbeba779b5842c12",
+  "author_manifest": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-source-manifest.json",
+  "old_source_hash": "e7b70c7a2d2066a65e798d4308323d5b4d2dff7014883594e3d096772f5ddb32",
+  "changed_paths": [
+    "src/rilo/trajectory_report_inputs.py",
+    "tests/test_trajectory_planning.py"
+  ],
+  "exact_old_snapshot_verified": true,
+  "all_current_and_index_match": true,
+  "staged_format_exit": 0,
+  "source_patch_sha256": "076fd88ff6a747c3e8c380b0dea5fe6c4a68e464e310cb5e357b68ec7736449f",
+  "source_patch": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-controller-source.patch",
+  "fix_delta_package": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.superpowers/sdd/2026-11-01-paired-training/review-rf6-fix2-candidate3-to-candidate4.diff",
+  "fix_delta_sha256": "825cd9c78d7b20dd232188cb0a4598e5cc2ae7673f0e9ec3b893ec2157ed27ef",
+  "fix_delta_bytes": 11255,
+  "final_validation": "PENDING"
+}

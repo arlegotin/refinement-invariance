@@ -1,0 +1,106 @@
+test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) ... 
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='pair_version') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='boolean_version') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='pair_claim') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='boolean_counter') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='negative_work') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='negative_rejections') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='negative_elapsed') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='inconsistent_work') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='inconsistent_rejections') ... FAIL
+  test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='arm_accounting') ... FAIL
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='pair_version')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='boolean_version')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='pair_claim')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='boolean_counter')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='negative_work')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='negative_rejections')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='negative_elapsed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='inconsistent_work')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='inconsistent_rejections')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) (tamper='arm_accounting')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_selection_retains_every_competitor_and_pair
+    with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 247.384s
+
+FAILED (failures=10)

@@ -1,0 +1,8 @@
+test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) ... ok
+test_finalized_pilot_closure_cycle_and_plain_then_typed_seal (tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal) ... ok
+test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 290.235s
+
+OK

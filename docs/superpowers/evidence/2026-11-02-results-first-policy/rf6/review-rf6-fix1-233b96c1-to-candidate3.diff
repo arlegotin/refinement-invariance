@@ -1,0 +1,299 @@
+RF6 first correction wave — SCOPED delta only
+True task BASE/held HEAD: 22142a546d43095bd1f94a422361e8c9bab8ce49
+FIX_BASE: immutable staged source92 233b96c1a5c31f03ccbc21409cc1e51bbc96caa69719ba22e0fa5dcf26df12f1, not a commit
+Old source patch SHA256 dc2283cd7069fe8706b129cd557ca0ce0657d3b16ed1882fe6ade1faabcb5b2d; exact old files retained in rf6-snapshots/candidate-233b96c1
+Corrected candidate: candidate3, source92 e7b70c7a2d2066a65e798d4308323d5b4d2dff7014883594e3d096772f5ddb32; source commit PENDING
+New complete staged task patch SHA256 83e06965f5081cc414cad5ec037341145aa45077f4025a49185955fd3db225cc
+Only I1/I2/M1 plus new breakage in THIS fix delta. M2 inherited diagnostic is deferred, unchanged source outside delta was already reviewed.
+Required final base/affected validation PENDING; read focused evidence/report, STATIC ONLY. Root later requires real exits and exact committed identity.
+
+Fix delta stats:
+[
+  {
+    "path": "src/rilo/trajectory_oracle.py",
+    "old_sha256": "30e25a1d9e047be091593dea57a748ebdcc26828395406dda84c1929f4d4adbd",
+    "new_sha256": "5e9191e96616c5feb899361259d082efaefd159bcbcbe27737ea183c26aac1e0",
+    "added": 25,
+    "removed": 0
+  },
+  {
+    "path": "src/rilo/trajectory_report_inputs.py",
+    "old_sha256": "f9db98b90da2dea82e0418e68019a5ef7ae2c2bcfe8484e157dda6e06b563a5d",
+    "new_sha256": "c53bda860b2c2173c6c86520024b2b21a6a75b5a4ea1976b000c034e725e48dc",
+    "added": 13,
+    "removed": 0
+  },
+  {
+    "path": "tests/test_trajectory_planning.py",
+    "old_sha256": "7f12fce4a22db079619ac86cfca8f08667abb7f2eb7fb6d5ca937b157687ebb5",
+    "new_sha256": "27af920bdf2b175650383e8d596e2900a2e03e652f325ef13bf88b0b44548786",
+    "added": 79,
+    "removed": 2
+  }
+]
+
+diff --git a/src/rilo/trajectory_oracle.py b/src/rilo/trajectory_oracle.py
+--- a/src/rilo/trajectory_oracle.py
++++ b/src/rilo/trajectory_oracle.py
+@@ -431,20 +431,21 @@
+ SELECTION_V2_FIELDS=set('schema_version kind provenance search_config objective incomplete_ordering profiles selected_methods selected_rates_hash primary_eligible statuses limitations claim_eligible artifact_root elapsed_ns peak_rss_bytes accounting_status evidence admission resource_gate resource_passed grammar_complete finite_primary_trial_available boundary_diagnostic comparison_scope'.split())
+ 
+ 
+ def _audit_selection_v2(receipt,*,report_read=None):
+     """Replay the finite grammar from ordered retained training observations."""
+     import copy,math
+     from .configuration import fields
+     from .trajectory_config import validate_trajectory_config
+     from .trajectory_evidence import read_receipt
+     from .provenance import digest
++    from .trajectory_state import integer,scalar,validate_cost,terminal_status,validate_diagnostics
+     optional={'execution_owner','finalization_pointer'} if 'execution_owner' in receipt else set()
+     fields(receipt,SELECTION_V2_FIELDS|optional,'selection2')
+     config=validate_trajectory_config(receipt['search_config'],expected_stage='development');tuning=config['tuning']
+     if (config['schema_version']!=2 or type(receipt['schema_version']) is not int or receipt['schema_version']!=2 or
+         receipt['kind']!='trajectory_selection_v2' or receipt['comparison_scope']!='prespecified_finite_search_policy' or
+         receipt['objective']!='training_loss_auc' or receipt['incomplete_ordering']!='complete_finite_before_null;prespecified_tie_order' or
+         receipt['claim_eligible'] is not False or receipt['provenance']['configuration_hash']!=digest(config) or
+         receipt['artifact_root']!=str(Path(config['artifact_root']).resolve())):
+         raise IntegrityError('selection2 policy/configuration identity changed')
+     for key in ('primary_eligible','resource_passed','grammar_complete','finite_primary_trial_available'):
+@@ -470,32 +471,56 @@
+         fields(profile,set('profile selected trials status stop_reason elapsed_seconds grammar_complete finite_trial_available boundary_diagnostic'.split()),'selection profile')
+         if type(profile['elapsed_seconds']) not in (int,float) or not math.isfinite(profile['elapsed_seconds']) or profile['elapsed_seconds']<0:
+             raise IntegrityError('invalid profile duration')
+         observed=profile['trials'];used=[];visited=set();position=0
+         def consume(exponent):
+             nonlocal position
+             if exponent in visited:return
+             if position>=len(observed):raise IntegrityError('incomplete finite grammar')
+             row=observed[position];position+=1
+             fields(row,set('exponent rate score failed_runs loss_plus_gradient_evaluations rejected_trials moments elapsed_ns planned_pairs complete_pairs receipt'.split()),'training trial summary')
++            for key in ('failed_runs','loss_plus_gradient_evaluations','rejected_trials','elapsed_ns','planned_pairs','complete_pairs'):
++                integer(row[key],key)
++            scalar(row['score'],'trial score',nullable=True);scalar(row['rate'],'trial rate')
+             if type(row['exponent']) not in (int,float) or row['exponent']!=exponent or row['rate']!=2.**exponent:raise IntegrityError('finite grammar trace changed')
+             saved=(read_receipt(row['receipt'],'trajectory_trial_v1')[0] if report_read is None else report_read.receipt_payload(row['receipt'],kind='trajectory_trial_v1'))
+             fields(saved,{'schema_version','configuration_hash','method','objective','claim_eligible','runs','summary'},'training trial')
+             method=dict(profile['profile'],rate=row['rate'])
+             if (type(saved['schema_version']) is not int or saved['schema_version']!=1 or saved['configuration_hash']!=digest(config) or saved['method']!=method or
+                 saved['objective']!='training_loss_auc' or saved['claim_eligible'] is not False or saved['summary']!={k:v for k,v in row.items() if k!='receipt'}):
+                 raise IntegrityError('retained trial identity/summary changed')
+             expected=[dict(run_id=config['run_id'],replication_id=config['replication_id'],stage='development',suite_id=sid,stratum_id=s,data_repetition_id=0) for sid in config['suite_ids'] for s in config['stratum_ids']]
+             if [r['identity'] for r in saved['runs']]!=expected:raise IntegrityError('training trial lacks all planned pairs in order')
+             for run in saved['runs']:
+                 fields(run,set('identity schema_version claim_eligible training_auc score failed_arms progress costs evaluation_elapsed_ns evaluation_objective_evaluations loss_plus_gradient_evaluations rejected_trials'.split()),'training pair')
++                if type(run['schema_version']) is not int or run['schema_version']!=1 or run['claim_eligible'] is not False:
++                    raise IntegrityError('training pair schema/claim changed')
++                for key in ('evaluation_elapsed_ns','evaluation_objective_evaluations','loss_plus_gradient_evaluations','rejected_trials'):
++                    integer(run[key],key)
++                for key in ('run_id','replication_id','suite_id','stratum_id','data_repetition_id'):
++                    integer(run['identity'][key],key)
++                scalar(run['score'],'pair score',nullable=True)
+                 if set(run['training_auc'])!={'rewritten','unrewritten'} or set(run['progress'])!={'rewritten','unrewritten'} or set(run['costs'])!={'rewritten','unrewritten'}:raise IntegrityError('both prescribed arms must be attempted')
++                for arm in ('rewritten','unrewritten'):
++                    scalar(run['training_auc'][arm],'training AUC',nullable=True)
++                    cost=run['costs'][arm];progress=run['progress'][arm]
++                    validate_cost(cost)
++                    fields(progress,{'gradient_evaluations','curve_points','event_index','status','failure_reason','diagnostics'},'training progress')
++                    for key in ('gradient_evaluations','curve_points','event_index'):integer(progress[key],key)
++                    terminal_status(progress['status'],progress['failure_reason']);validate_diagnostics(progress['diagnostics'])
++                    if progress['gradient_evaluations']!=cost['gradient_evaluations']:
++                        raise IntegrityError('training progress/cost accounting changed')
++                evaluations=run['evaluation_objective_evaluations']+sum(c['objective_evaluations']+c['combined_evaluations'] for c in run['costs'].values())
++                if (run['evaluation_objective_evaluations']!=1+sum(p['curve_points'] for p in run['progress'].values()) or
++                    run['loss_plus_gradient_evaluations']!=evaluations or
++                    run['rejected_trials']!=sum(c['rejected_trials'] for c in run['costs'].values())):
++                    raise IntegrityError('training pair tie counters do not reconcile with retained arm work')
+                 from .trajectory_engine import SUCCESS
+                 failed=sum(run['progress'][arm]['status'] not in SUCCESS or run['training_auc'][arm] is None for arm in ('rewritten','unrewritten'))
+                 auc=list(run['training_auc'].values())
+                 if any(v is not None and (type(v) not in (int,float) or not math.isfinite(v)) for v in auc):raise IntegrityError('nonfinite training observation')
+                 if type(run['failed_arms']) is not int or run['failed_arms']!=failed or run['score']!=(None if failed else sum(auc)/2):raise IntegrityError('training score/full-arm denominator changed')
+             complete=all(r['score'] is not None for r in saved['runs'])
+             expected_score=sum(r['score'] for r in saved['runs'])/len(expected) if complete else None
+             if row['score']!=expected_score or row['planned_pairs']!=len(expected) or row['complete_pairs']!=sum(r['score'] is not None for r in saved['runs']):raise IntegrityError('trial full denominator changed')
+             for key,runkey in (('failed_runs','failed_arms'),('loss_plus_gradient_evaluations','loss_plus_gradient_evaluations'),('rejected_trials','rejected_trials')):
+                 if type(row[key]) is not int or row[key]!=sum(r[runkey] for r in saved['runs']):raise IntegrityError('trial tie accounting changed')
+diff --git a/src/rilo/trajectory_report_inputs.py b/src/rilo/trajectory_report_inputs.py
+--- a/src/rilo/trajectory_report_inputs.py
++++ b/src/rilo/trajectory_report_inputs.py
+@@ -299,20 +299,33 @@
+             return
+         self.walk(value,namespace_root)
+ 
+     def walk(self,value,root=None):
+         # New planning graphs validate in a tentative closure. Only a complete
+         # graph may install resource registrations or seen references here.
+         planning_kinds={'trajectory_selection_v2','trajectory_pilot_v2','trajectory_pilot_check_v2',
+                         'trajectory_pilot_extension_v1','trajectory_replication_links_v1','trajectory_qualification_snapshot_v2'}
+         typed=isinstance(value,dict) and {'path','sha256','kind'}<=set(value) and value['kind'] in planning_kinds
+         snapshot=isinstance(value,dict) and value.get('kind')=='trajectory_qualification_snapshot_v2' and 'parent_protocol' in value
++        if typed:
++            plain=_absolute_reference(value,root,report_read=self._report_read)
++            if plain['path'] in self.references:
++                # Preserve the ordinary same-reference cycle guard, while a
++                # plain-first reference must still acquire typed semantics and
++                # its finalized seal/journal obligations. Cold validation here
++                # installs no tentative resource authority in the caller.
++                self._retain(value,root)
++                from .trajectory_evidence import read_receipt
++                read_receipt(value)
++                if value['kind'] in FINALIZED_KINDS:
++                    for ref in finalization_references([value]):self.file(ref)
++                return
+         if typed or snapshot:
+             candidate=EvidenceClosure()
+             if typed:
+                 candidate.file(value,root)
+                 if value['kind'] in FINALIZED_KINDS:
+                     for ref in finalization_references([value]):candidate.file(ref)
+                     candidate.roots.add(str(Path(value['path']).parent.parent.resolve()))
+             else:
+                 from .trajectory_protocol import _qualification_protocol,_validate_qualification_v2
+                 _validate_qualification_v2(_qualification_protocol(value['parent_protocol']),value)
+diff --git a/tests/test_trajectory_planning.py b/tests/test_trajectory_planning.py
+--- a/tests/test_trajectory_planning.py
++++ b/tests/test_trajectory_planning.py
+@@ -86,30 +86,65 @@
+                 ref=result['selection'];raw,_=read_receipt(ref)
+                 self.assertEqual(raw['comparison_scope'],'prespecified_finite_search_policy')
+                 self.assertTrue(raw['grammar_complete']);self.assertEqual(digest(config),original)
+                 self.assertEqual(len(raw['profiles']),18)
+                 self.assertEqual(len([p for p in raw['profiles'] if p['profile']['method_id']=='dense_adam']),4)
+                 for profile in raw['profiles']:
+                     self.assertLessEqual(len(profile['trials']),15)
+                     for setting in profile['trials']:self.assertEqual(setting['planned_pairs'],2)
+                 with patch('rilo.trajectory_tuning.search_profile',side_effect=AssertionError('producer replay')),patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')):
+                     self.assertTrue(_audit_selection_v2(raw)['passed'])
+-                    closure=EvidenceClosure();closure.walk(ref);closure.result()
++                    closure=EvidenceClosure();closure.walk(ref);cold=closure.result();closure.walk(ref)
++                    self.assertEqual(closure.result(),cold)
++                    from rilo.trajectory_report_read import _ReportReadScope
++                    with _ReportReadScope() as reader:
++                        owned=EvidenceClosure(_report_read=reader);owned.walk(ref);owned.walk(ref)
++                        self.assertEqual(owned.result(),cold)
+                     self.assertEqual(read_stage_receipt(ref)[0]['selected_methods'],raw['selected_methods'])
+                 for mutate in (lambda v:v['profiles'].pop(),lambda v:v['profiles'][0]['trials'].pop(),lambda v:v.update(primary_eligible=1),lambda v:v.update(comparison_scope='global_optimum')):
+                     bad=copy.deepcopy(raw);mutate(bad)
+                     with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+                 from rilo.trajectory_evidence import publish_receipt
+                 bad=copy.deepcopy(raw);setting=bad['profiles'][0]['trials'][0]
+                 saved,arrays=read_receipt(setting['receipt']);saved['runs'].pop()
+                 setting['receipt']=publish_receipt(Path(config['artifact_root']),'trajectory_trial_v1',saved,arrays)
+                 with self.assertRaises(IntegrityError):_audit_selection_v2(bad)
++                mutations={
++                    'pair_version':lambda pair:pair.update(schema_version=999),
++                    'boolean_version':lambda pair:pair.update(schema_version=True),
++                    'pair_claim':lambda pair:pair.update(claim_eligible=True),
++                    'boolean_counter':lambda pair:pair.update(rejected_trials=True),
++                    'negative_work':lambda pair:pair.update(loss_plus_gradient_evaluations=-1),
++                    'negative_rejections':lambda pair:pair.update(rejected_trials=-1),
++                    'negative_elapsed':lambda pair:pair.update(evaluation_elapsed_ns=-1),
++                    'nonfinite_elapsed':lambda pair:pair.update(evaluation_elapsed_ns=float('inf')),
++                    'inconsistent_work':lambda pair:pair.update(loss_plus_gradient_evaluations=pair['loss_plus_gradient_evaluations']+1),
++                    'inconsistent_rejections':lambda pair:pair.update(rejected_trials=pair['rejected_trials']+1),
++                    'arm_accounting':lambda pair:pair['costs']['rewritten'].update(objective_evaluations=-1),
++                    'unknown_progress':lambda pair:pair['progress']['rewritten'].update(status='invented_success'),
++                }
++                for name,mutate in mutations.items():
++                    with self.subTest(tamper=name):
++                        bad=copy.deepcopy(raw);profile=bad['profiles'][0];setting=profile['trials'][0]
++                        chosen=profile['selected']==setting
++                        saved,arrays=read_receipt(setting['receipt']);mutate(saved['runs'][0])
++                        for aggregate,pairkey in (('failed_runs','failed_arms'),('loss_plus_gradient_evaluations','loss_plus_gradient_evaluations'),('rejected_trials','rejected_trials')):
++                            setting[aggregate]=sum(pair[pairkey] for pair in saved['runs'])
++                        saved['summary']={k:v for k,v in setting.items() if k!='receipt'}
++                        # JSON itself correctly rejects nonfinite encodings;
++                        # all representable corruptions reach the cold audit.
++                        if name=='nonfinite_elapsed':
++                            with self.assertRaises(ValueError):publish_receipt(Path(config['artifact_root']),'trajectory_trial_v1',saved,arrays)
++                            continue
++                        setting['receipt']=publish_receipt(Path(config['artifact_root']),'trajectory_trial_v1',saved,arrays)
++                        if chosen:profile['selected']=copy.deepcopy(setting)
++                        with self.assertRaises((ValueError,IntegrityError)):_audit_selection_v2(bad)
+ 
+     def test_pilot_owner_binding_rejects_nested_foreign_and_resets(self):
+         self.require_planning()
+         from rilo.trajectory_planning import _pilot_owner,_require_owner,authorize_pilot_extension
+         from rilo.trajectory_execution_scope import _open_stage_execution
+         with tempfile.TemporaryDirectory() as tmp:
+             config=planning_fixture(Path(tmp).resolve())
+             with provisioned(config):
+                 with self.assertRaises(GateError):authorize_pilot_extension(config,{},Path(config['artifact_root'])/'pilot-extension-4.json')
+                 with _open_stage_execution(config,purpose='study',operation_kind='phase') as owner:
+@@ -201,20 +236,63 @@
+                 bad=copy.deepcopy(protocol);bad['resource_provision']=None;bad['seal_hash']=protocols._hash_protocol(bad)
+                 with self.subTest(check='seal provision'),self.assertRaises((ValueError,IntegrityError)):protocols.validate_protocol(bad,sealed=True)
+                 snapshot=protocols._capture_qualification_v2(protocol,output=Path(config['artifact_root'])/'snapshot.json',operation_references=[])
+                 bad=copy.deepcopy(snapshot);bad['parent_error']='suppressed'
+                 with _ReportReadScope() as reader:
+                     closure=EvidenceClosure(_report_read=reader)
+                     with self.assertRaises(IntegrityError):closure.walk(bad)
+                     self.assertEqual(closure.references,{})
+                     self.assertEqual(reader._resource_provisions,{})
+                     closure.walk(snapshot);closure.result()
++                with _ReportReadScope() as reader:
++                    closure=EvidenceClosure(_report_read=reader)
++                    closure.resource_provision(protocol['resource_provision'],config=config)
++                    before_refs=dict(closure.references);before_roots=dict(reader._resource_provisions)
++                    original=closure._retain
++                    def reject(ref,root=None):
++                        if ref['path']==snapshot['link_set']['path']:raise IntegrityError('late adoption failure')
++                        return original(ref,root)
++                    with patch.object(closure,'_retain',side_effect=reject),self.assertRaises(IntegrityError):closure.walk(snapshot)
++                    self.assertEqual(closure.references,before_refs);self.assertEqual(reader._resource_provisions,before_roots)
++                    closure.walk(snapshot);closure.result()
++
++    def test_finalized_pilot_closure_cycle_and_plain_then_typed_seal(self):
++        from rilo.trajectory_protocol import run_trajectory_phase
++        from rilo.trajectory_report_inputs import EvidenceClosure
++        from rilo.trajectory_evidence import read_stage_receipt,file_reference
++        with tempfile.TemporaryDirectory() as tmp:
++            config=planning_fixture(Path(tmp).resolve());config['statistics']['pilot']['suite_range']=[21,23]
++            with provisioned(config) as protocol:
++                run_trajectory_phase(config,protocol=protocol)
++                root=Path(config['artifact_root']);ref=read_json(root/'run-result.json')
++                value=read_stage_receipt(ref)[0];seal=root/value['finalization_pointer']
++                # Count traversal allocations, without replacing any owner,
++                # source/protocol/finalization/scientific validator. A cycle
++                # fails promptly instead of recursing through costly I/O.
++                original=EvidenceClosure.__init__;count=[0]
++                def init(instance,*args,**kwargs):
++                    count[0]+=1
++                    if count[0]>20:raise AssertionError('finalized raw/seal cycle lost its seen guard')
++                    original(instance,*args,**kwargs)
++                with patch.object(EvidenceClosure,'__init__',init):
++                    closure=EvidenceClosure();closure.walk(ref);closure.result()
++                cold=closure.result();closure.walk(ref);self.assertEqual(closure.result(),cold)
++                from rilo.trajectory_report_read import _ReportReadScope
++                with _ReportReadScope() as reader:
++                    owned=EvidenceClosure(_report_read=reader);owned.walk(ref);owned.walk(ref)
++                    self.assertEqual(owned.result(),cold)
++                plain={k:ref[k] for k in ('path','sha256')}
++                closure=EvidenceClosure();closure.file(plain)
++                saved=seal.read_bytes();seal.write_bytes(b'{}')
++                with self.assertRaises((ValueError,IntegrityError)):closure.walk(ref)
++                seal.write_bytes(saved);closure.walk(ref)
++                self.assertIn(file_reference(seal),closure.result())
+ 
+     def test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary(self):
+         from rilo import trajectory_protocol as protocols
+         from rilo.resource_provision import prepare_resource_provision
+         with tempfile.TemporaryDirectory() as tmp:
+             config=planning_fixture(Path(tmp).resolve(),'confirmatory')
+             with provisioned(config) as protocol:
+                 with self.subTest(check='oracle release'),patch('rilo.trajectory_oracle.audit_trajectory_oracle',side_effect=AssertionError('protected oracle released')):
+                     with self.assertRaises(GateError):protocols.collect_trajectory_oracle(config)
+                 with self.subTest(check='present pilot'):
+@@ -310,11 +388,10 @@
+                     replication=dict(is_replication=True,parent_run_id=config['run_id'],parent_replication_id=0,parent_configuration_hash=digest(config)))
+                 with provisioned(child,parent=file_reference(config['protocol_path'])):
+                     (links/'link-3.json').write_bytes(canonical(dict(schema_version=1,replication_id=3,protocol=file_reference(child['protocol_path']))))
+                 self.assertEqual([r['replication_id'] for r in protocols._validate_qualification_v2(parent,snapshot)['outcomes']],[0,2,10])
+                 fresh=protocols._capture_qualification_v2(parent,output=root/'qualification-later.json',operation_references=[])
+                 self.assertEqual([r['replication_id'] for r in protocols._validate_qualification_v2(parent,fresh)['outcomes']],[0,2,3,10])
+                 (root/'inference.json').write_text('{}')
+                 with self.assertRaises((ValueError,IntegrityError)):protocols._capture_qualification_v2(parent,output=root/'invalid.json',operation_references=[])
+                 with self.assertRaises((ValueError,IntegrityError,GateError)):protocols.load_trajectory_inference(parent,linked_children=[])
+                 with self.assertRaises(GateError):protocols.run_trajectory_phase(config,protocol=parent)
+-

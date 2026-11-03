@@ -1,0 +1,99 @@
+test_finalized_pilot_closure_cycle_and_plain_then_typed_seal (tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal) ... 
+  test_finalized_pilot_closure_cycle_and_plain_then_typed_seal (tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal) (kind='trajectory_pilot_check_v2', owned=False) ... ERROR
+  test_finalized_pilot_closure_cycle_and_plain_then_typed_seal (tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal) (kind='trajectory_pilot_check_v2', owned=True) ... ERROR
+test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) ... 
+  test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) (kind='trajectory_replication_links_v1', owned=False) ... ERROR
+  test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) (kind='trajectory_replication_links_v1', owned=True) ... ERROR
+
+======================================================================
+ERROR: test_finalized_pilot_closure_cycle_and_plain_then_typed_seal (tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal) (kind='trajectory_pilot_check_v2', owned=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 301, in assert_rooted_planning_repeats
+    closure.walk(relative,root);closure.walk(ref)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 318, in walk
+    read_receipt(value)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 59, in _read_receipt
+    payload,arrays=_decode_receipt(ref,kind,report_read=report_read)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 49, in _decode_receipt
+    path=verify_file({k:ref[k] for k in ('path','sha256')})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 27, in verify_file
+    raise IntegrityError('immutable evidence hash/path mismatch')
+rilo.artifacts.IntegrityError: immutable evidence hash/path mismatch
+
+======================================================================
+ERROR: test_finalized_pilot_closure_cycle_and_plain_then_typed_seal (tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal) (kind='trajectory_pilot_check_v2', owned=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 301, in assert_rooted_planning_repeats
+    closure.walk(relative,root);closure.walk(ref)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 318, in walk
+    read_receipt(value)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 59, in _read_receipt
+    payload,arrays=_decode_receipt(ref,kind,report_read=report_read)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 49, in _decode_receipt
+    path=verify_file({k:ref[k] for k in ('path','sha256')})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 27, in verify_file
+    raise IntegrityError('immutable evidence hash/path mismatch')
+rilo.artifacts.IntegrityError: immutable evidence hash/path mismatch
+
+======================================================================
+ERROR: test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) (kind='trajectory_replication_links_v1', owned=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 301, in assert_rooted_planning_repeats
+    closure.walk(relative,root);closure.walk(ref)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 318, in walk
+    read_receipt(value)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 59, in _read_receipt
+    payload,arrays=_decode_receipt(ref,kind,report_read=report_read)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 49, in _decode_receipt
+    path=verify_file({k:ref[k] for k in ('path','sha256')})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 27, in verify_file
+    raise IntegrityError('immutable evidence hash/path mismatch')
+rilo.artifacts.IntegrityError: immutable evidence hash/path mismatch
+
+======================================================================
+ERROR: test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) (kind='trajectory_replication_links_v1', owned=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 301, in assert_rooted_planning_repeats
+    closure.walk(relative,root);closure.walk(ref)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_report_inputs.py", line 318, in walk
+    read_receipt(value)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 39, in read_receipt
+    return _read_receipt(ref,kind)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 59, in _read_receipt
+    payload,arrays=_decode_receipt(ref,kind,report_read=report_read)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 49, in _decode_receipt
+    path=verify_file({k:ref[k] for k in ('path','sha256')})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_evidence.py", line 27, in verify_file
+    raise IntegrityError('immutable evidence hash/path mismatch')
+rilo.artifacts.IntegrityError: immutable evidence hash/path mismatch
+
+----------------------------------------------------------------------
+Ran 2 tests in 48.484s
+
+FAILED (errors=4)

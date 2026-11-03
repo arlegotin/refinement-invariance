@@ -1,0 +1,9 @@
+test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary (tests.test_trajectory_planning.TrajectoryPlanningTests.test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary) ... ok
+test_null_provision_and_mismatched_stage_authority_remain_closed (tests.test_results_first_execution.ResultsFirstExecutionTests.test_null_provision_and_mismatched_stage_authority_remain_closed) ... ok
+test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) ... ok
+test_live_protocol_rejects_source_matching_v1_before_inventory (tests.test_trajectory_protocol.ProvisionV2AdmissionTests.test_live_protocol_rejects_source_matching_v1_before_inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 7.803s
+
+OK

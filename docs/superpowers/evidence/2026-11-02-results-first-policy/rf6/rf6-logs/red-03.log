@@ -1,0 +1,16 @@
+test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) ... FAIL
+test_unadmitted_or_tampered_expansion_rejects_before_rng (tests.test_trajectory_planning.TrajectoryPlanningTests.test_unadmitted_or_tampered_expansion_rejects_before_rng) ... ok
+
+======================================================================
+FAIL: test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 193, in test_new_seal_requires_provision_and_rejected_closure_is_atomic
+    with self.assertRaises((ValueError,IntegrityError)):protocols.validate_protocol(bad,sealed=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.246s
+
+FAILED (failures=1)

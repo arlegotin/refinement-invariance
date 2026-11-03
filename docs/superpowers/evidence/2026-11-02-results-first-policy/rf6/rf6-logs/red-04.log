@@ -1,0 +1,26 @@
+test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) ... 
+  test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) (check='seal provision') ... FAIL
+test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) ... FAIL
+
+======================================================================
+FAIL: test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) (check='seal provision')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 193, in test_new_seal_requires_provision_and_rejected_closure_is_atomic
+    with self.subTest(check='seal provision'),self.assertRaises((ValueError,IntegrityError)):protocols.validate_protocol(bad,sealed=True)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (<class 'ValueError'>, <class 'rilo.artifacts.IntegrityError'>) not raised
+
+======================================================================
+FAIL: test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 200, in test_new_seal_requires_provision_and_rejected_closure_is_atomic
+    self.assertEqual(reader._resource_provisions,{})
+AssertionError: {('/private/var/folders/q3/tm7kkng56417wgz[7345 chars]29')} != {}
+Diff is 495189 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.566s
+
+FAILED (failures=2)

@@ -1,0 +1,8 @@
+test_owned_selection_retains_every_competitor_and_pair (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_selection_retains_every_competitor_and_pair) ... ok
+test_pilot_owner_binding_rejects_nested_foreign_and_resets (tests.test_trajectory_planning.TrajectoryPlanningTests.test_pilot_owner_binding_rejects_nested_foreign_and_resets) ... ok
+test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 248.547s
+
+OK

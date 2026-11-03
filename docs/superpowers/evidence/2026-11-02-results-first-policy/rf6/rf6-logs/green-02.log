@@ -1,0 +1,6 @@
+test_owned_pilot_chain_is_immutable_and_cold (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_pilot_chain_is_immutable_and_cold) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 125.422s
+
+OK

@@ -1,0 +1,16 @@
+{
+  "kind": "rf6_r85_final_staged_identity_v1",
+  "source_commit": null,
+  "source_hash": "b065cff35179488f8b3d3dbad47098b53d7eb29456ebed25cb39e7ed79a547c9",
+  "source_files": 92,
+  "only_changed_from_candidate4": [
+    "tests/test_execution_policy.py"
+  ],
+  "all_production_and_other_tests_identical": true,
+  "current_and_index_all_match": true,
+  "source_patch_sha256": "dabecd280ddc552e98b007d2d7a240d253a0aee71c1c398c3665eabee42f50ed",
+  "staged_format_exit": 0,
+  "policy_delta": ".superpowers/sdd/2026-11-01-paired-training/review-rf6-r85-policy-expectation-only.diff",
+  "policy_delta_bytes": 3055,
+  "policy_delta_sha256": "d8067937a2d959a0eb16aab274776b73b221493c8c2168f80a34176e7e671e91"
+}

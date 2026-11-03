@@ -1,0 +1,106 @@
+test_complete_finite_grammar_and_edge_qualification (tests.test_trajectory_planning.TrajectoryPlanningTests.test_complete_finite_grammar_and_edge_qualification) ... ok
+test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) ... ok
+test_finalized_pilot_closure_cycle_and_plain_then_typed_seal (tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal) ... ok
+test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary (tests.test_trajectory_planning.TrajectoryPlanningTests.test_fixture_seal_forecast_present_pilot_and_public_oracle_boundary) ... ok
+test_initial_prefix_and_fixture_n_remain_exact (tests.test_trajectory_planning.TrajectoryPlanningTests.test_initial_prefix_and_fixture_n_remain_exact) ... ok
+test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) ... ok
+test_owned_pilot_chain_is_immutable_and_cold (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_pilot_chain_is_immutable_and_cold) ... Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/__main__.py", line 18, in <module>
+    main(module=None)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/main.py", line 105, in __init__
+    self.runTests()
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/main.py", line 281, in runTests
+    self.result = testRunner.run(self.test)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/runner.py", line 240, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py", line 690, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 285, in test_owned_pilot_chain_is_immutable_and_cold
+    result=run_trajectory_phase(config,protocol=protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 555, in run_trajectory_phase
+    return _run_phase_in_execution(config,protocol,execution)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 603, in _run_phase_in_execution
+    result,snapshot=_run_pilot_v2(config,prov,execution,execute)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 994, in _run_pilot_v2
+    receipt=execute(sid)
+            ^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 589, in execute
+    try:receipt=_execute_trajectory_suite_in_execution(config,sid,store,execution)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectories.py", line 938, in _execute_trajectory_suite_in_execution
+    final_gate=resource_receipt(config,store.root,evidence['discovery'],resource_provision=admission['resource_provision'],
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_profiles.py", line 16, in resource_receipt
+    return _resource_receipt_v2(config,root,resource_provision,elapsed_ns,accounting_complete,prior_peak_rss_bytes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_profiles.py", line 52, in _resource_receipt_v2
+    provision=_require_resource_provision_v2(ref,config=config,live=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 572, in _require_resource_provision_v2
+    return _read_resource_provision(ref,config=config,live=live,require_v2=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 460, in _read_resource_provision
+    observation=observe_resources(result)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 677, in observe_resources
+    summary=_scan_inventory(roots,workspace=workspace,content_hashes=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 531, in _scan_inventory
+    files += _insert(workspace, row, stamp)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 460, in _insert
+    workspace._mutate('INSERT INTO inodes VALUES (?,?,?,?,?)',
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 383, in _mutate
+    self.check(retained_bytes=self._retained)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 166, in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 362, in check
+    transient = self._transient_bytes()
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 344, in _transient_bytes
+    s = self._verify_file(path, identity, published)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 321, in _verify_file
+    _path(path)
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_inventory.py", line 50, in _path
+    for ancestor in (path, *path.parents):
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen _collections_abc>", line 1026, in __iter__
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 285, in __getitem__
+    return self._path._from_parsed_parts(self._drv, self._root,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 420, in _from_parsed_parts
+    def _from_parsed_parts(self, drv, root, tail):
+
+KeyboardInterrupt

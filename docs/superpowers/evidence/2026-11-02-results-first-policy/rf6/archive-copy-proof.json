@@ -1,0 +1,1101 @@
+{
+  "kind": "rf6_bit_exact_archive_copy_v1",
+  "source_commit": "a29410c5ba7314f918d2f32084daf9eacac3c473",
+  "source_hash": "b065cff35179488f8b3d3dbad47098b53d7eb29456ebed25cb39e7ed79a547c9",
+  "files": 156,
+  "bytes": 4394871,
+  "copies": [
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/review-rf6-fix1-233b96c1-to-candidate3.diff",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/review-rf6-fix1-233b96c1-to-candidate3.diff",
+      "sha256": "2ed22c352a03b4afe3b8e66132431925f023f29197c79c68b8a0a583315e3c99",
+      "bytes": 24424,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/review-rf6-fix2-candidate3-to-candidate4.diff",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/review-rf6-fix2-candidate3-to-candidate4.diff",
+      "sha256": "825cd9c78d7b20dd232188cb0a4598e5cc2ae7673f0e9ec3b893ec2157ed27ef",
+      "bytes": 11255,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/review-rf6-r85-policy-expectation-only.diff",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/review-rf6-r85-policy-expectation-only.diff",
+      "sha256": "d8067937a2d959a0eb16aab274776b73b221493c8c2168f80a34176e7e671e91",
+      "bytes": 3055,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/review-rf6-staged-233b96c1.diff",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/review-rf6-staged-233b96c1.diff",
+      "sha256": "0a905e18dcd23ca77701062617a314afea3ed57135176f3a4f462ccb0541ea87",
+      "bytes": 186633,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate-source-manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate-source-manifest.json",
+      "sha256": "29a6eb9c1e6ef11171873f306f5a7ff05840feb4f4ac95d76cc0514da1cc05ac",
+      "bytes": 9534,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate-source.patch",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate-source.patch",
+      "sha256": "dc2283cd7069fe8706b129cd557ca0ce0657d3b16ed1882fe6ade1faabcb5b2d",
+      "bytes": 140775,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate1-report.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate1-report.md",
+      "sha256": "9927b16004a93fa7f346dcd3542a16b3aa64514609eda487321af1ec927741d6",
+      "bytes": 26152,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate2-report.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate2-report.md",
+      "sha256": "bc348be5eb89cba5846024313810b9c9a7a72ac6938a60d4676830f928fe4363",
+      "bytes": 38073,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate2-source-manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate2-source-manifest.json",
+      "sha256": "2967c26b251ccea57541074fd7e44e0a62ef9bf0a8ccd7e607f1a080d2cde949",
+      "bytes": 9534,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate2-source.patch",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate2-source.patch",
+      "sha256": "d1c9c56251078ba2960c5db0106829207ecd2c37cf1111c2a4524ec0a43437b2",
+      "bytes": 144280,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-controller-source-manifest-flat.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-controller-source-manifest-flat.json",
+      "sha256": "fc4dc8b34a50f89b6af6698d95c5cd3358ebc1d29db1c99ddb0a17ef0548d58c",
+      "bytes": 9238,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-controller-source.patch",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-controller-source.patch",
+      "sha256": "83e06965f5081cc414cad5ec037341145aa45077f4025a49185955fd3db225cc",
+      "bytes": 150110,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-controller-staged-history.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-controller-staged-history.json",
+      "sha256": "ade201e082b4683fe30d500c72138701fc6eeffcecc2e46b35922e7ecc1d7d49",
+      "bytes": 1708,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-controller-staged-identity.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-controller-staged-identity.json",
+      "sha256": "cbcb302d5514caa519fffa948e8a18dc35209b457ab9e9ec87d7ca7952d75624",
+      "bytes": 1306,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-index-proof.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-index-proof.json",
+      "sha256": "9f3199b0da4a2d426acfd792e29b965dce9ff685a29abbddbbc795fe1a679be3",
+      "bytes": 306,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-report.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-report.md",
+      "sha256": "acb7468dbc2177b5cbdae188666b9e3e227dd24833911a95c66ca2a45f6e2a61",
+      "bytes": 51300,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-source-manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-source-manifest.json",
+      "sha256": "996ac5d6ea4cf68707398c984bbfd3ec23b86f7efb4b7d138a1cf8a18fab25ee",
+      "bytes": 9534,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate3-source.patch",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate3-source.patch",
+      "sha256": "83e06965f5081cc414cad5ec037341145aa45077f4025a49185955fd3db225cc",
+      "bytes": 150110,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-controller-source-manifest-flat.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-controller-source-manifest-flat.json",
+      "sha256": "de5caefc0f5cfb87d66fea555744fc9541d71210b6f93661bf9fcbb7cabb32c2",
+      "bytes": 9238,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-controller-source.patch",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-controller-source.patch",
+      "sha256": "076fd88ff6a747c3e8c380b0dea5fe6c4a68e464e310cb5e357b68ec7736449f",
+      "bytes": 152000,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-controller-staged-history.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-controller-staged-history.json",
+      "sha256": "287094bd79ab8d7052a4f49858992a89c039561ede9e9858ac979b30599e825e",
+      "bytes": 1708,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-controller-staged-identity.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-controller-staged-identity.json",
+      "sha256": "483d5b1d6bff7ffd7375a3fcfe3db00518431b5c5257b0fe6288a58818c2a8f9",
+      "bytes": 1271,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-index-proof.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-index-proof.json",
+      "sha256": "c33b28fc30d1381c293e12a3a4336ced87f447a0881d189564645c3a4ba835db",
+      "bytes": 306,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-report.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-report.md",
+      "sha256": "01c3151ed9be4c1dfa6733cc970959d31b6e8ee84708b2e4b0b6b8450308a401",
+      "bytes": 63081,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-source-manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-source-manifest.json",
+      "sha256": "fa56075c0bbf29c4afc740579108b2ea04612efd5a0965482a047ef22aba58cd",
+      "bytes": 9534,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate4-source.patch",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate4-source.patch",
+      "sha256": "076fd88ff6a747c3e8c380b0dea5fe6c4a68e464e310cb5e357b68ec7736449f",
+      "bytes": 152000,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate5-index-proof.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate5-index-proof.json",
+      "sha256": "d02a8dc416aa441c70a58e70348f18c742b4a60c5471538fe4c8f3a2d0b05b16",
+      "bytes": 379,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate5-report.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate5-report.md",
+      "sha256": "3d6651aa5d00912a7004c937fd1016adb6bbc6f35ccd68e4cee86eb40c22eb3e",
+      "bytes": 85694,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate5-source-manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate5-source-manifest.json",
+      "sha256": "11550d99776aeed9302dc7d3927edbc168abfdcf9fb89d613a8a1684ffeca071",
+      "bytes": 9534,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/candidate5-source.patch",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/candidate5-source.patch",
+      "sha256": "dabecd280ddc552e98b007d2d7a240d253a0aee71c1c398c3665eabee42f50ed",
+      "bytes": 153351,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/command-ledger.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/command-ledger.md",
+      "sha256": "aa98c43bb256976ab91eaeba78940d4e4d7ed6dbfd837a51480154da7266f4fc",
+      "bytes": 9347,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-candidate-source-manifest-flat.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-candidate-source-manifest-flat.json",
+      "sha256": "47836d985fb84d8a8ad607b09a8d6e9e88d85b48f5023d801a065abee130a9dc",
+      "bytes": 9238,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-final-commit-binding.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-final-commit-binding.json",
+      "sha256": "b30bf34858c212edabe21ae957be6ab74a70956782b579206b8c9bb74bad2eb7",
+      "bytes": 717,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-final-committed-source-history.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-final-committed-source-history.json",
+      "sha256": "270cff831160709e79ccf141009dd9f0339980438c0546ed3eaa299869ce7ce5",
+      "bytes": 1681,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-final-source-manifest-flat.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-final-source-manifest-flat.json",
+      "sha256": "9aded8fa9b0f389472be88c4d271d9456efd3fbd72776430696772477f95fbfd",
+      "bytes": 9238,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-final-staged-history.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-final-staged-history.json",
+      "sha256": "ab4f92c9a3047418482b58c55ebca1bf055c39fbeb9b200ec69e2121c241595c",
+      "bytes": 1641,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-final-staged-identity.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-final-staged-identity.json",
+      "sha256": "f08971a83c4b04b5a316abd6afffd4cae2f8b586ab37ba1385f0e0e4dc36c128",
+      "bytes": 702,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-staged-candidate-identity.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-staged-candidate-identity.json",
+      "sha256": "06414d24adb0f67e8a17b322b97b801a512a8c329b10f66d3ec55bfe7cc4b99a",
+      "bytes": 1537,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-staged-format-check.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-staged-format-check.json",
+      "sha256": "5e05e0e5726d9dbc572a322168bacc12f73ab4506b1179cef171093f531fdb94",
+      "bytes": 130,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/controller-staged-source-history-check.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/controller-staged-source-history-check.json",
+      "sha256": "6dbd0d7272f50623680a228e7a7d2fa2ae73f11dee87faeb77c637deded7bac6",
+      "bytes": 1707,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/final-report.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/final-report.md",
+      "sha256": "d54f017210ad6bf264086324abaf95bc24646be53ddfd93ef64ff23278f80c14",
+      "bytes": 86933,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/final-source-manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/final-source-manifest.json",
+      "sha256": "11550d99776aeed9302dc7d3927edbc168abfdcf9fb89d613a8a1684ffeca071",
+      "bytes": 9534,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/final-source.patch",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/final-source.patch",
+      "sha256": "dabecd280ddc552e98b007d2d7a240d253a0aee71c1c398c3665eabee42f50ed",
+      "bytes": 153351,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/gate-index.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/gate-index.json",
+      "sha256": "221e3832706080ca4ea06069e860ad0d765c7c485ef38b88824415c62a470ccc",
+      "bytes": 18094,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/gate_runner.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/gate_runner.py",
+      "sha256": "9c6a41b4d35e8d367af8f54f0189d18f8836cc271a1228beb6100b64a7a5d1e5",
+      "bytes": 1420,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-01.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-01.json",
+      "sha256": "fde44fe6ad244893e74f8d2c267cb9f8d43396a9897f5f59155621f3e4fb552b",
+      "bytes": 19360,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-01.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-01.log",
+      "sha256": "b52697fb21c806e21075bb6fa643b0146c7299e50efcf96d5b2b284ad81a6294",
+      "bytes": 5152,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-02.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-02.json",
+      "sha256": "82201b0b686f77b87f211e8ff91e95c256198ef64276978b8b6da7389d22ea02",
+      "bytes": 19429,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-02.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-02.log",
+      "sha256": "a95d3c54dd6c358acf05638d2eb1aaaafdf14ab110fd6c13fba50c898adb0ee6",
+      "bytes": 253,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-03.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-03.json",
+      "sha256": "cbe6aa431b7e9bc8fd79841a1400f5f122bf7195c69bbb4d9669084171ad8f8b",
+      "bytes": 19552,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-03.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-03.log",
+      "sha256": "00b78e6287044a9d75d9916cf12e853d1236d324c94cde67b8a789af64ecabfa",
+      "bytes": 440,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-04.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-04.json",
+      "sha256": "e1669846cf822bfd99918ce89eedf45b1fd112d6802c5c2a4b5d0b7400040084",
+      "bytes": 19779,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-04.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-04.log",
+      "sha256": "ec2b8741e9507a224323a7f9bf86b30557b424c5f11994083ba882bc332e5978",
+      "bytes": 14227,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-05.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-05.json",
+      "sha256": "030b7cd6eb14a774dff5ee516b5b5a1637536b087bc02500709c682bbb9e96ca",
+      "bytes": 19754,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-05.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-05.log",
+      "sha256": "dabcd10c50dfc8f9a9a109ee2c029fcfbedb693ef5631d11dd3e247a837c0e0f",
+      "bytes": 841,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-06.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-06.json",
+      "sha256": "b03d0aa590571f1f43c320fbc5cad2f0b80216e70ce7496b22d010389f26ede8",
+      "bytes": 19569,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-06.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-06.log",
+      "sha256": "50fad8a10ae0baa74f6e515253ee6e2340f0fe3cbad4d51790e932e6ad5ef5ac",
+      "bytes": 477,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-07.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-07.json",
+      "sha256": "ace881a5e62b018aece93d66f4c70ea454aed8bef5599a24a5e5932daa797a31",
+      "bytes": 19687,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-07.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-07.log",
+      "sha256": "5a057e84b4ec2f76e643d734db01d38f95d31dcc1da4b31d8b427523793046b5",
+      "bytes": 652,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-08.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-08.json",
+      "sha256": "8d4d380b003cce236fc03fa478f48898175c613b2f31dfcff5660b4d2978c44f",
+      "bytes": 19676,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-08.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-08.log",
+      "sha256": "3ea73f8bd348403a5c7c7f6bf66ed30be0f8e3f648b03f7ef433147008389eba",
+      "bytes": 627,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-affected-02.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-affected-02.json",
+      "sha256": "b469d00ec3a180063359e8ec124517a4ca1f5b71a5b39992190b0825007ecbcf",
+      "bytes": 19624,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-affected-02.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-affected-02.log",
+      "sha256": "ebe0674813d4a9aa6a0289ed8ceb1a684e18629035de7c6322cffa212c6dc237",
+      "bytes": 28230,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-base-02.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-base-02.json",
+      "sha256": "7b1c872705ec883ecf6d4431c12b47e31ba184c4b381d5cbe207e5df2d7b7b16",
+      "bytes": 19473,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-base-02.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-base-02.log",
+      "sha256": "e8f18078a25a599ad1351c602cf8c340beaa75a67ff1127f1afb8ff93bb2b09f",
+      "bytes": 9228,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-base-03.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-base-03.json",
+      "sha256": "fd2df71e468826a996f7da27a16a1cf0debb8e7cf371fff6fdf40089fbf64e29",
+      "bytes": 19471,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-base-03.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-base-03.log",
+      "sha256": "74b473609c0fb5eedaeab32f0263501eb3f93ebaa582cb8266540cebb7117312",
+      "bytes": 15740,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-base.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-base.json",
+      "sha256": "abdd47a1cbd2b026315ea40d10027ff17f015f92d48a23241b7a92e8e59e1e05",
+      "bytes": 19473,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-base.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-base.log",
+      "sha256": "eb2a64fb00c1d7864394c135f34d98e562687b639e653cd230c1a58909d5072c",
+      "bytes": 14518,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-policy-01.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-policy-01.json",
+      "sha256": "c5d0bb99b8f2c5f3ae085caac4ea60faf00218bee51fe67de4b6a3cc222a0ec1",
+      "bytes": 19357,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/green-policy-01.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/green-policy-01.log",
+      "sha256": "d138d528b49844b14802cffcc02ee3ef8131d05a15cf4ba9af6909f1a48b0404",
+      "bytes": 1971,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/postcommit-proof.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/postcommit-proof.json",
+      "sha256": "091c0acc44bbb818714611b39c050e845cc71ae33ea125ac3a1a98b404f566dc",
+      "bytes": 1258,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-01.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-01.json",
+      "sha256": "a6bcd372c5c19f70a3ee06c522d70d5d0c3770893534ef8eecae7ff7f3955250",
+      "bytes": 19257,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-01.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-01.log",
+      "sha256": "24996235e1b25959ea3ab5cf5a21e58de961ae2402d3d6b04ea8335e3d715dd9",
+      "bytes": 20227,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-02.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-02.json",
+      "sha256": "c87960b2753969038908b1a3ed30bf33f177328393f800c9029f5073adbed925",
+      "bytes": 19665,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-02.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-02.log",
+      "sha256": "3193a29e58f4556f8f6378cb5b2104f035a391c774183e031743ecfe9bdcb6ba",
+      "bytes": 606,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-03.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-03.json",
+      "sha256": "f79bbe9e54672aca54a4416d844405e1de02922b98249792cd8680762188b2f8",
+      "bytes": 19567,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-03.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-03.log",
+      "sha256": "1d5c7de175a112000ef72504503522f0675c67843b80bea2043e258f609d44ee",
+      "bytes": 1287,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-04.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-04.json",
+      "sha256": "3767202d8b5dec16d63da44cbe41a6ad740cb4821c0c2ced500b8dd7e84eb953",
+      "bytes": 19448,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-04.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-04.log",
+      "sha256": "c20e502fe810fa36a98d651b749c530aeb5b1f75d9a0d29ebecc164d89e1c20a",
+      "bytes": 2373,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-05.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-05.json",
+      "sha256": "c17a2f1ce0572db0e2d5fb126939bd81c244fc6cadba8ebc66b1facad7a5d200",
+      "bytes": 19386,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-05.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-05.log",
+      "sha256": "5aa155eb0d2ae139affdc7615f3f7b2e093a4e39cdc6e8786e21672caea1c98f",
+      "bytes": 3419,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-06.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-06.json",
+      "sha256": "c6fbbc1e22459324119ed6de41d38478be4818b0716f7c8b3ad34c085c03e947",
+      "bytes": 19585,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-06.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-06.log",
+      "sha256": "b6011f449555c818cea2f068ffa18fdccdd30c7c167a4944e48a52a5f796006b",
+      "bytes": 6886,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-07.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-07.json",
+      "sha256": "4c3d950da7aebf89a8cb3be892b471e5a36c65b07bc226aaa75888b935a2354f",
+      "bytes": 19445,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-07.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-07.log",
+      "sha256": "9924c5f65fc849aba5a60c4415bca090124536c4da2f4455a43d16dfe98a21c1",
+      "bytes": 7895,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-08.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-08.json",
+      "sha256": "6cda94904b0af169d0f1ff66b1cccc0f7395dbde48d4751664e78344db6121d2",
+      "bytes": 19439,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-08.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-08.log",
+      "sha256": "20ad457265eba862e4e2e3b1600f83e83f2275f4c2ebb6c8602d36e4104467d8",
+      "bytes": 10147,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-09.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-09.json",
+      "sha256": "3d44b35ac0a76f35ddcaac263a34b7e63fe3caecaed7a1dd1565f71cedce5551",
+      "bytes": 19549,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-logs/red-09.log",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-logs/red-09.log",
+      "sha256": "3faa8169951d60829c9c30a0f799049e3bcc48a71b2a047b4406ada24dea55b2",
+      "bytes": 8386,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/manifest.json",
+      "sha256": "0fc6c70c41c0992fe6d208025cb5fc20a469803a3517ce626ef3f8b80e7c212a",
+      "bytes": 1479,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectories.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectories.py",
+      "sha256": "ee1802c56c1bd402452eb98ef0eafb79534e4da9ad2c6a6f29c1daa7c3ebf29f",
+      "bytes": 68130,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_analysis.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_analysis.py",
+      "sha256": "4e46a35fd862dec35c990d3a16a29642fb87500e94d7b7677b7604e855aea8ea",
+      "bytes": 12848,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_config.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_config.py",
+      "sha256": "b975ef07ac9d319548fa98280be5aa0b9384d3d0d5503d7ff56f20fb46d3afe1",
+      "bytes": 26428,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_evidence.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_evidence.py",
+      "sha256": "9b67f51ac99844283b82855818ccf27848c737a32a27df6c9d179575445a4fb4",
+      "bytes": 58538,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_execution_scope.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_execution_scope.py",
+      "sha256": "9e9949b9c320e72f5f4d4a8d8d8b53f9714d2286177619a7c24b0d4f77ebd3bb",
+      "bytes": 16456,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_oracle.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_oracle.py",
+      "sha256": "30e25a1d9e047be091593dea57a748ebdcc26828395406dda84c1929f4d4adbd",
+      "bytes": 41000,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_planning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_planning.py",
+      "sha256": "7022e6699fa2dcf5b2485609ed950b527968413ea4aca2b4f9b13c1c33f8f850",
+      "bytes": 12997,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_protocol.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_protocol.py",
+      "sha256": "8cbee18224a1d638a65334aa8abec8df501cac2c8828bb4a8529d184c25ad411",
+      "bytes": 96028,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_report_inputs.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_report_inputs.py",
+      "sha256": "f9db98b90da2dea82e0418e68019a5ef7ae2c2bcfe8484e157dda6e06b563a5d",
+      "bytes": 50032,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_tasks.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_tasks.py",
+      "sha256": "2d03b759e78f5a5c40ad7bd94203c8eca1e55621d6038f1cb9229eb5d2e5a5a8",
+      "bytes": 15675,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_tuning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/src/rilo/trajectory_tuning.py",
+      "sha256": "991fd7ccb6d817dc94e4c5476f2ee7d09ad6019a05156a9af8d29f132fd34dba",
+      "bytes": 14950,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/tests/test_results_first_execution.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/tests/test_results_first_execution.py",
+      "sha256": "02e89c06da6170e78a8501debe63917cafad92457c9463664a4367b8bc51576f",
+      "bytes": 39485,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/tests/test_trajectory_planning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/tests/test_trajectory_planning.py",
+      "sha256": "7f12fce4a22db079619ac86cfca8f08667abb7f2eb7fb6d5ca937b157687ebb5",
+      "bytes": 25098,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-233b96c1/tests/test_trajectory_protocol.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-233b96c1/tests/test_trajectory_protocol.py",
+      "sha256": "de42cd41b6bd1b3a8a23777f6d67645f5717f7d6bdccbab9151505e523e1da30",
+      "bytes": 66248,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/manifest.json",
+      "sha256": "61083793aafd627fe5e1ce5d0da9c16b7d164a0a4d0b64bc0ba213c7b51b60b7",
+      "bytes": 1479,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectories.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectories.py",
+      "sha256": "ee1802c56c1bd402452eb98ef0eafb79534e4da9ad2c6a6f29c1daa7c3ebf29f",
+      "bytes": 68130,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_analysis.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_analysis.py",
+      "sha256": "4e46a35fd862dec35c990d3a16a29642fb87500e94d7b7677b7604e855aea8ea",
+      "bytes": 12848,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_config.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_config.py",
+      "sha256": "b975ef07ac9d319548fa98280be5aa0b9384d3d0d5503d7ff56f20fb46d3afe1",
+      "bytes": 26428,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_evidence.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_evidence.py",
+      "sha256": "9b67f51ac99844283b82855818ccf27848c737a32a27df6c9d179575445a4fb4",
+      "bytes": 58538,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_execution_scope.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_execution_scope.py",
+      "sha256": "9e9949b9c320e72f5f4d4a8d8d8b53f9714d2286177619a7c24b0d4f77ebd3bb",
+      "bytes": 16456,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_oracle.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_oracle.py",
+      "sha256": "5e9191e96616c5feb899361259d082efaefd159bcbcbe27737ea183c26aac1e0",
+      "bytes": 43362,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_planning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_planning.py",
+      "sha256": "7022e6699fa2dcf5b2485609ed950b527968413ea4aca2b4f9b13c1c33f8f850",
+      "bytes": 12997,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_protocol.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_protocol.py",
+      "sha256": "8cbee18224a1d638a65334aa8abec8df501cac2c8828bb4a8529d184c25ad411",
+      "bytes": 96028,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_report_inputs.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_report_inputs.py",
+      "sha256": "c53bda860b2c2173c6c86520024b2b21a6a75b5a4ea1976b000c034e725e48dc",
+      "bytes": 50781,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_tasks.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_tasks.py",
+      "sha256": "2d03b759e78f5a5c40ad7bd94203c8eca1e55621d6038f1cb9229eb5d2e5a5a8",
+      "bytes": 15675,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_tuning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/src/rilo/trajectory_tuning.py",
+      "sha256": "991fd7ccb6d817dc94e4c5476f2ee7d09ad6019a05156a9af8d29f132fd34dba",
+      "bytes": 14950,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/tests/test_results_first_execution.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/tests/test_results_first_execution.py",
+      "sha256": "02e89c06da6170e78a8501debe63917cafad92457c9463664a4367b8bc51576f",
+      "bytes": 39485,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/tests/test_trajectory_planning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/tests/test_trajectory_planning.py",
+      "sha256": "27af920bdf2b175650383e8d596e2900a2e03e652f325ef13bf88b0b44548786",
+      "bytes": 31207,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate-e7b70c7a/tests/test_trajectory_protocol.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate-e7b70c7a/tests/test_trajectory_protocol.py",
+      "sha256": "de42cd41b6bd1b3a8a23777f6d67645f5717f7d6bdccbab9151505e523e1da30",
+      "bytes": 66248,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/manifest.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/manifest.json",
+      "sha256": "61083793aafd627fe5e1ce5d0da9c16b7d164a0a4d0b64bc0ba213c7b51b60b7",
+      "bytes": 1479,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectories.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectories.py",
+      "sha256": "ee1802c56c1bd402452eb98ef0eafb79534e4da9ad2c6a6f29c1daa7c3ebf29f",
+      "bytes": 68130,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_analysis.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_analysis.py",
+      "sha256": "4e46a35fd862dec35c990d3a16a29642fb87500e94d7b7677b7604e855aea8ea",
+      "bytes": 12848,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_config.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_config.py",
+      "sha256": "b975ef07ac9d319548fa98280be5aa0b9384d3d0d5503d7ff56f20fb46d3afe1",
+      "bytes": 26428,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_evidence.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_evidence.py",
+      "sha256": "9b67f51ac99844283b82855818ccf27848c737a32a27df6c9d179575445a4fb4",
+      "bytes": 58538,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_execution_scope.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_execution_scope.py",
+      "sha256": "9e9949b9c320e72f5f4d4a8d8d8b53f9714d2286177619a7c24b0d4f77ebd3bb",
+      "bytes": 16456,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_oracle.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_oracle.py",
+      "sha256": "5e9191e96616c5feb899361259d082efaefd159bcbcbe27737ea183c26aac1e0",
+      "bytes": 43362,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_planning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_planning.py",
+      "sha256": "7022e6699fa2dcf5b2485609ed950b527968413ea4aca2b4f9b13c1c33f8f850",
+      "bytes": 12997,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_protocol.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_protocol.py",
+      "sha256": "8cbee18224a1d638a65334aa8abec8df501cac2c8828bb4a8529d184c25ad411",
+      "bytes": 96028,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_report_inputs.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_report_inputs.py",
+      "sha256": "c53bda860b2c2173c6c86520024b2b21a6a75b5a4ea1976b000c034e725e48dc",
+      "bytes": 50781,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_tasks.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_tasks.py",
+      "sha256": "2d03b759e78f5a5c40ad7bd94203c8eca1e55621d6038f1cb9229eb5d2e5a5a8",
+      "bytes": 15675,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_tuning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/src/rilo/trajectory_tuning.py",
+      "sha256": "991fd7ccb6d817dc94e4c5476f2ee7d09ad6019a05156a9af8d29f132fd34dba",
+      "bytes": 14950,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/tests/test_results_first_execution.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/tests/test_results_first_execution.py",
+      "sha256": "02e89c06da6170e78a8501debe63917cafad92457c9463664a4367b8bc51576f",
+      "bytes": 39485,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/tests/test_trajectory_planning.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/tests/test_trajectory_planning.py",
+      "sha256": "27af920bdf2b175650383e8d596e2900a2e03e652f325ef13bf88b0b44548786",
+      "bytes": 31207,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate3-e7b70c7a/tests/test_trajectory_protocol.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate3-e7b70c7a/tests/test_trajectory_protocol.py",
+      "sha256": "de42cd41b6bd1b3a8a23777f6d67645f5717f7d6bdccbab9151505e523e1da30",
+      "bytes": 66248,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/rf6-snapshots/candidate4-d03afefa/tests/test_execution_policy.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/rf6-snapshots/candidate4-d03afefa/tests/test_execution_policy.py",
+      "sha256": "5e156fb7bce71ae89dcc8be3504f5faadaf81d96e3fac4c63b260d09320a9c0b",
+      "bytes": 18938,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-approved-draw-prefix.txt",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-approved-draw-prefix.txt",
+      "sha256": "6101f9083cfbd4dcb61b219c9a71e3cee14d7ac9108485cb19aa935af1d08971",
+      "bytes": 838,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-brief.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-brief.md",
+      "sha256": "2795099fda0ec2ab0df4ea064fb0633344723282944ebbec8b5dab06a4b6371e",
+      "bytes": 17503,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-check-logs.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-check-logs.py",
+      "sha256": "649e32dc4c9f601916ee9162b7199c960abc4f974c6dd2a7b3fc9c8c07c63c12",
+      "bytes": 7627,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-controller-logs-check.json",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-controller-logs-check.json",
+      "sha256": "1913243632bb70c334655da73660e4099dfa3de3638e7cc010b4ee0bd2baaf19",
+      "bytes": 12828,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-corrected-package.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-corrected-package.py",
+      "sha256": "6bba43585657f7d39e9e77330903be5e9a735046cf33343488f8e6dbdfa85ad8",
+      "bytes": 4148,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-fix1-review-brief.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-fix1-review-brief.md",
+      "sha256": "a7b03c648bd52a60669759976b82a3a974a8df4158779ad114299ef897d6cd3f",
+      "bytes": 5284,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-fix1-review.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-fix1-review.md",
+      "sha256": "4ca0c0e906e171c4bd6c21fc7ffc7fc56a605e3d0571bc01e1b1f7018786b2b4",
+      "bytes": 3084,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-fix2-package.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-fix2-package.py",
+      "sha256": "d0a80469b42a12329bda57b35c074479becf89cea184bc5b16dcf71d964b8402",
+      "bytes": 4324,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-fix2-review-brief.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-fix2-review-brief.md",
+      "sha256": "ecb1a45904223f9d25691940139576e5d688714623767bf77a6626478956d6fb",
+      "bytes": 5529,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-fix2-review.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-fix2-review.md",
+      "sha256": "680913755224a9b50162da7d2cf19e21ce5d11567ccd231f20f1cb0a6f779890",
+      "bytes": 2490,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-open-findings-round1.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-open-findings-round1.md",
+      "sha256": "2e0f7ccf93e0a6a97b9f04312a303fa2bb73a61fcbee930bc4bb977d29beea1f",
+      "bytes": 5521,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-open-findings-round2.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-open-findings-round2.md",
+      "sha256": "68a5c3b7c0eff279cf2f8ee84730434904839e3735e85c161f91bed45561e7c3",
+      "bytes": 3300,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-provisional-report-snapshot.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-provisional-report-snapshot.md",
+      "sha256": "9927b16004a93fa7f346dcd3542a16b3aa64514609eda487321af1ec927741d6",
+      "bytes": 26152,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-r85-review-brief.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-r85-review-brief.md",
+      "sha256": "258df89703bc818ad4d3972d65ec203dc76bf9fed6c585369128d470e8674666",
+      "bytes": 2126,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-r85-review.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-r85-review.md",
+      "sha256": "08f487be6056d4017cba391fcc72224ea865bba925967ac7ab532f8dcbad5615",
+      "bytes": 2955,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-report.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-report.md",
+      "sha256": "d54f017210ad6bf264086324abaf95bc24646be53ddfd93ef64ff23278f80c14",
+      "bytes": 86933,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-review-brief.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-review-brief.md",
+      "sha256": "9cceea612e5a50a77e99aa2abd2fa7df1694cd858efdb1ea577e5a1e837950af",
+      "bytes": 10598,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-review.md",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-review.md",
+      "sha256": "e99123a4cba1fa0d50af377e3dc755badbf096fbfd1b2b91d38e2dfb14dbf8e9",
+      "bytes": 13626,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-6-stage-review.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-6-stage-review.py",
+      "sha256": "27053abd74bfe03fad22e9033711adde01b7df243bbe079a5081d81bc176f596",
+      "bytes": 6144,
+      "bit_exact": true
+    },
+    {
+      "source": ".superpowers/sdd/2026-11-01-paired-training/task-8-results-first-source-history-check.py",
+      "archive": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf6/task-8-results-first-source-history-check.py",
+      "sha256": "948d3f3d705ef87a641a7f855e7a092fc0c415daa7107ba09a13539d758b9fdf",
+      "bytes": 5229,
+      "bit_exact": true
+    }
+  ]
+}

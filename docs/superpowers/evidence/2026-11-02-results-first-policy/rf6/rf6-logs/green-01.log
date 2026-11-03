@@ -1,0 +1,60 @@
+test_complete_finite_grammar_and_edge_qualification (tests.test_trajectory_planning.TrajectoryPlanningTests.test_complete_finite_grammar_and_edge_qualification) ... ok
+test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) ... ERROR
+test_initial_prefix_and_fixture_n_remain_exact (tests.test_trajectory_planning.TrajectoryPlanningTests.test_initial_prefix_and_fixture_n_remain_exact) ... ok
+test_owned_pilot_chain_is_immutable_and_cold (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_pilot_chain_is_immutable_and_cold) ... ERROR
+test_third_prefix_and_large_frozen_n_are_sd_only (tests.test_trajectory_planning.TrajectoryPlanningTests.test_third_prefix_and_large_frozen_n_are_sd_only) ... ok
+
+======================================================================
+ERROR: test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 173, in test_every_linked_replica_qualifies_parent
+    with provisioned(child,parent=file_reference(config['protocol_path'])) as sealed:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.9/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 42, in provisioned
+    ref=prepare_resource_provision(config,discovery=discovery(),storage_roots=[root],planned_bytes=plan,output=root/'provision.json')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 614, in prepare_resource_provision
+    config=_config(config);output=_path(output)
+                                  ^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/resource_provision.py", line 41, in _path
+    if any(p.is_symlink() for p in (path,*path.parents)):raise ValueError('symlink storage/evidence path')
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: symlink storage/evidence path
+
+======================================================================
+ERROR: test_owned_pilot_chain_is_immutable_and_cold (tests.test_trajectory_planning.TrajectoryPlanningTests.test_owned_pilot_chain_is_immutable_and_cold)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/tests/test_trajectory_planning.py", line 135, in test_owned_pilot_chain_is_immutable_and_cold
+    result=run_trajectory_phase(config,protocol=protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 519, in run_trajectory_phase
+    return _run_phase_in_execution(config,protocol,execution)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 567, in _run_phase_in_execution
+    result,snapshot=_run_pilot_v2(config,prov,execution,execute)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 955, in _run_pilot_v2
+    receipt=execute(sid)
+            ^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_protocol.py", line 553, in execute
+    try:receipt=_execute_trajectory_suite_in_execution(config,sid,store,execution)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectories.py", line 833, in _execute_trajectory_suite_in_execution
+    draw_start=perf_counter_ns();data=generate_regression_case(config,seed)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_tasks.py", line 260, in generate_regression_case
+    return _draw(config, seed_spec)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/trajectory_tasks.py", line 232, in _draw
+    raise ValueError('seed identity is outside the admitted task set')
+ValueError: seed identity is outside the admitted task set
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.107s
+
+FAILED (errors=2)

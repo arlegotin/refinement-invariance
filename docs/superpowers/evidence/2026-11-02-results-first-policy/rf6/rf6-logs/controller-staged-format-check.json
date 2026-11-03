@@ -1,0 +1,6 @@
+{
+  "exit": 2,
+  "stdout": "tests/test_trajectory_planning.py:320: new blank line at EOF.\n",
+  "stderr": "",
+  "waived": false
+}

@@ -1,0 +1,7 @@
+test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) ... ok
+test_every_linked_replica_qualifies_parent (tests.test_trajectory_planning.TrajectoryPlanningTests.test_every_linked_replica_qualifies_parent) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 8.265s
+
+OK

@@ -1,0 +1,32 @@
+{
+  "kind": "rf6_staged_candidate_identity_v1",
+  "source_commit": null,
+  "head_held": "22142a546d43095bd1f94a422361e8c9bab8ce49",
+  "source_files": 92,
+  "source_hash": "233b96c1a5c31f03ccbc21409cc1e51bbc96caa69719ba22e0fa5dcf26df12f1",
+  "source_patch_sha256": "dc2283cd7069fe8706b129cd557ca0ce0657d3b16ed1882fe6ade1faabcb5b2d",
+  "staged_paths": [
+    "src/rilo/trajectories.py",
+    "src/rilo/trajectory_analysis.py",
+    "src/rilo/trajectory_config.py",
+    "src/rilo/trajectory_evidence.py",
+    "src/rilo/trajectory_execution_scope.py",
+    "src/rilo/trajectory_oracle.py",
+    "src/rilo/trajectory_planning.py",
+    "src/rilo/trajectory_protocol.py",
+    "src/rilo/trajectory_report_inputs.py",
+    "src/rilo/trajectory_tasks.py",
+    "src/rilo/trajectory_tuning.py",
+    "tests/test_results_first_execution.py",
+    "tests/test_trajectory_planning.py",
+    "tests/test_trajectory_protocol.py"
+  ],
+  "current_and_index_all_match": true,
+  "report_manifest_matches": true,
+  "exact_reviewed_draw_admission_prefix_sha256": "6101f9083cfbd4dcb61b219c9a71e3cee14d7ac9108485cb19aa935af1d08971",
+  "review_package": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.superpowers/sdd/2026-11-01-paired-training/review-rf6-staged-233b96c1.diff",
+  "review_package_bytes": 186633,
+  "source_history_helper_empty_revision_means": "git index, NOT a commit",
+  "final_base_and_affected_validation": "PENDING",
+  "staged_format_check": "exit2: single new test EOF blank, NOT waived; fix after frozen gates/review disposition"
+}

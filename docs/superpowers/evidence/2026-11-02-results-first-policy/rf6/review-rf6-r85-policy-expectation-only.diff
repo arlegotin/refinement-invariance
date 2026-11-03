@@ -1,0 +1,36 @@
+RF6 R85 test-only expectation reconciliation — NOT a new production fix
+Old reviewed candidate4 d03; finalcandidate5 b065; oldbase is immutable verified source snapshot, notcommit.
+Only tests/test_execution_policy.py changes; every production file and other test byte-identical to reviewed d03.
+Affected142 exit1: sole obsolete fourth-call regex; remaining141pass. Corrected WHOLEpolicy module10PASS on frozenfinal b065. No142rerun claimed.
+Finaltaskpatch dabecd280ddc552e98b007d2d7a240d253a0aee71c1c398c3665eabee42f50ed; actualsourcecommitPENDING/HEAD221.
+Scope ONLY approved error-expectation split, preserve all before-work/tamper/claim/legacy coverage; no whole-task rereview.
+
+--- a/tests/test_execution_policy.py
++++ b/tests/test_execution_policy.py
+@@ -109,23 +109,24 @@
+             self.assertEqual((protocol['schema_version'],protocol['kind']),(3,'trajectory_protocol_v3'))
+             self.assertIsNone(protocol['results_first_authorization']);self.assertIs(protocol['claim_eligible'],False)
+             self.assertEqual(validate_protocol(protocol),protocol)
+             production=default_config(Path(tmp),'development');production.update(run_id=12,replication_id=0)
+             for method in production['method_configs']:
+                 if 'rate' in method:method['rate']=.01
+             validate_trajectory_config(production)
+             with patch('rilo.provenance.discover',side_effect=AssertionError('discovery')), \
+                  patch('rilo.generators.child_rng',side_effect=AssertionError('RNG')):
+                 for operation in (lambda:run_trajectory_phase(c),lambda:admit_execution(c),
+-                                  lambda:prepare_trajectory_protocol(production),
+-                                  lambda:authorize_trajectory_protocol(protocol,Path(tmp)/'live.json')):
++                                  lambda:prepare_trajectory_protocol(production)):
+                     with self.assertRaisesRegex(ValueError,'results.first.*closed|integration'):operation()
++                with self.assertRaisesRegex(ValueError,'results-first operations/seals require a resource provision'):
++                    authorize_trajectory_protocol(protocol,Path(tmp)/'live.json')
+                 self.assertFalse(list(Path(c['artifact_root']).glob('execution-*.jsonl')))
+                 for mutate in (lambda p:p.pop('results_first_authorization'),
+                                lambda p:p.update(config=production),
+                                lambda p:p.update(claim_eligible=True),
+                                lambda p:p['config'].update(execution_scope='production'),
+                                lambda p:p['config'].update(schema_version=1,kind='trajectory_config_v1')):
+                     bad=copy.deepcopy(protocol);mutate(bad)
+                     bad['provenance']['configuration_hash']=digest(bad['config']);bad['seal_hash']=_hash_protocol(bad)
+                     with self.assertRaises(ValueError):validate_protocol(bad)
+                 from tests.test_trajectory_config import fixture_config

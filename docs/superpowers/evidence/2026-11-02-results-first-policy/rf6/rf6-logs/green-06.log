@@ -1,0 +1,7 @@
+test_finalized_pilot_closure_cycle_and_plain_then_typed_seal (tests.test_trajectory_planning.TrajectoryPlanningTests.test_finalized_pilot_closure_cycle_and_plain_then_typed_seal) ... ok
+test_new_seal_requires_provision_and_rejected_closure_is_atomic (tests.test_trajectory_planning.TrajectoryPlanningTests.test_new_seal_requires_provision_and_rejected_closure_is_atomic) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 22.213s
+
+OK
