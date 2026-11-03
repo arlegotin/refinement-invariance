@@ -4,7 +4,7 @@ This record preserves every chronological controller ruling in the paired-traini
 
 Scientific admission snapshots preserve the prospective decision history; actual execution records are separately retained in [trajectory-execution-decisions.jsonl](../../protocol/trajectory-execution-decisions.jsonl). The interrupted attempt and single capped descriptive recovery are historical evidence. Their elapsed limits and no-protected-draw authorization apply to those attempts. The user subsequently authorized prospective results-first completion under the [new design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md); the final rulings below record that change. Unknown old cost remains unknown, and no new-policy scientific run is claimed complete.
 
-Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `18e9f3837133cae9620526c3882acc6cc7f4a0d7d8c751cd79e918c15aac2614`. The 96 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
+Ledger snapshot: `.superpowers/sdd/2026-11-01-paired-training/progress.md`, SHA-256 `4e21833b1ad6de5372f80dd3b3810120193d6a21658eb83ffe4ab08d4017baa6`. The 99 original lines below are verbatim and in source order. Later entries must be appended and this snapshot refreshed before scratch cleanup.
 
 ## 1. Execution authorization
 
@@ -1442,6 +1442,51 @@ Conditionally interrupt the exact still-active RED19 child for the independently
 
 ```text
 - Ruling: if temporary RF7B RED19 is still inside its pre-trial repeated ancestry setup, administratively interrupt only that exact conformance child after confirming its command/process identity; retain actual signal exit, full raw output and stable before/after manifests, and make no completed-second-test claim. Do not signal a completed or replaced process. Hold source/tests/HEAD until confirmed child exit, then prioritize R95 proof layering with focused regressions before the combined R93/R94 GREEN. Reason: the independent builder has now proven the current protocol/constituent path repeatedly expands already validated ancestry before reaching the trial hook; the first RED19 cost regression already failed as expected and continuing this obsolete setup cannot validate the newly adopted architecture. This is a correctness-driven diagnostic interruption, never an elapsed threshold, watchdog or scientific stopping rule. Cost if wrong: partial baseline could be mistaken for a completed gate or hide a test defect; preserve exact interruption/source identity and require real corrected focused/lifecycle/final gate exits, with no pass or actual-science release inferred.
+```
+
+</details>
+
+## 97. Retain genuine stopped owners without promoting incomplete science
+
+Add one closed typed stopped-attempt record and narrow unchanged-container dispatch, with immutable partial-publication archives, exact prefix accounting and all-linked nullable outcomes; keep completed/live/legacy readers strict.
+
+**Cost if wrong:** A stopped wrapper could hide corruption, drop unfavorable attempts or transitive guards, or double-charge work; require genuine interruption, partial terminal, cold/owned/barrier/rollback/omission/accounting negatives and scoped review before release.
+
+<details>
+<summary>Original ruling, ledger line 958</summary>
+
+```text
+- Ruling: add exactly trajectory_stopped_owned_attempt_v1 with the closed schema1 payload/archive/state/accounting contracts in rf7b-r97-adopted-contract.md, narrow typed-ref alternatives in unchanged qualification2/report-input2 attempts, and existing RF7B file seams including trajectory_reporting prefix accounting. Preserve full completed readers/live unknown-tail rejection, original source/typed/barrier obligations, all-linked nullable outcomes, old attempt/journal grammars and honest unknown/lower-bound cost. Canonical valid open/partial E/J/S/fenced-S states are retained; arbitrary malformed/torn bytes remain rejected diagnostic evidence and the existing all-writes-refused durability limit stays explicit. Reason: immutable code and independent implementer/builder checks prove old unfinished/operation/producer attempts cannot encode new owner adoption or orphan publication, so catching errors or relaxing live closure would hide evidence or grant false success. Cost if wrong: a stopped wrapper could conceal corruption, omit an unfavorable child, drop transitive obligations or double-charge clocks; require exact publication/protocol/prefix joins, bounded capture/replay and source-preserving cold/owned/merged/rollback/negative/accounting regressions, final corrected lifecycle gates and scoped fix review before release. No new stop condition, recovery permission, public numerical API, math/seed change or actual science authorization; canonical installation and implementation release follow GREEN32 actual exit under a brief no-compute hold.
+```
+
+</details>
+
+## 98. Freeze phase-store membership for stopped evidence
+
+Add the exact archived phase_manifest slot and narrow constituent/closure context so stopped reads preserve original membership while ordinary and prior-completed readers remain unchanged.
+
+**Cost if wrong:** An alternate context could hide suites or omit guards; require archived membership/partition/source/adoption proof, original typed dependencies, fresh direct/merged barriers and post-change/tamper regressions before release.
+
+<details>
+<summary>Original ruling, ledger line 972</summary>
+
+```text
+- Ruling: extend the still-unproduced stopped-owned-attempt1 publication object from nine to exactly ten slots with phase_manifest, preserving the same origin_location/archive shape. It applies only to the current captured phase owner archived raw trajectory_stage_v1 and binds the canonical root manifest as an opaque stable capture; absent means all planned suites missing. Use archived provenance/key/hash membership plus full present-suite/evidence/admission/seal/row/direct-work/source/provision/adoption proof, with narrowly factored trajectories.py and stopped-context closure dispatch; ordinary/direct/prior-completed manifest validation remains unchanged. Reason: immutable _iter_finalized_suites and _load_completed_admission both reread/pin the mutable global manifest, so missing-suite appearance would invalidate the frozen stop capture; explicitly archive the membership predicate instead of dropping it or trusting raw labels. Cost if wrong: an alternate context could hide a suite or bypass ordinary proof; require exact stopped-record/current-owner role issuance, partition/membership/tamper negatives, preserved original ordinary/typed obligations, fresh direct/merged barriers and post-change snapshot invariance, with no caller skip flag, suffix authority, broad dependency suppression or successful incomplete-stage proof. No new module, legacy schema, math/seed/API or production stopping condition; source/tests/HEAD remain frozen through GREEN32 and the canonical contract changes precede correction release.
+```
+
+</details>
+
+## 99. Replace a redundant baseline with the complete prepared regression
+
+Supersede only the exact verified GREEN32 test with one administrative SIGINT, preserving its partial output and actual exit before the guarded docs checkpoint and original-production test-first corrections.
+
+**Cost if wrong:** A late baseline defect could be missed or partial work misreported; require all original lifecycle coverage plus meaningful reviewed-gap RED, corrected full/affected gates and scoped review, with no elapsed stop or pass inference.
+
+<details>
+<summary>Original ruling, ledger line 985</summary>
+
+```text
+- Ruling: supersede only the still-active GREEN32-final-four baseline with the prepared complete original-production regression run, after exact test PID/command/start verification and one administrative SIGINT if still matching. Preserve actual interruption/exit/raw output and stable full source/test/HEAD evidence; hold all source and canonical writes through verified exit and the guarded documentation checkpoint. Reason: initial review established four Important release-blocking gaps, and independent AST evidence proves the amended driver retains every original lifecycle/helper statement while adding their meaningful reproductions, so the older baseline cannot close those gaps and duplicates the required run. Cost if wrong: a late baseline failure could be missed or partial progress misreported; retain all diagnostic evidence without a pass claim, require focused I2/I3 and combined literal I1/I4 RED on original production, then the corrected full four-module and affected gates plus scoped review. This is test supersession based on reviewed correctness and preserved coverage, never an elapsed threshold, watchdog, scientific stopping condition, source acceptance or project completion.
 ```
 
 </details>

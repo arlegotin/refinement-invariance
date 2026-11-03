@@ -1,0 +1,9 @@
+{
+  "bit_exact": true,
+  "bytes": 29650,
+  "kind": "rf7b_interrupted_capture_builder_copy_v1",
+  "scope": "Read-only I2 feasibility check only; not task re-review or passing runtime evidence.",
+  "sha256": "94faf4c35aace5cd5a9f92baeffc0a9a4c07a944116e67b1cbe8587540b30316",
+  "source": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/.superpowers/sdd/2026-11-01-paired-training/rf7b-interrupted-capture-builder-check.md",
+  "target": "docs/superpowers/evidence/2026-11-02-results-first-policy/rf7b-preflight/interrupted-capture-builder-check.md"
+}
