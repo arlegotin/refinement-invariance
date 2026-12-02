@@ -15,6 +15,7 @@ import time
 
 
 ROOT = Path(__file__).resolve().parent
+BUNDLE_SHA256 = '8f1b2d044e59bc650cf238369a49a463aa74c14a4ec62697694ef4e312d01091'
 FOCUSED_TESTS = (
     'tests.test_algebra.AlgebraTests.test_sharp_shear_and_adverse_split',
     'tests.test_algebra.AlgebraTests.test_companions_realize_unrestricted_power_traces',
@@ -64,7 +65,10 @@ def run_command(command, *, cwd, env, timeout, log_prefix):
         except BaseException:
             _stop_group(process)
             raise
+        if process.returncode != 0 and not timed_out:
+            _stop_group(process)
     return {'command': list(command), 'returncode': process.returncode,
+            'pid': process.pid,
             'timed_out': timed_out, 'elapsed_seconds': time.monotonic()-started,
             'stdout_log': str(stdout_path), 'stderr_log': str(stderr_path)}
 
@@ -83,10 +87,22 @@ def _pointer(value, pointer):
     return value
 
 
+def load_bundle(path):
+    """The published v1 summary is frozen, including its provenance fields."""
+    raw = Path(path).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != BUNDLE_SHA256:
+        raise ValueError('published historical projection digest mismatch')
+    return json.loads(raw)
+
+
 def verify_evidence(root, bundle, *, deadline=None):
     """Check available originals; absence never becomes a raw-replay claim."""
     if bundle.get('schema_version') != 1 or bundle.get('kind') != 'historical_result_projection':
         raise ValueError('unsupported historical projection')
+    if (not isinstance(bundle.get('sources'), dict) or not bundle['sources'] or
+            not isinstance(bundle.get('selection'), dict) or not bundle['selection'].get('fields') or
+            not isinstance(bundle.get('study_runs'), dict)):
+        raise ValueError('incomplete historical projection')
     root = Path(root)
     verified, missing, documents = set(), set(), {}
     projections = 0
@@ -101,6 +117,8 @@ def verify_evidence(root, bundle, *, deadline=None):
         if not file.exists():
             missing.add(path)
             return
+        if not file.is_file():
+            raise ValueError(f'historical input is not a regular file: {path}')
         digest = hashlib.sha256()
         with file.open('rb') as stream:
             while block := stream.read(1024*1024):
@@ -195,19 +213,24 @@ def main(argv=None):
         print(f'Cannot create a fresh log directory: {error}', file=sys.stderr)
         return 2
     env = os.environ.copy()
+    env.pop('PYTHONOPTIMIZE', None)
     env.update({key: '1' for key in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS',
                                    'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'PYTHONDONTWRITEBYTECODE')})
     env['PYTHONPATH'] = str(ROOT/'src')+os.pathsep+str(ROOT)
     env['MPLCONFIGDIR'] = str(output/'matplotlib')
     probe = ('import sys,platform,json,numpy,scipy,rilo; '
              'from pathlib import Path; '
-             'print(json.dumps(dict(python=sys.version,machine=platform.machine(),'
+             'print(json.dumps(dict(python=sys.version,machine=platform.machine(),assertions_enabled=not sys.flags.optimize,'
              'numpy=numpy.__version__,scipy=scipy.__version__,source=str(Path(rilo.__file__).resolve()))))')
     commands = [('environment', [sys.executable, '-c', probe]),
                 ('independent-smoke', [sys.executable, str(ROOT/'bootstrap_smoke.py')])]
     for command in ('verify-theory', 'validate-harness', 'baseline-checks'):
         commands.append((command, [sys.executable, '-m', 'rilo', command, '--config', str(ROOT/'configs/smoke.json')]))
     commands.append(('focused-tests', [sys.executable, '-m', 'unittest', '-v', *FOCUSED_TESTS]))
+    evidence_probe = ('import json; from closeout_check import ROOT,load_bundle,verify_evidence; '
+                      'print(json.dumps(verify_evidence(ROOT,load_bundle('
+                      'ROOT/"docs/closeout/historical-results.json"))))')
+    commands.append(('historical-summary', [sys.executable, '-c', evidence_probe]))
     report = {'kind': 'rilo_closeout_check_v1', 'started_utc': stamp,
               'scope': 'Finite deterministic implementation checks; no new study or historical semantic replay.',
               'work_timeout_seconds': args.timeout, 'checks': []}
@@ -226,10 +249,11 @@ def main(argv=None):
                 code = 124 if result['timed_out'] else 1
                 break
         if code == 0:
-            bundle_path = ROOT/'docs/closeout/historical-results.json'
-            bundle = json.loads(bundle_path.read_bytes())
-            report['historical_evidence'] = verify_evidence(ROOT, bundle, deadline=deadline)
-            print('historical summary: available original hashes/projections checked; full raw replay NOT run')
+            report['historical_evidence'] = json.loads(Path(report['checks'][-1]['stdout_log']).read_bytes())
+            evidence = report['historical_evidence']
+            print(f'historical summary: {evidence["verified_files"]} original files and '
+                  f'{evidence["verified_projections"]} projections checked; '
+                  f'{len(evidence["missing_originals"])} originals unavailable; full raw replay NOT run')
     except TimeoutError as error:
         report['error'] = str(error); code = 124
     except KeyboardInterrupt:
