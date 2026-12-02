@@ -1,0 +1,751 @@
+{
+  "schema_version": 1,
+  "kind": "historical_result_projection",
+  "description": "Whitelisted readback of historical study outputs. This projection is a derived summary of archived data.",
+  "selector_convention": "Selectors are JSON Pointers relative to the named source. A fields object preserves original child keys and values at the given pointer. Experiment-level scalar pointers resolve against scalar_table.path.",
+  "sources": {
+    "report_manifest": {
+      "path": "reports/manifest.json",
+      "sha256": "6dfd5327c9f8d06d6f061c123843d83059fba88a0f065fe90d4859276d3d2d94",
+      "outputs_pointer": "/outputs",
+      "outputs": {
+        "figures/condition.png": "86080abce8c6aa6ccf37bb414534ed483ff020d115e3f395e99cfe6d3c37f547",
+        "figures/cycles.png": "3cfddc02506ea1e8df20358afbeced6a84fd810b06ffcf8f68663a97a1e44f5b",
+        "figures/shear.png": "5e084ad89f87f5184e5324543c753dc3243810dfc190dc8f6bb0bbcb1733ddb9",
+        "figures/tradeoff.png": "00df394a51a6913d5140d3344fb6884457b7a2bb94eae06e161e55b4db33dc6f",
+        "findings.md": "05370ee9b79e4b86bc6aa63159378104c2197519f8dac979730691b960d14836",
+        "tables/scalars.json": "c64ca126c528c3e2da58fd791a7762bc672c0e1fe20e30982d2e7ea2ca5b7e7c"
+      }
+    },
+    "scalar_table": {
+      "path": "reports/tables/scalars.json",
+      "sha256": "c64ca126c528c3e2da58fd791a7762bc672c0e1fe20e30982d2e7ea2ca5b7e7c"
+    },
+    "selection_checkpoint": {
+      "path": "runs/study/development/selection.json",
+      "sha256": "9a229e018db11ee370ac63e3e6d534577673e1cb0e212f18ad7ecc33630cea52",
+      "pointer": "/payload/state/selection"
+    },
+    "no_candidate_decision": {
+      "path": "protocol/no-candidate.json",
+      "sha256": "9967175318a383719d10069d16949cb335570df7c6250c1838ab8ce980321c77"
+    },
+    "configs": {
+      "configs/development.json": "1abe231c5966cf39a7d3e0e12bb40fb74777eb1af896830dee0ec41ee72da0d7",
+      "configs/frontier.json": "0a4214767408d7ac08ce5212187c8d424c85cafaae166cca86316d93c8aee6fc",
+      "configs/stress.json": "01ce7204fc1cef5ec92478549ce78e72e1d5c0506ad7987e0af6f763ed3b68c3",
+      "configs/study.json": "6035511ad119887031bea7477866e46fd907469932462c8d2823c13ed4be4684"
+    },
+    "population_manifest": {
+      "path": "data/manifests/main_population.json",
+      "sha256": "06037d762bf15794fce6f87d52e0e94e324289d771da42f476cb8244794456c6"
+    }
+  },
+  "population": {
+    "source": "configs/development.json",
+    "same_as": "configs/frontier.json#/population",
+    "pointer": "/population",
+    "fields": {
+      "name": "main_v1",
+      "independent_unit": "suite_id",
+      "manifest": "data/manifests/main_population.json",
+      "dimension_map": {
+        "0": 2,
+        "1": 8,
+        "2": 32
+      },
+      "regime_map": {
+        "0": "independent_factors",
+        "1": "independent_product_split"
+      },
+      "condition_map": {
+        "0": 1.0,
+        "1": 2.0,
+        "2": 10.0
+      },
+      "gradient_family_map": {
+        "0": "dense",
+        "1": "symmetric",
+        "2": "skew",
+        "3": "trace",
+        "4": "nilpotent_rank_one"
+      },
+      "data_repetitions": 1,
+      "mass_map": {
+        "0": 0.1,
+        "1": 0.5,
+        "2": 0.9
+      },
+      "mass_weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    "stratum_weights": {
+      "pointer": "/population/stratum_weights",
+      "length": 270,
+      "common_weight": 0.003703703703703704
+    }
+  },
+  "selection": {
+    "source": "reports/tables/scalars.json",
+    "pointer": "/runs/0/selection",
+    "fields": {
+      "candidate": {
+        "family": "mixed",
+        "method_id": "candidate_raw",
+        "normalized": false,
+        "schema_version": 1,
+        "weights": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "comparator": {
+        "family": "right",
+        "method_id": "right_raw",
+        "normalized": false,
+        "schema_version": 1,
+        "weights": null
+      },
+      "candidate_score": 0.45475280961371484,
+      "comparator_score": 0.45475280961371484,
+      "distinct_candidate": false,
+      "objective": "equal suite/stratum/mass mean r",
+      "budget": {
+        "max_evaluations": 10000,
+        "max_q": 32,
+        "max_wall_seconds": 1800.0
+      },
+      "evaluations": 1836,
+      "elapsed_seconds": 24.454014750081114,
+      "stopping_status": "two_consecutive_refinements",
+      "q_history": [
+        {
+          "completed": true,
+          "evaluations_after": 198,
+          "evaluations_before": 8,
+          "families": [
+            {
+              "lattice_count": 45,
+              "normalized": false,
+              "plateau_representatives": [
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "starts": 4
+            },
+            {
+              "lattice_count": 45,
+              "normalized": true,
+              "plateau_representatives": [
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "starts": 4
+            }
+          ],
+          "improvement": null,
+          "minimum_after": 0.45475280961371484,
+          "minimum_before": 0.45475280961371484,
+          "q": 8
+        },
+        {
+          "completed": true,
+          "evaluations_after": 609,
+          "evaluations_before": 198,
+          "families": [
+            {
+              "lattice_count": 153,
+              "normalized": false,
+              "plateau_representatives": [
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "starts": 4
+            },
+            {
+              "lattice_count": 153,
+              "normalized": true,
+              "plateau_representatives": [
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "starts": 5
+            }
+          ],
+          "improvement": 0.0,
+          "minimum_after": 0.45475280961371484,
+          "minimum_before": 0.45475280961371484,
+          "q": 16
+        },
+        {
+          "completed": true,
+          "evaluations_after": 1836,
+          "evaluations_before": 609,
+          "families": [
+            {
+              "lattice_count": 561,
+              "normalized": false,
+              "plateau_representatives": [
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "starts": 4
+            },
+            {
+              "lattice_count": 561,
+              "normalized": true,
+              "plateau_representatives": [
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "starts": 5
+            }
+          ],
+          "improvement": 0.0,
+          "minimum_after": 0.45475280961371484,
+          "minimum_before": 0.45475280961371484,
+          "q": 32
+        }
+      ],
+      "tau_tune": 1e-06,
+      "tie_policy": "within tau_tune of minimum: dense products, support size, raw first, lexicographic weights",
+      "certified": false,
+      "tuning_error_unresolved": true
+    }
+  },
+  "study_runs": {
+    "development": {
+      "scalar_pointer": "/runs/0",
+      "scalar_fields": {
+        "phase": "development",
+        "role": "development",
+        "execution_scope": "production",
+        "git_revision": "4b76862f5a824d97ec1acacdb71c8c1616a2484b",
+        "completed_suites": 2,
+        "planned_suites": 2,
+        "production_claim_eligible": false,
+        "claim_status": "descriptive_only",
+        "publication_status": "descriptive_only",
+        "inference": null,
+        "cost": {
+          "accounted_experiment_ns": 1654059473709,
+          "boundary": "completed final admission after primary artifact, cost evidence and suite publication; excludes preparation, publication and verification of this immutable bookkeeping receipt; retained failure evidence publication follows its own excluded boundary",
+          "shared_setup_total_ns": 127636429,
+          "warning": "Totals overlap: never sum experiment, setup, stage and row timings. Representative RSS is not a population worst-case bound."
+        },
+        "shared_setup_cases": 540,
+        "shared_setup_total_ns": 127636429
+      },
+      "scientific_source_tree_hash": "ced296c672dc47653da55e4e75fc2b5d7a1c08c637b20b6fc945fe389ea16d35",
+      "scientific_source_hash_pointer_suffix": "/provenance/source_tree_hash",
+      "config_path": "configs/development.json",
+      "config_root_fields": {
+        "run_id": 0,
+        "replication_id": 0,
+        "suite_ids": [
+          1000000,
+          1000001
+        ],
+        "method_configs": [
+          {
+            "schema_version": 1,
+            "method_id": "gd_raw",
+            "family": "gd",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "gd_normalized",
+            "family": "gd",
+            "weights": null,
+            "normalized": true
+          },
+          {
+            "schema_version": 1,
+            "method_id": "left_raw",
+            "family": "left",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "left_normalized",
+            "family": "left",
+            "weights": null,
+            "normalized": true
+          },
+          {
+            "schema_version": 1,
+            "method_id": "right_raw",
+            "family": "right",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "right_normalized",
+            "family": "right",
+            "weights": null,
+            "normalized": true
+          },
+          {
+            "schema_version": 1,
+            "method_id": "symmetric_raw",
+            "family": "symmetric",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "symmetric_normalized",
+            "family": "symmetric",
+            "weights": null,
+            "normalized": true
+          }
+        ],
+        "resources": {
+          "memory_budget_bytes": 4294967296,
+          "storage_budget_bytes": 8589934592,
+          "runtime_budget_seconds": 14400.0,
+          "admission_policy": "measured_representative_peak_with_conservative_allowance_v1"
+        }
+      },
+      "timing_config": {
+        "pointer": "/timing",
+        "fields": {
+          "warmup": 1,
+          "repeats": 3,
+          "measurement_boundaries": "validated_local_or_context_kernel; snapshot_and_diagnostics_separate_v1"
+        }
+      },
+      "suite_manifest": {
+        "path": "runs/study/development/manifest.json",
+        "sha256": "aeb7993f6ce8d5da67294fdee65079c6212e01be8fc333942d4eb2a21a0f2d55",
+        "suites": [
+          {
+            "pointer": "/payload/suites/0",
+            "fields": {
+              "key": {
+                "phase": "development",
+                "replication_id": 0,
+                "run_id": 0,
+                "schema_version": 1,
+                "suite_id": 1000001
+              },
+              "row_count": 6480
+            }
+          },
+          {
+            "pointer": "/payload/suites/1",
+            "fields": {
+              "key": {
+                "phase": "development",
+                "replication_id": 0,
+                "run_id": 0,
+                "schema_version": 1,
+                "suite_id": 1000000
+              },
+              "row_count": 6480
+            }
+          }
+        ]
+      },
+      "methods": {
+        "gd_raw": {
+          "pointer": "/runs/0/tradeoff/1",
+          "fields": {
+            "method_id": "gd_raw",
+            "observed_rows": 1620,
+            "planned_rows": 1620,
+            "failure_rows": 0,
+            "residual": {
+              "lower": 0.977171808338297,
+              "mean": 0.9795409617558405,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.981910115173384
+            },
+            "descent_cosine": {
+              "lower": 0.7982900363204263,
+              "mean": 0.8475396541923347,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.8967892720642431
+            },
+            "update_pair_ns": {
+              "lower": 28723.65138449055,
+              "mean": 32840.354526748975,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 36957.0576690074
+            },
+            "setup_per_case_ns": 236363.75740740742,
+            "amortized_pair_plus_setup_ns": 269204.1119341564
+          }
+        },
+        "right_raw": {
+          "pointer": "/runs/0/tradeoff/5",
+          "fields": {
+            "method_id": "right_raw",
+            "observed_rows": 1620,
+            "planned_rows": 1620,
+            "failure_rows": 0,
+            "residual": {
+              "lower": 0.38133593761733164,
+              "mean": 0.4547528096137148,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.5281696816100979
+            },
+            "descent_cosine": {
+              "lower": 0.6868244249212611,
+              "mean": 0.7521836176812645,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.817542810441268
+            },
+            "update_pair_ns": {
+              "lower": 40576.7027921844,
+              "mean": 43488.248559670785,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 46399.79432715717
+            },
+            "setup_per_case_ns": 236363.75740740742,
+            "amortized_pair_plus_setup_ns": 279852.0059670782
+          }
+        }
+      }
+    },
+    "frontier": {
+      "scalar_pointer": "/runs/1",
+      "scalar_fields": {
+        "phase": "frontier",
+        "role": "frontier",
+        "execution_scope": "exploratory",
+        "git_revision": "afab4c2601c7eb2251d42fe67f3f3dae1a2d99fc",
+        "completed_suites": 2,
+        "planned_suites": 2,
+        "production_claim_eligible": false,
+        "claim_status": "descriptive_only",
+        "publication_status": "descriptive_only",
+        "inference": null,
+        "cost": {
+          "accounted_experiment_ns": 2886869865584,
+          "boundary": "complete frontier suites, setup, diagnostics, calibration and publication; excludes frontier receipt bookkeeping",
+          "shared_setup_total_ns": 397713741,
+          "warning": "Totals overlap: never sum experiment, setup, stage and row timings. Representative RSS is not a population worst-case bound."
+        },
+        "shared_setup_cases": 540,
+        "shared_setup_total_ns": 397713741
+      },
+      "scientific_source_tree_hash": "ced296c672dc47653da55e4e75fc2b5d7a1c08c637b20b6fc945fe389ea16d35",
+      "scientific_source_hash_pointer_suffix": "/provenance/source_tree_hash",
+      "config_path": "configs/frontier.json",
+      "config_root_fields": {
+        "run_id": 0,
+        "replication_id": 0,
+        "suite_ids": [
+          5000000,
+          5000001
+        ],
+        "method_configs": [
+          {
+            "family": "mixed",
+            "method_id": "candidate_raw",
+            "normalized": false,
+            "schema_version": 1,
+            "weights": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "schema_version": 1,
+            "method_id": "gd_raw",
+            "family": "gd",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "gd_normalized",
+            "family": "gd",
+            "weights": null,
+            "normalized": true
+          },
+          {
+            "schema_version": 1,
+            "method_id": "left_raw",
+            "family": "left",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "left_normalized",
+            "family": "left",
+            "weights": null,
+            "normalized": true
+          },
+          {
+            "schema_version": 1,
+            "method_id": "right_raw",
+            "family": "right",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "right_normalized",
+            "family": "right",
+            "weights": null,
+            "normalized": true
+          },
+          {
+            "schema_version": 1,
+            "method_id": "symmetric_raw",
+            "family": "symmetric",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "symmetric_normalized",
+            "family": "symmetric",
+            "weights": null,
+            "normalized": true
+          },
+          {
+            "schema_version": 1,
+            "method_id": "dense_flow",
+            "family": "context",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "one_metric_factor",
+            "family": "context",
+            "weights": null,
+            "normalized": false
+          },
+          {
+            "schema_version": 1,
+            "method_id": "one_metric_gram",
+            "family": "context",
+            "weights": null,
+            "normalized": false
+          }
+        ],
+        "resources": {
+          "memory_budget_bytes": 4294967296,
+          "storage_budget_bytes": 8589934592,
+          "runtime_budget_seconds": 14400.0,
+          "admission_policy": "measured_representative_peak_with_conservative_allowance_v1"
+        }
+      },
+      "timing_config": {
+        "pointer": "/timing",
+        "fields": {
+          "warmup": 1,
+          "repeats": 3,
+          "measurement_boundaries": "validated_local_or_context_kernel; snapshot_and_diagnostics_separate_v1"
+        }
+      },
+      "suite_manifest": {
+        "path": "runs/study/frontier/manifest.json",
+        "sha256": "cd7291ff134ddbc446fa532967728efa0ff29746adac2d5f6884e28a937a2dbc",
+        "suites": [
+          {
+            "pointer": "/payload/suites/0",
+            "fields": {
+              "key": {
+                "phase": "development",
+                "replication_id": 0,
+                "run_id": 0,
+                "schema_version": 1,
+                "suite_id": 5000000
+              },
+              "row_count": 9720
+            }
+          },
+          {
+            "pointer": "/payload/suites/1",
+            "fields": {
+              "key": {
+                "phase": "development",
+                "replication_id": 0,
+                "run_id": 0,
+                "schema_version": 1,
+                "suite_id": 5000001
+              },
+              "row_count": 9720
+            }
+          }
+        ]
+      },
+      "methods": {
+        "candidate_raw": {
+          "pointer": "/runs/1/tradeoff/0",
+          "fields": {
+            "method_id": "candidate_raw",
+            "observed_rows": 1620,
+            "planned_rows": 1620,
+            "failure_rows": 0,
+            "residual": {
+              "lower": 0.43935541768781833,
+              "mean": 0.454767300731784,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.4701791837757497
+            },
+            "descent_cosine": {
+              "lower": 0.7442612593400245,
+              "mean": 0.7499657910400755,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.7556703227401266
+            },
+            "update_pair_ns": {
+              "lower": 46478.45891390635,
+              "mean": 49177.826748971194,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 51877.19458403604
+            },
+            "setup_per_case_ns": 736506.9277777778,
+            "amortized_pair_plus_setup_ns": 785684.754526749
+          }
+        },
+        "gd_raw": {
+          "pointer": "/runs/1/tradeoff/3",
+          "fields": {
+            "method_id": "gd_raw",
+            "observed_rows": 1620,
+            "planned_rows": 1620,
+            "failure_rows": 0,
+            "residual": {
+              "lower": 0.8250478564633613,
+              "mean": 0.9663911723282367,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 1.107734488193112
+            },
+            "descent_cosine": {
+              "lower": 0.8509214432129062,
+              "mean": 0.8511532224060041,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.851385001599102
+            },
+            "update_pair_ns": {
+              "lower": 30460.47414042247,
+              "mean": 33554.82716049383,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 36649.180180565185
+            },
+            "setup_per_case_ns": 736506.9277777778,
+            "amortized_pair_plus_setup_ns": 770061.7549382716
+          }
+        },
+        "right_raw": {
+          "pointer": "/runs/1/tradeoff/9",
+          "fields": {
+            "method_id": "right_raw",
+            "observed_rows": 1620,
+            "planned_rows": 1620,
+            "failure_rows": 0,
+            "residual": {
+              "lower": 0.43935541768781833,
+              "mean": 0.454767300731784,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.4701791837757497
+            },
+            "descent_cosine": {
+              "lower": 0.7442612593400245,
+              "mean": 0.7499657910400755,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 0.7556703227401266
+            },
+            "update_pair_ns": {
+              "lower": 42967.78675158033,
+              "mean": 44041.41399176955,
+              "n": 2,
+              "uncertainty": "descriptive 95% Student-t across suite means; unadjusted",
+              "upper": 45115.04123195877
+            },
+            "setup_per_case_ns": 736506.9277777778,
+            "amortized_pair_plus_setup_ns": 780548.3417695473
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Development and frontier each have two independent whole suites. Method rows and timing repetitions contribute to suite means.",
+    "Development used eight fixed-method measurement rows per case and mass. The candidate was evaluated in selection where its score is available. The retained development tradeoff has no separate candidate timing or descent cosine.",
+    "Frontier cases are separate from development. Candidate weights were carried forward without retuning. Frontier results are descriptive and the separate mean intervals are unadjusted.",
+    "Relative parent/split discrepancy is lower when positive directions agree more closely. Higher split descent cosine means closer alignment to the gradient. Neither measures training risk.",
+    "The finite search returned exactly the existing right_raw direction. It has no continuum optimality certificate. The no-distinct-candidate decision left the pilot, seal, protected comparison and replication unexecuted.",
+    "Update-pair timing is an implementation boundary. Shared setup, warmup and diagnostics have separate costs. Phase and row clocks overlap. The original measurements do not establish training speed or learning benefit.",
+    "Historical manifest output keys are relative to reports/. The original manifest refers to absolute input paths. Full regeneration requires the retained artifact closure and compatible environment."
+  ]
+}
