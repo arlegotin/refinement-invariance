@@ -1,39 +1,41 @@
 # Refinement-invariant learning obstruction
 
-Replacing a matrix factor $A$ by two invertible factors $B,C$ with $A=BC$ leaves the model's output unchanged. It can still change how the model learns. This project asks whether a learning rule that sees only one factor and its gradient can make the product move the same way after every such rewrite.
+Replacing a matrix factor `A` by two invertible factors `B` and `C` with `A = BC` leaves the model's output unchanged. It can still change how the model learns. This project asks whether a learning rule that sees only one factor and its gradient can make the product move the same way after every such rewrite.
 
-**The theorem gives a sharp limit.** On real invertible square matrices of dimension $n\ge2$, a shared, continuous, memoryless local rule that is exactly invariant to splitting and always gives weak descent must return **zero at some nonzero gradients**. In the worked example below, it gives no update while one ordinary gradient step lowers the loss from **0.5 to 0.405**.
+**The theorem gives a sharp limit.** On real invertible square matrices of dimension `n ≥ 2`, a shared, continuous, memoryless local rule that is exactly invariant to splitting and always gives weak descent must return **zero at some nonzero gradients**. In the worked example below, it gives no update while one ordinary gradient step lowers the loss from **0.5 to 0.405**.
 
 **The experiments quantify the tradeoff.** A blend search took 1,836 evaluations and returned an existing rule. In a separate matched study, that rule cut mean rewrite discrepancy from **0.966 to 0.455** relative to factor gradient descent, with lower gradient alignment and higher measured update cost. The planned training comparison was incomplete, so the original goal of demonstrating better learning remains unmet.
 
 ## Why an exactly invariant local rule can stall
 
-Let $F(A,G)$ be the direction computed from a factor $A$ and its local gradient $G$. The factor moves at velocity $-mF(A,G)$, where $m>0$ is its learning mass. Splitting $A=BC$ divides that mass into proportions $t$ and $1-t$. The chain rule gives the child gradients $GC^\top$ and $B^\top G$. The product moves identically to first order precisely when
+Let `F(A, G)` be the direction computed from a factor `A` and its local gradient `G`. The factor moves at velocity `−m F(A, G)`, where `m > 0` is its learning mass. Splitting `A = BC` divides that mass into proportions `t` and `1 − t`. The chain rule gives the child gradients `GCᵀ` and `BᵀG`. The product moves identically to first order precisely when
 
-$$
-F(BC,G)=tF(B,GC^\top)C+(1-t)BF(C,B^\top G).
-$$
+```text
+F(BC, G) = t F(B, GCᵀ) C + (1 − t) B F(C, BᵀG).
+```
 
-Require this equality for all invertible $B,C$, all $G$, and every $0<t<1$. Also require **universal weak descent** $\langle G,F(A,G)\rangle_F\ge0$ for every $A,G$. The rule sees only its factor, its ordinary local gradient and fixed configuration. In fact, checking both identity insertions $A=A I=I A$ at even one fixed $t$ already forces the full refinement identity.
+Require this equality for all invertible `B` and `C`, all `G`, and every `0 < t < 1`. Also require **universal weak descent**, meaning the Frobenius inner product `⟨G, F(A, G)⟩_F ≥ 0` for every `A` and `G`. The rule sees only its factor, its ordinary local gradient and fixed configuration. Checking both identity insertions `A = AI = IA` at even one fixed `t` already forces the full refinement identity.
 
-**What forces the zero update.** With $H=A^\top G$ and $K(H)=F(I,H)$, the identity insertions force $F(A,G)=AK(H)$ and make $K(H)^\top$ equivariant under similarity. The proof classifies this map as a polynomial in $H$ with continuous coefficients $a(p)$ depending on $p=(\operatorname{tr}H,\ldots,\operatorname{tr}H^n)$. The descent condition becomes $a(p)\cdot p\ge0$. Every real $p$ occurs via a companion matrix. If $a(0)=v\ne0$, choosing $p=-sv$ for small $s>0$ makes the dot product negative. Thus $a(0)=0$. Every nilpotent $H$ has $p=0$, so **$F(A,G)=0$ whenever $A^\top G$ is nilpotent**.
+**What forces the zero update.** Set `H = AᵀG` and `K(H) = F(I, H)`. The identity insertions force `F(A, G) = AK(H)` and make `K(H)ᵀ` equivariant under similarity. The proof classifies `K(H)ᵀ` as a polynomial in `H` whose continuous coefficients `a(p)` depend on the traces of its first `n` powers, `p = (tr(H), tr(H²), …, tr(Hⁿ))`.
 
-**A two-by-two example.** Take $N=E_{12}$, the matrix with a single $1$ in the upper right, and target $T=I-N$. For $L(W)=\tfrac12\lVert W-T\rVert_F^2$ at $W=I$, the gradient is $N\ne0$ and $N^2=0$. All rules covered by the theorem give zero velocity in every invertible factorization of $W$. Dense gradient descent with step $0.1$ moves to $I-0.1N$, with loss $0.405$.
+The descent condition becomes `a(p) · p ≥ 0`. Every real vector `p` occurs via a companion matrix. If `a(0) = v ≠ 0`, choosing `p = −sv` for small `s > 0` makes the dot product negative. Thus `a(0) = 0`. Every nilpotent `H` has `p = 0`, so **`F(A, G) = 0` whenever `AᵀG` is nilpotent**.
 
-**The limit is sharp.** The trace rule below is exactly refinement invariant. Its descent pairing equals $\sum_{j=1}^n\operatorname{tr}(H^j)^2$, which is strictly positive everywhere outside the nilpotent set.
+**A two-by-two example.** Take `N = E₁₂`, the matrix with a single 1 in the upper right, and target `T = I − N`. For the squared loss `L(W) = ½‖W − T‖_F²` at `W = I`, the gradient is `N ≠ 0` and `N² = 0`. All rules covered by the theorem give zero velocity in every invertible factorization of `W`. Dense gradient descent with step 0.1 moves to `I − 0.1N`, with loss 0.405.
 
-$$
-F_*(A,G)=A\sum_{j=1}^n \operatorname{tr}(H^j)(H^{j-1})^\top,
-\qquad H=A^\top G.
-$$
+**The limit is sharp.** The trace rule below is exactly refinement invariant. Its descent pairing is the sum of the squares of the first `n` power traces of `H`, which is strictly positive everywhere outside the nilpotent set.
 
-Weak descent is essential to the obstruction. For example, $AG^\top A$ is exactly compatible but can point uphill. A context-aware control can recover dense gradient flow on the product by using the surrounding factors and the product gradient. The theorem concerns the stated local information model. The derivation starts from the supplied notebook, with no established novelty claim. [Full proof](protocol/theory.md) · [Original notebook](docs/Refinement-Invariant%20Learning%20Obstruction.ipynb)
+```text
+H = AᵀG
+F*(A, G) = A Σ tr(H^j) (H^(j−1))ᵀ, summed over j = 1, …, n.
+```
+
+Weak descent is essential to the obstruction. For example, `AGᵀA` is exactly compatible but can point uphill. A context-aware control can recover dense gradient flow on the product by using the surrounding factors and the product gradient. The theorem concerns the stated local information model. The derivation starts from the supplied notebook, with no established novelty claim. [Full proof](protocol/theory.md) · [Original notebook](docs/Refinement-Invariant%20Learning%20Obstruction.ipynb)
 
 ## What the completed study found
 
-The search mixed the gradient $G$ with the left-sided direction $AA^\top G$ and the right-sided direction $GA^\top A$. It tried raw and scalar-normalized variants. Across two development suites, the best weights found were **$[0,0,1]$ in the raw family**, exactly the existing right-sided rule `right_raw`. The finite search found no distinct candidate and left optimality over the continuous weight simplex unresolved. The prespecified protected comparison did not run. [Recorded decision](protocol/no-candidate.json)
+The search mixed the gradient `G` with the left-sided direction `AAᵀG` and the right-sided direction `GAᵀA`. It tried raw and scalar-normalized variants. Across two development suites, the best weights found were **`[0, 0, 1]` in the raw family**, exactly the existing right-sided rule `right_raw`. The finite search found no distinct candidate and left optimality over the continuous weight simplex unresolved. The prespecified protected comparison did not run. [Recorded decision](protocol/no-candidate.json)
 
-A separate frontier used the same synthetic cases for each method, with **two independent whole suites**. For positive parent and split product directions $P,S$, the rewrite discrepancy is $2\lVert P-S\rVert_F/(\lVert P\rVert_F+\lVert S\rVert_F)$. Split cosine measures how closely $S$ aligns with the product gradient $G$.
+A separate frontier used the same synthetic cases for each method, with **two independent whole suites**. For parent and split product directions `P` and `S` before applying the minus sign, rewrite discrepancy is `2‖P − S‖_F / (‖P‖_F + ‖S‖_F)`. Split cosine measures how closely `S` aligns with the product gradient `G`.
 
 | Fixed local rule | Mean rewrite discrepancy ↓ | Mean split gradient cosine ↑ | Mean parent + split update time ↓ |
 |---|---:|---:|---:|
@@ -50,8 +52,8 @@ The right-sided rule agreed more closely across rewrites on these cases. Its dir
 
 ## Two more consequences of the math
 
-- **An exact bound for approximate invariance.** Even if you only ask for agreement after inserting an identity on either side, the two splits can demand different updates. With $F(I,H)=H$ and equal masses, the smallest possible worst-case Frobenius residual across those two splits is $\lVert AA^\top G-GA^\top A\rVert_F/4$. The symmetric average $(AA^\top G+GA^\top A)/2$ attains it and gives strict descent at every nonzero $G$. This guarantee is specific to those two insertions. For $B=\operatorname{diag}(1,2)$, $C=\operatorname{diag}(2,1)$, $G=E_{12}$ and equal masses, the symmetric rule instead has residual $1.5G$ while raw factor gradient descent has zero residual.
-- **An exact finite step with one gradient snapshot.** For a compatible rule $F(A,G)=AK(A^\top G)$, simultaneously replacing each factor by $A_i\exp(-\eta m_iK(A_i^\top G_i))$ gives the same product as $W\exp(-\eta K(W^\top G))$ when the masses sum to one. The local gradients $G_i$ and factors on the right-hand sides all come from the old iterate. This is a product identity in exact arithmetic. Descent still depends on the step size, and refreshing gradients between factor updates can break the identity.
+- **An exact bound for approximate invariance.** Even if you only ask for agreement after inserting an identity on either side, the two splits can demand different updates. With `F(I, H) = H` and equal masses, the smallest possible worst-case Frobenius residual across those two splits is `‖AAᵀG − GAᵀA‖_F / 4`. The symmetric average `(AAᵀG + GAᵀA) / 2` attains it and gives strict descent at every nonzero `G`. This guarantee is specific to those two insertions. For `B = diag(1, 2)`, `C = diag(2, 1)`, `G = E₁₂` and equal masses, the symmetric rule instead has residual `1.5G` while raw factor gradient descent has zero residual.
+- **An exact finite step with one gradient snapshot.** For a compatible rule `F(A, G) = AK(AᵀG)`, simultaneously replacing each factor by `Aᵢ exp(−η mᵢ K(AᵢᵀGᵢ))` gives the same product as `W exp(−η K(WᵀG))` when the masses sum to one. The local gradients `Gᵢ` and factors on the right-hand sides all come from the old iterate. This is a product identity in exact arithmetic. Descent still depends on the step size, and refreshing gradients between factor updates can break the identity.
 
 The proofs and finite numerical checks distinguish mathematical guarantees from implementation behavior and measured performance. [Theorem package](protocol/theory.md) · [Technical closeout and evidence map](docs/research-closeout.md)
 
