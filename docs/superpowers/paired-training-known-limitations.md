@@ -1,5 +1,7 @@
 # Paired-training evidence-reader limitation
 
+> **Closeout context, 2 December 2026:** this is a preserved historical limitation and review, not a claim that the generic reader is fixed or released. New scientific execution and arbitrary historical-report replay are outside the [supported closeout](../research-closeout.md). The earlier prospective recovery policies below remain historical context.
+
 This page records the historical capped recovery and its parked generic-reader finding. The old 7200-second/8-GiB/descriptive-only authorization below applies to that sealed attempt. Prospective work follows the [results-first design](specs/2026-11-02-results-first-execution-design.md) and [plan](plans/2026-11-02-results-first-execution.md), with measured physical safeguards and scientific completion criteria. Elapsed duration cannot end the new project. The generic namespace finding still requires final triage; the preserved review below is unchanged.
 
 The final source-repair review found one remaining Important issue in the generic historical reader. It is real and parked after the five-round fix cap. The exact stopped-study protocol passes with 17,313 references, seven protected roots and closure digest `6ad9ea41e9ca49cf7f1e0c7c90e55e7e9b5a1d92685b2491a36b76edd748f025`; the general reader does not yet guarantee order independence for a newly discovered shared JSONL wrapper interpreted under two different inherited relative roots.

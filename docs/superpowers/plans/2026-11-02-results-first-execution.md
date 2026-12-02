@@ -1,5 +1,7 @@
 # Results-First Execution Implementation Plan
 
+> **Historical, uncompleted plan — 2 December 2026.** This roadmap is preserved, not active. The user's [bounded closeout](2026-12-02-research-closeout.md) selects a mathematical-diagnostics and negative/tradeoff artifact; it does not claim that this plan's integration, inference or fresh learning-study requirements were achieved. Do not restart this research program as part of the supported closeout workflow.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Remove prospective elapsed-time termination/admission caps and complete the original paired learning-risk experiment with auditable inference.

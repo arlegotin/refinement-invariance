@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "kind": "research_closeout_verification_record",
+  "recorded_utc": "2026-12-02T12:21:01.447668+00:00",
+  "research_outcome": "No differentiated local candidate or demonstrated learning benefit; training comparison incomplete.",
+  "selected_scope": "Finite mathematical diagnostics plus preserved historical negative/tradeoff evidence.",
+  "verification_code_base_commit": "3521eca",
+  "current_check_file_sha256": "6d24a41be63608382db1ab1e6d0001d04a9b835abbe62902fc577003ac63ff5f",
+  "environment": {
+    "python": "3.12.9 (main, Feb  4 2025, 14:38:38) [Clang 16.0.0 (clang-1600.0.26.6)]",
+    "machine": "arm64",
+    "assertions_enabled": true,
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "source": "/Users/artemlegotin/Documents/git_alter/refinement-invariance/src/rilo/__init__.py"
+  },
+  "supported_command": ".venv/bin/python closeout_check.py --timeout 120",
+  "supported_run": {
+    "actual_output_directory": "runs/closeout/2026-12-02-check-final",
+    "exit_code": 0,
+    "elapsed_seconds": 2.466510250000283,
+    "independent_smoke": {
+      "smoke": "passed"
+    },
+    "deterministic_records": {
+      "verify-theory": 38,
+      "validate-harness": 6,
+      "baseline-checks": 35
+    },
+    "focused_unit_tests": 10,
+    "historical_evidence": {
+      "verified_files": 16,
+      "verified_projections": 18,
+      "missing_originals": [],
+      "full_raw_semantic_replay": false,
+      "scope": "Direct available hashes and selected scalar/config projections; no raw recomputation."
+    }
+  },
+  "runner_regressions": {
+    "command": ".venv/bin/python -m unittest tests.test_closeout -v",
+    "outer_timeout_seconds": 30,
+    "tests": 12,
+    "exit_code": 0,
+    "raw_log": ".superpowers/sdd/2026-12-02-closeout/runner-final-tests.log",
+    "elapsed_seconds": 7.501
+  },
+  "source_only_copy": {
+    "exit": 0,
+    "stdout": "environment: PASS\nindependent-smoke: PASS\nverify-theory: PASS\nvalidate-harness: PASS\nbaseline-checks: PASS\nfocused-tests: PASS\nhistorical-summary: PASS\nhistorical summary: 7 original files and 6 projections checked; 9 originals unavailable; full raw replay NOT run\nVerification record: /private/var/folders/q3/tm7kkng56417wgzydc4q8p8r0000gn/T/rilo-closeout-final-source-nmok_2t2/verification/verification.json\n",
+    "stderr": "",
+    "elapsed_seconds": 2.443755707994569,
+    "historical_evidence": {
+      "verified_files": 7,
+      "verified_projections": 6,
+      "missing_originals": [
+        "reports/figures/condition.png",
+        "reports/figures/cycles.png",
+        "reports/figures/shear.png",
+        "reports/figures/tradeoff.png",
+        "reports/manifest.json",
+        "reports/tables/scalars.json",
+        "runs/study/development/manifest.json",
+        "runs/study/development/selection.json",
+        "runs/study/frontier/manifest.json"
+      ],
+      "full_raw_semantic_replay": false,
+      "scope": "Direct available hashes and selected scalar/config projections; no raw recomputation."
+    },
+    "source_only_import_verified": true,
+    "preexisting17changes_excluded": true,
+    "base_head": "c30af543c5c15c33c4753ee73c22df29b744fb96",
+    "check_code_sha256": "6d24a41be63608382db1ab1e6d0001d04a9b835abbe62902fc577003ac63ff5f",
+    "retained_logs_directory": ".superpowers/sdd/2026-12-02-closeout/final-source-only-verification",
+    "environment_note": "Committed initial source plus final closeout files, using the existing local pinned dependencies; no fresh installation."
+  },
+  "forced_timeout": {
+    "actual_timeout_seconds": 0.001,
+    "exit_code": 124,
+    "active_child_returncode": -15,
+    "later_checks_launched": false,
+    "raw_directory": "runs/closeout/2026-12-02-forced-timeout"
+  },
+  "historical_readback": {
+    "direct_report_outputs_matching": {
+      "reports/manifest.json": 6,
+      "reports/trajectories/run-1-interrupted/manifest.json": 7
+    },
+    "main_direct_refs_present": 71,
+    "small_refs_rehashed_matching": 59,
+    "large_refs_presence_only": 12,
+    "full_semantic_replay": false,
+    "original_figure_copy_matching": true
+  },
+  "preservation": {
+    "preexisting_source_test_changes": 17,
+    "working_bytes_unchanged": true,
+    "staged_patch_unchanged": true,
+    "unstaged_patch_unchanged": true,
+    "historical_result_files_not_modified": true,
+    "local_documentation_links_resolving": 49
+  },
+  "initial_wrapper_failure": {
+    "raw_directory": "runs/closeout/2026-12-02-check-001",
+    "exit_code": 1,
+    "cause": "New reader assumed decision method identities lived inside the selection reference. Corrected to the actual archived top-level fields after a failing regression test.",
+    "historical_values_changed": false
+  },
+  "not_executed": [
+    "full unittest discovery",
+    "long trajectory integration",
+    "fresh tuning or training",
+    "protected inference or replication",
+    "full raw semantic replay",
+    "historical report rebuild/rerender",
+    "dependency reinstallation",
+    "cross-platform validation"
+  ],
+  "limitations": "Local logs are retained but are not the raw study distribution. Missing originals are reported. This record does not certify the full package or experimental trajectory/reporting subsystem.",
+  "review": {
+    "independent_report_sha256": "e62d95f58159b583c7ce7b706afea8d4ae5c1c26777ce2e0ca488c66c7652357",
+    "independent_scientific_claims": "passed technical-integrity and adversarial-consistency review",
+    "initial_important_runner_findings": 4,
+    "fixed": [
+      "failed-child descendant cleanup",
+      "inherited PYTHONOPTIMIZE bypass",
+      "parent-blocking historical readback",
+      "truncated or altered published projection accepted"
+    ],
+    "new_regression_cases": 5,
+    "before_fix": "4 assertion failures and 1 missing-loader error; raw review-regressions-red.log retained",
+    "after_fix": "5 focused regressions passed; complete 12 runner tests and supported workflow passed",
+    "minor_documentation_corrections": [
+      "macOS 14 minimum",
+      "runtime matches recorded range"
+    ],
+    "owner_acceptance": "All material findings resolved in fde8dad with regression evidence; no scientific scope expansion.",
+    "out_of_scope_adjudication": [
+      "Full raw semantic replay/large rehash/rerender excluded; present direct hashes and explicit limitations support the chosen artifact.",
+      "Fresh installation/cross-platform/full-suite/long integration excluded; supported source-only workflow verified with existing dependencies.",
+      "Novelty, broad applicability and learning superiority remain unestablished.",
+      "Unfinished pre-existing code remains outside this release; final diff/process/preservation checks are owner delivery checks."
+    ],
+    "deferred_review_findings": []
+  },
+  "verification_code_commit": "fde8dade9b1ec5c5d16449795c42546ccdc54930",
+  "job_observation": {
+    "scope": "Project Python tests, old gate/watch commands and closeout commands",
+    "matching_processes_after_checks": 0,
+    "old_exact_pids_87828_87836_27432_present": false,
+    "new_experimental_jobs_running": false
+  }
+}

@@ -1,5 +1,7 @@
 # Research and proof-of-concept plan: refinement-invariant learning for operator circuits
 
+> **Closeout status, 2 December 2026:** this blueprint is preserved as the original research formulation and subsequent planning record. The current supported artifact is [mathematical diagnostics and a historical negative/tradeoff study](research-closeout.md). The proposed learning-benefit comparison and results-first integration were not completed. The dated status and execution policies below describe that earlier program; they are not an active promise to restart it. See the [README](../README.md) for the bounded, verified workflow.
+
 **Research date:** 31 October 2026  
 **Target:** A MacBook Pro with an M3 Max; actual RAM, storage and macOS are not yet known  
 **Status:** Research and planning completed; small verification experiments executed on Linux, not on the target Mac  

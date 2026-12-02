@@ -54,24 +54,24 @@ Files: create `closeout_check.py`, `tests/test_closeout.py`, `docs/closeout/hist
 - [x] Add targeted tests for timeout/child cleanup, failure propagation, rejection of optimized Python and historical projection mismatch/absence.
 - [x] Implement a standard-library verification runner: current environment, independent smoke, three deterministic CLI gates, selected mathematical/metric tests, and historical projection verification. Use fresh output directories and retain logs/results.
 - [x] Copy the verified historical projection with original hashes, selectors, source identities, population/budget/independent-unit information and explicit limitations. Do not copy or relabel raw datasets. The copied 75 KB figure is byte-identical to the original.
-- [x] Run the supported entry point with a 120-second work deadline; expect completion in seconds/minutes. A timeout is a failed closeout check, not a research conclusion. Actual: 2.3 seconds; seven runner tests pass; source-only committed-base copy passes in 2.7 seconds; forced timeout exits124.
+- [x] Run the supported entry point with a 120-second work deadline; expect completion in seconds/minutes. A timeout is a failed closeout check, not a research conclusion. Final: 2.47 seconds; twelve runner tests pass; source-only committed-base copy passes in 2.44 seconds; forced timeout exits 124. Independent review identified four runner gaps, all corrected with five additional regression cases.
 
 ### 3. Present the finished scope (up to 60 minutes)
 
-Files: rewrite `README.md`; add `docs/research-closeout.md`; add brief dated status notices to `docs/blueprint.md`, `docs/paired-training-execution.md`, and `docs/superpowers/plans/2026-11-02-results-first-execution.md`.
+Files: rewrite `README.md`; add `docs/research-closeout.md`; add brief dated status notices to `docs/blueprint.md`, `docs/paired-training-execution.md`, `docs/superpowers/paired-training-known-limitations.md`, and `docs/superpowers/plans/2026-11-02-results-first-execution.md`.
 
-- [ ] Lead with original objective and actual outcome, supported contributions, matched baseline tradeoff and visible learning limitation.
-- [ ] Explain the refinement equation, weak-descent hypothesis, nilpotent witness, analytic 0.5→0.405 GD example and code/check mapping.
-- [ ] Provide exact quickstart, actual verification outcomes, prerequisites, provenance and lightweight claim-to-evidence map. Separate installation instructions from executed checks.
-- [ ] Label unfinished trajectory/resource/reporting extensions and old roadmaps as preserved, uncompleted experimental work. Keep deferred research to a short list.
+- [x] Lead with original objective and actual outcome, supported contributions, matched baseline tradeoff and visible learning limitation.
+- [x] Explain the refinement equation, weak-descent hypothesis, nilpotent witness, analytic 0.5→0.405 GD example and code/check mapping.
+- [x] Provide exact quickstart, actual verification outcomes, prerequisites, provenance and lightweight claim-to-evidence map. Separate installation instructions from executed checks.
+- [x] Label unfinished trajectory/resource/reporting extensions and old roadmaps as preserved, uncompleted experimental work. Keep deferred research to a short list.
 
 ### 4. Verify and deliver (reserve 3 hours)
 
-- [ ] Run targeted new runner tests and the documented bounded command; retain exact commands, outputs, times and exit codes.
-- [ ] Verify principal historical output hashes and projection selectors within the stated audit scope; explicitly exclude full raw semantic replay.
-- [ ] Review technical integrity, reader usability and adversarial consistency; fix material issues without expanding scope.
-- [ ] Inspect final diff, documentation links and process state; compare all pre-existing changes and preserved evidence with initial hashes/patches.
-- [ ] Commit only closeout-owned paths, leaving the pre-existing staged work intact. Deliver concise findings, commands, limitations and job status.
+- [x] Run targeted new runner tests and the documented bounded command; retain exact commands, outputs, times and exit codes.
+- [x] Verify principal historical output hashes and projection selectors within the stated audit scope; explicitly exclude full raw semantic replay.
+- [x] Review technical integrity, reader usability and adversarial consistency; fix material issues without expanding scope.
+- [x] Inspect final diff, documentation links and process state; compare all pre-existing changes and preserved evidence with initial hashes/patches. All 17 paths and their staged/unstaged patches match the initial state; 49 checked documentation links resolve.
+- [x] Commit only closeout-owned paths, leaving the pre-existing staged work intact. Deliver concise findings, commands, limitations and job status.
 
 ## Acceptance
 
